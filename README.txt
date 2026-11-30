@@ -1,9 +1,9 @@
-NSBudget test
+NSBudget
 
-A small test version of NSBudget, a private home budget app that works offline.
+A private home budget app that works offline.
 https://budget.niveshsahayak.in/
 
-This is a test and not the finished app. Use only made-up entries.
+This is an early version. Use only made-up entries.
 This project holds only the app code. It has no budget entries.
 Please do not put real entries, backups, keys, passphrases or connection codes in GitHub issues.
 

@@ -7,17 +7,11 @@
      - the optional key file (256 random bits, HKDF)
    Any one of them opens the file. The start of the file and the header are checked together with the data,
    so changing any byte of the file makes it fail. */
-import { concat, fromB64, fromUtf8, random, sha256, toB64, utf8, type Bytes } from '../shared/bytes';
-import { ID, REV, isAccount, isEntry, type Account, type Entry } from '../shared/protocol';
-
-export type BackupData = {
-  format: 'nsbudget-data'; version: 1; budgetId: string; name: string; made: string;
-  accounts: Account[]; entries: Entry[]; saves: { saveId: string; hash: string; entryId: string; rev: string }[];
-  count: number; totalPaise: string;
-};
+import { concat, fromB64, fromUtf8, random, sameBytes, sha256, toB64, utf8, type Bytes } from '../../shared/bytes';
 
 type By = 'passphrase' | 'recovery' | 'keyfile';
-type KeySlot = { by: By; salt: string; rounds?: number; key: CryptoKey };
+/* check is a short known text locked with the key. It lets the app test a typed passphrase, code or key file without a backup. */
+type KeySlot = { by: By; salt: string; rounds?: number; key: CryptoKey; check: { iv: string; data: string } };
 /* Kept on this device so backups can be made without asking each time. The keys cannot be read out, and can only lock. */
 export type BackupKeys = { made: string; slots: KeySlot[] };
 type Lock = { by: By; salt: string; rounds?: number; iv: string; key: string };
@@ -32,6 +26,7 @@ const MIN_ROUNDS = 600_000;
 const MAX_ROUNDS = 10_000_000;
 export const MIN_PASSPHRASE = 12;
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const CHECK = utf8('nsbudget key check v1');
 const lockText = (by: By): Bytes => utf8('nsbudget file key v1:' + by);
 
 export class BackupError extends Error {}
@@ -83,20 +78,44 @@ export function readKeyFile(text: string): Bytes {
   throw new BackupError('This is not an NSBudget key file.');
 }
 
+async function slot(by: By, salt: Bytes, key: CryptoKey, rounds?: number): Promise<KeySlot> {
+  const iv = random(12);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: lockText(by) }, key, CHECK));
+  return { by, salt: toB64(salt), ...(rounds ? { rounds } : {}), key, check: { iv: toB64(iv), data: toB64(data) } };
+}
+
+async function openingKey(unlock: Unlock, salt: Bytes, rounds: number | undefined): Promise<CryptoKey> {
+  if (unlock.by === 'passphrase') return passKey(unlock.value, salt, rounds!, 'decrypt');
+  return secretKey(unlock.by === 'recovery' ? await readRecoveryCode(unlock.value) : readKeyFile(unlock.value), salt, unlock.by, 'decrypt');
+}
+
+/* Says whether a passphrase, recovery code or key file belongs to this device's backup keys. */
+export async function fitsKeys(keys: BackupKeys, unlock: Unlock): Promise<boolean> {
+  const s = keys.slots.find((x) => x.by === unlock.by);
+  if (!s) return false;
+  const key = await openingKey(unlock, fromB64(s.salt), s.rounds);
+  try {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(s.check.iv), additionalData: lockText(s.by) }, key, fromB64(s.check.data));
+    return sameBytes(new Uint8Array(plain), CHECK);
+  } catch {
+    return false;
+  }
+}
+
 export async function makeKeys(passphrase: string, withKeyFile: boolean, rounds = ROUNDS): Promise<{ keys: BackupKeys; recoveryCode: string; keyFile: string | null }> {
   if ([...cleanPassphrase(passphrase)].length < MIN_PASSPHRASE) throw new BackupError(`Use at least ${MIN_PASSPHRASE} characters. Four or more random words work well.`);
   const s1 = random(16);
   const s2 = random(16);
   const recovery = random(20);
   const slots: KeySlot[] = [
-    { by: 'passphrase', salt: toB64(s1), rounds, key: await passKey(passphrase, s1, rounds, 'encrypt') },
-    { by: 'recovery', salt: toB64(s2), key: await secretKey(recovery, s2, 'recovery', 'encrypt') },
+    await slot('passphrase', s1, await passKey(passphrase, s1, rounds, 'encrypt'), rounds),
+    await slot('recovery', s2, await secretKey(recovery, s2, 'recovery', 'encrypt')),
   ];
   let keyFile: string | null = null;
   if (withKeyFile) {
     const s3 = random(16);
     const secret = random(32);
-    slots.push({ by: 'keyfile', salt: toB64(s3), key: await secretKey(secret, s3, 'keyfile', 'encrypt') });
+    slots.push(await slot('keyfile', s3, await secretKey(secret, s3, 'keyfile', 'encrypt')));
     keyFile = JSON.stringify({ type: 'nsbudget-key', version: 1, note: 'Keep this file private and away from your backups. It can open them.', key: toB64(secret) }, null, 1);
   }
   return { keys: { made: new Date().toISOString(), slots }, recoveryCode: await makeRecoveryCode(recovery), keyFile };
@@ -123,8 +142,9 @@ async function unzip(data: Bytes): Promise<Bytes> {
   }
 }
 
-export async function makeBackup(data: BackupData, keys: BackupKeys): Promise<Bytes> {
-  let body = utf8(JSON.stringify(data));
+/* Makes the file, then opens it again in memory to check that it holds exactly the same data. */
+export async function makeFile(plain: Bytes, keys: BackupKeys): Promise<Bytes> {
+  let body = plain;
   const canZip = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
   if (canZip) body = await zip(body);
   const fileKey = random(32);
@@ -139,10 +159,13 @@ export async function makeBackup(data: BackupData, keys: BackupKeys): Promise<By
   const length = new Uint8Array(4);
   new DataView(length.buffer).setUint32(0, header.length);
   const start = concat(MAGIC, length, header);
-  const key = await crypto.subtle.importKey('raw', fileKey, 'AES-GCM', false, ['encrypt']);
+  const key = await crypto.subtle.importKey('raw', fileKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
   fileKey.fill(0);
   const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: start }, key, body));
-  return concat(start, locked);
+  const file = concat(start, locked);
+  const back = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: start }, key, readHeader(file).body));
+  if (!sameBytes(await sha256(canZip ? await unzip(back) : back), await sha256(plain))) throw new BackupError('The new backup did not pass its check, so it was not saved. Try again.');
+  return file;
 }
 
 function bytesOf(v: unknown, length: number): Bytes {
@@ -190,13 +213,11 @@ const WRONG: Record<By, string> = {
   keyfile: 'This key file does not open the backup. An older backup may need an older key file.',
 };
 
-export async function openBackup(file: Bytes, unlock: Unlock): Promise<BackupData> {
+export async function openFile(file: Bytes, unlock: Unlock): Promise<Bytes> {
   const { header, start, body } = readHeader(file);
   const lock = header.locks.find((l) => l.by === unlock.by);
-  if (!lock) throw new BackupError('This backup was made without a key file. Use the passphrase or recovery code.');
-  const salt = fromB64(lock.salt);
-  const key = unlock.by === 'passphrase' ? await passKey(unlock.value, salt, lock.rounds!, 'decrypt')
-    : await secretKey(unlock.by === 'recovery' ? await readRecoveryCode(unlock.value) : readKeyFile(unlock.value), salt, unlock.by, 'decrypt');
+  if (!lock) throw new BackupError(unlock.by === 'keyfile' ? 'This backup was made without a key file. Use the passphrase or recovery code.' : 'This backup cannot be opened this way. Try another way.');
+  const key = await openingKey(unlock, fromB64(lock.salt), lock.rounds);
   let raw: Bytes;
   try {
     raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(lock.iv), additionalData: lockText(lock.by) }, key, fromB64(lock.key)));
@@ -215,37 +236,5 @@ export async function openBackup(file: Bytes, unlock: Unlock): Promise<BackupDat
     if (typeof DecompressionStream === 'undefined') throw new BackupError('Update this browser to open the backup.');
     plain = await unzip(plain);
   }
-  let data: unknown;
-  try {
-    data = JSON.parse(fromUtf8(plain));
-  } catch {
-    throw new BackupError('This backup cannot be read.');
-  }
-  checkData(data);
-  return data;
-}
-
-/* Every part is checked before anything on this device is replaced. */
-export function checkData(v: unknown): asserts v is BackupData {
-  const bad = (what: string): never => {
-    throw new BackupError(`This backup did not pass its checks (${what}). Nothing was replaced.`);
-  };
-  const d = v as BackupData;
-  if (!d || d.format !== 'nsbudget-data' || d.version !== 1) return bad('format');
-  if (typeof d.budgetId !== 'string' || !ID.test(d.budgetId) || typeof d.name !== 'string' || d.name.length > 80 || typeof d.made !== 'string' || d.made.length > 40) return bad('budget');
-  if (!Array.isArray(d.accounts) || !d.accounts.every(isAccount)) return bad('accounts');
-  const accounts = new Set(d.accounts.map((a) => a.id));
-  if (accounts.size !== d.accounts.length) return bad('repeated account');
-  if (!Array.isArray(d.entries) || d.entries.length !== d.count) return bad('number of entries');
-  const ids = new Set<string>();
-  let total = 0n;
-  for (const e of d.entries) {
-    if (!isEntry(e) || !accounts.has(e.from) || !accounts.has(e.to)) return bad('an entry');
-    ids.add(e.id);
-    total += BigInt(e.paise);
-  }
-  if (ids.size !== d.entries.length) return bad('repeated entry');
-  if (total.toString() !== d.totalPaise) return bad('total');
-  if (!Array.isArray(d.saves) || !d.saves.every((s) => s && typeof s.saveId === 'string' && ID.test(s.saveId) && typeof s.hash === 'string' && /^[0-9a-f]{64}$/.test(s.hash) && ids.has(s.entryId) && typeof s.rev === 'string' && REV.test(s.rev))) return bad('save history');
-  if (new Set(d.saves.map((s) => s.saveId)).size !== d.saves.length) return bad('repeated save');
+  return plain;
 }

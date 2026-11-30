@@ -1,0 +1,288 @@
+/* Small parts shared by all the screens. */
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type DependencyList, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { BackupError } from '../backup/file';
+import { onChange, type Result } from '../core/db';
+import { RuleError, type Account } from '../core/model';
+import { showMoney, symbol } from '../core/money';
+import { whichPlace } from '../install';
+import { typeName } from './entry';
+
+/* ---- Pages. The address after # chooses the page, so the Back button works. ---- */
+
+/* Counts how many pages were opened before this one. Back then never closes the app by accident. */
+let depth = 0;
+let replacing = false;
+const depthHere = (): unknown => (history.state as { depth?: unknown } | null)?.depth;
+if (typeof depthHere() === 'number') depth = depthHere() as number;
+else history.replaceState({ depth }, '');
+addEventListener('hashchange', () => {
+  const here = depthHere();
+  if (typeof here === 'number') depth = here;
+  else {
+    if (!replacing) depth++;
+    history.replaceState({ depth }, '');
+  }
+  replacing = false;
+});
+
+const onHash = (f: () => void): (() => void) => {
+  addEventListener('hashchange', f);
+  return () => removeEventListener('hashchange', f);
+};
+export type Route = { key: string; page: string; id: string; more: string; ask: URLSearchParams };
+export function useRoute(): Route {
+  const key = useSyncExternalStore(onHash, () => location.hash.slice(1) || '/');
+  const [path = '', ask = ''] = key.split('?');
+  const [, page = '', id = '', more = ''] = path.split('/');
+  return { key, page, id, more, ask: new URLSearchParams(ask) };
+}
+export function go(to: string): void {
+  location.hash = to;
+}
+/* Opens a page in place of this one, so Back does not return to a finished form. */
+export function swap(to: string): void {
+  replacing = '#' + to !== location.hash;
+  location.replace('#' + to);
+}
+
+export function back(otherwise: string): void {
+  if (depth > 0) history.back();
+  else swap(otherwise);
+}
+
+/* ---- Data ---- */
+
+/* Asks the screens to load again after a change that is not in the budget itself, such as a new backup. */
+const screens = new Set<() => void>();
+export function refresh(): void {
+  screens.forEach((f) => f());
+}
+
+/* Loads again after every saved change. A slow older load never replaces a newer one. */
+export function useData<T>(load: () => Promise<T>, deps: DependencyList): T | undefined {
+  const [value, setValue] = useState<T>();
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    let on = true;
+    let turn = 0;
+    const get = (): void => {
+      const mine = ++turn;
+      load().then((v) => on && mine === turn && setValue(() => v), (e) => on && setError(e ?? new Error('Load failed')));
+    };
+    get();
+    const stop = onChange(get);
+    screens.add(get);
+    return () => {
+      on = false;
+      screens.delete(get);
+      stop();
+    };
+  }, deps);
+  if (error) throw error;
+  return value;
+}
+
+/* Typed text is kept while the app is open, even if the person goes to another page and comes back. */
+const drafts = new Map<string, unknown>();
+export const clearDrafts = (): void => drafts.clear();
+addEventListener('beforeunload', (e) => {
+  if (drafts.size) e.preventDefault();
+});
+export function useDraft<T extends object>(key: string, start: () => T): { value: T; set: (p: Partial<T>) => void; clear: (next?: T) => void; changed: boolean } {
+  const [value, setValue] = useState<T>(() => (drafts.get(key) as T | undefined) ?? start());
+  const now = useRef(value);
+  return {
+    value,
+    changed: drafts.has(key),
+    set: (p) => {
+      now.current = { ...now.current, ...p };
+      drafts.set(key, now.current);
+      setValue(now.current);
+    },
+    clear: (next) => {
+      drafts.delete(key);
+      now.current = next ?? start();
+      setValue(now.current);
+    },
+  };
+}
+
+/* ---- Messages ---- */
+
+let message = { n: 0, text: '' };
+const watching = new Set<() => void>();
+export function say(text: string): void {
+  message = { n: message.n + 1, text };
+  watching.forEach((f) => f());
+}
+export function Messages() {
+  const m = useSyncExternalStore((f) => {
+    watching.add(f);
+    return () => watching.delete(f);
+  }, () => message);
+  useEffect(() => {
+    if (!m.text) return;
+    const t = setTimeout(() => say(''), 6000);
+    return () => clearTimeout(t);
+  }, [m]);
+  return <div className="toast" role="status" data-toast>{m.text ? <p key={m.n}>{m.text}</p> : null}</div>;
+}
+
+export function problemText(e: unknown): string {
+  if (e instanceof BackupError || e instanceof RuleError) return e.message;
+  if ((e as Error)?.name === 'QuotaExceededError') return 'This device does not have enough free storage. Nothing was changed. Free some space and try again.';
+  return 'That did not work. Nothing was changed. Try again, or close and open the app.';
+}
+
+/* Throws the reason if a save was refused. */
+export function saved(r: Result): void {
+  if (!r.ok) throw new RuleError(r.text);
+}
+
+/* Runs one job at a time, so a double tap cannot do something twice. */
+export function useJob(): { busy: string; problem: string; run: (text: string, job: () => Promise<void>) => Promise<boolean>; setProblem: (t: string) => void } {
+  const [busy, setBusy] = useState('');
+  const [problem, setProblem] = useState('');
+  const working = useRef(false);
+  return {
+    busy, problem, setProblem,
+    run: async (text, job) => {
+      if (working.current) return false;
+      working.current = true;
+      setBusy(text);
+      setProblem('');
+      try {
+        await job();
+        return true;
+      } catch (e) {
+        setProblem(problemText(e));
+        return false;
+      } finally {
+        working.current = false;
+        setBusy('');
+      }
+    },
+  };
+}
+
+export const Problem = ({ text }: { text: string }) => <p role="alert" className={text ? 'problem' : 'none'} data-problem>{text}</p>;
+export const Busy = ({ text }: { text: string }) => <p role="status" className={text ? 'soft' : 'none'} data-busy={text ? '1' : undefined}>{text}</p>;
+
+/* ---- Form parts ---- */
+
+export function Field({ label, help, children }: { label: string; help?: ReactNode; children: (id: string, helpId: string | undefined) => ReactNode }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children(id, help ? id + 'h' : undefined)}
+      {help ? <p className="help" id={id + 'h'}>{help}</p> : null}
+    </div>
+  );
+}
+
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { label: string; help?: ReactNode; value: string; set: (v: string) => void; ref?: Ref<HTMLInputElement> };
+export function Text({ label, help, set, ...rest }: InputProps) {
+  return <Field label={label} help={help}>{(id, h) => <input id={id} aria-describedby={h} autoComplete="off" maxLength={80} {...rest} onChange={(e) => set(e.target.value)} />}</Field>;
+}
+
+export function Money({ label, help, currency, set, ...rest }: InputProps & { currency: string }) {
+  return (
+    <Field label={label} help={help}>{(id, h) => (
+      <div className="money"><span aria-hidden="true">{symbol(currency).trim()}</span>
+        <input id={id} aria-describedby={h} inputMode="decimal" autoComplete="off" maxLength={24} placeholder="0.00" {...rest} onChange={(e) => set(e.target.value)} /></div>)}
+    </Field>
+  );
+}
+
+export const When = ({ label = 'Date', ...rest }: Omit<InputProps, 'label'> & { label?: string }) => <Text label={label} type="date" min="1900-01-01" max="2199-12-31" required {...rest} />;
+
+export function Tick({ label, help, on, set, name }: { label: ReactNode; help?: string; on: boolean; set: (v: boolean) => void; name?: string }) {
+  const id = useId();
+  return (
+    <label className="tick">
+      <input type="checkbox" name={name} checked={on} aria-describedby={help ? id : undefined} onChange={(e) => set(e.target.checked)} />
+      <span>{label}{help ? <small id={id}>{help}</small> : null}</span>
+    </label>
+  );
+}
+
+export function Choose({ label, help, name, value, set, options, empty = 'Choose…' }: {
+  label: string; help?: ReactNode; name: string; value: string; set: (v: string) => void; options: Account[]; empty?: string;
+}) {
+  const types = [...new Set(options.map((a) => a.type))];
+  return (
+    <Field label={label} help={help}>{(id, h) => (
+      <select id={id} name={name} aria-describedby={h} value={value} onChange={(e) => set(e.target.value)}>
+        <option value="">{empty}</option>
+        {types.length === 1 ? options.map((a) => <option key={a.id} value={a.id}>{a.name}</option>) : types.map((t) => (
+          <optgroup key={t} label={typeName(t)}>{options.filter((a) => a.type === t).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>
+        ))}
+      </select>)}
+    </Field>
+  );
+}
+
+/* Asks before doing something important. The question appears in place of the button. */
+export function Ask({ button, question, yes, act, danger, disabled, main }: { button: ReactNode; question: string; yes: string; act: () => void; danger?: boolean; disabled?: boolean; main?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  const was = useRef(false);
+  useEffect(() => {
+    if (open) box.current?.focus();
+    else if (was.current) first.current?.focus();
+    was.current = open;
+  }, [open]);
+  if (!open) return <button type="button" ref={first} className={main ? 'main' : danger ? 'danger' : ''} disabled={disabled} onClick={() => setOpen(true)}>{button}</button>;
+  return (
+    <div className="ask" role="group" aria-label={question} tabIndex={-1} ref={box} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <p>{question}</p>
+      <div className="row">
+        <button type="button" className={danger ? 'danger full' : 'main'} disabled={disabled} onClick={() => {
+          setOpen(false);
+          act();
+        }}>{yes}</button>
+        <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+export function Amount({ n, currency, tone, sign }: { n: number; currency: string; tone?: string; sign?: boolean }) {
+  const text = showMoney(n, currency).replace('-', '−');
+  return <span className={'amount' + (tone ? ' ' + tone : '')}>{sign && n > 0 ? '+' + text : text}</span>;
+}
+
+export const count = (n: number, one: string, many = one + 's'): string => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
+
+export function showTime(iso: string): string {
+  return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/* ---- Files ---- */
+
+export function stamp(now = new Date()): string {
+  const two = (n: number): string => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+}
+
+/* Phones share the file, so it can be saved to Files or a cloud app. Computers download it. */
+export async function giveFile(name: string, parts: BlobPart, type: string): Promise<{ given: boolean; text: string }> {
+  const file = new File([parts], name, { type });
+  if (whichPlace() !== 'desktop' && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      return { given: true, text: 'The file was passed to the app you chose. Check that it was saved there.' };
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return { given: false, text: 'The file was not saved because sharing was closed.' };
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return { given: true, text: 'The file was sent to your downloads. Check that it is there.' };
+}

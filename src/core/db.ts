@@ -1,0 +1,470 @@
+/* The budget database. Every change goes through apply() or undo(), and nothing else writes to the budget tables,
+   except createBudget() and replaceAll(). Entries, totals, history and the save ID are stored in one transaction. */
+import Dexie, { type EntityTable, type Table } from 'dexie';
+import { random, sha256, toHex, utf8 } from '../../shared/bytes';
+import type { BackupData } from '../backup/data';
+import {
+  accountsOf, checkRules, groupOf, isAccountFields, isEntryFields, isId, isSettingsFields, isValueFields, OPENING, RuleError, SORT,
+  type Account, type AccountFields, type Entry, type EntryFields, type Settings, type SettingsFields, type Value, type ValueFields,
+} from './model';
+
+export type Command =
+  | { do: 'entry.add'; id: string; fields: EntryFields }
+  | { do: 'entry.edit'; id: string; rev: string; fields: EntryFields }
+  | { do: 'account.add'; id: string; fields: AccountFields }
+  | { do: 'account.edit'; id: string; rev: string; fields: AccountFields }
+  | { do: 'value.add'; id: string; fields: ValueFields }
+  | { do: 'value.edit'; id: string; rev: string; fields: ValueFields }
+  | { do: `${'entry' | 'account' | 'value'}.${'trash' | 'restore' | 'purge'}`; id: string; rev: string }
+  | { do: 'settings.edit'; id: 'settings'; rev: string; fields: SettingsFields };
+
+export type ItemKind = 'entry' | 'account' | 'value' | 'settings';
+export type Thing = Entry | Account | Value | Settings;
+export type What = 'add' | 'edit' | 'trash' | 'restore' | 'purge';
+
+/* before is the item as it was. The item after this change is the next row's "before" for the same item, or the item now. */
+export type HistoryRow = {
+  seq: number; batch: string; at: string; item: ItemKind; id: string; what: What;
+  before: Thing | null; after: string | null; undoOf: string | null; undone: boolean;
+};
+export type SaveRow = { saveId: string; hash: string; revs: [string, string | null][] };
+/* Each account's total for each calendar month. All of an account's months add up to its balance. */
+export type TotalRow = { key: string; account: string; month: string; sum: number };
+
+export type Result =
+  | { ok: true; again: boolean; revs: [string, string | null][] }
+  | { ok: false; why: 'changed' | 'rule' | 'reused' | 'missing'; text: string };
+
+class BudgetDb extends Dexie {
+  settings!: EntityTable<Settings, 'id'>;
+  accounts!: EntityTable<Account, 'id'>;
+  entries!: EntityTable<Entry, 'id'>;
+  values!: EntityTable<Value, 'id'>;
+  totals!: EntityTable<TotalRow, 'key'>;
+  history!: Table<HistoryRow, number, Omit<HistoryRow, 'seq'>>;
+  saves!: EntityTable<SaveRow, 'saveId'>;
+  /* Things that belong to this device only. They are never in backups. */
+  device!: EntityTable<{ key: string; value: unknown }, 'key'>;
+  safety!: EntityTable<{ key: 'last'; at: string; data: BackupData }, 'key'>;
+
+  constructor() {
+    super('nsbudget', { chromeTransactionDurability: 'strict' });
+    this.version(1).stores({
+      settings: 'id', accounts: 'id, state', entries: 'id, [state+date], *accounts, state', values: 'id, account, state',
+      totals: 'key, account, month', history: '++seq, batch, id', saves: 'saveId', device: 'key', safety: 'key',
+    });
+  }
+}
+
+export const db = new BudgetDb();
+const BUDGET_TABLES = [db.settings, db.accounts, db.entries, db.values, db.totals, db.history, db.saves];
+
+export const newId = (): string => crypto.randomUUID();
+/* A random ID for every saved version. Numbers could match by chance after an older backup is restored. */
+export const newRev = (): string => toHex(random(8));
+
+/* The save that started the budget. It stays in the history, but cannot be undone. */
+export const SETUP = 'setup';
+
+class Stop extends Error {
+  constructor(readonly why: 'changed' | 'rule' | 'missing', text: string) {
+    super(text);
+  }
+}
+
+const CHANGED = 'This was changed after you opened it. Nothing was saved. Check the newer version and try again.';
+const MISSING = 'This is no longer in the budget. Nothing was saved.';
+
+/* ---- Watching for changes ---- */
+
+const listeners = new Set<() => void>();
+export function onChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+/* A problem in a screen must never make a finished save look like it failed. */
+function tell(): void {
+  for (const f of listeners) queueMicrotask(f);
+}
+
+/* ---- Making changes ---- */
+
+const LIMIT = BigInt(Number.MAX_SAFE_INTEGER) / 4n;
+
+/* Used when saving and when checking a backup, so every budget that can be saved can also be restored. */
+export function totalsFit(rows: { account: string; sum: number }[]): boolean {
+  const size = new Map<string, bigint>();
+  for (const r of rows) {
+    if (!Number.isSafeInteger(r.sum)) return false;
+    const n = (size.get(r.account) ?? 0n) + BigInt(Math.abs(r.sum));
+    if (n > LIMIT) return false;
+    size.set(r.account, n);
+  }
+  return true;
+}
+
+class Work {
+  readonly at = new Date().toISOString();
+  readonly revs: [string, string | null][] = [];
+  private totals = new Map<string, number>();
+  private history: Omit<HistoryRow, 'seq'>[] = [];
+  private accounts = new Map<string, Account | undefined>();
+
+  private constructor(private batch: string, private undoOf: string | null, readonly settings: Settings) {}
+
+  static async start(batch: string, undoOf: string | null = null): Promise<Work> {
+    const s = await db.settings.get('settings');
+    if (!s) throw new Stop('missing', 'There is no budget on this device.');
+    return new Work(batch, undoOf, s);
+  }
+
+  private async account(id: string): Promise<Account | undefined> {
+    if (!this.accounts.has(id)) this.accounts.set(id, await db.accounts.get(id));
+    return this.accounts.get(id);
+  }
+
+  private note(item: ItemKind, id: string, what: What, before: Thing | null, after: string | null): void {
+    this.history.push({ batch: this.batch, at: this.at, item, id, what, before, after, undoOf: this.undoOf, undone: false });
+    this.revs.push([id, after]);
+  }
+
+  private count(e: Entry | undefined, sign: 1 | -1): void {
+    if (e?.state !== 'live') return;
+    for (const l of e.lines) {
+      const key = l.account + '|' + e.date.slice(0, 7);
+      this.totals.set(key, (this.totals.get(key) ?? 0) + sign * l.value);
+    }
+  }
+
+  async putEntry(next: Entry, before: Entry | undefined, what: What): Promise<void> {
+    if (next.state === 'live') {
+      for (const id of next.accounts) await this.account(id);
+      checkRules(next, (id) => this.accounts.get(id), this.settings.currency);
+    }
+    this.count(before, -1);
+    this.count(next, 1);
+    await db.entries.put(next);
+    this.note('entry', next.id, what, before ?? null, next.rev);
+  }
+
+  async putAccount(next: Account, before: Account | undefined, what: What): Promise<void> {
+    if (next.id === OPENING || next.id === SORT || groupOf(next.type) === 'system') throw new RuleError('This account is used by the app and cannot be changed.');
+    if (next.currency !== this.settings.currency) throw new RuleError('Foreign currencies are not ready yet.');
+    if (before && (before.type !== next.type || before.currency !== next.currency) && (await db.entries.where('accounts').equals(next.id).count() || await db.values.where('account').equals(next.id).count())) {
+      throw new RuleError('The type and currency cannot change after an account has been used. Make a new account instead.');
+    }
+    if (next.state === 'live') {
+      const name = next.name.trim().toLowerCase();
+      const same = await db.accounts.where('state').equals('live').filter((a) => a.id !== next.id && a.type === next.type && a.name.trim().toLowerCase() === name).first();
+      if (same) throw new RuleError('There is already an account with this name and type. Use a different name.');
+    } else if (await db.entries.where('accounts').equals(next.id).filter((e) => e.state === 'live').count() || await db.values.where('account').equals(next.id).filter((v) => v.state === 'live').count()) {
+      throw new RuleError('This account has entries or values, so it cannot go to Trash. You can hide it instead.');
+    }
+    await db.accounts.put(next);
+    this.accounts.set(next.id, next);
+    this.note('account', next.id, what, before ?? null, next.rev);
+  }
+
+  async putValue(next: Value, before: Value | undefined, what: What): Promise<void> {
+    if (next.state === 'live') {
+      const a = await this.account(next.account);
+      if (!a || a.state !== 'live') throw new RuleError('The account is not in this budget or is in Trash.');
+      if (a.type !== 'investment' && a.type !== 'thing') throw new RuleError('Only investments and things you own can have a typed value.');
+      const same = await db.values.where('account').equals(next.account).filter((v) => v.id !== next.id && v.state === 'live' && v.date === next.date).first();
+      if (same) throw new RuleError('This account already has a value for this date. Change that one instead.');
+    }
+    await db.values.put(next);
+    this.note('value', next.id, what, before ?? null, next.rev);
+  }
+
+  async putSettings(next: Settings, before: Settings): Promise<void> {
+    if (next.currency !== before.currency && (await db.entries.count() || await db.values.count() || await db.accounts.filter((a) => groupOf(a.type) !== 'system').count())) {
+      throw new RuleError('The main currency cannot change after the budget has been used.');
+    }
+    await db.settings.put(next);
+    if (next.currency !== before.currency) for (const id of [OPENING, SORT]) await db.accounts.put({ ...(await db.accounts.get(id))!, currency: next.currency });
+    this.note('settings', 'settings', 'edit', before, next.rev);
+  }
+
+  /* Deletes an item that is already in Trash. Its old details are also removed from the history. */
+  async purge(item: 'entry' | 'account' | 'value', thing: Thing): Promise<void> {
+    if (!('state' in thing) || thing.state !== 'trash') throw new RuleError('Move this to Trash first.');
+    if (item === 'account') {
+      if (await db.entries.where('accounts').equals(thing.id).count() || await db.values.where('account').equals(thing.id).count()) {
+        throw new RuleError('Entries or values in Trash still use this account. Delete those forever first.');
+      }
+      await db.accounts.delete(thing.id);
+    } else if (item === 'entry') await db.entries.delete(thing.id);
+    else await db.values.delete(thing.id);
+    const rows = await db.history.where('id').equals(thing.id).toArray();
+    await db.history.bulkPut(rows.map((r) => ({ ...r, before: null, undone: true })));
+    this.note(item, thing.id, 'purge', null, null);
+  }
+
+  /* Writes the totals and history last. */
+  async finish(): Promise<void> {
+    const keys = [...this.totals].filter(([, n]) => n !== 0).map(([k]) => k);
+    const old = await db.totals.bulkGet(keys);
+    const put: TotalRow[] = [];
+    const remove: string[] = [];
+    keys.forEach((key, i) => {
+      const sum = (old[i]?.sum ?? 0) + this.totals.get(key)!;
+      const [account, month] = key.split('|') as [string, string];
+      if (sum) put.push({ key, account, month, sum });
+      else remove.push(key);
+    });
+    await db.totals.bulkPut(put);
+    await db.totals.bulkDelete(remove);
+    for (const account of new Set(put.map((r) => r.account))) {
+      if (!totalsFit(await db.totals.where('account').equals(account).toArray())) throw new RuleError('The totals would be too large to add up exactly. Check the amount.');
+    }
+    await db.history.bulkAdd(this.history);
+  }
+}
+
+const LIVE = { state: 'live', trashedAt: null } as const;
+
+async function run(w: Work, c: Command): Promise<void> {
+  if (!isId(c.id)) throw new Stop('rule', 'This change is not valid.');
+  const [item, what] = c.do.split('.') as [ItemKind, What];
+  if (item === 'settings') {
+    const x = c as Extract<Command, { do: 'settings.edit' }>;
+    const before = (await db.settings.get('settings'))!;
+    if (before.rev !== x.rev) throw new Stop('changed', CHANGED);
+    if (!isSettingsFields(x.fields)) throw new Stop('rule', 'Check the budget name and currency.');
+    return w.putSettings({ ...before, ...x.fields, name: x.fields.name.trim(), rev: newRev() }, before);
+  }
+  const table = { entry: db.entries, account: db.accounts, value: db.values }[item] as unknown as Table<Entry | Account | Value, string>;
+  const before = await table.get(c.id);
+  if (what === 'add') {
+    if (before) throw new Stop('changed', 'This has already been added.');
+  } else {
+    if (!before) throw new Stop('missing', MISSING);
+    if (before.rev !== (c as { rev: string }).rev) throw new Stop('changed', CHANGED);
+    if (what === 'purge') return w.purge(item, before);
+    if ((what === 'restore') !== (before.state === 'trash')) throw new Stop('changed', what === 'restore' ? 'This is not in Trash.' : 'This is in Trash. Restore it first.');
+  }
+  const put = (next: Entry | Account | Value): Promise<void> => {
+    if (item === 'entry') return w.putEntry(next as Entry, before as Entry | undefined, what);
+    if (item === 'account') return w.putAccount(next as Account, before as Account | undefined, what);
+    return w.putValue(next as Value, before as Value | undefined, what);
+  };
+  const id = { id: c.id, rev: newRev() };
+  if (what === 'trash') return put({ ...before!, ...id, state: 'trash', trashedAt: w.at });
+  if (what === 'restore') return put({ ...before!, ...id, ...LIVE });
+  const fields = (c as { fields: unknown }).fields;
+  if (item === 'entry') {
+    if (!isEntryFields(fields)) throw new Stop('rule', 'Check the date, amount and other details.');
+    const f = fields as EntryFields;
+    return put({ ...f, ...id, ...LIVE, accounts: accountsOf(f.lines) });
+  }
+  if (item === 'account') {
+    if (!isAccountFields(fields)) throw new Stop('rule', 'Check the account name and other details.');
+    const f = fields as AccountFields;
+    return put({ ...f, name: f.name.trim(), ...id, ...LIVE });
+  }
+  if (!isValueFields(fields)) throw new Stop('rule', 'Check the date and value.');
+  return put({ ...(fields as ValueFields), ...id, ...LIVE });
+}
+
+function refused(e: unknown): Result {
+  if (e instanceof Stop) return { ok: false, why: e.why, text: e.message };
+  if (e instanceof RuleError) return { ok: false, why: 'rule', text: e.message };
+  throw e;
+}
+
+/* Object keys are sorted, so the same change always has the same hash. */
+function plain(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(plain);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, plain(x)]));
+  return v;
+}
+
+/* Saves all the changes or none of them. If the same save is sent again, it does nothing and returns the first result. */
+export async function apply(saveId: string, commands: Command[]): Promise<Result> {
+  if (!isId(saveId) || !commands.length) return { ok: false, why: 'rule', text: 'This change is not valid.' };
+  const hash = toHex(await sha256(utf8(JSON.stringify(plain(commands)))));
+  let result: Result;
+  try {
+    result = await db.transaction('rw', BUDGET_TABLES, async (): Promise<Result> => {
+      const done = await db.saves.get(saveId);
+      if (done) return done.hash === hash ? { ok: true, again: true, revs: done.revs } : { ok: false, why: 'reused', text: 'This save was already used for another change.' };
+      const w = await Work.start(saveId);
+      for (const c of commands) await run(w, c);
+      await w.finish();
+      await db.saves.add({ saveId, hash, revs: w.revs });
+      return { ok: true, again: false, revs: w.revs };
+    });
+  } catch (e) {
+    return refused(e);
+  }
+  if (result.ok && !result.again) tell();
+  return result;
+}
+
+/* Undoes one save, but only if nothing in it has changed since. The undo is also in the history, so it can be undone too. */
+export async function undo(batch: string): Promise<Result> {
+  const saveId = newId();
+  let result: Result;
+  try {
+    result = await db.transaction('rw', BUDGET_TABLES, async (): Promise<Result> => {
+      const rows = (await db.history.where('batch').equals(batch).sortBy('seq')).reverse();
+      if (!rows.length) throw new Stop('missing', 'This change is no longer in the history.');
+      if (batch === SETUP || rows.some((r) => r.undone || r.what === 'purge')) throw new Stop('rule', 'This change cannot be undone.');
+      const w = await Work.start(saveId, batch);
+      /* If one save changed the same item more than once, only its newest version must still be there. */
+      const seen = new Set<string>();
+      for (const r of rows) {
+        const now = await (({ entry: db.entries, account: db.accounts, value: db.values, settings: db.settings })[r.item] as unknown as Table<Thing, string>).get(r.id);
+        const key = r.item + ':' + r.id;
+        if (!now || (!seen.has(key) && now.rev !== r.after)) throw new Stop('changed', 'Something in this change was changed again later. Undo the later change first.');
+        seen.add(key);
+        const rev = newRev();
+        if (r.item === 'settings') {
+          await w.putSettings({ ...(r.before as Settings), rev }, now as Settings);
+          continue;
+        }
+        const next = r.before ? { ...r.before, rev } : { ...now, rev, state: 'trash' as const, trashedAt: w.at };
+        const state = (x: Thing): string => ('state' in x ? x.state : '');
+        const what: What = state(next) === state(now) ? 'edit' : state(next) === 'trash' ? 'trash' : 'restore';
+        if (r.item === 'entry') await w.putEntry(next as Entry, now as Entry, what);
+        else if (r.item === 'account') await w.putAccount(next as Account, now as Account, what);
+        else await w.putValue(next as Value, now as Value, what);
+      }
+      await w.finish();
+      await db.history.bulkPut(rows.map((r) => ({ ...r, undone: true })));
+      await db.saves.add({ saveId, hash: '0'.repeat(64), revs: w.revs });
+      return { ok: true, again: false, revs: w.revs };
+    });
+  } catch (e) {
+    return refused(e);
+  }
+  if (result.ok) tell();
+  return result;
+}
+
+/* Deletes everything in Trash forever, in an order that always works. */
+export async function emptyTrash(): Promise<Result> {
+  const inTrash = async (t: Table<Entry | Account | Value, string>): Promise<{ id: string; rev: string }[]> => t.where('state').equals('trash').toArray();
+  const list = async (item: 'entry' | 'value' | 'account', t: unknown): Promise<Command[]> => (await inTrash(t as Table<Entry | Account | Value, string>)).map(({ id, rev }) => ({ do: `${item}.purge`, id, rev }));
+  const commands = [...await list('entry', db.entries), ...await list('value', db.values), ...await list('account', db.accounts)];
+  return commands.length ? apply(newId(), commands) : { ok: true, again: false, revs: [] };
+}
+
+/* ---- Starting a budget ---- */
+
+export const hasBudget = async (): Promise<boolean> => (await db.settings.count()) > 0;
+
+function systemAccounts(currency: string): Account[] {
+  const one = (id: string, name: string, type: 'opening' | 'sort'): Account => ({ id, name, type, currency, from: '', locked: false, hidden: false, note: '', rev: newRev(), ...LIVE });
+  return [one(OPENING, 'Opening balances', 'opening'), one(SORT, 'To sort', 'sort')];
+}
+
+/* Makes the budget and its first accounts together. If anything fails, no budget is made. */
+export async function createBudget(fields: SettingsFields, commands: Command[]): Promise<Result> {
+  if (!isSettingsFields(fields)) return { ok: false, why: 'rule', text: 'Check the budget name and currency.' };
+  try {
+    const result = await db.transaction('rw', BUDGET_TABLES, async (): Promise<Result> => {
+      if (await hasBudget()) throw new Stop('changed', 'There is already a budget on this device.');
+      await db.settings.add({ ...fields, name: fields.name.trim(), id: 'settings', rev: newRev(), budgetId: newId(), made: new Date().toISOString() });
+      await db.accounts.bulkAdd(systemAccounts(fields.currency));
+      const w = await Work.start(SETUP);
+      for (const c of commands) await run(w, c);
+      await w.finish();
+      return { ok: true, again: false, revs: w.revs };
+    });
+    tell();
+    return result;
+  } catch (e) {
+    return refused(e);
+  }
+}
+
+/* ---- Totals ---- */
+
+export function totalsOf(entries: Iterable<Entry>): Map<string, number> {
+  /* Very large numbers are used on the way, so the order of entries can never change the result. */
+  const all = new Map<string, bigint>();
+  for (const e of entries) {
+    if (e.state !== 'live') continue;
+    for (const l of e.lines) {
+      const key = l.account + '|' + e.date.slice(0, 7);
+      all.set(key, (all.get(key) ?? 0n) + BigInt(l.value));
+    }
+  }
+  return new Map([...all].filter(([, n]) => n !== 0n).map(([k, n]) => [k, Number(n)]));
+}
+
+export const totalRows = (t: Map<string, number>): TotalRow[] => [...t].map(([key, sum]) => {
+  const [account, month] = key.split('|') as [string, string];
+  return { key, account, month, sum };
+});
+
+/* Adds up every entry again and compares the result with the saved totals. If they differ, the saved totals are replaced. */
+export async function checkTotals(): Promise<{ entries: number; wrong: number }> {
+  const r = await db.transaction('rw', db.entries, db.totals, async () => {
+    const all = await db.entries.toArray();
+    const right = totalsOf(all);
+    const saved = new Map((await db.totals.toArray()).map((t) => [t.key, t.sum]));
+    let wrong = 0;
+    for (const key of new Set([...right.keys(), ...saved.keys()])) if (right.get(key) !== saved.get(key)) wrong++;
+    if (wrong) {
+      await db.totals.clear();
+      await db.totals.bulkAdd(totalRows(right));
+    }
+    return { entries: all.length, wrong };
+  });
+  if (r.wrong) tell();
+  return r;
+}
+
+/* ---- All of the data, for backups ---- */
+
+export async function readAll(): Promise<BackupData> {
+  return db.transaction('r', BUDGET_TABLES, async () => {
+    const [settings, accounts, entries, values, history, saves] = await Promise.all([
+      db.settings.get('settings'), db.accounts.toArray(), db.entries.toArray(), db.values.toArray(), db.history.toArray(), db.saves.toArray(),
+    ]);
+    if (!settings) throw new Error('There is no budget.');
+    const total = entries.reduce((n, e) => n + e.lines.reduce((m, l) => m + BigInt(Math.abs(l.value)), 0n), 0n);
+    return { format: 'nsbudget-data', version: 2, settings, accounts, entries, values, history, saves, counts: [accounts.length, entries.length, values.length, history.length, saves.length], total: total.toString() };
+  });
+}
+
+/* Replaces the whole budget in one step. If anything stops it, the browser keeps the old budget.
+   data must have passed checkData(). The old budget is saved in the same step, so a restore can be undone. */
+export async function replaceAll(data: BackupData): Promise<void> {
+  const totals = totalRows(totalsOf(data.entries));
+  await db.transaction('rw', [...BUDGET_TABLES, db.safety], async () => {
+    if (await hasBudget()) await db.safety.put({ key: 'last', at: new Date().toISOString(), data: await readAll() });
+    await Promise.all(BUDGET_TABLES.map((t) => t.clear()));
+    await db.settings.add(data.settings);
+    await db.accounts.bulkAdd(data.accounts);
+    await db.entries.bulkAdd(data.entries);
+    await db.values.bulkAdd(data.values);
+    await db.totals.bulkAdd(totals);
+    await db.history.bulkPut(data.history);
+    await db.saves.bulkAdd(data.saves);
+  });
+  tell();
+}
+
+export async function safetyCopy(): Promise<{ at: string; name: string; entries: number } | null> {
+  const s = await db.safety.get('last');
+  return s ? { at: s.at, name: s.data.settings.name, entries: s.data.entries.length } : null;
+}
+
+export async function undoRestore(): Promise<boolean> {
+  const s = await db.safety.get('last');
+  if (!s) return false;
+  await replaceAll(s.data);
+  return true;
+}
+
+export async function getDevice<T>(key: string): Promise<T | null> {
+  return ((await db.device.get(key))?.value as T | undefined) ?? null;
+}
+export async function setDevice(key: string, value: unknown): Promise<void> {
+  if (value === null) await db.device.delete(key);
+  else await db.device.put({ key, value });
+}

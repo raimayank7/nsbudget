@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "NSBudget test",
-  "short_name": "NSBudget test",
-  "description": "A test version of NSBudget, a private home budget app.",
+  "name": "NSBudget",
+  "short_name": "NSBudget",
+  "description": "A private home budget app that works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "lang": "en",
   "dir": "ltr",
-  "background_color": "#10171d",
+  "background_color": "#0c1513",
   "theme_color": "#0b6b62",
   "categories": ["finance"],
   "icons": [

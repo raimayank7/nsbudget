@@ -1,0 +1,168 @@
+/* Makes backups, saves copies to a chosen folder, and remembers when to remind the person. */
+import { sameBytes, sha256, type Bytes } from '../../shared/bytes';
+import { db, getDevice, onChange, readAll, setDevice } from '../core/db';
+import { BackupError, makeFile, type BackupKeys } from './file';
+import { toBytes } from './data';
+
+export type BackupStatus = {
+  /* The last file the person asked for, and the last copy saved in the folder. */
+  lastFile: string | null; lastFolder: string | null;
+  /* The newest history number in the last backup. Later changes are not in it. */
+  seq: number;
+};
+
+const DAY = 864e5;
+const EMPTY: BackupStatus = { lastFile: null, lastFolder: null, seq: 0 };
+
+export const getKeys = (): Promise<BackupKeys | null> => getDevice<BackupKeys>('backup-keys');
+export const getStatus = async (): Promise<BackupStatus> => (await getDevice<BackupStatus>('backup-status')) ?? EMPTY;
+
+const newestSeq = async (): Promise<number> => (await db.history.orderBy('seq').last())?.seq ?? 0;
+
+export async function waitingChanges(): Promise<number> {
+  return db.history.where('seq').above((await getStatus()).seq).count();
+}
+
+/* After new keys are made, every change needs a new backup. */
+export async function saveKeys(keys: BackupKeys): Promise<void> {
+  await db.transaction('rw', db.device, async () => {
+    await setDevice('backup-keys', keys);
+    await setDevice('backup-status', null);
+  });
+}
+
+export async function makeBackup(): Promise<{ file: Bytes; seq: number; entries: number }> {
+  const keys = await getKeys();
+  if (!keys) throw new BackupError('Set up backups first.');
+  const data = await readAll();
+  const seq = data.history.reduce((n, h) => Math.max(n, h.seq), 0);
+  return { file: await makeFile(toBytes(data), keys), seq, entries: data.entries.length };
+}
+
+export async function noteBackup(how: 'lastFile' | 'lastFolder', seq: number): Promise<void> {
+  await db.transaction('rw', db.device, async () => {
+    const s = await getStatus();
+    await setDevice('backup-status', { ...s, [how]: new Date().toISOString(), seq: Math.max(s.seq, seq) });
+  });
+}
+
+/* After a restore, the history numbers may be different. Everything in the restored file is already in that backup. */
+export async function noteRestore(): Promise<void> {
+  await setDevice('backup-status', { ...(await getStatus()), seq: await newestSeq() });
+}
+
+/* After undoing a restore, it is not known what is in a backup, so everything counts as waiting. */
+export async function noteAllWaiting(): Promise<void> {
+  await setDevice('backup-status', { ...(await getStatus()), seq: 0 });
+}
+
+export type Reminder = { text: string; urgent: boolean } | null;
+
+export function reminderFor(hasKeys: boolean, s: BackupStatus, waiting: number, now = Date.now()): Reminder {
+  if (!waiting) return null;
+  const changes = waiting === 1 ? '1 change is' : `${waiting.toLocaleString('en-IN')} changes are`;
+  if (!hasKeys) return waiting >= 5 ? { text: 'Backups are not set up. If this device is lost or its data is removed, your budget will be lost.', urgent: waiting >= 50 } : null;
+  const last = Math.max(...[s.lastFile, s.lastFolder].map((x) => (x ? Date.parse(x) : 0)));
+  if (!last) return { text: `${changes} not backed up yet.`, urgent: waiting >= 50 };
+  const days = Math.floor((now - last) / DAY);
+  if (days >= 7 || waiting >= 100) return { text: `${changes} not in a backup. The last one was ${days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`}.`, urgent: days >= 30 };
+  return null;
+}
+
+/* ---- Copies in a folder (supported computer browsers only) ---- */
+
+type Perms = { queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>; requestPermission(o: { mode: 'readwrite' }): Promise<PermissionState> };
+type Folder = FileSystemDirectoryHandle & Partial<Perms>;
+
+export const canUseFolder = (): boolean => typeof (window as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
+
+export async function chooseFolder(): Promise<boolean> {
+  const pick = (window as unknown as { showDirectoryPicker(o: object): Promise<Folder> }).showDirectoryPicker;
+  try {
+    await setDevice('backup-folder', await pick({ id: 'nsbudget', mode: 'readwrite' }));
+    return true;
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return false;
+    throw new BackupError('This folder could not be used. Choose another one.');
+  }
+}
+
+export const forgetFolder = (): Promise<void> => setDevice('backup-folder', null);
+
+export type FolderState = { state: 'none' | 'ready' | 'ask'; name: string };
+export async function folderState(): Promise<FolderState> {
+  const f = await getDevice<Folder>('backup-folder');
+  if (!f) return { state: 'none', name: '' };
+  const p = f.queryPermission ? await f.queryPermission({ mode: 'readwrite' }).catch(() => 'denied' as const) : 'granted';
+  return { state: p === 'granted' ? 'ready' : 'ask', name: f.name };
+}
+
+/* Must run straight after a click, or the browser will not ask. */
+export async function allowFolder(): Promise<boolean> {
+  const f = await getDevice<Folder>('backup-folder');
+  return !!f && (!f.requestPermission || (await f.requestPermission({ mode: 'readwrite' })) === 'granted');
+}
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/* The browser replaces the old file only after the new one is fully written. The new file is then read back and checked. */
+async function writeFile(folder: Folder, name: string, bytes: Bytes): Promise<void> {
+  const h = await folder.getFileHandle(name, { create: true });
+  const w = await h.createWritable();
+  try {
+    await w.write(bytes);
+    await w.close();
+  } catch (e) {
+    await w.abort().catch(() => undefined);
+    throw e;
+  }
+  const back = new Uint8Array(await (await h.getFile()).arrayBuffer());
+  if (!sameBytes(await sha256(back), await sha256(bytes))) throw new BackupError('The copy in the folder did not pass its check.');
+}
+
+let busy: Promise<void> | null = null;
+
+/* Keeps one copy for each day of the week, and one for each month. */
+export function saveToFolder(now = new Date()): Promise<void> {
+  busy ??= (async () => {
+    const folder = await getDevice<Folder>('backup-folder');
+    if (!folder) throw new BackupError('Choose a folder first.');
+    if ((await folderState()).state !== 'ready') throw new BackupError('Allow NSBudget to use the folder again.');
+    const { file, seq } = await makeBackup();
+    try {
+      await writeFile(folder, `NSBudget-${DAYS[now.getDay()]}.nsbudget`, file);
+      await writeFile(folder, `NSBudget-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}.nsbudget`, file);
+    } catch (e) {
+      throw e instanceof BackupError ? e : new BackupError('The copy could not be saved. Check that the folder is still there and has free space.');
+    }
+    await noteBackup('lastFolder', seq);
+  })().finally(() => {
+    busy = null;
+  });
+  return busy;
+}
+
+/* While the app is open, saves a copy one minute after the last change, but never waits more than ten minutes. */
+export function startAutoCopies(problem: (text: string) => void, wait = 60_000, longest = 600_000): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let first = 0;
+  let stopped = false;
+  const go = async (): Promise<void> => {
+    first = 0;
+    if (stopped || !(await getKeys()) || (await folderState()).state !== 'ready' || !(await waitingChanges())) return;
+    await saveToFolder();
+    problem('');
+  };
+  const soon = (): void => {
+    clearTimeout(timer);
+    first ||= Date.now();
+    timer = setTimeout(() => void go().catch((e) => problem(e instanceof BackupError ? e.message : 'The copy could not be saved in the folder.')), Math.max(0, Math.min(wait, first + longest - Date.now())));
+  };
+  const stopWatching = onChange(soon);
+  soon();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    stopWatching();
+  };
+}
