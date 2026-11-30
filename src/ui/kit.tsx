@@ -250,7 +250,7 @@ export function Ask({ button, question, yes, act, danger, disabled, main }: { bu
 }
 
 export function Amount({ n, currency, tone, sign }: { n: number; currency: string; tone?: string; sign?: boolean }) {
-  const text = showMoney(n, currency).replace('-', '−');
+  const text = showMoney(n, currency).replace('-', '−⁠');
   return <span className={'amount' + (tone ? ' ' + tone : '')}>{sign && n > 0 ? '+' + text : text}</span>;
 }
 

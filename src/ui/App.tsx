@@ -12,7 +12,7 @@ import { AccountForm, AccountPage, AccountsPage } from './Accounts';
 import Backup, { folderProblem } from './Backup';
 import { EditEntry, EntriesPage, NewEntry } from './Entries';
 import Home from './Home';
-import { Messages, say, useData, useRoute, type Route } from './kit';
+import { Messages, refresh, say, useData, useRoute, type Route } from './kit';
 import { LockScreen, watchLock } from './Pin';
 import { HistoryPage, TrashPage } from './Records';
 import { MorePage, SettingsPage } from './Settings';
@@ -134,9 +134,25 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const here = section(route);
-  const extra = !NAV.some(([to]) => to === here);
+  /* Categories is a tab on the Accounts page. Everything else without its own button is under More. */
+  const onPhone = here === '/categories' ? '/accounts' : NAV.some(([to]) => to === here) ? here : '/more';
 
   useEffect(() => startAutoCopies(folderProblem), []);
+  /* The month may have changed while the app was out of sight or the PC was asleep. */
+  useEffect(() => {
+    let day = today();
+    const look = (): void => {
+      if (today() === day) return;
+      day = today();
+      refresh();
+    };
+    const timer = setInterval(look, 60_000);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, []);
   useEffect(() => {
     document.title = `${TITLES[route.page] ?? 'Page not found'} - NSBudget`;
     if (first.current) {
@@ -150,8 +166,8 @@ function Shell() {
 
   if (view === undefined) return <p className="opening">Opening your budget…</p>;
   if (!view) return null;
-  const link = (active: boolean) => ([to, name, Icon]: [string, string, LucideIcon]) => (
-    <a key={to} href={'#' + to} aria-current={here === to || (active && to === '/more' && extra) ? 'page' : undefined}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
+  const link = (phone: boolean) => ([to, name, Icon]: [string, string, LucideIcon]) => (
+    <a key={to} href={'#' + to} aria-current={(phone ? onPhone : here) === to ? 'page' : undefined}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
   );
   return (
     <div className="shell">

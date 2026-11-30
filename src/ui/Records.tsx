@@ -16,7 +16,10 @@ function line(kind: HistoryRow['item'], x: Thing, view: Overview): string {
     const s = describe(e, view.byId);
     return `${s.title}, ${showMoney(Math.abs(s.amount), currency)}, ${showDate(e.date)}`;
   }
-  if (kind === 'account') return `${(x as Account).name} (${typeName((x as Account).type)})`;
+  if (kind === 'account') {
+    const { name, type } = x as Account;
+    return name === typeName(type) ? name : `${name} (${typeName(type)})`;
+  }
   if (kind === 'value') return `${view.byId.get((x as Value).account)?.name ?? 'Account'}, ${showMoney((x as Value).value, currency)} on ${showDate((x as Value).date)}`;
   return `${(x as Settings).name}, ${(x as Settings).currency}`;
 }
@@ -78,8 +81,10 @@ function details(r: Change['rows'][number], view: Overview): string[] {
     const [p, q] = [describe(x, view.byId), describe(y, view.byId)];
     note('Type', KIND_NAMES[x.kind], KIND_NAMES[y.kind]);
     note('Amount', showMoney(Math.abs(p.amount), currency), showMoney(Math.abs(q.amount), currency));
-    note('Accounts', p.sub, q.sub);
-    if (p.amount === q.amount && p.sub === q.sub && JSON.stringify(x.lines) !== JSON.stringify(y.lines)) out.push('The split between accounts changed.');
+    /* The name is left out, so adding or removing it does not look like an account change. */
+    const [k, m] = [describe({ ...x, payee: ' ' }, view.byId).sub, describe({ ...y, payee: ' ' }, view.byId).sub];
+    note('Accounts', k, m);
+    if (p.amount === q.amount && k === m && JSON.stringify(x.lines) !== JSON.stringify(y.lines)) out.push('The split between accounts changed.');
     note('Date', showDate(x.date), showDate(y.date));
     note('Name', x.payee, y.payee);
     note('Note', x.note, y.note);

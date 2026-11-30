@@ -59,7 +59,14 @@ class BudgetDb extends Dexie {
 export const db = new BudgetDb();
 const BUDGET_TABLES = [db.settings, db.accounts, db.entries, db.values, db.totals, db.history, db.saves];
 
-export const newId = (): string => crypto.randomUUID();
+/* Starts with the time, so entries with the same date are listed newest first. The rest is random. */
+let lastTime = 0;
+let more = 0;
+export function newId(now = Date.now()): string {
+  more = now > lastTime ? 0 : more + 1;
+  lastTime = Math.max(now, lastTime);
+  return `${lastTime.toString(36).padStart(9, '0')}-${more.toString(36).padStart(5, '0')}-${toHex(random(8))}`;
+}
 /* A random ID for every saved version. Numbers could match by chance after an older backup is restored. */
 export const newRev = (): string => toHex(random(8));
 

@@ -225,6 +225,12 @@ describe('wrong entries', () => {
     await totalsAreRight();
     checkData(structuredClone(await readAll()));
   });
+  it('have new IDs that stay in order, even if the clock goes back', () => {
+    const t = Date.now() + 1e6;
+    const ids = [newId(t), newId(t), newId(t + 5), newId(t - 9999), ...Array.from({ length: 2000 }, () => newId(t + 5)), newId(t + 6)];
+    expect([...ids].sort()).toEqual(ids);
+    expect(ids.every((x) => /^[a-z0-9-]{1,40}$/.test(x)) && new Set(ids).size === ids.length).toBe(true);
+  });
   it('can always be restored if they could be saved, even with huge amounts in and out', async () => {
     const out = raw('transfer', [['sbi', MAX_AMOUNT], ['hdfc', -MAX_AMOUNT]]);
     const back = raw('transfer', [['hdfc', MAX_AMOUNT], ['sbi', -MAX_AMOUNT]]);

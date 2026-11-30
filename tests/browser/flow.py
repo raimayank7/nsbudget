@@ -70,8 +70,10 @@ def pick(pg, name, label):
 
 
 def save(pg, text='saved'):
+    here = pg.evaluate('location.hash')
     pg.click('button:text-is("Save")')
     toast(pg, text)
+    js(pg, 'h => location.hash !== h', here)
 
 
 def toast(pg, text):

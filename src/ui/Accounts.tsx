@@ -47,7 +47,7 @@ export function AccountsPage({ view, categories }: { view: Overview; categories:
             <h2><span>{s.name}</span><Amount n={total} currency={currency} /></h2>
             <ul className="rows">{all.map((a) => (
               <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name}>
-                <span className="text"><strong>{a.name}</strong><small>{a.type === s.types[0] && s.types.length === 1 ? '' : typeName(a.type)}
+                <span className="text"><strong>{a.name}</strong><small>{s.types.length === 1 || a.name === typeName(a.type) ? '' : typeName(a.type)}
                   {a.locked ? <span className="mark"><Lock size={13} aria-hidden="true" /> Locked</span> : null}{a.hidden ? <span className="mark"><EyeOff size={13} aria-hidden="true" /> Hidden</span> : null}</small></span>
                 <Amount n={size(a)} currency={currency} /><ChevronRight size={18} aria-hidden="true" className="go" />
               </a></li>))}</ul>

@@ -118,7 +118,7 @@ export function Restore({ done }: { done: () => void }) {
         {replaces ? <p>If you restore it, it will replace the budget on this device. NSBudget will keep one copy of the current budget here, so you can undo the restore.</p> : null}
         <Busy text={job.busy} /><Problem text={job.problem} />
         <div className="row">
-          <button type="button" className={replaces ? 'danger full' : 'main'} disabled={!!job.busy} onClick={() => void job.run('Restoring. Keep the app open…', async () => {
+          <button type="button" className={replaces ? 'danger full' : 'main'} disabled={!!job.busy} onClick={() => void job.run('Restoring. Keep the app open. A large budget can take a few minutes…', async () => {
             await replaceAll(found);
             clearDrafts();
             await noteRestore();

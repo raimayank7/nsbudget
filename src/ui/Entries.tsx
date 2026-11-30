@@ -2,7 +2,7 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleHelp, Flag, Search, Trash2, type LucideIcon } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { apply, db, getDevice, newId, setDevice } from '../core/db';
-import { groupOf, SORT, type Account, type Entry } from '../core/model';
+import { groupOf, OPENING, SORT, type Account, type Entry } from '../core/model';
 import { readMoney, showDate, showMoney, today } from '../core/money';
 import { listEntries, type Overview } from '../core/read';
 import { build, choices, describe, emptyForm, isMoney, KIND_NAMES, toForm, type Form, type Tab } from './entry';
@@ -26,7 +26,7 @@ export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: 
           const Icon = ICONS[e.kind === 'sort' || e.kind === 'opening' ? e.kind : s.tone]!;
           return (
             <li key={e.id}>
-              <a className="item" href={e.kind === 'opening' && e.lines.length === 2 ? `#/account/${e.accounts.find((x) => isMoney(view.byId.get(x)!))}/edit` : `#/entry/${e.id}`} data-entry={e.id}>
+              <a className="item" href={e.kind === 'opening' && e.lines.length === 2 ? `#/account/${e.accounts.find((x) => x !== OPENING)}/edit` : `#/entry/${e.id}`} data-entry={e.id}>
                 <span className={'badge ' + (e.kind === 'sort' ? 'sort' : s.tone)}><Icon size={20} aria-hidden="true" /></span>
                 <span className="text"><strong>{s.title}</strong><small>{s.sub}{e.note ? ` · ${e.note}` : ''}</small>{s.tag ? <em className="tag">{s.tag}</em> : null}</span>
                 <Amount n={s.amount} currency={view.settings.currency} tone={account ? '' : s.tone} sign={account ? false : s.tone === 'in'} />
@@ -64,6 +64,7 @@ export function EntriesPage({ view, account }: { view: Overview; account: string
       {sort ? <p className="lead">These do not have a reason yet, so they are not counted as income or spending. Open each one and choose what it was for.</p> : (
         <label className="search"><Search size={20} aria-hidden="true" /><span className="sr">Search entries</span>
           <input type="search" name="search" placeholder="Search name, note or account" value={search} onChange={(e) => setSearch(e.target.value)} /></label>)}
+      <h2 className="sr">List of entries</h2>
       <EntryList view={view} account={sort ? SORT : ''} search={search} />
     </>
   );

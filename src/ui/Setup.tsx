@@ -158,7 +158,7 @@ export default function Setup({ done }: { done: () => void }) {
       <main className="setup">
         {head('Protect your budget')}
         <p className="lead">Your budget is ready and saved on this device. If you lose the device or its data is cleared, you will need a backup. Set up encrypted backups now.</p>
-        <section><KeySetup done={() => setStep('pin')} cancel={done} cancelText="Skip for now" /></section>
+        <section><h2>Encrypted backups</h2><KeySetup done={() => setStep('pin')} cancel={done} cancelText="Skip for now" /></section>
       </main>
     );
   }

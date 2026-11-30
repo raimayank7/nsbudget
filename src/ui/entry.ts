@@ -98,7 +98,8 @@ export const KIND_NAMES: Record<Kind, string> = {
 export type Tone = 'in' | 'out' | 'move';
 export type Summary = { title: string; sub: string; amount: number; tone: Tone; tag: string };
 
-/* If an account is given, the amount is how much this entry changed that account. Owed amounts stay positive. */
+/* The entries can load a moment before the accounts, so an unknown account must never stop the page.
+   If an account is given, the amount is how much this entry changed that account. Owed amounts stay positive. */
 export function describe(e: EntryFields, byId: Find, account = ''): Summary {
   const name = (id: string): string => byId.get(id)?.name ?? 'Unknown account';
   const names = (sign: 1 | -1): string => e.lines.filter((l) => Math.sign(l.value) === sign).map((l) => name(l.account)).join(', ');
@@ -106,18 +107,21 @@ export function describe(e: EntryFields, byId: Find, account = ''): Summary {
   const size = plus.reduce((n, l) => n + l.value, 0);
   let tone: Tone = 'move';
   let sub = `${names(-1)} to ${names(1)}`;
+  let title = KIND_NAMES[e.kind];
   if (e.kind === 'expense') {
     tone = 'out';
-    sub = `${names(1)}, paid from ${names(-1)}`;
+    sub = `${e.payee ? names(1) + ', paid' : 'Paid'} from ${names(-1)}`;
+    title = names(1);
   } else if (e.kind === 'write-off') {
     tone = 'out';
     sub = names(-1);
   } else if (e.kind === 'refund') {
     tone = 'in';
-    sub = `${names(-1)}, refunded to ${names(1)}`;
+    sub = `${names(-1)}, to ${names(1)}`;
   } else if (e.kind === 'income' || e.kind === 'salary' || e.kind === 'benefit' || e.kind === 'advance-earned') {
     tone = 'in';
-    sub = `${names(-1)}, into ${names(1)}`;
+    sub = `${e.payee || e.kind !== 'income' ? names(-1) + ', into' : 'Into'} ${names(1)}`;
+    if (e.kind === 'income') title = names(-1);
   } else if (e.kind === 'sort') {
     const out = plus.some((l) => l.account === SORT);
     tone = out ? 'out' : 'in';
@@ -134,7 +138,7 @@ export function describe(e: EntryFields, byId: Find, account = ''): Summary {
       amount = flip ? 0 - l.value : l.value;
     }
   }
-  return { title: e.payee || KIND_NAMES[e.kind], sub, amount, tone, tag: e.needsDetails ? 'Needs details' : '' };
+  return { title: e.payee || title, sub, amount, tone, tag: e.needsDetails ? 'Needs details' : '' };
 }
 
 export const TYPES: { type: AccountType; name: string; help: string }[] = [
