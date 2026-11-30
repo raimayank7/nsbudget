@@ -14,6 +14,7 @@ python -X utf8 companion_test.py chrome msedge
 python -X utf8 companion_test.py msedge chrome cam
 python -X utf8 screen_test.py <folder for pictures> <path to axe.min.js>
 python -X utf8 scan_test.py                  (also needs ffmpeg and Pillow)
+python -X utf8 live_test.py                  (checks the two live pages; build the published versions first)
 
 Both browsers run on one PC, so these tests do not cover real phones, Wi-Fi or real cameras.
 The shared/ folder must be exactly the same in both projects.
