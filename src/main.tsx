@@ -1,0 +1,51 @@
+import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '../shared/app.css';
+import { offlineState, onOffline, startOffline } from '../shared/offline';
+import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
+
+/* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
+const App = lazy(() => import('./App'));
+
+const STEPS = {
+  ios: ['Open this page in Safari.', 'Tap Share.', 'Tap Add to Home Screen. Keep Open as Web App on if you see it.', 'Tap Add, then open NSBudget test from the Home Screen.'],
+  android: ['Open this page in Chrome.', 'Tap the menu (three dots).', 'Tap Install app or Add to Home screen, then Install.', 'Open NSBudget test from your apps.'],
+  desktop: ['Open this page in Chrome or Edge.', 'Click the install icon at the end of the address bar. You can also look for Install in the browser menu.', 'Click Install, then open NSBudget test.'],
+  inside: ['This page is open inside another app, which may not let you install it.', 'Open it in Safari on iPhone, or in Chrome on Android, then follow the steps there.'],
+};
+
+function Gate() {
+  const ready = useSyncExternalStore(onInstall, canInstall);
+  const offline = useSyncExternalStore(onOffline, offlineState);
+  const [done, setDone] = useState(false);
+  return (
+    <main>
+      <h1>Install NSBudget test</h1>
+      <p>The budget opens only after you install it. Your entries stay on your device. <strong>Use only made-up entries in this test.</strong></p>
+      {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
+      {done ? <p role="status">Now open NSBudget test from your apps.</p> : null}
+      <section><h2>How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
+      <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
+      <p className="soft">GitHub hosts this page and can see visitors' IP addresses. It does not receive your entries. <a href="./licences.txt" target="_blank" rel="noreferrer">Open-source licences</a></p>
+      <p className="soft">Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
+    </main>
+  );
+}
+
+class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? (
+      <main><h1>Something went wrong</h1><p>Saved entries have not been removed. Try opening the app again.</p><button className="main" onClick={() => location.reload()}>Open again</button></main>
+    ) : this.props.children;
+  }
+}
+
+watchInstall();
+void startOffline();
+createRoot(document.getElementById('app')!).render(
+  <Catch>{isInstalled() ? <Suspense fallback={<p className="opening">Opening NSBudget…</p>}><App /></Suspense> : <Gate />}</Catch>,
+);

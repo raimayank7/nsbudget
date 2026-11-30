@@ -1,0 +1,125 @@
+"""Shared parts for the browser tests. Made-up data only. Uses real Chrome and Edge on this PC."""
+import http.server, os, shutil, tempfile, threading, time
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.abspath(HERE + '/../../dist')
+COMPANION = os.path.abspath(HERE + '/../../../nsbudget-companion-work/dist')
+FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json'}
+results = []
+
+
+def ok(name, good, detail=''):
+    results.append((name, bool(good), str(detail)))
+    print(('PASS ' if good else 'FAIL ') + name + (' | ' + str(detail) if detail != '' else ''), flush=True)
+    return good
+
+
+class Site:
+    """A small web server that can be stopped, started again, or given a new or damaged version."""
+
+    def __init__(self, folder):
+        self.folder, self.port, self.log, self.damage = folder, 0, [], None
+        self.start()
+
+    def start(self):
+        site = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                path = self.path.split('?')[0]
+                site.log.append(path)
+                f = os.path.normpath(site.folder + path + ('index.html' if path.endswith('/') else ''))
+                if not f.startswith(os.path.normpath(site.folder)) or not os.path.isfile(f):
+                    self.send_error(404)
+                    return
+                body = open(f, 'rb').read()
+                if site.damage and path.endswith(site.damage):
+                    body += b' '
+                self.send_response(200)
+                self.send_header('Content-Type', TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'no-cache')
+                self.end_headers()
+                try:
+                    self.wfile.write(body)
+                except OSError:
+                    pass
+
+            def log_message(self, *a):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(('127.0.0.1', self.port), H)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def url(self, path='/'):
+        return 'http://localhost:%d%s' % (self.port, path)
+
+
+class Profiles:
+    def __init__(self):
+        self.dirs = {}
+
+    def get(self, name):
+        if name not in self.dirs:
+            self.dirs[name] = tempfile.mkdtemp(prefix='nsb-test-')
+        return self.dirs[name]
+
+    def clean(self):
+        for d in self.dirs.values():
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def watch(page, errors):
+    page.on('pageerror', lambda e: errors.append('page: ' + str(e)[:300]))
+    page.on('console', lambda m: errors.append('console: ' + m.text[:300]) if m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text and 'Failed to update a ServiceWorker' not in m.text else None)
+
+
+def installed(p, profiles, name, url, channel='chrome', errors=None, fake=False, headless=True, **kw):
+    """Opens the address in its own app window (--app), so the browser itself reports an installed-style window."""
+    c = p.chromium.launch_persistent_context(profiles.get(name), channel=channel, headless=headless, args=['--app=' + url] + (FAKE if fake else []),
+                                             accept_downloads=True, no_viewport=True, permissions=['camera'] if fake else [], **kw)
+    page = c.pages[0] if c.pages else c.wait_for_event('page')
+    if errors is not None:
+        watch(page, errors)
+    page.wait_for_load_state()
+    return c, page
+
+
+def wait_until(f, seconds=15, every=0.1):
+    end = time.time() + seconds
+    while time.time() < end:
+        v = f()
+        if v:
+            return v
+        time.sleep(every)
+    return f()
+
+
+def js(page, code, arg=None, timeout=30000):
+    """Waits for something on the page. Playwright's own way runs text as code, which the app's security rules block."""
+    end = time.time() + timeout / 1000
+    while True:
+        try:
+            v = page.evaluate(code, arg) if arg is not None else page.evaluate(code)
+            if v:
+                return v
+        except Exception as e:
+            if 'navigation' not in str(e) and 'context was destroyed' not in str(e):
+                raise
+        if time.time() > end:
+            raise TimeoutError('Waited too long for: ' + code[:160])
+        time.sleep(0.05)
+
+
+def finish():
+    bad = [r for r in results if not r[1]]
+    print('\n%d checks, %d passed, %d failed' % (len(results), len(results) - len(bad), len(bad)), flush=True)
+    for r in bad:
+        print('  FAILED:', r[0], r[2])
