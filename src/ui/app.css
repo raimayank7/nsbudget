@@ -91,7 +91,7 @@ progress::-webkit-progress-bar{background:var(--thin)}progress::-webkit-progress
 .badge{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none;background:var(--bg);color:var(--soft)}
 .badge.in{background:var(--ac-soft);color:var(--ac)}.badge.sort{background:var(--warn-soft);color:var(--warn)}
 .tag{display:inline-block;font-style:normal;font-size:.8rem;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:2px 8px;margin-top:4px}
-.mark{display:inline-flex;gap:3px;align-items:center;margin-right:8px}.mark svg{flex:none}
+.mark{display:inline-flex;gap:3px;align-items:center;margin:0 8px 0 6px}.mark svg{flex:none}
 .day h3{margin:18px 4px 8px}.day:first-child h3{margin-top:4px}.end{text-align:center;margin:16px 0}
 section.list{background:none;border:0;box-shadow:none;padding:0;margin:0 0 22px}section.list h2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 4px 8px;font-size:1rem}
 section.list h2 span:first-child{color:var(--soft)}
