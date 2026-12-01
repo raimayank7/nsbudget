@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNo
 import { createRoot } from 'react-dom/client';
 import './ui/app.css';
 import { offlineState, onOffline, startOffline } from '../shared/offline';
+import { Logo } from './Logo';
 import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
 
@@ -21,6 +22,7 @@ function Gate() {
   const [done, setDone] = useState(false);
   return (
     <main className="gate">
+      <Logo height={72} />
       <h1>Install NSBudget</h1>
       <p>The budget opens only after you install it. Your entries stay on your device. <strong>This is an early version, so use only made-up entries for now.</strong></p>
       {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}

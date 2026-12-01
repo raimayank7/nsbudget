@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { addDays, type ExtraOf } from '../core/extras';
 import { hidden, showDate, showMoney, today } from '../core/money';
 import { listBills, listEntries, overview, type Overview } from '../core/read';
+import { Logo } from '../Logo';
 import { useBackupNews } from './Backup';
 import { DateTile, whenText } from './Bills';
 import { Rows } from './Entries';
@@ -39,6 +40,7 @@ export default function Home({ view, hide }: { view: Overview; hide: (on: boolea
   const owes = late || view.toSort || news;
   return (
     <div className="home">
+      <div className="home-logo"><Logo height={40} /></div>
       <div className="home-head"><h1 tabIndex={-1}>{view.settings.name}</h1><p>{showDate(day)}</p>
         <button type="button" className="plain-button hide-button" data-hide aria-pressed={hidden()} onClick={() => hide(!hidden())}>{hidden() ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}<span>Hide amounts</span></button></div>
       <section className="hero" aria-labelledby="h-ready">

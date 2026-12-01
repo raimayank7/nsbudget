@@ -6,6 +6,7 @@ import { groupOf, RuleError, type AccountType } from '../core/model';
 import { readMoney, today } from '../core/money';
 import { openingBalance } from '../core/rules';
 import { FIRST_CATEGORIES, FIRST_MONEY, toAccount, type Choice } from '../core/starter';
+import { Logo } from '../Logo';
 import { KeySetup, Restore } from './Backup';
 import { TYPES, typeName } from './entry';
 import { Busy, Field, Money, Problem, saved, Text, Tick, useJob, When } from './kit';
@@ -90,7 +91,7 @@ export default function Setup({ done }: { done: () => void }) {
   if (step === 'start') {
     return (
       <main className="setup welcome">
-        <img src="./icon.svg" alt="" width="76" height="76" />
+        <Logo height={80} />
         <h1 ref={title} tabIndex={-1} data-step="start">Welcome to NSBudget</h1>
         <ul className="points">{POINTS.map(([Icon, colour, name, about]) => <li key={name}><span className={'badge ' + colour}><Icon size={22} aria-hidden="true" /></span><span><strong>{name}</strong><small>{about}</small></span></li>)}</ul>
         <div className="stack">

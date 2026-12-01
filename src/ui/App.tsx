@@ -8,6 +8,7 @@ import { hidden, setHidden, today } from '../core/money';
 import { getPin } from '../core/pin';
 import { overview, type Overview } from '../core/read';
 import { holdLock } from '../lock';
+import { Logo } from '../Logo';
 import { AccountForm, AccountPage, AccountsPage } from './Accounts';
 import Backup, { folderProblem } from './Backup';
 import { BillForm, BillsPage } from './Bills';
@@ -81,7 +82,7 @@ export default function App() {
       }} /> : null}
       {/* What was typed stays on the page while it is locked, but it cannot be seen or used. */}
       {opened ? <div hidden={locked} inert={locked}><Main /></div> : null}
-      {covered && !locked ? <div className="cover" data-cover><p>NSBudget</p></div> : null}
+      {covered && !locked ? <div className="cover" data-cover><Logo height={64} /></div> : null}
       {locked ? null : <Messages />}
     </>
   );
@@ -261,7 +262,7 @@ function Shell({ hide }: { hide: (on: boolean) => void }) {
         main.current?.focus();
       }}>Skip to content</a>
       <header className="side">
-        <a className="brand" href="#/"><img src="./icon.svg" alt="" width="34" height="34" /><span><strong>NSBudget</strong><small>{view.settings.name}</small></span></a>
+        <a className="brand" href="#/"><Logo height={48} /><small>{view.settings.name}</small></a>
         <a className="button main add" href="#/new" aria-keyshortcuts="Alt+N" onClick={(e) => {
           /* One form replaces another, so Cancel goes back to the page before both. */
           if (route.page !== 'new') return;

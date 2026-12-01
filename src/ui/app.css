@@ -141,8 +141,14 @@ body:has([data-cover]) dialog{visibility:hidden}body:has(dialog[open]){overflow:
 @media(max-width:959px){body:has(.typing) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
 @media(max-height:480px){.typing .save-bar{position:static}}
 
+/* Logo */
+.nslogo{display:inline-block;max-width:100%;line-height:0}.nslogo>span{display:flex;align-items:center;gap:6px}.nslogo img{height:auto;min-width:0;flex:0 1 auto}.nslogo .on-dark{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nslogo .on-light{display:none}:root:not([data-theme=light]) .nslogo .on-dark{display:flex}}
+:root[data-theme=dark] .nslogo .on-light{display:none}:root[data-theme=dark] .nslogo .on-dark{display:flex}
+.home-logo{margin:-6px 0 8px}@media(min-width:960px){.home-logo{display:none}}
+
 /* Welcome */
-.welcome{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:14px}.welcome>*{margin:0}.welcome>img{border-radius:22px;box-shadow:var(--shadow)}.welcome h1{font-size:2rem}.welcome .points{list-style:none;padding:0;display:grid;gap:14px;margin:8px 0}.welcome .points li{display:flex;gap:14px;align-items:center}.welcome .points strong{display:block}
+.welcome{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:14px}.welcome>*{margin:0}.welcome h1{font-size:2rem}.welcome .points{list-style:none;padding:0;display:grid;gap:14px;margin:8px 0}.welcome .points li{display:flex;gap:14px;align-items:center}.welcome .points strong{display:block}
 .welcome .stack{display:grid;gap:10px}.welcome .stack button{min-height:54px}
 
 /* Home and More */
@@ -245,7 +251,7 @@ table{width:100%;border-collapse:collapse}
   .shell>main{width:100%;padding:36px 32px 60px}
   .bottom{display:none}
   .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 16px;background:var(--card);border-right:1px solid var(--thin)}
-  .brand{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:4px 8px;min-height:48px}.brand span{min-width:0}.brand strong{font-size:1.15rem;letter-spacing:-.01em}.brand img{border-radius:9px;flex:none}
+  .brand{display:grid;gap:2px;color:inherit;text-decoration:none;padding:2px 8px 4px;flex:none}.brand small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .side-nav{display:grid;gap:4px}
   .side-nav a{display:flex;gap:12px;align-items:center;min-height:46px;padding:8px 14px;border-radius:13px;color:var(--soft);text-decoration:none;font-weight:600}
   .side-nav a:hover{background:var(--bg)}.side-nav a[aria-current]{background:var(--ac-soft);color:var(--ac)}
@@ -281,6 +287,6 @@ table{width:100%;border-collapse:collapse}
   .on-debts{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}.on-debts>:is(h1,.lead,section:last-child){grid-column:1/-1}
 }
 @container(max-width:760px){.entries .col-acc{display:none}}@container(max-width:620px){.entries .col-cat{display:none}}
-@media(min-width:1100px){main:has(.home){max-width:none}.home{max-width:1400px;margin:0 auto}.home-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}.home-grid>div:only-child{grid-column:1/-1}.actions a{flex-direction:row;justify-content:center;min-height:74px;gap:12px;background:var(--card);box-shadow:var(--shadow);font-size:1rem}.actions .badge{width:46px;height:46px}}
+@media(min-width:1100px){main:has(.home){max-width:none}.home{max-width:1400px;margin:0 auto}.home-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}.home-grid>div:only-child{grid-column:1/-1}.home-grid>div:empty{display:none}.home-grid>div:empty+div{grid-column:1/-1}.actions a{flex-direction:row;justify-content:center;min-height:74px;gap:12px;background:var(--card);box-shadow:var(--shadow);font-size:1rem}.actions .badge{width:46px;height:46px}}
 @media(forced-colors:active){.tile[aria-pressed=true],.option[aria-current],.tabs input:checked+span,.tabs a[aria-current],.bottom a[aria-current],.side-nav a[aria-current]{outline:2px solid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
