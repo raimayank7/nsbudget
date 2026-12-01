@@ -8,7 +8,7 @@ import { plainMoney, readMoney, showDate, showMoney, today } from '../core/money
 import { entriesBetween, monthTotals, type Overview } from '../core/read';
 import { choices, typeName } from './entry';
 import { Mark } from './icons';
-import { Amount, Ask, back, Busy, Choose, Field, Money, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
+import { Amount, Ask, back, Busy, Choose, Field, Info, Money, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
 
 export const monthName = (m: string): string => new Date(m + '-15T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 export const moveMonth = (m: string, by: number): string => addMonths(m + '-01', by).slice(0, 7);
@@ -69,7 +69,7 @@ function BudgetLine({ r, g, currency, month }: { r: BudgetRow; g: PlanGroup; cur
     <li className="budget" data-budget={name} data-left={r.left}>
       <div className="line"><Mark from={r.account?.from ?? ''} type={r.account?.type ?? 'expense'} /><span className="text"><strong>{name}</strong>
         <small>{g === 'spend' ? 'Spent' : g === 'save' ? 'Added' : 'Paid off'} {showMoney(r.used, currency)} of {showMoney(r.total, currency)}{r.carried ? `, including ${showMoney(r.carried, currency).replace('-', '−')} carried over` : ''}</small></span>
-        <a className="button" href={`#/budget/${r.plan.account}?month=${month}`}><Pencil size={17} aria-hidden="true" /><span className="sr">Change {name}</span></a></div>
+        <a className="button plain-button" href={`#/budget/${r.plan.account}?month=${month}`}><Pencil size={17} aria-hidden="true" /><span className="sr">Change {name}</span></a></div>
       <progress className={bad ? 'bad' : r.warn && g === 'spend' ? 'warn' : ''} max={1} value={part} aria-hidden="true" />
       <p className={bad ? 'over' : r.warn && g === 'spend' ? 'near' : 'soft'}>{bad ? `Over budget by ${showMoney(-r.left, currency)}` : `${r.warn && g === 'spend' ? 'Getting close: ' : ''}${barText(r, g, currency)}`}</p>
     </li>
@@ -83,8 +83,8 @@ export function BudgetsPage({ view, month: asked }: { view: Overview; month: str
   const sum = (rows: BudgetRow[]): number => rows.reduce((n, r) => n + r.plan.amount, 0);
   const spendPlan = b ? (b.all ? b.all.plan.amount : sum(b.spend)) : 0;
   const any = b && (b.all || b.spend.length || b.save.length || b.debt.length);
-  const block = (title: string, text: string, g: PlanGroup, rows: BudgetRow[]) => (rows.length ? (
-    <section key={g} aria-label={title}><h2>{title}</h2><p className="soft">{text}</p><ul className="plain">{rows.map((r) => <BudgetLine key={r.plan.account} r={r} g={g} currency={currency} month={month} />)}</ul></section>
+  const block = (title: string, g: PlanGroup, rows: BudgetRow[]) => (rows.length ? (
+    <section key={g} aria-label={title}><h2>{title}</h2><ul className="plain">{rows.map((r) => <BudgetLine key={r.plan.account} r={r} g={g} currency={currency} month={month} />)}</ul></section>
   ) : null);
   return (
     <>
@@ -92,22 +92,27 @@ export function BudgetsPage({ view, month: asked }: { view: Overview; month: str
       <section aria-labelledby="bm">
         <MonthBar month={month} set={(m) => swap('/budgets?month=' + m)} id="bm" />
         {!b ? <p className="opening">Opening…</p> : <>
+          {b.all ? <ul className="plain" aria-label="All spending"><BudgetLine r={b.all} g="spend" currency={currency} month={month} /></ul> : null}
           <dl className="three" data-planned={spendPlan + sum(b.save) + sum(b.debt)}>
-            <div><dt>Planned spending</dt><dd><Amount n={spendPlan} currency={currency} /></dd></div>
-            <div><dt>Planned saving</dt><dd><Amount n={sum(b.save)} currency={currency} /></dd></div>
-            <div><dt>Planned debt payments</dt><dd><Amount n={sum(b.debt)} currency={currency} /></dd></div>
+            <div><dt>Spending plan</dt><dd><Amount n={spendPlan} currency={currency} /></dd></div>
+            <div><dt>Saving plan</dt><dd><Amount n={sum(b.save)} currency={currency} /></dd></div>
+            <div><dt>Debt payment plan</dt><dd><Amount n={sum(b.debt)} currency={currency} /></dd></div>
           </dl>
-          <p className="soft">Saving and debt payments are separate from spending, so nothing is counted twice. Money carried over is not included here.</p>
-          {b.all && b.spend.length ? <p>{sum(b.spend) > b.all.plan.amount ? `Your category budgets are ${showMoney(sum(b.spend) - b.all.plan.amount, currency)} more than your limit for all spending.` : `${showMoney(b.all.plan.amount - sum(b.spend), currency)} of your limit for all spending is not set aside for a category.`}</p> : null}
+          {b.all && b.spend.length && sum(b.spend) !== b.all.plan.amount ? <p className="help">{sum(b.spend) > b.all.plan.amount ? `Your category budgets are ${showMoney(sum(b.spend) - b.all.plan.amount, currency)} more than your limit for all spending.` : `${showMoney(b.all.plan.amount - sum(b.spend), currency)} of your limit for all spending is not set aside for a category.`}</p> : null}
         </>}
       </section>
       {b && !any ? <p className="empty">No budgets for this month. Set a limit for all spending or one category, or plan how much to save or pay off.</p> : null}
-      {b?.all ? <section aria-label="All spending"><h2>All spending</h2><ul className="plain"><BudgetLine r={b.all} g="spend" currency={currency} month={month} /></ul></section> : null}
       {b ? <>
-        {block('Spending by category', 'Refunds reduce spending. Interest and fees in loan payments are included.', 'spend', b.spend)}
+        {block('Spending by category', 'spend', b.spend)}
         {b.spend.length && b.unplanned ? <p data-unplanned={b.unplanned}>Spending in categories without a budget: <strong>{showMoney(b.unplanned, currency).replace('-', '−')}</strong></p> : null}
-        {block('Saving and investing', 'Money put in, less money taken out. Opening balances, interest and changes in value are not counted.', 'save', b.save)}
-        {block('Debt payments', 'Only money that reduced the debt. Interest and fees are under spending.', 'debt', b.debt)}
+        {block('Saving and investing', 'save', b.save)}
+        {block('Debt payments', 'debt', b.debt)}
+        {any ? <Info title="How budgets are counted"><ul>
+          <li>Spending, saving and debt payments are separate, so nothing is counted twice. Money carried over is not included in the plan totals.</li>
+          <li><strong>Spending:</strong> refunds reduce it. Interest and fees in loan payments are included.</li>
+          <li><strong>Saving:</strong> money put in, less money taken out. Opening balances, interest and changes in value are not counted.</li>
+          <li><strong>Debt payments:</strong> only money that reduced the debt. Interest and fees are under spending.</li>
+        </ul></Info> : null}
       </> : null}
     </>
   );
@@ -221,7 +226,7 @@ export function GoalsPage({ view }: { view: Overview }) {
   return (
     <>
       <div className="head"><h1 tabIndex={-1}>Goals</h1><a className="button main" href="#/goal/new">Add goal</a></div>
-      <p className="lead">Link all or part of your savings and investments. The same money is never used for two goals, and no money is moved. Goals do not show expected returns.</p>
+      <Info><p>Link all or part of your savings and investments. The same money is never used for two goals, and no money is moved. Goals do not show expected returns.</p></Info>
       {goals.length ? null : <p className="empty">No goals yet. Try emergency money, a home, education or travel.</p>}
       {goals.map((s) => {
         const d = s.goal.data;
@@ -229,7 +234,7 @@ export function GoalsPage({ view }: { view: Overview }) {
         return (
           <section key={s.goal.id} aria-label={d.name} data-goal={d.name} data-saved={s.saved}>
             <div className="line"><Mark from={d.from || 'J11'} tone="in" /><span className="text"><h2>{d.name}</h2><small>{showMoney(s.saved, currency)} of {showMoney(d.target, currency)}{d.by ? `, by ${showDate(d.by)}` : ''}</small></span>
-              <a className="button" href={'#/goal/' + s.goal.id}><Pencil size={17} aria-hidden="true" /><span className="sr">Change {d.name}</span></a></div>
+              <a className="button plain-button" href={'#/goal/' + s.goal.id}><Pencil size={17} aria-hidden="true" /><span className="sr">Change {d.name}</span></a></div>
             <progress max={1} value={Math.min(1, s.saved / d.target)} aria-hidden="true" />
             <p><strong>{done}%</strong>{s.saved >= d.target ? '. You have reached this goal.' : `. ${showMoney(d.target - s.saved, currency)} to go.`}{d.by && d.by < today() && s.saved < d.target ? ' The date has passed.' : ''}</p>
             {s.parts.length ? <ul className="plain">{s.parts.map((p) => {

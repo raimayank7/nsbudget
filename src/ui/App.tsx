@@ -16,7 +16,7 @@ import { DebtPage, DebtsPage } from './Debts';
 import { EntriesPage } from './Entries';
 import { EditEntry, NewEntry } from './EntryForm';
 import Home from './Home';
-import { Messages, refresh, say, useData, useRoute, type Route } from './kit';
+import { Messages, refresh, say, swap, useData, useRoute, type Route } from './kit';
 import { ListsPage } from './Lists';
 import { NamesPage } from './Names';
 import { LockScreen, watchLock } from './Pin';
@@ -54,6 +54,8 @@ export default function App() {
   const was = useRef<HTMLElement | null>(null);
   useEffect(() => (stage === 'ready' ? watchLock(() => {
     if (document.activeElement instanceof HTMLElement && !document.querySelector('[data-locked]')) was.current = document.activeElement;
+    /* An open list is in front of everything else, so it must close before the app is locked. */
+    document.querySelectorAll('dialog').forEach((d) => d.close());
     setLocked(true);
   }, setCovered) : undefined), [stage]);
   /* Goes back to where the person was typing. */
@@ -123,7 +125,7 @@ function Page({ route: r, view }: { route: Route; view: Overview }) {
   switch (r.page) {
     case '': return <Home view={view} />;
     case 'entries': return <EntriesPage view={view} account={r.ask.get('account') ?? ''} />;
-    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} what={r.ask.get('what') ?? ''} use={r.ask.get('use') ?? ''} date={r.ask.get('date') ?? ''} />;
+    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} what={r.ask.get('what') ?? ''} use={r.ask.get('use') ?? ''} date={r.ask.get('date') ?? ''} tab={r.ask.get('tab') ?? ''} />;
     case 'entry': return <EditEntry view={view} id={r.id} />;
     case 'accounts': return <AccountsPage view={view} categories={false} />;
     case 'categories': return <AccountsPage view={view} categories />;
@@ -194,14 +196,19 @@ function Shell() {
     <a key={to} href={'#' + to} aria-current={(phone ? onPhone : here) === to ? 'page' : undefined}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
   );
   return (
-    <div className="shell">
+    <div className={'shell' + (route.page === 'new' || route.page === 'entry' ? ' typing' : '')}>
       <a className="skip" href="#main" onClick={(e) => {
         e.preventDefault();
         main.current?.focus();
       }}>Skip to content</a>
       <header className="side">
         <a className="brand" href="#/"><img src="./icon.svg" alt="" width="34" height="34" /><span><strong>NSBudget</strong><small>{view.settings.name}</small></span></a>
-        <a className="button main add" href="#/new"><Plus size={20} aria-hidden="true" /> New entry</a>
+        <a className="button main add" href="#/new" onClick={(e) => {
+          /* One form replaces another, so Cancel goes back to the page before both. */
+          if (route.page !== 'new') return;
+          e.preventDefault();
+          swap('/new');
+        }}><Plus size={20} aria-hidden="true" /> New entry</a>
         <nav aria-label="Main menu" className="side-nav">{SIDE.map(link(false))}</nav>
       </header>
       <main ref={main} tabIndex={-1} id="main">

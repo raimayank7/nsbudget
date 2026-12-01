@@ -6,22 +6,22 @@ import { groupOf, KINDS, OPENING, SORT, type Entry, type Kind } from '../core/mo
 import { readMoney, showDate, today } from '../core/money';
 import { listEntries, usedWords, type Filter, type Overview } from '../core/read';
 import { choices, describe, KIND_NAMES } from './entry';
-import { iconFor } from './icons';
+import { colourFor, iconFor } from './icons';
 import { Amount, Choose, count, Field, Money, Tick, useData, When } from './kit';
 
 const ICONS: Record<string, LucideIcon> = { in: ArrowDownLeft, out: ArrowUpRight, move: ArrowLeftRight, sort: CircleHelp, opening: Flag };
 
 /* Uses the payee's icon first, then the category's, then a plain arrow. */
-function iconOf(e: Entry, view: Overview, tone: string): LucideIcon {
-  if (e.kind === 'sort' || e.kind === 'opening') return ICONS[e.kind]!;
+function iconOf(e: Entry, view: Overview, tone: string): [LucideIcon, string] {
+  if (e.kind === 'sort' || e.kind === 'opening') return [ICONS[e.kind]!, e.kind === 'sort' ? 'sort' : 'c8'];
   const key = 'payee|' + e.payee.trim().toLowerCase();
   const known = e.payee ? view.extras.find((x): x is ExtraOf<'payee'> => x.kind === 'payee' && x.key === key)?.data.from : '';
-  if (known) return iconFor(known);
+  if (known) return [iconFor(known), colourFor(known)];
   for (const l of e.lines) {
     const a = view.byId.get(l.account);
-    if (a?.from && ['expense', 'income'].includes(groupOf(a.type))) return iconFor(a.from, a.type);
+    if (a?.from && ['expense', 'income'].includes(groupOf(a.type))) return [iconFor(a.from, a.type), colourFor(a.from, a.type)];
   }
-  return ICONS[tone]!;
+  return [ICONS[tone]!, tone === 'in' ? 'c5' : tone === 'move' ? 'c1' : 'c8'];
 }
 
 export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: Overview; account?: string }) {
@@ -37,11 +37,11 @@ export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: 
       <ul className="rows">
         {d.items.map((e) => {
           const s = describe(e, view.byId, account);
-          const Icon = iconOf(e, view, s.tone);
+          const [Icon, colour] = iconOf(e, view, s.tone);
           return (
             <li key={e.id}>
               <a className="item" href={e.kind === 'opening' && e.lines.length === 2 ? `#/account/${e.accounts.find((x) => x !== OPENING)}/edit` : `#/entry/${e.id}`} data-entry={e.id}>
-                <span className={'badge ' + (e.kind === 'sort' ? 'sort' : s.tone)}><Icon size={20} aria-hidden="true" /></span>
+                <span className={'badge ' + colour}><Icon size={20} aria-hidden="true" /></span>
                 <span className="text"><strong>{s.title}</strong><small>{s.sub}{e.note ? ` · ${e.note}` : ''}{e.who ? ` · ${e.who}` : ''}</small>
                   {s.tag || e.tags.length ? <span className="tags">{s.tag ? <em className="tag">{s.tag}</em> : null}{e.tags.map((t) => <em key={t} className="tag quiet">{t}</em>)}</span> : null}</span>
                 <Amount n={s.amount} currency={view.settings.currency} tone={account ? '' : s.tone} sign={account ? false : s.tone === 'in'} />

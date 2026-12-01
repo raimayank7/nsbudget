@@ -6,26 +6,23 @@ import type { Overview } from '../core/read';
 import { Busy, count, Problem, refresh, saved, say, Text, useData, useJob } from './kit';
 import { PinSettings } from './Pin';
 
-const ITEMS: [string, string, string, LucideIcon][] = [
-  ['#/budgets', 'Budgets', 'Plan your spending, saving and debt payments', ChartPie],
-  ['#/bills', 'Bills', 'Bills, repeating income and saved entries', Repeat],
-  ['#/calendar', 'Calendar', 'Entries and bill dates', CalendarDays],
-  ['#/goals', 'Goals', 'Link savings to what you want', Target],
-  ['#/debts', 'Loans and lending', 'What you owe, and what is owed to you', HandCoins],
-  ['#/names', 'Shops and people', 'Icons and usual categories', Contact],
-  ['#/categories', 'Categories', 'What you earn and spend on', Tags],
-  ['#/backup', 'Backup', 'Save, check and restore backups', Archive],
-  ['#/history', 'History', 'See and undo changes', History],
-  ['#/trash', 'Trash', 'Restore or delete items', Trash2],
-  ['#/settings', 'Settings', 'Name, PIN, storage and app details', Gear],
+type Item = [string, string, LucideIcon, string];
+const TOOLS: Item[] = [
+  ['#/budgets', 'Budgets', ChartPie, 'c4'], ['#/bills', 'Bills', Repeat, 'c7'], ['#/goals', 'Goals', Target, 'c5'],
+  ['#/calendar', 'Calendar', CalendarDays, 'c1'], ['#/debts', 'Loans and lending', HandCoins, 'c3'], ['#/names', 'Shops and people', Contact, 'c2'],
+];
+const ITEMS: Item[] = [
+  ['#/categories', 'Categories', Tags, 'c8'], ['#/backup', 'Backup', Archive, 'c1'], ['#/history', 'History', History, 'c8'],
+  ['#/trash', 'Trash', Trash2, 'c8'], ['#/settings', 'Settings', Gear, 'c8'],
 ];
 
 export function MorePage() {
   return (
     <>
       <h1 tabIndex={-1}>More</h1>
-      <ul className="rows menu">{ITEMS.map(([to, name, about, Icon]) => (
-        <li key={to}><a className="item" href={to}><span className="badge move"><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong><small>{about}</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}
+      <ul className="tools">{TOOLS.map(([to, name, Icon, colour]) => <li key={to}><a href={to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
+      <ul className="rows menu">{ITEMS.map(([to, name, Icon, colour]) => (
+        <li key={to}><a className="item" href={to}><span className={'badge ' + colour}><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}
       </ul>
     </>
   );

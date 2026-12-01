@@ -34,9 +34,15 @@ export const iconFor = (from: string, type?: AccountType): LucideIcon => GROUPS[
    There are none yet. A logo always goes on a white tile beside its full name. It is never changed or used for a different company. */
 const LOGOS: Record<string, string> = {};
 
+/* Each kind of thing has its own colour, so it is easier to find in a list. Names are always shown too. */
+const COLOURS: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, I: 1, J: 6 };
+const SPENDING: Record<string, number> = { H1: 8, H2: 5, H3: 7, H4: 4, H5: 2, H6: 3, H7: 7, H8: 1, H9: 1, H10: 2, H11: 3, H12: 5, H13: 4, H14: 4, H15: 2, H17: 3, H19: 7, H20: 3, H21: 4, H22: 3, G1: 7, G3: 3, G4: 1, G5: 2, G6: 2, G7: 4, G9: 8, G10: 1, C3: 8 };
+const OF: Partial<Record<AccountType, number>> = { cash: 5, bank: 1, wallet: 2, savings: 6, investment: 4, thing: 7, lent: 8, waiting: 2, card: 2, loan: 3, borrowed: 3, advance: 7, income: 5, expense: 8, benefit: 1 };
+export const colourFor = (from: string, type?: AccountType): string => `c${type === 'income' ? 5 : SPENDING[from] ?? (type && type !== 'expense' ? OF[type] : undefined) ?? COLOURS[from[0] ?? ''] ?? 8}`;
+
 export function Mark({ name = '', from, type, tone = 'plain' }: { name?: string; from: string; type?: AccountType; tone?: string }) {
   const logo = Object.hasOwn(LOGOS, name) ? LOGOS[name] : undefined;
   if (logo) return <span className="badge logo"><img src={logo} alt="" width="28" height="28" /></span>;
   const Icon = iconFor(from, type);
-  return <span className={'badge ' + tone}><Icon size={20} aria-hidden="true" /></span>;
+  return <span className={'badge ' + (tone === 'plain' ? colourFor(from, type) : tone)}><Icon size={20} aria-hidden="true" /></span>;
 }

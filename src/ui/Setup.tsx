@@ -1,5 +1,5 @@
 /* The first start: a new budget or a backup, then backups and the optional PIN. */
-import { Plus, X } from 'lucide-react';
+import { Landmark, Plus, ShieldCheck, WifiOff, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createBudget, newId, type Command } from '../core/db';
 import { groupOf, RuleError, type AccountType } from '../core/model';
@@ -20,6 +20,12 @@ const currencies = (): { code: string; name: string }[] => {
   const list = (Intl.supportedValuesOf?.('currency') ?? ['INR', 'USD', 'EUR', 'GBP', 'AED']).filter((c) => /^[A-Z]{3}$/.test(c) && c !== 'INR');
   return ['INR', ...list].map((code) => ({ code, name: names.of(code) ?? code }));
 };
+
+const POINTS: [LucideIcon, string, string, string][] = [
+  [Landmark, 'c5', 'See all your money', 'Spending, savings, investments and loans'],
+  [WifiOff, 'c1', 'Works offline', 'No internet needed after installing'],
+  [ShieldCheck, 'c2', 'Stays on this device', 'No account, ads or trackers'],
+];
 
 type Step = 'start' | 'restore' | 'name' | 'accounts' | 'categories' | 'backup' | 'pin';
 const COUNTED: Step[] = ['name', 'accounts', 'categories', 'backup', 'pin'];
@@ -81,14 +87,15 @@ export default function Setup({ done }: { done: () => void }) {
 
   if (step === 'start') {
     return (
-      <main className="setup">
-        {head('Welcome to NSBudget')}
-        <p className="lead">Keep track of your money, savings, investments and loans. It works offline, and your budget stays on this device.</p>
-        <div className="row">
+      <main className="setup welcome">
+        <img src="./icon.svg" alt="" width="76" height="76" />
+        <h1 ref={title} tabIndex={-1} data-step="start">Welcome to NSBudget</h1>
+        <ul className="points">{POINTS.map(([Icon, colour, name, about]) => <li key={name}><span className={'badge ' + colour}><Icon size={22} aria-hidden="true" /></span><span><strong>{name}</strong><small>{about}</small></span></li>)}</ul>
+        <div className="stack">
           <button type="button" className="main" onClick={() => setStep('name')}>Start a new budget</button>
           <button type="button" onClick={() => setStep('restore')}>Restore a backup</button>
         </div>
-        <p className="soft">This is an early version. Use only made-up entries for now.</p>
+        <p className="help">This is an early version. Use only made-up entries for now.</p>
       </main>
     );
   }

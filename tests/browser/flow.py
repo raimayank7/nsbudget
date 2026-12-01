@@ -66,7 +66,32 @@ def visit(pg, to, ready='.page h1'):
 
 
 def pick(pg, name, label):
-    pg.select_option('[name=%s]' % name, label=label)
+    box = pg.locator('[name=%s]' % name).first
+    if box.evaluate('e => e.tagName') == 'SELECT':
+        return box.select_option(label=label)
+    box.click()
+    pg.locator('dialog[open] [data-option="%s"]' % label).first.click()
+    js(pg, "!document.querySelector('dialog')")
+
+
+def chosen(pg, name):
+    """The name of the chosen account or category."""
+    return pg.evaluate("""n => { const b = document.querySelector(`[name=${n}]`);
+      const tile = b.closest('.tiles')?.querySelector('[aria-pressed=true]');
+      return (tile ?? b).querySelector('span:not(.badge)').textContent; }""", name)
+
+
+def details(pg):
+    """Opens the less-used details in the entry form."""
+    if not pg.evaluate("document.querySelector('[data-details]').open"):
+        pg.click('[data-details] summary')
+
+
+def open_bill(row):
+    """Opens a bill, and returns it so its buttons can be used."""
+    if not row.locator('details').evaluate('d => d.open'):
+        row.locator('summary').click()
+    return row
 
 
 def save(pg, text='saved'):

@@ -17,7 +17,7 @@ def look(pg, name, w, cs, shot=False):
       const small=[...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
       const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
       const cut=[...document.querySelectorAll('.amount,h1,h2,strong,button,.button')].filter(x=>seen(x)&&!x.closest('.sr')&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.outerHTML.slice(0,90)).slice(0,3);
-      const broken=[...document.querySelectorAll('.amount')].filter(x=>{if(!seen(x))return false;const g=document.createRange();g.selectNodeContents(x);return new Set([...g.getClientRects()].map(q=>Math.round(q.top))).size>1}).map(x=>x.textContent).slice(0,3);
+      const broken=[...document.querySelectorAll('.amount')].filter(x=>{if(!seen(x))return false;const g=document.createRange();g.selectNodeContents(x);const q=[...g.getClientRects()];return Math.max(...q.map(z=>z.top))>Math.min(...q.map(z=>z.bottom))-1}).map(x=>x.textContent).slice(0,3);
       return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('h1')].length,small.slice(0,3),out,cut,broken]}""")
     good = r[0] <= 0 and r[1] == 1 and not r[2] and not r[3] and not r[4] and not r[5]
     if not good:
@@ -99,6 +99,11 @@ with sync_playwright() as p:
                 entry(pg, 'unsure', '10000', account='Cash')
                 visit(pg, '/new', '[name=tab]')
                 see(pg, 'new-spending', w, cs, pics)
+                pg.click('[name=category0]')
+                pg.wait_for_selector('dialog[open] [data-option]')
+                see(pg, 'choose-category', w, cs, pics)
+                pg.click('dialog button:has-text("Close")')
+                js(pg, "!document.querySelector('dialog')")
                 pg.fill('[name=amount]', '10')
                 pg.click(B('Split with another category'))
                 pg.click('button:text-is("Save")')
@@ -122,11 +127,11 @@ with sync_playwright() as p:
                 visit(pg, '/entries', '[data-entry]')
                 see(pg, 'entries', w, cs, pics)
                 pg.locator('[data-entry]', has_text='Salary').first.click()
-                pg.wait_for_selector('.save')
+                pg.wait_for_selector('.save, .save-bar')
                 see(pg, 'edit-entry', w, cs)
                 pg.click(B('Move to Trash'))
                 toast(pg, 'Moved to Trash')
-                pg.wait_for_selector('.save', state='detached')
+                pg.wait_for_selector('.save, .save-bar', state='detached')
                 visit(pg, '/entries?account=sys-sort', '[data-entry]')
                 see(pg, 'to-sort', w, cs)
                 visit(pg, '/accounts', '[data-account]')
@@ -150,7 +155,7 @@ with sync_playwright() as p:
                 save(pg, 'Saved')
                 visit(pg, '/bills', '[data-late]')
                 see(pg, 'bills', w, cs, pics)
-                pg.locator('[data-late] .bill a').first.click()
+                open_bill(pg.locator('[data-late] .bill').first).locator('a').first.click()
                 pg.wait_for_selector('[data-bill]')
                 see(pg, 'bill-payment', w, cs)
                 pg.click('button:text-is("Cancel")')
@@ -187,7 +192,7 @@ with sync_playwright() as p:
                 pg.fill('[name=wage]', '9999999999')
                 pg.click(B('Work out and add'))
                 pg.check('[name=employer]')
-                pg.click('summary:has-text("Tags and who paid")')
+                pg.click('[data-details] summary')
                 see(pg, 'salary', w, cs, pics)
                 pg.click('button:text-is("Cancel")')
                 pg.wait_for_selector('[name=total]', state='detached')
@@ -308,10 +313,11 @@ with sync_playwright() as p:
         pg.wait_for_selector('[name=amount]')
         js(pg, "document.activeElement.name === 'amount'")
         pg.keyboard.type('45')
-        pg.keyboard.press('Tab')
-        pg.keyboard.type('Gro')
-        for _ in range(3):
+        for _ in range(10):
+            if pg.evaluate("document.activeElement.dataset.tile") == 'Groceries':
+                break
             pg.keyboard.press('Tab')
+        pg.keyboard.press('Space')
         pick(pg, 'account', 'Cash')
         pg.focus('[name=note]')
         pg.keyboard.type('By keyboard')

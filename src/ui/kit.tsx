@@ -1,4 +1,5 @@
 /* Small parts shared by all the screens. */
+import { Check, ChevronDown, CircleHelp, Ellipsis, Search, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type DependencyList, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { BackupError } from '../backup/file';
 import { onChange, type Result } from '../core/db';
@@ -6,6 +7,7 @@ import { RuleError, type Account } from '../core/model';
 import { showMoney, symbol } from '../core/money';
 import { whichPlace } from '../install';
 import { typeName } from './entry';
+import { Mark } from './icons';
 
 /* ---- Pages. The address after # chooses the page, so the Back button works. ---- */
 
@@ -207,19 +209,78 @@ export function Tick({ label, help, on, set, name }: { label: ReactNode; help?: 
   );
 }
 
-export function Choose({ label, help, name, value, set, options, empty = 'Choose…' }: {
-  label: string; help?: ReactNode; name: string; value: string; set: (v: string) => void; options: Account[]; empty?: string;
+/* Short help that opens only when someone wants it. */
+export const Info = ({ title = 'How this works', children }: { title?: string; children: ReactNode }) => (
+  <details className="info"><summary><CircleHelp size={17} aria-hidden="true" /> {title}</summary>{children}</details>
+);
+
+/* Opens a searchable list with icons. quick shows a few choices as tiles first. */
+export function Choose({ label, help, name, value, set, options, empty = 'Choose…', quick }: {
+  label: string; help?: ReactNode; name: string; value: string; set: (v: string) => void; options: Account[]; empty?: string; quick?: Account[];
 }) {
-  const types = [...new Set(options.map((a) => a.type))];
+  const id = useId();
+  const sheet = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [find, setFind] = useState('');
+  useEffect(() => {
+    if (!open) return;
+    if (!sheet.current!.open) sheet.current!.showModal();
+    /* On a phone, the keyboard opens only when someone taps the search box. */
+    if (matchMedia('(pointer: fine)').matches) search.current?.focus();
+  }, [open]);
+  const now = options.find((a) => a.id === value);
+  const words = find.trim().toLowerCase();
+  const found = words ? options.filter((a) => `${a.name} ${typeName(a.type)}`.toLowerCase().includes(words)) : options;
+  const types = [...new Set(found.map((a) => a.type))];
+  const choose = (v: string): void => {
+    set(v);
+    sheet.current?.close();
+  };
+  const tiles = quick && quick.length > 2 ? (now && !quick.slice(0, 7).includes(now) ? [...quick.slice(0, 6), now] : quick.slice(0, 7)) : null;
+  const row = (a: Account) => (
+    <li key={a.id}><button type="button" className="option" data-option={a.name} aria-current={a.id === value || undefined} onClick={() => choose(a.id)}>
+      <Mark name={a.name} from={a.from} type={a.type} /><span>{a.name}</span>{a.id === value ? <Check size={20} aria-hidden="true" /> : null}</button></li>
+  );
+  const open_ = { type: 'button', name, value, ref: field, 'aria-haspopup': 'dialog', onClick: () => setOpen(true) } as const;
   return (
-    <Field label={label} help={help}>{(id, h) => (
-      <select id={id} name={name} aria-describedby={h} value={value} onChange={(e) => set(e.target.value)}>
-        <option value="">{empty}</option>
-        {types.length === 1 ? options.map((a) => <option key={a.id} value={a.id}>{a.name}</option>) : types.map((t) => (
-          <optgroup key={t} label={typeName(t)}>{options.filter((a) => a.type === t).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>
-        ))}
-      </select>)}
-    </Field>
+    <div className="field">
+      <span className="name" id={id + 'l'}>{label}</span>
+      {tiles ? (
+        <div className="tiles" role="group" aria-labelledby={id + 'l'}>
+          {tiles.map((a) => <button key={a.id} type="button" className="tile" data-tile={a.name} aria-pressed={a.id === value} onClick={() => set(a.id)}><Mark name={a.name} from={a.from} type={a.type} /><span>{a.name}</span></button>)}
+          <button {...open_} className="tile" aria-label={`More choices: ${label}`}><span className="badge"><Ellipsis size={20} aria-hidden="true" /></span><span aria-hidden="true">More</span></button>
+        </div>
+      ) : (
+        <button {...open_} className={'picker' + (now ? '' : ' blank')} aria-labelledby={`${id}l ${id}v`} aria-describedby={help ? id + 'h' : undefined}>
+          {now ? <Mark name={now.name} from={now.from} type={now.type} /> : null}<span id={id + 'v'}>{now?.name ?? empty}</span><ChevronDown size={18} aria-hidden="true" />
+        </button>
+      )}
+      {help ? <p className="help" id={id + 'h'}>{help}</p> : null}
+      {open ? (
+        <dialog ref={sheet} className="sheet" aria-labelledby={id + 't'} onClose={() => {
+          setOpen(false);
+          setFind('');
+          field.current?.focus({ preventScroll: true });
+        }} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+          <div className="sheet-in">
+            <div className="sheet-head"><h2 id={id + 't'}>{label}</h2><button type="button" className="icon plain-button" onClick={() => sheet.current?.close()}><X size={22} aria-hidden="true" /><span className="sr">Close</span></button></div>
+            {options.length > 7 ? <label className="search"><Search size={20} aria-hidden="true" /><span className="sr">Search</span><input ref={search} type="search" data-find placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (words && found.length === 1) choose(found[0]!.id);
+              }} /></label> : null}
+            <div className="sheet-list">
+              {empty !== 'Choose…' && !words ? <ul className="plain"><li><button type="button" className="option" data-option={empty} aria-current={!value || undefined} onClick={() => choose('')}><span>{empty}</span>{value ? null : <Check size={20} aria-hidden="true" />}</button></li></ul> : null}
+              {types.map((t) => <div key={t}>{types.length > 1 ? <h3>{typeName(t)}</h3> : null}<ul className="plain">{found.filter((a) => a.type === t).map(row)}</ul></div>)}
+              {found.length ? null : <p className="empty" role="status">{options.length ? 'No matches.' : 'There is nothing to choose yet.'}</p>}
+            </div>
+          </div>
+        </dialog>
+      ) : null}
+    </div>
   );
 }
 
@@ -250,8 +311,9 @@ export function Ask({ button, question, yes, act, danger, disabled, main }: { bu
 }
 
 export function Amount({ n, currency, tone, sign }: { n: number; currency: string; tone?: string; sign?: boolean }) {
-  const text = showMoney(n, currency).replace('-', '−⁠');
-  return <span className={'amount' + (tone ? ' ' + tone : '')}>{sign && n > 0 ? '+' + text : text}</span>;
+  const text = (sign && n > 0 ? '+' : '') + showMoney(n, currency).replace('-', '−⁠');
+  const [, whole, small] = /^(.*\d)(\.\d+\D*)$/.exec(text) ?? ['', text, ''];
+  return <span className={'amount' + (tone ? ' ' + tone : '')}>{whole}{small ? <span className="paise">{small}</span> : null}</span>;
 }
 
 export const count = (n: number, one: string, many = one + 's'): string => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;

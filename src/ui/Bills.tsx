@@ -1,5 +1,5 @@
 /* Bills, repeating income, and saved entries. Nothing is ever added by itself. */
-import { CalendarDays, Check, Download, Pencil, SkipForward, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronDown, Download, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apply, newId } from '../core/db';
 import { addDays, datesOf, sizeOf, type BillDate, type ExtraOf, type Repeat } from '../core/extras';
@@ -9,7 +9,7 @@ import { listBills, type Overview } from '../core/read';
 import { choices, describe, emptyForm, isMoney } from './entry';
 import { calendarFile } from './files';
 import { AnyFields, buildAny, CommonFields, toAny, withPart, type Any } from './EntryForm';
-import { Amount, Ask, back, Busy, count, Field, giveFile, Problem, saved, say, Text, useData, useDraft, useJob, When } from './kit';
+import { Amount, Ask, back, Busy, count, Field, giveFile, Info, Problem, saved, say, Text, useData, useDraft, useJob, When } from './kit';
 
 export const STATUS: Record<BillDate['status'], string> = { open: 'Not marked yet', part: 'Part added', paid: 'Paid', settled: 'Already added', skipped: 'Skipped' };
 
@@ -20,8 +20,22 @@ export function everyText(r: Pick<Repeat, 'every' | 'step'>): string {
 
 const isIn = (b: ExtraOf<'repeat'>, view: Overview): boolean => describe(b.data.entry, view.byId).tone === 'in';
 
+/* A small calendar page, such as 5 DEC. The full date is there for screen readers. */
+export function DateTile({ date }: { date: string }) {
+  const d = new Date(date + 'T12:00:00');
+  return <span className="date-tile"><span className="sr">{showDate(date)}</span><b aria-hidden="true">{d.getDate()}</b><i aria-hidden="true">{d.toLocaleDateString('en-IN', { month: 'short' }).slice(0, 3)}</i></span>;
+}
+
+/* How far away a date is, in plain words. */
+export function whenText(date: string, now: string): string {
+  const days = Math.round((Date.parse(date) - Date.parse(now)) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return days > 1 && days <= 14 ? `In ${days} days` : showDate(date);
+}
+
 /* One bill date, with everything that can be done with it. */
-export function BillRow({ b, view, level = 3 }: { b: BillDate; view: Overview; level?: 3 | 4 }) {
+export function BillRow({ b, view, level = 3, open = true }: { b: BillDate; view: Overview; level?: 3 | 4; open?: boolean }) {
   const { currency } = view.settings;
   const job = useJob();
   const now = today();
@@ -36,21 +50,26 @@ export function BillRow({ b, view, level = 3 }: { b: BillDate; view: Overview; l
   const what = `${b.repeat.data.name}, ${showDate(b.date)}`;
   return (
     <li className={'bill' + (late ? ' late' : '')} data-due={b.date} data-status={b.status}>
-      <div className="text"><H>{b.repeat.data.name}</H>
-        <p className="soft">{showDate(b.date)}{b.date === now ? ' (today)' : late ? ' · Date has passed' : ''}{closed || b.status === 'part' ? ` · ${into && b.status === 'paid' ? 'Received' : STATUS[b.status]}` : ''}</p>
-        {b.paid && b.status === 'part' ? <p>{showMoney(b.paid, currency)} of {showMoney(b.amount, currency)} added</p> : null}</div>
-      <Amount n={b.status === 'paid' ? b.paid : b.amount} currency={currency} tone={into ? 'in' : ''} />
-      <div className="row tight">
-        {closed ? (b.mark ? <button type="button" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-          saved(await apply(newId(), [{ do: 'extra.trash', id: b.mark!.id, rev: b.mark!.rev }]));
-          say(b.entries.length ? 'The mark was removed. Its entries are still here.' : 'The mark was removed.');
-        })}>Remove mark<span className="sr"> from {what}</span></button> : null) : <>
-          <a className="button main" href={`#/new?use=${b.repeat.id}&date=${b.date}`}>{into ? 'Add money received' : 'Add payment'}<span className="sr"> for {what}</span></a>
-          {b.status === 'part' ? <button type="button" disabled={!!job.busy} onClick={() => mark('paid', 'Marked as paid.')}><Check size={18} aria-hidden="true" /> That is all<span className="sr"> for {what}</span></button>
-            : <button type="button" disabled={!!job.busy} onClick={() => mark('settled', 'Marked as already added. No entry was made.')}><Check size={18} aria-hidden="true" /> Already added<span className="sr">: {what}</span></button>}
-          {b.status === 'part' ? null : <button type="button" disabled={!!job.busy} onClick={() => mark('skipped', 'This date was skipped.')}><SkipForward size={18} aria-hidden="true" /> Skip<span className="sr"> {what}</span></button>}
-        </>}
-      </div>
+      <details open={open}>
+        <summary><DateTile date={b.date} />
+          <span className="text"><H>{b.repeat.data.name}</H>
+            <small>{closed || b.status === 'part' ? `${into && b.status === 'paid' ? 'Received' : STATUS[b.status]} · ` : ''}{late ? 'Date has passed' : whenText(b.date, now)}</small></span>
+          <Amount n={b.status === 'paid' ? b.paid : b.amount} currency={currency} tone={into ? 'in' : ''} /><ChevronDown size={18} aria-hidden="true" className="go" /></summary>
+        <div className="bill-more">
+          {b.paid && b.status === 'part' ? <p>{showMoney(b.paid, currency)} of {showMoney(b.amount, currency)} added</p> : null}
+          {closed ? (b.mark ? <button type="button" disabled={!!job.busy} onClick={() => void job.run('', async () => {
+            saved(await apply(newId(), [{ do: 'extra.trash', id: b.mark!.id, rev: b.mark!.rev }]));
+            say(b.entries.length ? 'The mark was removed. Its entries are still here.' : 'The mark was removed.');
+          })}>Remove mark<span className="sr"> from {what}</span></button> : <p className="soft">All of this has been added.</p>) : <>
+            <a className="button main" href={`#/new?use=${b.repeat.id}&date=${b.date}`}>{into ? 'Add money received' : 'Add payment'}<span className="sr"> for {what}</span></a>
+            <div className="two-buttons">
+              {b.status === 'part' ? <button type="button" disabled={!!job.busy} onClick={() => mark('paid', 'Marked as paid.')}>That is all<span className="sr"> for {what}</span></button>
+                : <button type="button" disabled={!!job.busy} onClick={() => mark('settled', 'Marked as already added. No entry was made.')}>Already added<span className="sr">: {what}</span></button>}
+              {b.status === 'part' ? null : <button type="button" disabled={!!job.busy} onClick={() => mark('skipped', 'This date was skipped.')}>Skip<span className="sr"> {what}</span></button>}
+            </div>
+          </>}
+        </div>
+      </details>
       <Problem text={job.problem} />
     </li>
   );
@@ -77,12 +96,12 @@ export function BillsPage({ view }: { view: Overview }) {
   return (
     <>
       <div className="head"><h1 tabIndex={-1}>Bills</h1><a className="button main" href="#/bill/new">Add bill</a></div>
-      <p className="lead">NSBudget shows what is due. It does not make payments, and cannot remind you while it is closed.</p>
+      <Info><p>NSBudget shows what is due. It does not make payments, and cannot remind you while it is closed. Nothing is added until you add or mark it.</p></Info>
       {!dates ? <p className="opening">Opening…</p> : null}
       {dates && !all.length ? <p className="empty">No bills yet. Add rent, a monthly investment, a loan payment or your salary.</p> : null}
       {late.length ? (
         <section className="bare" aria-labelledby="l1"><h2 id="l1">Date has passed ({late.length.toLocaleString('en-IN')})</h2>
-          <ul className="bills" data-late={late.length}>{late.slice(0, limit).map((b) => <BillRow key={b.repeat.id + b.date} b={b} view={view} />)}</ul>
+          <ul className="bills" data-late={late.length}>{late.slice(0, limit).map((b, i) => <BillRow key={b.repeat.id + b.date} b={b} view={view} open={i === 0} />)}</ul>
           <div className="row">{late.length > limit ? <button type="button" onClick={() => setLimit(limit + 10)}>Show more</button> : null}
             {late.length > 3 ? <Ask button="Mark all of these as already added" question={`Mark ${count(late.length, 'date')} as already added? No entries will be made.`} yes="Mark all" disabled={!!job.busy} act={() => void job.run('Saving…', async () => {
               saved(await apply(newId(), late.map((b) => ({ do: 'extra.add', id: newId(), fields: { kind: 'due', data: { repeat: b.repeat.id, date: b.date, what: b.status === 'part' ? 'paid' : 'settled' } } }))));
@@ -93,7 +112,7 @@ export function BillsPage({ view }: { view: Overview }) {
       ) : null}
       {bills.length ? (
         <section className="bare" aria-labelledby="l2"><h2 id="l2">Next {AHEAD} days</h2>
-          {next.length ? <ul className="bills" data-next={next.length}>{next.slice(0, 40).map((b) => <BillRow key={b.repeat.id + b.date} b={b} view={view} />)}</ul> : <p className="empty">Nothing due.</p>}
+          {next.length ? <ul className="bills" data-next={next.length}>{next.slice(0, 40).map((b, i) => <BillRow key={b.repeat.id + b.date} b={b} view={view} open={!late.length && i === 0} />)}</ul> : <p className="empty">Nothing due.</p>}
         </section>
       ) : null}
 

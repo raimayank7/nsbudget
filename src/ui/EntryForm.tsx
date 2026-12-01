@@ -1,6 +1,6 @@
 /* One form for every kind of entry. Bills and saved entries use the same parts. */
-import { Trash2, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { SplitSquareHorizontal, Trash2, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { apply, db, getDevice, newId, setDevice, type Command } from '../core/db';
 import { sizeOf, type ExtraOf } from '../core/extras';
 import { groupOf, RuleError, type Account, type Entry, type EntryFields } from '../core/model';
@@ -11,7 +11,7 @@ import {
   ACTIONS, build, buildPay, buildSpecial, choices, describe, emptyForm, emptyPay, emptySpecial, fitsAction, isMoney, KIND_NAMES, takeHome, toForm, toPay, toSpecial, whenOf,
   type Action, type Form, type Pay, type Special, type Tab,
 } from './entry';
-import { Amount, back, Busy, Choose, Field, Money, Problem, refresh, saved, say, Text, Tick, useData, useDraft, useJob, When } from './kit';
+import { Amount, back, Busy, Choose, Field, Info, Money, Problem, refresh, saved, say, swap, Text, Tick, useData, useDraft, useJob, When } from './kit';
 
 /* ---- Any kind of form ---- */
 
@@ -37,18 +37,31 @@ const TABS: { id: Tab; name: string }[] = [{ id: 'spend', name: 'Spending' }, { 
 
 type Parts<F> = { view: Overview; f: F; set: (p: Partial<F>) => void; first?: Ref<HTMLInputElement> };
 
-export function AnyFields({ view, value, set, tabs, first }: { view: Overview; value: Any; set: (a: Any) => void; tabs: Tab[]; first?: Ref<HTMLInputElement> }) {
+/* Puts the categories used most this month first. The order stays the same while the form is open. */
+function useUsual(view: Overview, list: Account[]): Account[] {
+  const [order] = useState(() => new Map(view.inMonth));
+  return [...list].sort((a, b) => Math.abs(order.get(b.id) ?? 0) - Math.abs(order.get(a.id) ?? 0));
+}
+
+export function AnyFields({ view, value, set, tabs, first, links }: { view: Overview; value: Any; set: (a: Any) => void; tabs: Tab[]; first?: Ref<HTMLInputElement>; links?: boolean }) {
   const change = (p: object): void => set(withPart(value, p));
-  if (value.is === 'form') return <MainFields view={view} f={value.f} set={change} tabs={tabs} first={first} />;
+  if (value.is === 'form') return <MainFields view={view} f={value.f} set={change} tabs={tabs} first={first} links={links} />;
   if (value.is === 'special') return <SpecialFields view={view} f={value.f} set={change} first={first} />;
   return <PayFields view={view} f={value.f} set={change} first={first} />;
 }
 
-function MainFields({ view, f, set, first, tabs }: Parts<Form> & { tabs: Tab[] }) {
+/* Less common income has its own forms. */
+const OTHER_INCOME: [string, string][] = [
+  ['#/new?what=salary', 'Salary with PF, tax or other deductions'], ['#/new?what=back', 'Money paid back to you'], ['#/new?what=earned', 'Earned from an advance'], ['#/new?what=employer', 'Paid by employer'],
+];
+
+function MainFields({ view, f, set, first, tabs, links }: Parts<Form> & { tabs: Tab[]; links?: boolean }) {
   const { currency } = view.settings;
   const all = (fits: (a: Account) => boolean, chosen: string): Account[] => choices(view.accounts, fits, chosen);
   const money = all(isMoney, f.account);
   const spending = (chosen: string): Account[] => all((a) => a.type === 'expense', chosen);
+  const usual = useUsual(view, spending(''));
+  const earned = useUsual(view, all((a) => a.type === 'income', ''));
   const to = view.byId.get(f.to);
   const loan = f.tab === 'move' && to?.type === 'loan';
   const split = f.tab === 'spend' && f.parts.length > 1;
@@ -57,12 +70,12 @@ function MainFields({ view, f, set, first, tabs }: Parts<Form> & { tabs: Tab[] }
   const part = (i: number, p: Partial<Form['parts'][number]>): void => set({ parts: f.parts.map((x, n) => (n === i ? { ...x, ...p } : x)) });
   return (
     <>
-      <fieldset className="tabs"><legend className="sr">Type of entry</legend>
+      <fieldset className="tabs kinds"><legend className="sr">Type of entry</legend>
         {TABS.filter((t) => tabs.includes(t.id)).map((t) => <label key={t.id}><input type="radio" name="tab" value={t.id} checked={f.tab === t.id} onChange={() => setTab(t.id)} /><span>{t.name}</span></label>)}
       </fieldset>
 
-      {split ? null : (
-        <div className="big-money">
+            {split ? null : (
+        <div className={'big-money ' + f.tab}>
           <Money label={loan ? 'Total paid' : 'Amount'} name="amount" currency={currency} value={f.amount} set={(amount) => set({ amount })} ref={first} />
         </div>)}
 
@@ -70,7 +83,7 @@ function MainFields({ view, f, set, first, tabs }: Parts<Form> & { tabs: Tab[] }
         {f.parts.map((p, i) => (
           <div key={i} className={split ? 'part' : ''}>
             {split ? <Money label={`Amount ${i + 1}`} name={'amount' + i} currency={currency} value={p.amount} set={(amount) => part(i, { amount })} /> : null}
-            <Choose label={split ? `Category ${i + 1}` : 'Category'} name={'category' + i} value={p.account} set={(account) => part(i, { account })} options={spending(p.account)} />
+            <Choose label={split ? `Category ${i + 1}` : 'Category'} name={'category' + i} value={p.account} set={(account) => part(i, { account })} options={spending(p.account)} quick={split ? undefined : usual} />
             {split ? <button type="button" className="link" onClick={() => {
               const parts = f.parts.filter((_, n) => n !== i);
               set(parts.length === 1 ? { parts, amount: parts[0]!.amount } : { parts });
@@ -78,18 +91,22 @@ function MainFields({ view, f, set, first, tabs }: Parts<Form> & { tabs: Tab[] }
           </div>
         ))}
         {split ? <p data-split-total>Total: <strong>{showMoney(total, currency)}</strong></p> : null}
-        {f.parts.length < 20 ? <button type="button" className="link" onClick={() => set({ parts: [...(split ? f.parts : [{ ...f.parts[0]!, amount: f.amount }]), { account: '', amount: '' }] })}>Split with another category</button> : null}
+        <div className="quick">{f.parts.length < 20 ? <button type="button" className="link" onClick={() => set({ parts: [...(split ? f.parts : [{ ...f.parts[0]!, amount: f.amount }]), { account: '', amount: '' }] })}><SplitSquareHorizontal size={18} aria-hidden="true" /> Split with another category</button> : null}
+          {links ? <a href="#/bills">Use a saved entry</a> : null}</div>
         <Choose label={f.refund ? 'Refunded to' : 'Paid from'} name="account" value={f.account} set={(account) => set({ account })} options={money} />
-        <Tick label="This is a refund" help="It reduces spending, so it is not counted as income." name="refund" on={f.refund} set={(refund) => set({ refund })} />
       </> : null}
 
       {f.tab === 'income' ? <>
-        <Choose label="What was it for?" name="income" value={f.income} set={(income) => set({ income })} options={all((a) => a.type === 'income', f.income)} />
+        <Choose label="What was it for?" name="income" value={f.income} set={(income) => set({ income })} options={all((a) => a.type === 'income', f.income)} quick={earned} />
         <Choose label="Received in" name="account" value={f.account} set={(account) => set({ account })} options={money} />
+        {links ? <Info title="Full salary, advances and more"><ul className="plain">{OTHER_INCOME.map(([href, text]) => <li key={href}><a href={href} onClick={(e) => {
+          e.preventDefault();
+          swap(href.slice(1));
+        }}>{text}</a></li>)}</ul></Info> : null}
       </> : null}
 
       {f.tab === 'move' ? <>
-        <p className="soft">Moving your own money is not income or spending. Use this to save, invest, pay a card bill or loan, lend, or borrow.</p>
+        <p className="help">Save, invest, pay a card bill or loan, lend or borrow. Moving your own money is not income or spending.</p>
         <Choose label="From" name="account" value={f.account} set={(account) => set({ account })} options={money} help={help(view.byId.get(f.account), 'from')} />
         <Choose label="To" name="to" value={f.to} set={(x) => set({ to: x })} options={all(isMoney, f.to)} help={help(to, 'to')} />
         {loan ? <Tick label="I do not know the interest and fees yet" help="For now, the full payment will reduce the loan balance. The entry will be marked Needs details, so you can correct it later." name="unknown" on={f.costUnknown} set={(costUnknown) => set({ costUnknown })} /> : null}
@@ -101,7 +118,7 @@ function MainFields({ view, f, set, first, tabs }: Parts<Form> & { tabs: Tab[] }
       </> : null}
 
       {f.tab === 'unsure' ? <>
-        <p className="soft">Use this if you do not know the reason yet. Your balance will be right, but it will not be counted as income or spending until you choose a reason.</p>
+        <p className="help">Your balance will be right. This is not counted as income or spending until you choose a reason.</p>
         <fieldset className="tabs two"><legend>Did the money come in or go out?</legend>
           <label><input type="radio" name="out" checked={!f.out} onChange={() => set({ out: false })} /><span>Came in</span></label>
           <label><input type="radio" name="out" checked={f.out} onChange={() => set({ out: true })} /><span>Went out</span></label>
@@ -192,9 +209,10 @@ function PayFields({ view, f, set, first }: Parts<Pay>) {
 
 /* ---- Date, name, tags and who paid ---- */
 
-export function CommonFields({ view, value, set, noDate }: { view: Overview; value: Any; set: (a: Any) => void; noDate?: boolean }) {
+export function CommonFields({ view, value, set, noDate, children }: { view: Overview; value: Any; set: (a: Any) => void; noDate?: boolean; children?: ReactNode }) {
   const id = useId();
   const f = value.f;
+  const refund = value.is === 'form' && value.f.tab === 'spend';
   const used = useData(usedWords, []);
   const people = view.extras.filter((x): x is ExtraOf<'payee'> => x.kind === 'payee');
   const names = [...new Set([...people.map((p) => p.data.name), ...(used?.payees ?? [])])];
@@ -210,16 +228,18 @@ export function CommonFields({ view, value, set, noDate }: { view: Overview; val
   const list = (name: string, items: string[]) => <datalist id={id + name}>{items.slice(0, 300).map((x) => <option key={x} value={x} />)}</datalist>;
   return (
     <>
-      <div className="grid">
+      <div className="grid pair">
         {noDate ? null : <When name="date" value={f.date} set={(date) => change({ date })} />}
-        <Text label="Shop, person or company (optional)" name="payee" list={id + 'p'} value={f.payee} set={payee} />
+        <Text label="Shop or person" placeholder="Optional" name="payee" list={id + 'p'} value={f.payee} set={payee} />
       </div>
-      <Text label="Note (optional)" name="note" maxLength={500} value={f.note} set={(note) => change({ note })} />
-      <details className="more" open={!!(f.tags || f.who) || undefined}><summary>Tags and who paid</summary>
+      <Text label="Note" placeholder="Optional" name="note" maxLength={500} value={f.note} set={(note) => change({ note })} />
+      <details className="more" data-details open={!!(f.tags || f.who || (value.is === 'form' && value.f.refund)) || undefined}><summary>More details</summary>
+        {refund ? <Tick label="This is a refund" help="It reduces spending, so it is not counted as income." name="refund" on={value.f.refund} set={(on) => change({ refund: on })} /> : null}
         <div className="grid">
           <Text label="Tags (optional)" name="tags" maxLength={340} help="Put commas between tags, such as: Diwali, Trip" list={id + 't'} value={f.tags} set={(tags) => change({ tags })} />
           <Text label="Who paid or received it? (optional)" name="who" maxLength={40} list={id + 'w'} value={f.who} set={(who) => change({ who })} />
         </div>
+        {children}
       </details>
       {list('p', names)}{list('t', used?.tags ?? [])}{list('w', used?.who ?? [])}
     </>
@@ -241,13 +261,14 @@ const canUse = (view: Overview, id: string): boolean => {
 const Missing = ({ text, to, name }: { text: string; to: string; name: string }) => <><h1 tabIndex={-1}>Not found</h1><p>{text}</p><a className="button" href={to}>{name}</a></>;
 
 /* what is empty, "salary" or a lending or advance action. use is a saved entry or bill, and date is the bill date. */
-export function NewEntry({ view, account, what, use, date }: { view: Overview; account: string; what: string; use: string; date: string }) {
+export function NewEntry({ view, account, what, use, date, tab = '' }: { view: Overview; account: string; what: string; use: string; date: string; tab?: string }) {
   const d = useData(async () => ({
     last: (await getDevice<string>('last-account')) ?? '',
     bill: use && date ? (await listBills(date, date)).find((b) => b.repeat.id === use) ?? null : null,
   }), [use, date]);
   if (!d) return <p className="opening">Opening…</p>;
   const { currency } = view.settings;
+  const asked = TABS.find((t) => t.id === tab)?.id;
   const usual = [account, d.last].find((id) => canUse(view, id)) ?? choices(view.accounts, ready, '')[0]?.id ?? '';
   if (use) {
     const item = view.extras.find((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.id === use);
@@ -267,7 +288,7 @@ export function NewEntry({ view, account, what, use, date }: { view: Overview; a
     return <EntryForm key="salary" view={view} entry={null} start={{ is: 'pay', f: emptyPay(into, income) }} name="salary" title="Salary" />;
   }
   if (Object.hasOwn(ACTIONS, what)) return <EntryForm key={what} view={view} entry={null} start={{ is: 'special', f: emptySpecial(what as Action, view.byId.get(account) ? account : '') }} name={what + account} title={ACTIONS[what as Action].title} />;
-  return <EntryForm key="new" view={view} entry={null} start={{ is: 'form', f: emptyForm(usual) }} name="entry" title="New entry" links />;
+  return <EntryForm key="new" view={view} entry={null} start={{ is: 'form', f: { ...emptyForm(usual), ...(asked && { tab: asked }) } }} name="entry" title="New entry" links asked={asked} />;
 }
 
 export function EditEntry({ view, id }: { view: Overview; id: string }) {
@@ -307,8 +328,8 @@ function TrashEntry({ entry, after }: { entry: Entry; after?: () => void }) {
   );
 }
 
-function EntryForm({ view, entry, start, name, title, bill = null, links = false }: {
-  view: Overview; entry: Entry | null; start: Any; name: string; title: string; bill?: Bill | null; links?: boolean;
+function EntryForm({ view, entry, start, name, title, bill = null, links = false, asked }: {
+  view: Overview; entry: Entry | null; start: Any; name: string; title: string; bill?: Bill | null; links?: boolean; asked?: Tab | undefined;
 }) {
   const { currency } = view.settings;
   const fresh = (any: Any, rev = entry?.rev ?? ''): Draft => ({
@@ -351,6 +372,8 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
   });
   useEffect(() => {
     if (!entry) first.current?.focus({ preventScroll: true });
+    /* A quick button on Home changes the type of entry, but keeps anything already typed. */
+    if (asked && draft.changed && any.is === 'form' && any.f.tab !== asked && any.f.parts.length === 1) set(withPart(any, { tab: asked }));
   }, []);
 
   const noUnsure = !!bill || (entry && entry.kind !== 'sort');
@@ -364,37 +387,36 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
   const left = bill ? bill.amount - bill.paid : 0;
   return (
     <>
-      <h1 tabIndex={-1}>{title}</h1>
+      <div className="form-head"><h1 tabIndex={-1}>{title}</h1>
+        <button type="button" className="plain-button" disabled={!!job.busy} onClick={() => {
+          draft.clear();
+          back(bill ? '/bills' : '/entries');
+        }}>Cancel</button></div>
       {bill ? <p className="notice" data-bill={bill.date}>Bill date: <strong>{showDate(bill.date)}</strong>. {bill.paid ? `${showMoney(bill.paid, currency)} of ${showMoney(bill.amount, currency)} has been added.` : `Usual amount: ${showMoney(bill.amount, currency)}.`} NSBudget keeps a record, but does not make the payment.</p> : null}
-      {links ? <p className="quick"><a href="#/new?what=salary">Salary</a> <a href="#/new?what=back">Money paid back to you</a> <a href="#/new?what=earned">Earned from an advance</a> <a href="#/new?what=employer">Paid by employer</a> <a href="#/bills">Bills and saved entries</a></p> : null}
-      {draft.changed && !job.busy ? <p className="soft" data-draft>Not saved yet. What you typed is kept while the app is open.</p> : null}
+      {draft.changed && !job.busy ? <p className="help" data-draft>Not saved yet. Your typing is kept while the app is open.</p> : null}
       {old ? <div className="notice"><p>This entry has changed since you started editing it. Your typing has not been saved.</p>
         <button type="button" onClick={() => draft.clear(fresh(start))}>Use the newest version</button></div> : null}
-      <form onSubmit={(e) => {
+      <form className="entry-form" onSubmit={(e) => {
         e.preventDefault();
         save(false);
       }}>
-        <AnyFields view={view} value={any} set={set} tabs={tabs} first={first} />
+        <AnyFields view={view} value={any} set={set} tabs={tabs} first={first} links={links} />
 
         {any.is === 'pay' && !entry ? <EmployerPart view={view} value={employer} set={(p) => draft.set({ employer: { ...employer, ...p } })} /> : null}
-        <CommonFields view={view} value={any} set={set} />
+        <CommonFields view={view} value={any} set={set}>
+          {!entry && !bill && !(any.is === 'form' && any.f.tab === 'unsure') ? <>
+            <Tick name="keep" label="Save this for next time too" help="It will be under Bills and saved entries. It is never added by itself." on={draft.value.keep} set={(keep) => draft.set({ keep })} />
+            {draft.value.keep ? <Text label="Name for the saved entry (optional)" name="keepName" value={draft.value.keepName} set={(keepName) => draft.set({ keepName })} /> : null}
+          </> : null}
+        </CommonFields>
 
         {!bill && linked ? <p className="notice">Linked to the bill "{linked.data.name}" for {showDate(any.f.due.split(':')[1]!)}. <button type="button" className="link" onClick={() => set(withPart(any, { due: '' }))}>Remove the link</button></p> : null}
         {bill ? <Tick name="whole" label={`This completes the bill for ${showDate(bill.date)}`} on={draft.value.whole} set={(whole) => draft.set({ whole })}
           help={size !== null && size < left ? `This is ${showMoney(left - size, currency)} less than expected. Untick this if more will be added later.` : 'Untick this if more will be added later.'} /> : null}
-        {!entry && !bill && !(any.is === 'form' && any.f.tab === 'unsure') ? <>
-          <Tick name="keep" label="Save this for next time too" help="It will be under Bills and saved entries. It is never added by itself." on={draft.value.keep} set={(keep) => draft.set({ keep })} />
-          {draft.value.keep ? <Text label="Name for the saved entry (optional)" name="keepName" value={draft.value.keepName} set={(keepName) => draft.set({ keepName })} /> : null}
-        </> : null}
 
-        <Busy text={job.busy} /><Problem text={job.problem} />
-        <div className="row save">
+        <div className="save-bar"><Busy text={job.busy} /><Problem text={job.problem} />
           <button className="main" disabled={!!job.busy || old}>Save</button>
-          {entry || bill || any.is !== 'form' ? null : <button type="button" disabled={!!job.busy} onClick={() => save(true)}>Save and add another</button>}
-          <button type="button" disabled={!!job.busy} onClick={() => {
-            draft.clear();
-            back(bill ? '/bills' : '/entries');
-          }}>Cancel</button>
+          {entry || bill || any.is !== 'form' ? null : <button type="button" disabled={!!job.busy} onClick={() => save(true)}>Save and new</button>}
         </div>
       </form>
       {entry ? <div className="after"><TrashEntry entry={entry} after={() => draft.clear()} /></div> : null}
