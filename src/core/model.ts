@@ -36,12 +36,16 @@ export type Kind = (typeof KINDS)[number];
 
 /* amount is in the account's own currency. value is in the budget's main currency. They are the same until foreign currencies are added. */
 export type Line = { account: string; amount: number; value: number };
-export type EntryFields = { date: string; kind: Kind; payee: string; note: string; lines: Line[]; needsDetails: boolean };
+/* who is the family member who paid. due links the entry to a bill date, as "bill ID:date". */
+export type EntryFields = {
+  date: string; kind: Kind; payee: string; note: string; lines: Line[]; needsDetails: boolean;
+  tags: string[]; who: string; due: string;
+};
 /* What an investment or thing was worth at the end of a day, typed by the person. It is never income. */
 export type ValueFields = { account: string; date: string; value: number };
 export type SettingsFields = { name: string; currency: string };
 
-type Item = { id: string; rev: string; state: 'live' | 'trash'; trashedAt: string | null };
+export type Item = { id: string; rev: string; state: 'live' | 'trash'; trashedAt: string | null };
 export type Account = AccountFields & Item;
 /* accounts lists the line accounts, so the database can find an account's entries quickly. */
 export type Entry = EntryFields & Item & { accounts: string[] };
@@ -53,7 +57,7 @@ export const MAX_AMOUNT = 1_000_000_000_000;
 export const MAX_LINES = 60;
 
 type Check = (v: unknown) => boolean;
-const text = (max: number, min = 0): Check => (v) => typeof v === 'string' && v.length <= max && v.trim().length >= min;
+export const text = (max: number, min = 0): Check => (v) => typeof v === 'string' && v.length <= max && v.trim().length >= min;
 const bool: Check = (v) => typeof v === 'boolean';
 export const isId: Check = (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v);
 export const isRev: Check = (v) => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
@@ -67,17 +71,17 @@ export function isDate(v: unknown): v is string {
 }
 
 /* Every part must be present and valid, and no other parts are allowed. */
-const shape = (s: Record<string, Check>): Check => (v) => {
+export const shape = (s: Record<string, Check>): Check => (v) => {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
   const keys = Object.keys(v);
   return keys.length === Object.keys(s).length && keys.every((k) => Object.hasOwn(s, k) && s[k]!((v as Record<string, unknown>)[k]));
 };
 
-const whole = (min: number, max: number): Check => (v) => Number.isSafeInteger(v) && !Object.is(v, -0) && (v as number) >= min && (v as number) <= max;
+export const isWhole = (min: number, max: number): Check => (v) => Number.isSafeInteger(v) && !Object.is(v, -0) && (v as number) >= min && (v as number) <= max;
 const isLine = shape({
   account: isId,
-  amount: (v) => whole(-MAX_AMOUNT, MAX_AMOUNT)(v) && v !== 0,
-  value: (v) => whole(-MAX_AMOUNT, MAX_AMOUNT)(v) && v !== 0,
+  amount: (v) => isWhole(-MAX_AMOUNT, MAX_AMOUNT)(v) && v !== 0,
+  value: (v) => isWhole(-MAX_AMOUNT, MAX_AMOUNT)(v) && v !== 0,
 });
 
 function isLines(v: unknown): boolean {
@@ -88,12 +92,21 @@ function isLines(v: unknown): boolean {
     && lines.reduce((n, l) => n + l.value, 0) === 0;
 }
 
+export const MAX_TAGS = 10;
+const isTags: Check = (v) => Array.isArray(v) && v.length <= MAX_TAGS && v.every((t) => typeof t === 'string' && t.length <= 30 && t.trim() === t && t !== '' && !t.includes(','))
+  && new Set(v.map((t: string) => t.toLowerCase())).size === v.length;
+const isDue: Check = (v) => {
+  if (v === '') return true;
+  const [id, date, more] = typeof v === 'string' ? v.split(':') : [];
+  return isId(id) && isDate(date) && more === undefined;
+};
+
 const accountParts = {
   name: text(80, 1), type: (v: unknown) => typeof v === 'string' && Object.hasOwn(ACCOUNT_TYPES, v), currency: isCurrency,
   from: (v: unknown) => typeof v === 'string' && /^([A-J]\d{1,2})?$/.test(v), locked: bool, hidden: bool, note: text(500),
 };
-const entryParts = { date: isDate as Check, kind: (v: unknown) => KINDS.includes(v as Kind), payee: text(80), note: text(500), lines: isLines, needsDetails: bool };
-const valueParts = { account: isId, date: isDate as Check, value: whole(0, MAX_AMOUNT) };
+const entryParts = { date: isDate as Check, kind: (v: unknown) => KINDS.includes(v as Kind), payee: text(80), note: text(500), lines: isLines, needsDetails: bool, tags: isTags, who: text(40), due: isDue };
+const valueParts = { account: isId, date: isDate as Check, value: isWhole(0, MAX_AMOUNT) };
 const settingsParts = { name: text(80, 1), currency: isCurrency };
 const itemParts = {
   id: isId, rev: isRev, state: (v: unknown) => v === 'live' || v === 'trash', trashedAt: (v: unknown) => v === null || isTime(v),

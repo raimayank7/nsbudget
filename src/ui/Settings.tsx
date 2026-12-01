@@ -1,4 +1,4 @@
-import { Archive, ChevronRight, History, Settings as Gear, Tags, Trash2, type LucideIcon } from 'lucide-react';
+import { Archive, CalendarDays, ChartPie, ChevronRight, Contact, HandCoins, History, Repeat, Settings as Gear, Tags, Target, Trash2, type LucideIcon } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { offlineState, onOffline } from '../../shared/offline';
 import { apply, checkTotals, newId } from '../core/db';
@@ -7,6 +7,12 @@ import { Busy, count, Problem, refresh, saved, say, Text, useData, useJob } from
 import { PinSettings } from './Pin';
 
 const ITEMS: [string, string, string, LucideIcon][] = [
+  ['#/budgets', 'Budgets', 'Plan your spending, saving and debt payments', ChartPie],
+  ['#/bills', 'Bills', 'Bills, repeating income and saved entries', Repeat],
+  ['#/calendar', 'Calendar', 'Entries and bill dates', CalendarDays],
+  ['#/goals', 'Goals', 'Link savings to what you want', Target],
+  ['#/debts', 'Loans and lending', 'What you owe, and what is owed to you', HandCoins],
+  ['#/names', 'Shops and people', 'Icons and usual categories', Contact],
   ['#/categories', 'Categories', 'What you earn and spend on', Tags],
   ['#/backup', 'Backup', 'Save, check and restore backups', Archive],
   ['#/history', 'History', 'See and undo changes', History],

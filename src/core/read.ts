@@ -1,8 +1,9 @@
 /* Reads used by the screens. Nothing here changes the budget. */
 import { db, SETUP, type HistoryRow, type Thing } from './db';
+import { billDates, holdingsOf, type BillDate, type Extra, type ExtraOf } from './extras';
 import { groupOf, SORT, type Account, type Entry, type Settings, type Value } from './model';
 
-export type Worth = { worth: number; cost: number; from: string | null; updated: boolean };
+export type Worth = { worth: number; cost: number; from: string | null; updated: boolean; items: number };
 
 export type Overview = {
   settings: Settings; accounts: Account[]; byId: Map<string, Account>;
@@ -10,6 +11,8 @@ export type Overview = {
   balances: Map<string, number>;
   /* Investments and things use the last typed value, plus money added or taken out since. */
   worth: Map<string, Worth>;
+  /* Live budgets, bills, goals and other saved items, but not bill date marks. */
+  extras: Extra[];
   own: number; ready: number; owe: number; net: number;
   /* Each account's own total for the chosen month. */
   inMonth: Map<string, number>;
@@ -17,9 +20,12 @@ export type Overview = {
   entries: number; trash: number;
 };
 
-export function worthOf(account: string, balance: number, values: Value[], entries: Entry[]): Worth {
-  const last = values.filter((v) => v.state === 'live' && v.account === account).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-  if (!last) return { worth: balance, cost: balance, from: null, updated: false };
+export function worthOf(account: string, balance: number, values: Value[], entries: Entry[], extras: Extra[] = []): Worth {
+  const items = holdingsOf(extras, account).map((x) => x.data);
+  const last = items.length
+    ? { date: items.reduce((d, x) => (x.date > d ? x.date : d), ''), value: items.reduce((n, x) => n + x.value, 0) }
+    : values.filter((v) => v.state === 'live' && v.account === account).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  if (!last) return { worth: balance, cost: balance, from: null, updated: false, items: 0 };
   let since = 0;
   let any = false;
   for (const e of entries) {
@@ -31,16 +37,17 @@ export function worthOf(account: string, balance: number, values: Value[], entri
       }
     }
   }
-  return { worth: last.value + since, cost: balance, from: last.date, updated: !any };
+  return { worth: last.value + since, cost: balance, from: last.date, updated: !any, items: items.length };
 }
 
 export async function overview(month: string): Promise<Overview | null> {
-  return db.transaction('r', [db.settings, db.accounts, db.entries, db.values, db.totals], async () => {
+  return db.transaction('r', [db.settings, db.accounts, db.entries, db.values, db.extras, db.totals], async () => {
     const settings = await db.settings.get('settings');
     if (!settings) return null;
-    const [accounts, totals, values, entries, trashE, trashA, trashV] = await Promise.all([
+    const [accounts, totals, values, entries, trashE, trashA, trashV, trashX, extras] = await Promise.all([
       db.accounts.toArray(), db.totals.toArray(), db.values.where('state').equals('live').toArray(), db.entries.count(),
       db.entries.where('state').equals('trash').count(), db.accounts.where('state').equals('trash').count(), db.values.where('state').equals('trash').count(),
+      db.extras.where('state').equals('trash').count(), db.extras.where('state').equals('live').filter((x) => x.kind !== 'due').toArray(),
     ]);
     const byId = new Map(accounts.map((a) => [a.id, a]));
     const balances = new Map<string, number>();
@@ -54,8 +61,8 @@ export async function overview(month: string): Promise<Overview | null> {
       if (g === 'income' || g === 'expense' || g === 'benefit') sums[g] += t.sum;
     }
     const worth = new Map<string, Worth>();
-    for (const id of new Set(values.map((v) => v.account))) {
-      worth.set(id, worthOf(id, balances.get(id) ?? 0, values, await db.entries.where('accounts').equals(id).toArray()));
+    for (const id of new Set([...values.map((v) => v.account), ...extras.filter((x) => x.kind === 'holding').map((x) => x.data.account)])) {
+      worth.set(id, worthOf(id, balances.get(id) ?? 0, values, await db.entries.where('accounts').equals(id).toArray(), extras));
     }
     let own = 0;
     let ready = 0;
@@ -70,22 +77,30 @@ export async function overview(month: string): Promise<Overview | null> {
     }
     const toSort = await db.entries.where('accounts').equals(SORT).filter((e) => e.state === 'live').count();
     return {
-      settings, accounts: accounts.filter((a) => a.state === 'live'), byId, balances, worth, own, ready, owe, net: own - owe,
+      settings, accounts: accounts.filter((a) => a.state === 'live'), byId, balances, worth, extras, own, ready, owe, net: own - owe,
       inMonth, month, income: 0 - sums.income, spending: sums.expense, benefits: 0 - sums.benefit, toSort,
-      entries: entries - trashE, trash: trashE + trashA + trashV,
+      entries: entries - trashE, trash: trashE + trashA + trashV + trashX,
     };
   });
 }
 
 export type Found = { entries: Entry[]; more: boolean };
+/* Empty parts are not used. "more" also needs details, and least and most are amounts. */
+export type Filter = { from?: string; to?: string; kinds?: string[]; tag?: string; who?: string; least?: number; most?: number; needsDetails?: boolean };
 
-/* Newest first. Search looks at the payee, note and account names. */
-export async function listEntries(limit: number, search = '', account = '', byId = new Map<string, Account>()): Promise<Found> {
+/* Newest first. Search looks at the payee, note, tags, who paid and account names. */
+export async function listEntries(limit: number, search = '', account = '', byId = new Map<string, Account>(), f: Filter = {}): Promise<Found> {
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const fits = (e: Entry): boolean => {
     if (account && !e.accounts.includes(account)) return false;
+    if ((f.from && e.date < f.from) || (f.to && e.date > f.to) || (f.kinds?.length && !f.kinds.includes(e.kind)) || (f.needsDetails && !e.needsDetails)) return false;
+    if ((f.tag && !e.tags.some((t) => t.toLowerCase() === f.tag!.toLowerCase())) || (f.who && e.who.toLowerCase() !== f.who.toLowerCase())) return false;
+    if (f.least !== undefined || f.most !== undefined) {
+      const n = e.lines.reduce((s, l) => s + (l.value > 0 ? l.value : 0), 0);
+      if ((f.least !== undefined && n < f.least) || (f.most !== undefined && n > f.most)) return false;
+    }
     if (!words.length) return true;
-    const t = `${e.payee} ${e.note} ${e.accounts.map((id) => byId.get(id)?.name ?? '').join(' ')}`.toLowerCase();
+    const t = `${e.payee} ${e.note} ${e.tags.join(' ')} ${e.who} ${e.accounts.map((id) => byId.get(id)?.name ?? '').join(' ')}`.toLowerCase();
     return words.every((w) => t.includes(w));
   };
   let rows: Entry[];
@@ -93,18 +108,50 @@ export async function listEntries(limit: number, search = '', account = '', byId
     rows = (await db.entries.where('accounts').equals(account).filter((e) => e.state === 'live' && fits(e)).toArray())
       .sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1)).slice(0, limit + 1);
   } else {
-    const all = db.entries.where('[state+date]').between(['live', ''], ['live', '￿']).reverse();
-    rows = await (words.length ? all.filter(fits) : all).limit(limit + 1).toArray();
+    const all = db.entries.where('[state+date]').between(['live', f.from ?? ''], ['live', f.to || '￿'], true, true).reverse();
+    rows = await (words.length || Object.keys(f).length ? all.filter(fits) : all).limit(limit + 1).toArray();
   }
   return { entries: rows.slice(0, limit), more: rows.length > limit };
 }
 
-export async function listTrash(): Promise<{ entries: Entry[]; accounts: Account[]; values: Value[] }> {
+/* Live entries between two dates, including both dates. */
+export const entriesBetween = (from: string, to: string): Promise<Entry[]> => db.entries.where('[state+date]').between(['live', from], ['live', to], true, true).toArray();
+
+/* Bill dates, with the entries that paid them. */
+export async function listBills(from: string, to: string): Promise<BillDate[]> {
+  return db.transaction('r', [db.extras, db.entries], async () => {
+    const [repeats, marks, linked] = await Promise.all([
+      db.extras.where('kind').equals('repeat').toArray(), db.extras.where('kind').equals('due').toArray(), db.entries.where('due').above('').toArray(),
+    ]);
+    return billDates(repeats as ExtraOf<'repeat'>[], marks as ExtraOf<'due'>[], linked, from, to);
+  });
+}
+
+/* Each account's total for every month, used for budgets. */
+export async function monthTotals(): Promise<Map<string, number>> {
+  return new Map((await db.totals.toArray()).map((t) => [t.key, t.sum]));
+}
+
+export async function usedWords(): Promise<{ tags: string[]; who: string[]; payees: string[] }> {
+  const tags = new Map<string, string>();
+  const who = new Map<string, string>();
+  const payees = new Map<string, string>();
+  /* The latest 2,000 entries are enough for suggestions. */
+  await db.entries.where('[state+date]').between(['live', ''], ['live', '￿']).reverse().limit(2000).each((e) => {
+    for (const t of e.tags) if (!tags.has(t.toLowerCase())) tags.set(t.toLowerCase(), t);
+    if (e.who && !who.has(e.who.toLowerCase())) who.set(e.who.toLowerCase(), e.who);
+    if (e.payee && !payees.has(e.payee.toLowerCase())) payees.set(e.payee.toLowerCase(), e.payee);
+  });
+  const list = (m: Map<string, string>): string[] => [...m.values()].sort((a, b) => a.localeCompare(b));
+  return { tags: list(tags), who: list(who), payees: list(payees) };
+}
+
+export async function listTrash(): Promise<{ entries: Entry[]; accounts: Account[]; values: Value[]; extras: Extra[] }> {
   const newest = <T extends { trashedAt: string | null }>(x: T[]): T[] => x.sort((a, b) => (a.trashedAt! < b.trashedAt! ? 1 : -1));
-  const [entries, accounts, values] = await Promise.all([
-    db.entries.where('state').equals('trash').toArray(), db.accounts.where('state').equals('trash').toArray(), db.values.where('state').equals('trash').toArray(),
+  const [entries, accounts, values, extras] = await Promise.all([
+    db.entries.where('state').equals('trash').toArray(), db.accounts.where('state').equals('trash').toArray(), db.values.where('state').equals('trash').toArray(), db.extras.where('state').equals('trash').toArray(),
   ]);
-  return { entries: newest(entries), accounts: newest(accounts), values: newest(values) };
+  return { entries: newest(entries), accounts: newest(accounts), values: newest(values), extras: newest(extras) };
 }
 
 export const listValues = (account: string): Promise<Value[]> => db.values.where('account').equals(account).filter((v) => v.state === 'live').toArray();
@@ -113,14 +160,14 @@ export const listValues = (account: string): Promise<Value[]> => db.values.where
 export const openingOf = (account: string): Promise<Entry | undefined> => db.entries.where('accounts').equals(account).filter((e) => e.state === 'live' && e.kind === 'opening' && e.lines.length === 2).first();
 
 /* Once an account is used, even by something in Trash, its type cannot change. */
-export const isUsed = async (account: string): Promise<boolean> => (await db.entries.where('accounts').equals(account).count()) + (await db.values.where('account').equals(account).count()) > 0;
+export const isUsed = async (account: string): Promise<boolean> => (await db.entries.where('accounts').equals(account).count()) + (await db.values.where('account').equals(account).count()) + (await db.extras.where('accounts').equals(account).count()) > 0;
 
 /* rows holds at most 20 items from a save. total is how many it has. */
 export type Change = { batch: string; at: string; rows: (HistoryRow & { now: Thing | null })[]; total: number; undoOf: string | null; canUndo: boolean };
 
 /* One item for each save, newest first. "now" is how the item looked just after that change. */
 export async function listHistory(limit: number): Promise<{ changes: Change[]; more: boolean }> {
-  return db.transaction('r', [db.history, db.entries, db.accounts, db.values, db.settings], async () => {
+  return db.transaction('r', [db.history, db.entries, db.accounts, db.values, db.extras, db.settings], async () => {
     const batches: string[] = [];
     await db.history.orderBy('seq').reverse().until(() => batches.length > limit).each((r) => {
       if (!batches.includes(r.batch)) batches.push(r.batch);
@@ -135,7 +182,7 @@ export async function listHistory(limit: number): Promise<{ changes: Change[]; m
         let now: Thing | null = null;
         if (r.what !== 'purge') {
           if (later) now = later.before;
-          else now = (r.item === 'entry' ? await db.entries.get(r.id) : r.item === 'account' ? await db.accounts.get(r.id) : r.item === 'value' ? await db.values.get(r.id) : await db.settings.get('settings')) ?? null;
+          else now = (r.item === 'entry' ? await db.entries.get(r.id) : r.item === 'account' ? await db.accounts.get(r.id) : r.item === 'value' ? await db.values.get(r.id) : r.item === 'extra' ? await db.extras.get(r.id) : await db.settings.get('settings')) ?? null;
         }
         out.push({ ...r, now });
       }

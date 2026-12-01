@@ -2,14 +2,15 @@ NSBudget tests (made-up data only)
 
 npm ci --ignore-scripts
 npm run check      types
-npm test           core tests: money rules, forms, database, Trash, History, backups, PIN, and the Companion's shared part
+npm test           core tests: money rules, forms, budgets, bills, goals, debt threads, lists, database, Trash, History, backups, PIN, and the Companion's shared part
 npm run build      build into dist/
 
 The browser tests need Python with Playwright, and Chrome and Edge. Build NSBudget first.
-Run one at a time, because they also measure time.
+Run one at a time, because they also measure time. Do not run them across midnight.
 
 cd tests/browser
 python -X utf8 app_test.py chrome                            (or msedge)
+python -X utf8 plan_test.py chrome [folder for pictures]     (or msedge)
 python -X utf8 screen_test.py <folder for pictures> <path to axe.min.js>
 
 The safety test needs a big made-up backup. Make it first from the main folder. This is for Git Bash or a similar shell:

@@ -1,5 +1,6 @@
 /* What a backup holds, and the checks it must pass before anything on this device is replaced. */
 import { totalRows, totalsFit, totalsOf, type HistoryRow, type SaveRow } from '../core/db';
+import { checkExtra, isExtra, type Extra, type ExtraOf } from '../core/extras';
 import {
   checkRules, groupOf, isAccount, isEntry, isId, isRev, isSettings, isTime, isValue, OPENING, RuleError, SORT,
   type Account, type Entry, type Settings, type Value,
@@ -9,18 +10,18 @@ import { BackupError, openFile, type Unlock } from './file';
 
 export type BackupData = {
   format: 'nsbudget-data'; version: 2;
-  settings: Settings; accounts: Account[]; entries: Entry[]; values: Value[]; history: HistoryRow[]; saves: SaveRow[];
+  settings: Settings; accounts: Account[]; entries: Entry[]; values: Value[]; extras: Extra[]; history: HistoryRow[]; saves: SaveRow[];
   /* Used to check that nothing is missing. */
   counts: number[]; total: string;
 };
 
-const KEYS = ['format', 'version', 'settings', 'accounts', 'entries', 'values', 'history', 'saves', 'counts', 'total'];
+const KEYS = ['format', 'version', 'settings', 'accounts', 'entries', 'values', 'extras', 'history', 'saves', 'counts', 'total'];
 const HISTORY = ['after', 'at', 'batch', 'before', 'id', 'item', 'seq', 'undoOf', 'undone', 'what'].join();
 
 function historyOk(v: unknown): boolean {
   const r = v as HistoryRow;
   if (!r || typeof r !== 'object' || Object.keys(r).sort().join() !== HISTORY) return false;
-  const before = { entry: isEntry, account: isAccount, value: isValue, settings: isSettings };
+  const before = { entry: isEntry, account: isAccount, value: isValue, extra: isExtra, settings: isSettings };
   return Number.isSafeInteger(r.seq) && r.seq > 0 && isId(r.batch) && isTime(r.at) && isId(r.id) && Object.hasOwn(before, r.item)
     && ['add', 'edit', 'trash', 'restore', 'purge'].includes(r.what) && (r.after === null || isRev(r.after))
     && (r.undoOf === null || isId(r.undoOf)) && typeof r.undone === 'boolean'
@@ -43,8 +44,8 @@ export function checkData(v: unknown): asserts v is BackupData {
   if (d.version !== 2) throw new BackupError('This backup was made by a newer version. Update NSBudget and try again.');
   if (Object.keys(d).length !== KEYS.length || !KEYS.every((k) => Object.hasOwn(d, k))) return bad('parts');
   if (!isSettings(d.settings)) return bad('settings');
-  const lists = [d.accounts, d.entries, d.values, d.history, d.saves];
-  if (!lists.every(Array.isArray) || !Array.isArray(d.counts) || d.counts.length !== 5 || !lists.every((l, i) => l.length === d.counts[i])) return bad('number of items');
+  const lists = [d.accounts, d.entries, d.values, d.extras, d.history, d.saves];
+  if (!lists.every(Array.isArray) || !Array.isArray(d.counts) || d.counts.length !== 6 || !lists.every((l, i) => l.length === d.counts[i])) return bad('number of items');
 
   const unique = (ids: unknown[], what: string): void => {
     if (new Set(ids).size !== ids.length) bad('repeated ' + what);
@@ -87,6 +88,24 @@ export function checkData(v: unknown): asserts v is BackupData {
     }
   }
   unique(d.values.map((x) => x.id), 'value');
+
+  if (!d.extras.every(isExtra)) return bad('a plan, bill, goal or saved item');
+  unique(d.extras.map((x) => x.id), 'saved item');
+  const live = d.extras.filter((x) => x.state === 'live');
+  unique(live.filter((x) => x.key).map((x) => x.key), 'plan or name');
+  const bills = new Map(d.extras.filter((x) => x.kind === 'repeat').map((x) => [x.id, x.state]));
+  const goals = live.filter((x): x is ExtraOf<'goal'> => x.kind === 'goal');
+  for (const x of d.extras) {
+    if (!x.accounts.every((id) => byId.has(id)) || (x.kind === 'due' && !bills.has(x.data.repeat))) return bad('something with an unknown account or bill');
+    if (x.state !== 'live') continue;
+    try {
+      /* A bill's marks stay live while the bill is in Trash. */
+      checkExtra(x, (id) => byId.get(id), (id) => bills.has(id), goals.filter((g) => g.id !== x.id).map((g) => g.data), d.settings.currency);
+    } catch (err) {
+      if (err instanceof RuleError) return bad('a plan, bill, goal or saved item');
+      throw err;
+    }
+  }
   if (!d.history.every(historyOk)) return bad('history');
   unique(d.history.map((h) => h.seq), 'history item');
   if (!d.saves.every(saveOk)) return bad('save history');

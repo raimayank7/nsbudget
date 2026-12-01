@@ -1,0 +1,475 @@
+"""Everyday use: ready-made lists, salary, lending, debt threads, bills, budgets, goals, calendar, names, filters and investment lists.
+   Made-up data only. Use: python -X utf8 plan_test.py chrome [folder for pictures]   (or msedge)
+   Do not run it across midnight."""
+import datetime, re, sys, tempfile
+from flow import *
+
+CH = sys.argv[1] if len(sys.argv) > 1 else 'chrome'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else ''
+errors, profiles = [], Profiles()
+work = tempfile.mkdtemp(prefix='nsb-files-')
+site = Site(APP)
+T = datetime.date.today()
+day = lambda n: (T + datetime.timedelta(days=n)).isoformat()
+MONTH = T.isoformat()[:7]
+ROW = lambda name: '[data-row="%s"] ' % name
+num = [0]
+
+
+def shot(pg, name):
+    if SHOTS:
+        num[0] += 1
+        pg.wait_for_timeout(300)
+        pg.screenshot(path='%s/%02d-%s.png' % (SHOTS, num[0], name), full_page=True)
+
+
+def from_list(pg, items):
+    """items: (search, exact name, extra fields)."""
+    visit(pg, '/lists', '[name=find]')
+    for find, name, _ in items:
+        pg.fill('[name=find]', find)
+        box = pg.locator('.choice', has=pg.locator('strong', has_text=re.compile('^%s$' % re.escape(name)))).first
+        box.click()
+    js(pg, "n => document.querySelector('[data-picked]')?.dataset.picked === String(n)", len(items))
+    pg.click('[data-picked] button:has-text("Next")')
+    for _, name, extra in items:
+        row = pg.locator(ROW(name)).first
+        for k, v in extra.items():
+            (row.locator('[name=%s]' % k).select_option(v) if k == 'type' else row.locator('[name=%s]' % k).fill(v))
+
+
+def bal(pg, name):
+    visit(pg, '/accounts', '[data-account]')
+    return pg.inner_text('[data-name="%s"] .amount' % name).replace('⁠', '')
+
+
+def new(pg, query, ready='.save'):
+    visit(pg, '/new' + query, ready)
+
+
+with sync_playwright() as p:
+    try:
+        c, pg = installed(p, profiles, 'a', site.url('/app/'), CH, errors)
+        set_up(pg, {'Cash': '2000', 'Bank account': '100000'}, keys=False)
+        bank = 'Bank account'
+
+        # --- ready-made lists
+        visit(pg, '/accounts', '[data-account]')
+        pg.click('a:has-text("Add account")')
+        pg.wait_for_selector('[name=find]')
+        ok('Add account opens the Savings list', pg.is_checked('[name=list][value=S]'))
+        shot(pg, 'lists')
+        pg.check('[name=list][value=""]')
+        pg.fill('[name=find]', 'zzzz')
+        a = bool(pg.wait_for_selector('text=Nothing matches'))
+        pg.fill('[name=find]', 'fd')
+        js(pg, "+document.querySelector('[data-found]').dataset.found > 2")
+        pg.fill('[name=find]', '')
+        pg.click('[data-group=G1]')
+        n = pg.locator('.choice').count()
+        ok('search finds short forms, says when nothing matches, and groups open', a and n >= 7, n)
+        from_list(pg, [('equity fund', 'Equity fund', {'company': 'SBI', 'opening': '20000'}), ('epf', 'EPF', {}), ('personal loan', 'Personal loan', {'company': 'KreditBee', 'opening': '10,000'}),
+                       ('lent to a friend', 'Lent to a friend', {'name': 'Aman Kumar'}), ('advance from a customer', 'Advance from a customer', {}), ('vegetables', 'Vegetables', {}), ('electricity refund', 'Electricity refund', {})])
+        ok('a ready-made refund explains that it should be added as a refund', 'This is a refund' in pg.inner_text(ROW('Electricity refund')))
+        types = pg.locator(ROW('Personal loan') + '[name=type] option').all_inner_texts()
+        ok('a debt cannot be changed into money you own', 'Bank account' not in types and 'Savings' not in types and 'Loan' in types, types)
+        shot(pg, 'lists-review')
+        pg.locator(ROW('Electricity refund') + 'button:has-text("Remove")').click()
+        pg.locator(ROW('Vegetables') + '[name=name]').fill('Groceries')
+        pg.click('button:has-text("Add 6 items")')
+        ok('a name that is already used is refused, and nothing is added', 'already have "Groceries"' in pg.wait_for_selector('.problem').inner_text() and not pg.query_selector('[data-toast] p'))
+        pg.locator(ROW('Vegetables') + '[name=name]').fill('Vegetables')
+        pg.click('button:has-text("Add 6 items")')
+        toast(pg, '6 items added')
+        fund, loan = 'SBI Equity fund', 'KreditBee Personal loan'
+        ok('all 6 were added together, with the right balances', [bal(pg, x) for x in (fund, loan, 'EPF')] == ['₹20,000.00', '₹10,000.00', '₹0.00'] and home(pg)[0] == 11200000, home(pg))
+        ok('EPF from the list is locked', 'Locked' in (visit(pg, '/accounts', '[data-account]') or pg.inner_text('[data-name="EPF"]')))
+        for name, kind in (('EPF waiting for passbook', 'waiting'), ('Employer EPF', 'benefit'), ('Interest earned', 'income'), ('Money not returned', 'expense'), ('Sahil Shaikh', 'borrowed')):
+            account(pg, name, kind)
+
+        # --- example 9: salary and EPF
+        h0 = home(pg)
+        new(pg, '?what=salary')
+        ok('the salary form chooses the Salary category and bank account', pg.evaluate("[document.querySelector('[name=income]').selectedOptions[0].text,document.querySelector('[name=account]').selectedOptions[0].text]") == ['Salary', bank])
+        pg.fill('[name=total]', '30000')
+        pg.click('summary:has-text("Work out my PF")')
+        pg.fill('[name=wage]', '20000')
+        pg.click(B('Work out and add'))
+        ok('PF on 20,000 at 12% is 2,400, goes to the waiting account, and leaves 27,600', pg.input_value('[name=cut0]') == '2400.00' and pg.evaluate("document.querySelector('[name=cutTo0]').selectedOptions[0].text") == 'EPF waiting for passbook' and '₹27,600.00' in pg.inner_text('[data-home]'), pg.inner_text('[data-home]'))
+        pg.check('[name=employer]')
+        pg.fill('[name=employerAmount]', '734')
+        pick(pg, 'employerAccount', 'EPF waiting for passbook')
+        pick(pg, 'employerOther', 'Employer EPF')
+        pg.check('[name=keep]')
+        pg.fill('[name=keepName]', 'My salary')
+        shot(pg, 'salary')
+        save(pg)
+        h1 = home(pg)
+        ok('salary income is 30,000 once, ready money goes up by 27,600, and the employer share is separate', [h1[i] - h0[i] for i in range(4)] == [3073400, 2760000, 3000000, 0] and 'employer also paid ₹734.00' in pg.inner_text('main'), [h1[i] - h0[i] for i in range(4)])
+        ok('PF waits until it is in the passbook', bal(pg, 'EPF waiting for passbook') == '₹3,134.00' and bal(pg, 'EPF') == '₹0.00')
+        entry(pg, 'move', '3134', account='EPF waiting for passbook', to='EPF')
+        ok('moving it to EPF does not count it twice', home(pg) == h1 and bal(pg, 'EPF') == '₹3,134.00', home(pg))
+        visit(pg, '/entries', '[data-entry]')
+        pg.locator('[data-entry]', has_text='Salary').first.click()
+        pg.wait_for_selector('[name=total]')
+        ok('a saved salary opens with all its parts', pg.input_value('[name=total]') == '30000.00' and pg.input_value('[name=cut0]') == '2400.00')
+        pg.fill('[name=total]', '31000')
+        save(pg, 'Changes saved')
+        ok('changing it updates income and the bank', home(pg)[1] - h1[1] == 100000 and home(pg)[2] - h1[2] == 100000)
+
+        # --- saved entries
+        visit(pg, '/bills', '[data-kept]')
+        pg.locator('[data-kept="My salary"] a:has-text("Use")').click()
+        pg.wait_for_selector('[name=total]')
+        ok('a saved salary can be used again with today\'s date', pg.input_value('[name=total]') == '30000.00' and pg.input_value('[name=date]') == T.isoformat() and not pg.query_selector('[name=whole]'))
+        pg.click('button:text-is("Cancel")')
+        pg.wait_for_selector('[name=total]', state='detached')
+
+        # --- example 4: an advance, earned later
+        entry(pg, 'move', '5000', account='Advance from a customer', to=bank)
+        h = home(pg)
+        visit(pg, '/debts', '[data-debt]')
+        shot(pg, 'debts')
+        pg.click('[data-debt="Advance from a customer"]')
+        pg.click('a:has-text("I earned some of this")')
+        pg.wait_for_selector('[name=other]')
+        pg.fill('[name=amount]', '2000')
+        pick(pg, 'other', 'Other income')
+        save(pg)
+        g = home(pg)
+        ok('earning part of an advance adds income, but no new money to the bank', g[1] == h[1] and g[2] - h[2] == 200000 and bal(pg, 'Advance from a customer') == '₹3,000.00', (h, g))
+
+        # --- examples 5 and 6: lending and borrowing
+        entry(pg, 'move', '1000', account=bank, to='Aman Kumar')
+        entry(pg, 'move', '1500', account='Sahil Shaikh', to=bank)
+        h = home(pg)
+        visit(pg, '/debts', '[data-debt]')
+        pg.click('[data-debt="Aman Kumar"]')
+        pg.click('a:has-text("Money paid back")')
+        pg.wait_for_selector('[name=other]')
+        ok('it shows how much is still owed', '₹1,000.00 left' in pg.inner_text('main'))
+        pg.fill('[name=amount]', '400')
+        pick(pg, 'other', bank)
+        pg.fill('[name=cost]', '20')
+        pick(pg, 'costAccount', 'Interest earned')
+        save(pg)
+        visit(pg, '/debts', '[data-debt]')
+        pg.click('[data-debt="Aman Kumar"]')
+        pg.wait_for_selector('[data-paid]')
+        ok('money lent: 420 received, 400 off, 20 interest and 600 left', [number(pg, x) for x in ('paid', 'off', 'cost', 'left')] == [42000, 40000, 2000, 60000] and home(pg)[2] - h[2] == 2000)
+        new(pg, '?what=lost', '[name=other]')
+        pg.fill('[name=amount]', '100')
+        pick(pg, 'account', 'Aman Kumar')
+        pick(pg, 'other', 'Money not returned')
+        save(pg)
+        ok('money that will not come back is spending only now', home(pg)[3] - h[3] == 10000 and bal(pg, 'Aman Kumar') == '₹500.00')
+        entry(pg, 'move', '500', account='Aman Kumar', to='Sahil Shaikh')
+        ok('lent and borrowed money can be set off', bal(pg, 'Sahil Shaikh') == '₹1,000.00')
+
+        # --- example 12: the KreditBee debt thread
+        for paid, cost in (('1000', '150'), ('1000', '130')):
+            visit(pg, '/new', '[name=tab]')
+            pg.check('[name=tab][value=move]')
+            pick(pg, 'account', bank)
+            pick(pg, 'to', loan)
+            pg.fill('[name=amount]', paid)
+            pg.fill('[name=cost]', cost)
+            pick(pg, 'costAccount', 'Loan interest and fees')
+            save(pg)
+        visit(pg, '/accounts', '[data-account]')
+        pg.click('[data-name="%s"]' % loan)
+        pg.click('a:has-text("Open debt thread")')
+        pg.wait_for_selector('[data-paid]')
+        got = [number(pg, x) for x in ('paid', 'off', 'cost', 'left')]
+        ok('the debt thread matches the plan: 2,000 paid, 1,720 off, 280 interest and 8,280 left', got == [200000, 172000, 28000, 828000], got)
+        before = home(pg)
+        visit(pg, '/debts', '[data-debt]')
+        pg.click('[data-debt="%s"]' % loan)
+        pg.click('summary:has-text("Add an older payment")')
+        pg.fill('[name=pastdate]', '2026-01-05')
+        pg.fill('[name=pastpaid]', '1200')
+        pg.fill('[name=pastcost]', '1300')
+        pg.click(B('Add to history'))
+        a = 'cannot be more' in pg.wait_for_selector('.problem').inner_text()
+        pg.fill('[name=pastcost]', '200')
+        pg.click(B('Add to history'))
+        toast(pg, 'Added to the history')
+        js(pg, "document.querySelectorAll('[data-row]').length === 4")
+        with pg.expect_download() as dl:
+            pg.click(B('Save as a spreadsheet'))
+        dl.value.save_as(work + '/t.csv')
+        text = open(work + '/t.csv', encoding='utf-8-sig').read()
+        shot(pg, 'thread')
+        ok('an older payment is only for history, and the thread can be saved as a file', a and number(pg, 'left') == 828000 and home(pg) == before and text.count('\n') == 5 and '8280.00' in text, text[:120])
+
+        # --- bills
+        visit(pg, '/bill/new', '[name=billname]')
+        pg.fill('[name=billname]', 'Rent')
+        pg.fill('[name=amount]', '15000')
+        pick(pg, 'category0', 'Rent')
+        pick(pg, 'account', bank)
+        pg.fill('[name=start]', day(-20))
+        pg.select_option('[name=every]', 'week')
+        pg.fill('[name=step]', '0')
+        pg.click('button:text-is("Save")')
+        a = 'from 1 to 60' in pg.wait_for_selector('.problem').inner_text()
+        pg.fill('[name=step]', '2')
+        shot(pg, 'bill-form')
+        save(pg, 'Saved')
+        visit(pg, '/bills', '[data-late]')
+        late, nxt = [int(pg.get_attribute('[data-%s]' % x, 'data-' + x)) for x in ('late', 'next')]
+        ok('a bill every 2 weeks shows the right passed and coming dates', a and (late, nxt) == (2, 3), (late, nxt))
+        ok('a bill adds no entry by itself', home(pg)[3] == before[3] and number(pg, 'late') == 2)
+        shot(pg, 'home')
+        visit(pg, '/bills', '[data-late]')
+        shot(pg, 'bills')
+        pg.locator('[data-late] .bill a:has-text("Add payment")').first.click()
+        pg.wait_for_selector('[data-bill]')
+        pg.fill('[name=amount]', '5000')
+        ok('it says how much less than expected this is', '₹10,000.00 less than expected' in pg.inner_text('main'))
+        pg.uncheck('[name=whole]')
+        save(pg)
+        pg.wait_for_selector('[data-status=part]')
+        pg.locator('[data-status=part] a:has-text("Add payment")').click()
+        pg.wait_for_selector('[data-bill]')
+        ok('the next part starts at what is left', pg.input_value('[name=amount]') == '10000.00')
+        save(pg, 'marked as paid')
+        pg.wait_for_selector('[data-late="1"]')
+        ok('part payments complete the bill and add up once', home(pg)[3] - before[3] == 1500000)
+        visit(pg, '/bills', '[data-late]')
+        pg.locator('[data-late] .bill').first.locator(B('Already added')).click()
+        toast(pg, 'already added')
+        js(pg, "!document.querySelector('[data-late]')")
+        pg.locator('[data-next] .bill').first.locator(B('Skip')).click()
+        toast(pg, 'skipped')
+        js(pg, "document.querySelector('[data-next]').dataset.next === '2'")
+        pg.click('summary:has-text("Marked dates")')
+        pg.locator('details [data-status=skipped]').locator(B('Remove mark')).click()
+        toast(pg, 'mark was removed')
+        js(pg, "document.querySelector('[data-next]').dataset.next === '3'")
+        ok('dates can be marked, skipped and opened again, without adding entries', home(pg)[3] - before[3] == 1500000)
+        visit(pg, '/entries', '[data-entry]')
+        pg.locator('[data-entry]', has_text='₹10,000.00').filter(has_text='Rent').first.click()
+        pg.wait_for_selector('text=Linked to the bill "Rent"')
+        pg.click(B('Move to Trash'))
+        toast(pg, 'Moved to Trash')
+        pg.wait_for_selector('.save', state='detached')
+        ok('moving one payment to Trash takes it out of spending', home(pg)[3] - before[3] == 500000)
+        visit(pg, '/bills', '[data-next]')
+        with pg.expect_download() as dl:
+            pg.click(B('Save calendar file'))
+        dl.value.save_as(work + '/b.ics')
+        ics = open(work + '/b.ics', encoding='utf-8', newline='').read()
+        ok('the calendar file has the next year of dates and no amounts', 26 <= ics.count('BEGIN:VEVENT') <= 27 and '15000' not in ics and 'SUMMARY:Rent' in ics, ics.count('BEGIN:VEVENT'))
+
+        # --- example 1: a repeating investment, from its account
+        visit(pg, '/accounts', '[data-account]')
+        fid = pg.get_attribute('[data-name="%s"]' % fund, 'data-account')
+        visit(pg, '/bill/new?account=' + fid, '[name=billname]')
+        ok('a repeating payment can start from an investment', pg.evaluate("document.querySelector('[name=to]').selectedOptions[0].text") == fund)
+        pg.fill('[name=billname]', 'Monthly SIP')
+        pg.fill('[name=amount]', '500')
+        pick(pg, 'account', bank)
+        pg.fill('[name=start]', day(0))
+        save(pg, 'Saved')
+        h = home(pg)
+        visit(pg, '/bills', '[data-next]')
+        pg.locator('.bill', has_text='Monthly SIP').first.locator('a:has-text("Add payment")').click()
+        pg.wait_for_selector('[data-bill]')
+        save(pg, 'marked as paid')
+        g = home(pg)
+        ok('the 500 investment is a transfer, not spending', g[0] == h[0] and g[2:] == h[2:] and g[1] == h[1] - 50000 and bal(pg, fund) == '₹20,500.00')
+
+        # --- example 11: budgets
+        spent = home(pg)[3]
+        entry(pg, 'spend', '6200', category0='Groceries', account=bank)
+        for what, amount, extra in (('Groceries', '8000', None), ('All spending', '25000', None), (fund, '1000', None), (loan, '2000', None)):
+            visit(pg, '/budget/new?month=' + MONTH, '[name=fromMonth]')
+            pg.select_option('[name=account]', label=what)
+            pg.fill('[name=amount]', amount)
+            save(pg, 'Budget saved')
+        visit(pg, '/budgets', '[data-budget]')
+        left = {k: int(pg.get_attribute('[data-budget="%s"]' % k, 'data-left')) for k in ('Groceries', 'All spending', fund, loan)}
+        want = {'Groceries': 180000, 'All spending': 2500000 - spent - 620000, fund: 50000, loan: 200000 - 172000}
+        ok('budgets match: 1,800 groceries left, and saving and loan payments are separate', left == want, (left, want))
+        ok('all planned money is added without counting anything twice', number(pg, 'planned') == 2800000 and number(pg, 'unplanned') == spent, (number(pg, 'planned'), number(pg, 'unplanned'), spent))
+        a = 'Getting close' not in pg.inner_text('[data-budget="Groceries"]')
+        shot(pg, 'budgets')
+        entry(pg, 'spend', '300', category0='Groceries', account=bank)
+        visit(pg, '/budgets', '[data-budget]')
+        ok('the warning at 80% is in words, not only colour', a and 'Getting close' in pg.inner_text('[data-budget="Groceries"]'))
+        entry(pg, 'spend', '1700', category0='Groceries', account=bank)
+        home(pg)
+        js(pg, "document.querySelector('[data-near=Groceries]')")
+        ok('Home shows a budget that is over', '₹200.00 over' in pg.inner_text('[data-near="Groceries"]'))
+        visit(pg, '/budgets', '[data-budget]')
+        pg.click('[aria-label="Next month"]')
+        js(pg, "m => location.hash.includes(m)", (T.replace(day=1) + datetime.timedelta(days=32)).isoformat()[:7])
+        js(pg, "document.querySelector('[data-budget=Groceries]')?.dataset.left === '800000'")
+        a = pg.evaluate("document.activeElement.getAttribute('aria-label')") == 'Next month'
+        pg.click('[data-budget="Groceries"] a')
+        pg.wait_for_selector('[name=carry]')
+        pg.fill('[name=amount]', '9000')
+        pg.select_option('[name=carry]', 'both')
+        save(pg, 'Budget saved')
+        visit(pg, '/budgets?month=' + (T.replace(day=1) + datetime.timedelta(days=32)).isoformat()[:7], '[data-budget]')
+        js(pg, "document.querySelector('[data-budget=Groceries]')?.dataset.left === '900000'")
+        visit(pg, '/budgets?month=' + MONTH, '[data-budget]')
+        js(pg, "document.querySelector('[data-budget=Groceries]')?.dataset.left === '-20000'")
+        ok('a new amount from next month leaves this month alone, and the focus stays on the button', a)
+
+        # --- example 10: goals
+        for name, target, pc in (('New home', '100000', '60'), ('Education', '50000', '40')):
+            visit(pg, '/goal/new', '[name=goalname]')
+            pg.fill('[name=goalname]', name)
+            pg.fill('[name=target]', target)
+            pg.click(B('Link an account'))
+            pick(pg, 'link0', fund)
+            pg.fill('[name=n0]', pc)
+            save(pg, 'Goal added')
+        visit(pg, '/goal/new', '[name=goalname]')
+        pg.fill('[name=goalname]', 'Too much')
+        pg.fill('[name=target]', '10')
+        pg.click(B('Link an account'))
+        pick(pg, 'link0', fund)
+        pg.fill('[name=n0]', '1')
+        pg.click('button:text-is("Save")')
+        a = 'More than 100%' in pg.wait_for_selector('.problem').inner_text()
+        pg.select_option('[name=how0]', 'amount')
+        pg.fill('[name=n0]', '99999')
+        pg.click('button:text-is("Save")')
+        js(pg, "document.querySelector('.problem')?.textContent.includes('Use a smaller amount')")
+        shot(pg, 'goal-form')
+        pg.click('button:text-is("Cancel")')
+        pg.wait_for_selector('[name=goalname]', state='detached')
+        visit(pg, '/goals', '[data-goal]')
+        got = [int(x.get_attribute('data-saved')) for x in pg.query_selector_all('[data-goal]')]
+        ok('goals share the 20,500 fund 60% and 40%, and can never go over 100% or use more than it has', a and got == [1230000, 820000], got)
+        shot(pg, 'goals')
+
+        # --- investment list
+        visit(pg, '/accounts', '[data-account]')
+        pg.click('[data-name="%s"]' % fund)
+        pg.click('summary:has-text("Add an investment")')
+        for name, value in (('Fund A', '15000'), ('Fund B', '10000')):
+            pg.fill('[name=hname]', name)
+            pg.fill('[name=hunits]', '10.123')
+            pg.fill('[name=hvalue]', value)
+            pg.click('button.main:has-text("Add investment")')
+            toast(pg, 'Investment saved')
+            pg.wait_for_selector('[data-holding="%s"]' % name)
+        ok('the investment list sets the value, and the total value box is hidden', '₹25,000.00' in pg.inner_text('[data-balance]') and not pg.query_selector('[name=value]'))
+        shot(pg, 'investment')
+        visit(pg, '/goals', '[data-goal]')
+        got = [int(x.get_attribute('data-saved')) for x in pg.query_selector_all('[data-goal]')]
+        ok('goals use the new value', got == [1500000, 1000000], got)
+
+        # --- names, tags and filters
+        visit(pg, '/names', '[name=person]')
+        pg.fill('[name=person]', 'Corner shop')
+        pg.select_option('[name=group]', 'H2')
+        pick(pg, 'usual', 'Groceries')
+        pg.click('button.main:has-text("Add name")')
+        pg.wait_for_selector('[data-person="Corner shop"]')
+        shot(pg, 'names')
+        visit(pg, '/new', '[name=tab]')
+        pg.fill('[name=amount]', '321')
+        pg.fill('[name=payee]', 'corner SHOP')
+        ok('a saved name fills in its usual category', pg.evaluate("document.querySelector('[name=category0]').selectedOptions[0].text") == 'Groceries')
+        pg.click('summary:has-text("Tags and who paid")')
+        pg.fill('[name=tags]', 'Diwali, Home, diwali')
+        pg.fill('[name=who]', 'Asha')
+        pick(pg, 'account', bank)
+        save(pg)
+        visit(pg, '/entries', '[name=search]')
+        pg.click('summary:has-text("Filters")')
+        rows = lambda n: js(pg, "n => document.querySelectorAll('[data-entry]').length === n", n)
+        pg.select_option('[name=ftag]', 'Diwali')
+        rows(1)
+        ok('tags are saved once, and can be used as a filter with who paid', pg.inner_text('[data-entry] .tags').replace('\n', ' ').split() == ['Diwali', 'Home'] and 'Asha' in pg.inner_text('[data-entry]'))
+        pg.click(B('Clear filters'))
+        pg.fill('[name=fleast]', '321')
+        pg.fill('[name=fmost]', '321')
+        rows(1)
+        pg.fill('[name=fleast]', 'abc')
+        a = bool(pg.wait_for_selector('text=Type the amount as a number'))
+        pg.click(B('Clear filters'))
+        pg.select_option('[name=fkind]', 'salary')
+        rows(1)
+        pg.fill('[name=fto]', '2020-01-01')
+        ok('filters work by amount, type and date', a and bool(pg.wait_for_selector('text=No entries match')))
+        shot(pg, 'filters')
+
+        # --- calendar
+        visit(pg, '/calendar', '[data-day]')
+        ok('the calendar opens on today with a full label for each day', pg.get_attribute('[data-shown]', 'data-shown') == T.isoformat() and 'today' in pg.get_attribute('[data-day="%s"]' % T.isoformat(), 'aria-label') and 'entries' in js(pg, "d => { const l = document.querySelector(`[data-day='${d}']`).getAttribute('aria-label'); return l.includes('entries') && l }", T.isoformat()))
+        shot(pg, 'calendar')
+        other = T.replace(day=15 if T.day != 15 else 16).isoformat()
+        pg.click('[data-day="%s"]' % other)
+        js(pg, "d => document.querySelector('[data-shown]').dataset.shown === d", other)
+        a = pg.evaluate("document.activeElement.dataset.day") == other
+        pg.click('[aria-label="Month before"]')
+        js(pg, "m => location.hash.includes(m)", (T.replace(day=1) - datetime.timedelta(days=1)).isoformat()[:7])
+        ok('choosing a day keeps the focus, and months can be changed', a)
+
+        # --- History, Trash and totals
+        visit(pg, '/history', '[data-batch]')
+        t = pg.inner_text('main')
+        ok('History names the new items in plain words', all(x in t for x in ('Saved name added: Corner shop', 'Investment added: Fund B', 'Goal added: Education', 'Budget added')), t[:200])
+        visit(pg, '/goals', '[data-goal]')
+        pg.click('[data-goal="Education"] a.button')
+        pg.click(B('Move to Trash'))
+        toast(pg, 'savings have not changed')
+        visit(pg, '/trash', '[data-trash]')
+        ok('Trash says what each item is', 'Goal: Education' in pg.inner_text('main'))
+        pg.locator('[data-trash]', has_text='Education').locator('button:text-is("Restore")').click()
+        toast(pg, 'Restored')
+        visit(pg, '/settings', B('Check now'))
+        pg.click(B('Check now'))
+        ok('all the totals are right', 'All totals are right' in pg.wait_for_selector('[data-totals]').inner_text(), pg.inner_text('[data-totals]'))
+
+        # --- everything stays after closing the app, also offline, and is in a backup
+        visit(pg, '/backup', 'section:has(#b1)')
+        make_keys(pg)
+        pg.wait_for_selector(B('Make a backup file'))
+        with pg.expect_download() as dl:
+            pg.click(B('Make a backup file'))
+        dl.value.save_as(work + '/p.nsbudget')
+        pg.click(B('Yes, it is saved'))
+        end = home(pg)
+        c.close()
+        c, pg = installed(p, profiles, 'b', site.url('/app/'), CH, errors)
+        step(pg, 'start')
+        pg.click(B('Restore a backup'))
+        pg.set_input_files('[name=backup]', work + '/p.nsbudget')
+        pg.fill('[name=secret]', PASS)
+        pg.click(B('Open and check'))
+        pg.wait_for_selector('[data-found]', timeout=60000)
+        pg.click(B('Use this budget'))
+        step(pg, 'backup')
+        pg.click(B('Skip for now'))
+        pg.wait_for_selector('[data-net]')
+        site.stop()
+        ok('a new device has the same totals after a restore', home(pg) == end, (home(pg), end))
+        seen = []
+        for to, sel in (('/budgets', '[data-budget]'), ('/bills', '.bill'), ('/goals', '[data-goal]'), ('/names', '[data-person]'), ('/debts', '[data-debt]'), ('/calendar', '[data-day]'), ('/lists', '[name=find]')):
+            visit(pg, to, sel)
+            seen.append(pg.locator(sel).count())
+        ok('budgets, bills, goals, names, loans, the calendar and lists all work there, with the web server off', all(seen), seen)
+        c.close()
+        ok('no errors in the pages', not errors, errors[:5])
+    except Exception as e:
+        ok('the test ran to the end', False, str(e)[:900])
+        try:
+            pg.screenshot(path=(SHOTS or tempfile.gettempdir()) + '/nsb-failed.png', full_page=True)
+            print('  at', pg.evaluate('location.hash'), errors[:3])
+        except Exception:
+            pass
+    finally:
+        try:
+            site.stop()
+        except Exception:
+            pass
+        profiles.clean()
+        shutil.rmtree(work, ignore_errors=True)
+finish()

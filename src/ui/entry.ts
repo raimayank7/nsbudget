@@ -1,7 +1,7 @@
 /* Turns what was typed in the entry form into an entry and back, and describes entries in plain words. */
-import { groupOf, RuleError, SORT, type Account, type AccountType, type Entry, type EntryFields, type Kind } from '../core/model';
+import { groupOf, MAX_TAGS, RuleError, SORT, type Account, type AccountType, type Entry, type EntryFields, type Kind } from '../core/model';
 import { plainMoney, readMoney, today } from '../core/money';
-import { earn, moveBetween, payLoan, refund, spend, unknownIn, unknownOut, type Part, type When } from '../core/rules';
+import { advanceEarned, earn, employerBenefit, lentBack, moveBetween, payLoan, refund, salary, spend, unknownIn, unknownOut, writeOff, type Part, type When } from '../core/rules';
 
 export type Tab = 'spend' | 'income' | 'move' | 'unsure';
 export type Form = {
@@ -13,14 +13,31 @@ export type Form = {
   /* A transfer fee, or the interest and fees inside a loan payment. */
   cost: string; costAccount: string; costUnknown: boolean;
   out: boolean;
+  /* Tags are typed with commas between them. due links this entry to a bill date. */
+  tags: string; who: string; due: string;
 };
 
 export const emptyForm = (account = ''): Form => ({
   tab: 'spend', date: today(), payee: '', note: '', amount: '', account, parts: [{ account: '', amount: '' }], refund: false,
   income: '', to: '', cost: '', costAccount: '', costUnknown: false, out: false,
+  tags: '', who: '', due: '',
 });
 
 type Find = Map<string, Account>;
+
+export function readTags(text: string): string[] {
+  const out: string[] = [];
+  for (const t of text.split(',').map((x) => x.trim()).filter(Boolean)) if (!out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t);
+  if (out.length > MAX_TAGS) throw new RuleError(`Use up to ${MAX_TAGS} tags.`);
+  if (out.some((t) => t.length > 30)) throw new RuleError('Each tag can have up to 30 characters.');
+  return out;
+}
+
+export const whenOf = (f: Pick<Form, 'date' | 'payee' | 'note' | 'tags' | 'who' | 'due'>): When => {
+  if (!f.date) throw new RuleError('Choose a date.');
+  return { date: f.date, payee: f.payee, note: f.note, tags: readTags(f.tags), who: f.who, due: f.due };
+};
+const whenBack = (e: EntryFields): Pick<Form, 'date' | 'payee' | 'note' | 'tags' | 'who' | 'due'> => ({ date: e.date, payee: e.payee, note: e.note, tags: e.tags.join(', '), who: e.who, due: e.due });
 
 export function build(f: Form, byId: Find, currency: string): EntryFields {
   const money = (text: string, what: string): number => {
@@ -33,8 +50,7 @@ export function build(f: Form, byId: Find, currency: string): EntryFields {
     if (!a) throw new RuleError(`Choose ${what}.`);
     return a;
   };
-  const w: When = { date: f.date, payee: f.payee, note: f.note };
-  if (!f.date) throw new RuleError('Choose a date.');
+  const w = whenOf(f);
   if (f.tab === 'spend') {
     const parts = f.parts.map((p) => ({ amount: money(f.parts.length > 1 ? p.amount : f.amount, 'amount'), account: pick(p.account, 'a category').id }));
     const a = pick(f.account, f.refund ? 'where the refund went' : 'how you paid').id;
@@ -64,7 +80,7 @@ export function toForm(e: EntryFields, byId: Find, currency: string): Form | nul
   const plus = e.lines.filter((l) => l.value > 0).map((l) => ({ account: l.account, amount: l.value }));
   const minus = e.lines.filter((l) => l.value < 0).map((l) => ({ account: l.account, amount: -l.value }));
   const show = (n: number): string => plainMoney(n, currency);
-  const base = { ...emptyForm(), date: e.date, payee: e.payee, note: e.note };
+  const base = { ...emptyForm(), ...whenBack(e) };
   const is = (id: string, t: AccountType): boolean => byId.get(id)?.type === t;
   if (e.kind === 'expense' || e.kind === 'refund') {
     const [money, parts] = e.kind === 'expense' ? [minus, plus] : [plus, minus];
@@ -87,6 +103,106 @@ export function toForm(e: EntryFields, byId: Find, currency: string): Form | nul
     ...base, tab: 'move', account: from.account, to: to[0]!.account, amount: show(loan ? from.amount : to[0]!.amount),
     cost: cost[0] ? show(cost[0].amount) : loan && !e.needsDetails ? '0' : '', costAccount: cost[0]?.account ?? '', costUnknown: e.needsDetails,
   };
+}
+
+/* ---- Lending, advances and money paid by an employer ---- */
+
+export type Action = 'back' | 'lost' | 'earned' | 'employer';
+export type Special = Pick<Form, 'date' | 'payee' | 'note' | 'tags' | 'who' | 'due' | 'amount' | 'cost' | 'costAccount'> & { action: Action; account: string; other: string };
+
+export const ACTIONS: Record<Action, { title: string; account: string; other: string; help: string }> = {
+  back: { title: 'Money paid back to you', account: 'Who paid you back?', other: 'Received in', help: 'This is your own money coming back, so it is not income. Only extra interest is income.' },
+  lost: { title: 'Money that will not be paid back', account: 'Who owed you?', other: 'Spending category', help: 'Use this only if you no longer expect to get it back. The amount is then counted as spending.' },
+  earned: { title: 'Earned from an advance', account: 'Which advance?', other: 'Income category', help: 'You already received this money. It becomes income now, but your bank or cash balance does not change.' },
+  employer: { title: 'Paid by your employer', account: 'Added to', other: 'Type of payment', help: 'For example, the employer\'s EPF share. It is not part of your take-home pay. Do not add EPS here, because EPS is a pension and has no balance.' },
+};
+
+export const emptySpecial = (action: Action, account = ''): Special => ({ action, account, other: '', date: today(), payee: '', note: '', tags: '', who: '', due: '', amount: '', cost: '', costAccount: '' });
+
+/* Which accounts can be chosen for each action. */
+export const fitsAction = (action: Action, side: 'account' | 'other') => (a: Account): boolean => {
+  if (action === 'back') return side === 'account' ? a.type === 'lent' : isMoney(a) && a.type !== 'lent';
+  if (action === 'lost') return side === 'account' ? a.type === 'lent' : a.type === 'expense';
+  if (action === 'earned') return side === 'account' ? a.type === 'advance' : a.type === 'income';
+  return side === 'account' ? groupOf(a.type) === 'own' : a.type === 'benefit';
+};
+
+export function buildSpecial(f: Special, byId: Find, currency: string): EntryFields {
+  const amount = readMoney(f.amount, currency);
+  if (amount === null) throw new RuleError('Type the amount as a number above 0, such as 1,250.50.');
+  const pick = (id: string, what: string): string => {
+    if (!byId.get(id)) throw new RuleError(`Choose an answer for "${what}".`);
+    return id;
+  };
+  const w = whenOf(f);
+  const account = pick(f.account, ACTIONS[f.action].account);
+  const other = pick(f.other, ACTIONS[f.action].other);
+  if (f.action === 'lost') return writeOff(w, account, other, amount);
+  if (f.action === 'earned') return advanceEarned(w, account, other, amount);
+  if (f.action === 'employer') return employerBenefit(w, account, other, amount);
+  const cost = f.cost.trim() ? readMoney(f.cost, currency, true) : 0;
+  if (cost === null) throw new RuleError('Check the interest amount.');
+  return lentBack(w, other, account, amount, cost ? { account: pick(f.costAccount, 'Income category for the interest'), amount: cost } : undefined);
+}
+
+export function toSpecial(e: EntryFields, byId: Find, currency: string): Special | null {
+  const plus = e.lines.filter((l) => l.value > 0);
+  const minus = e.lines.filter((l) => l.value < 0);
+  if (plus.length !== 1) return null;
+  const size = (n: number): string => plainMoney(Math.abs(n), currency);
+  const base = { ...emptySpecial('back'), ...whenBack(e) };
+  if (e.kind === 'lent-back') {
+    const person = minus.filter((l) => byId.get(l.account)?.type === 'lent');
+    const gain = minus.filter((l) => byId.get(l.account)?.type === 'income');
+    if (person.length !== 1 || gain.length > 1 || person.length + gain.length !== minus.length || byId.get(plus[0]!.account)?.type === 'lent') return null;
+    return { ...base, account: person[0]!.account, other: plus[0]!.account, amount: size(person[0]!.value), cost: gain[0] ? size(gain[0].value) : '', costAccount: gain[0]?.account ?? '' };
+  }
+  if (minus.length !== 1) return null;
+  const amount = size(plus[0]!.value);
+  if (e.kind === 'write-off') return { ...base, action: 'lost', account: minus[0]!.account, other: plus[0]!.account, amount };
+  if (e.kind === 'advance-earned') return { ...base, action: 'earned', account: plus[0]!.account, other: minus[0]!.account, amount };
+  return e.kind === 'benefit' ? { ...base, action: 'employer', account: plus[0]!.account, other: minus[0]!.account, amount } : null;
+}
+
+/* ---- Salary ---- */
+
+export type Pay = Pick<Form, 'date' | 'payee' | 'note' | 'tags' | 'who' | 'due'> & {
+  income: string; total: string; account: string; cuts: { account: string; amount: string }[];
+};
+export const emptyPay = (account = '', income = ''): Pay => ({ date: today(), payee: '', note: '', tags: '', who: '', due: '', income, total: '', account, cuts: [] });
+
+/* What reaches the bank. It is null until every amount can be read. */
+export function takeHome(f: Pay, currency: string): number | null {
+  const total = readMoney(f.total, currency);
+  const cuts = f.cuts.map((c) => readMoney(c.amount, currency));
+  if (total === null || cuts.some((c) => c === null)) return null;
+  return total - cuts.reduce<number>((n, c) => n + c!, 0);
+}
+
+export function buildPay(f: Pay, byId: Find, currency: string): EntryFields {
+  const w = whenOf(f);
+  const total = readMoney(f.total, currency);
+  if (total === null) throw new RuleError('Type your total salary as a number above 0.');
+  if (!byId.get(f.income)) throw new RuleError('Choose the income category.');
+  const cuts: Part[] = f.cuts.map((c, i) => {
+    const amount = readMoney(c.amount, currency);
+    if (amount === null) throw new RuleError(`Type the amount for deduction ${i + 1}.`);
+    if (!byId.get(c.account)) throw new RuleError(`Choose where deduction ${i + 1} went.`);
+    return { account: c.account, amount };
+  });
+  const home = total - cuts.reduce((n, c) => n + c.amount, 0);
+  if (home < 0) throw new RuleError('The deductions are more than the total salary.');
+  if (home && !byId.get(f.account)) throw new RuleError('Choose where the salary was received.');
+  return salary(w, f.income, total, home ? [{ account: f.account, amount: home }] : [], cuts);
+}
+
+export function toPay(e: EntryFields, byId: Find, currency: string): Pay | null {
+  const minus = e.lines.filter((l) => l.value < 0);
+  if (e.kind !== 'salary' || minus.length !== 1) return null;
+  const plus = e.lines.filter((l) => l.value > 0);
+  const home = plus.find((l) => ['bank', 'cash', 'wallet'].includes(byId.get(l.account)?.type ?? ''));
+  const cuts = plus.filter((l) => l !== home).map((l) => ({ account: l.account, amount: plainMoney(l.value, currency) }));
+  return { ...whenBack(e), income: minus[0]!.account, total: plainMoney(-minus[0]!.value, currency), account: home?.account ?? '', cuts };
 }
 
 export const KIND_NAMES: Record<Kind, string> = {
@@ -149,10 +265,10 @@ export const TYPES: { type: AccountType; name: string; help: string }[] = [
   { type: 'investment', name: 'Investment', help: 'Mutual funds, shares, NPS and similar. You can type its current value at any time.' },
   { type: 'thing', name: 'Something you own', help: 'A home, vehicle, jewellery and similar. You can type its current value at any time.' },
   { type: 'lent', name: 'Money you lent', help: 'Use one account for each person.' },
-  { type: 'waiting', name: 'Money due to you', help: 'Money you expect, such as a deposit or refund.' },
-  { type: 'card', name: 'Credit card', help: 'Spending on the card raises what you owe. Paying the bill is a transfer, so it is not counted twice.' },
+  { type: 'waiting', name: 'Money due to you', help: 'Money you are sure you will receive, such as a deposit, or EPF not yet in your passbook.' },
+  { type: 'card', name: 'Credit card or pay later', help: 'Buying something with it raises what you owe. Paying the bill is a transfer, so it is not counted twice.' },
   { type: 'loan', name: 'Loan', help: 'Only interest and fees are counted as spending.' },
-  { type: 'borrowed', name: 'Money you borrowed', help: 'Use one account for each person.' },
+  { type: 'borrowed', name: 'Borrowed money or an unpaid bill', help: 'Use one account for each person or bill.' },
   { type: 'advance', name: 'Advance you received', help: 'You owe this until you earn it or pay it back.' },
   { type: 'income', name: 'Income category', help: 'Such as salary, business income or interest received.' },
   { type: 'expense', name: 'Spending category', help: 'Such as groceries, rent or travel.' },

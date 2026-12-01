@@ -18,7 +18,7 @@ const ACCOUNTS: [string, AccountType, boolean?][] = [
 const account = (id: string, type: AccountType, locked = false): AccountFields => ({ name: id, type, currency: 'INR', from: '', locked, hidden: false, note: '' });
 const W = { date: '2026-11-18' };
 const R = 100;
-const opening = (id: string, n: number): EntryFields => ({ date: '2026-11-01', kind: 'opening', payee: '', note: '', needsDetails: false, lines: [{ account: id, amount: n, value: n }, { account: OPENING, amount: -n, value: -n }] });
+const opening = (id: string, n: number): EntryFields => ({ date: '2026-11-01', kind: 'opening', payee: '', note: '', needsDetails: false, tags: [], who: '', due: '', lines: [{ account: id, amount: n, value: n }, { account: OPENING, amount: -n, value: -n }] });
 
 async function fresh(): Promise<void> {
   await Promise.all(db.tables.map((t) => t.clear()));
@@ -113,12 +113,12 @@ describe('the 12 examples', () => {
     expect((await apply(newId(), [{ do: 'value.add', id, fields: { account: 'fund', date: '2026-10-31', value: 520 * R } }])).ok).toBe(true);
     await add(r.move(W, 'hdfc', 'fund', 500 * R), r.move({ date: '2026-10-31' }, 'hdfc', 'fund', 100 * R));
     o = (await overview('2026-11'))!;
-    expect(o.worth.get('fund')).toEqual({ worth: 1020 * R, cost: 1100 * R, from: '2026-10-31', updated: false });
+    expect(o.worth.get('fund')).toEqual({ worth: 1020 * R, cost: 1100 * R, from: '2026-10-31', updated: false, items: 0 });
     expect([o.income, o.spending]).toEqual([0, 0]);
     const again = await apply(newId(), [{ do: 'value.add', id: newId(), fields: { account: 'fund', date: '2026-10-31', value: 1 } }]);
     expect(!again.ok && again.text).toContain('already has a value');
     expect((await apply(newId(), [{ do: 'value.add', id: newId(), fields: { account: 'hdfc', date: '2026-10-31', value: 1 } }])).ok).toBe(false);
-    expect(worthOf('x', 7, [], [])).toEqual({ worth: 7, cost: 7, from: null, updated: false });
+    expect(worthOf('x', 7, [], [])).toEqual({ worth: 7, cost: 7, from: null, updated: false, items: 0 });
   });
 
   it('2: a loan payment can wait for its details, and adding them does not add another payment', async () => {
@@ -192,7 +192,7 @@ describe('the 12 examples', () => {
 
 describe('wrong entries', () => {
   beforeEach(fresh);
-  const raw = (kind: EntryFields['kind'], lines: [string, number][]): EntryFields => ({ date: '2026-11-01', kind, payee: '', note: '', needsDetails: false, lines: lines.map(([a, n]) => ({ account: a, amount: n, value: n })) });
+  const raw = (kind: EntryFields['kind'], lines: [string, number][]): EntryFields => ({ date: '2026-11-01', kind, payee: '', note: '', needsDetails: false, tags: [], who: '', due: '', lines: lines.map(([a, n]) => ({ account: a, amount: n, value: n })) });
 
   it('are refused, and nothing is saved', async () => {
     const wrong: EntryFields[] = [

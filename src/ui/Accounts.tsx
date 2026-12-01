@@ -7,7 +7,10 @@ import { plainMoney, readMoney, showDate, today } from '../core/money';
 import { isUsed, listValues, openingOf, type Overview } from '../core/read';
 import { openingBalance } from '../core/rules';
 import { choices, isMoney, shown, TYPES, typeName } from './entry';
+import { hasThread } from './Debts';
 import { EntryList } from './Entries';
+import { Mark } from './icons';
+import { Holdings } from './Names';
 import { Amount, back, Busy, Field, Money, Problem, saved, say, Text, Tick, useData, useDraft, useJob, When } from './kit';
 
 type Section = { name: string; types: AccountType[] };
@@ -33,7 +36,7 @@ export function AccountsPage({ view, categories }: { view: Overview; categories:
   const size = (a: Account): number => (categories ? shown(a, view.inMonth.get(a.id) ?? 0) : shown(a, view.worth.get(a.id)?.worth ?? view.balances.get(a.id) ?? 0));
   return (
     <>
-      <div className="head"><h1 tabIndex={-1}>{categories ? 'Categories' : 'Accounts'}</h1><a className="button main" href={categories ? '#/add-account?type=expense' : '#/add-account?type=bank'}>{categories ? 'Add category' : 'Add account'}</a></div>
+      <div className="head"><h1 tabIndex={-1}>{categories ? 'Categories' : 'Accounts'}</h1><a className="button main" href={categories ? '#/lists?list=E' : '#/lists?list=S'}>{categories ? 'Add category' : 'Add account'}</a></div>
       <nav className="tabs two" aria-label="Accounts or categories">
         <a href="#/accounts" aria-current={categories ? undefined : 'page'}>Accounts</a><a href="#/categories" aria-current={categories ? 'page' : undefined}>Categories</a>
       </nav>
@@ -46,7 +49,7 @@ export function AccountsPage({ view, categories }: { view: Overview; categories:
           <section key={s.name} className="list" aria-label={s.name}>
             <h2><span>{s.name}</span><Amount n={total} currency={currency} /></h2>
             <ul className="rows">{all.map((a) => (
-              <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name}>
+              <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name}><Mark name={a.name} from={a.from} type={a.type} />
                 <span className="text"><strong>{a.name}</strong><small>{s.types.length === 1 || a.name === typeName(a.type) ? '' : typeName(a.type)}
                   {a.locked ? <span className="mark"><Lock size={13} aria-hidden="true" /> Locked</span> : null}{a.hidden ? <span className="mark"><EyeOff size={13} aria-hidden="true" /> Hidden</span> : null}</small></span>
                 <Amount n={size(a)} currency={currency} /><ChevronRight size={18} aria-hidden="true" className="go" />
@@ -82,12 +85,13 @@ export function AccountPage({ view, id }: { view: Overview; id: string }) {
         <p>{isCategory ? 'All time' : valued ? (w ? 'Current value' : 'Amount put in') : owes ? (balance < 0 ? 'They owe you' : 'You owe') : 'Balance'}</p>
         <p className="huge" data-balance><Amount n={w ? w.worth : owes ? Math.abs(balance) : balance} currency={currency} /></p>
         {isCategory ? <p>This month: <Amount n={shown(a, view.inMonth.get(id) ?? 0)} currency={currency} /></p> : null}
-        {w ? <p>You typed this value for {showDate(w.from!)}{w.updated ? '' : ', and money added or taken out later is included'}. Amount put in, less money taken out: <Amount n={w.cost} currency={currency} />.</p> : null}
+        {w ? <p>{w.items ? `This is the total of your investment list. The newest value is from ${showDate(w.from!)}` : `You typed this value for ${showDate(w.from!)}`}{w.updated ? '' : ', and money added or taken out later is included. Not updated since'}. Amount put in, less money taken out: <Amount n={w.cost} currency={currency} />.</p> : null}
         {valued && !w ? <p>Type its current value below. NSBudget never downloads prices.</p> : null}
         {a.note ? <p>{a.note}</p> : null}
       </section>
-      {isCategory ? null : <p><a className="button main" href={'#/new?account=' + id}>Add entry</a></p>}
-      {valued ? <Values view={view} account={a} /> : null}
+      {isCategory ? null : <p className="row"><a className="button main" href={'#/new?account=' + id}>Add entry</a>{hasThread(a) ? <a className="button" href={'#/debt/' + id}>Open debt thread</a> : null}</p>}
+      {a.type === 'investment' ? <Holdings view={view} account={a} /> : null}
+      {valued && !w?.items ? <Values view={view} account={a} /> : null}
       <section className="bare" aria-labelledby="a-entries"><h2 id="a-entries">Entries</h2><EntryList view={view} account={id} /></section>
       <div className="after">
         <Problem text={job.problem} />

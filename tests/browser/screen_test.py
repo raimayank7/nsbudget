@@ -1,6 +1,6 @@
 """Layouts, accessibility (axe) and keyboard use. Made-up data only.
    Use: python -X utf8 screen_test.py <folder for pictures> <path to axe.min.js>"""
-import sys
+import datetime, sys
 from flow import *
 
 SHOTS, AXE = sys.argv[1], open(sys.argv[2], encoding='utf-8').read()
@@ -14,13 +14,13 @@ LONG = 'verylongwordwithoutspaces' * 3
 def look(pg, name, w, cs, shot=False):
     pg.wait_for_timeout(250)
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
-      const small=[...document.querySelectorAll('button,.button,select,.tick,.item,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
+      const small=[...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
       const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
       const cut=[...document.querySelectorAll('.amount,h1,h2,strong,button,.button')].filter(x=>seen(x)&&!x.closest('.sr')&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.outerHTML.slice(0,90)).slice(0,3);
       return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('h1')].length,small.slice(0,3),out,cut]}""")
     good = r[0] <= 0 and r[1] == 1 and not r[2] and not r[3] and not r[4]
     if not good:
-        ok('layout: %s %d %s' % (name, w, cs), False, r)
+        ok("layout: %s %d %s" % (name, w, cs), False, r)
     a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
     if a:
         ok('accessibility: %s %d %s' % (name, w, cs), False, a)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
             good &= look(pg, name, w, cs, shot)
             n += 1
 
-        for w in (320, 375, 768, 1366):
+        for w in (320, 375, 768, 1024, 1366):
             for cs in ('light', 'dark'):
                 pics = (w, cs) in ((320, 'light'), (375, 'dark'), (768, 'light'), (1366, 'light'))
                 c = b.new_context(viewport={'width': w, 'height': 850}, color_scheme=cs)
@@ -138,6 +138,110 @@ with sync_playwright() as p:
                 pg.click('a:has-text("Change")')
                 pg.wait_for_selector('[name=type]')
                 see(pg, 'edit-account', w, cs, pics)
+                # --- everyday use, with long names and large amounts
+                visit(pg, '/bill/new', '[name=billname]')
+                pg.fill('[name=billname]', 'Rent ' + LONG[:60])
+                pg.fill('[name=amount]', '9999999999')
+                pick(pg, 'category0', 'Rent')
+                pg.fill('[name=start]', (datetime.date.today() - datetime.timedelta(days=10)).isoformat())
+                pg.select_option('[name=every]', 'week')
+                see(pg, 'bill-form', w, cs, pics)
+                save(pg, 'Saved')
+                visit(pg, '/bills', '[data-late]')
+                see(pg, 'bills', w, cs, pics)
+                pg.locator('[data-late] .bill a').first.click()
+                pg.wait_for_selector('[data-bill]')
+                see(pg, 'bill-payment', w, cs)
+                pg.click('button:text-is("Cancel")')
+                pg.wait_for_selector('[data-bill]', state='detached')
+                for what, amount in (('Groceries', '100'), ('All spending', '9999999999'), ('Mutual funds', '5000'), ('Loan', '9000')):
+                    visit(pg, '/budget/new', '[name=fromMonth]')
+                    pg.select_option('[name=account]', label=what)
+                    pg.fill('[name=amount]', amount)
+                    if what == 'Groceries':
+                        see(pg, 'budget-form', w, cs, pics)
+                    save(pg, 'Budget saved')
+                visit(pg, '/budgets', '[data-budget]')
+                see(pg, 'budgets', w, cs, pics)
+                pg.click('[data-budget="Groceries"] a')
+                pg.wait_for_selector('text=Changes to this budget')
+                see(pg, 'budget-change', w, cs)
+                visit(pg, '/goal/new', '[name=goalname]')
+                pg.fill('[name=goalname]', 'Home ' + LONG[:60])
+                pg.fill('[name=target]', '9999999999')
+                pg.click(B('Link an account'))
+                pick(pg, 'link0', 'Mutual funds')
+                see(pg, 'goal-form', w, cs, pics)
+                save(pg, 'Goal added')
+                visit(pg, '/goals', '[data-goal]')
+                see(pg, 'goals', w, cs, pics)
+                visit(pg, '/names', '[name=person]')
+                pg.fill('[name=person]', 'Shop ' + LONG[:60])
+                pg.click('button.main:has-text("Add name")')
+                pg.wait_for_selector('[data-person]')
+                see(pg, 'names', w, cs)
+                visit(pg, '/new?what=salary', '[name=total]')
+                pg.fill('[name=total]', '9999999999')
+                pg.click('summary:has-text("Work out my PF")')
+                pg.fill('[name=wage]', '9999999999')
+                pg.click(B('Work out and add'))
+                pg.check('[name=employer]')
+                pg.click('summary:has-text("Tags and who paid")')
+                see(pg, 'salary', w, cs, pics)
+                pg.click('button:text-is("Cancel")')
+                pg.wait_for_selector('[name=total]', state='detached')
+                for what in ('back', 'lost', 'earned', 'employer'):
+                    visit(pg, '/new?what=' + what, '[name=other]')
+                    see(pg, 'form-' + what, w, cs)
+                visit(pg, '/lists?list=D', '[name=find]')
+                pg.click('[data-group=C1]')
+                see(pg, 'lists', w, cs, pics)
+                pg.fill('[name=find]', 'refund')
+                pg.wait_for_selector('.empty')
+                see(pg, 'lists-none', w, cs)
+                pg.click(B('Search all lists'))
+                js(pg, "document.querySelectorAll('.choice').length > 5")
+                for i in range(2):
+                    pg.locator('.choice').nth(i).click()
+                see(pg, 'lists-search', w, cs, pics)
+                pg.check('[name=list][value=S]')
+                pg.fill('[name=find]', 'points')
+                js(pg, "document.querySelectorAll('.choice').length > 2")
+                pg.locator('.choice').first.click()
+                pg.click('[data-picked] button:has-text("Next")')
+                pg.locator('[name=company]').first.fill(LONG[:60])
+                see(pg, 'lists-review', w, cs, pics)
+                pg.click(B('Back to the lists'))
+                pg.click('[data-picked] button:has-text("Clear")')
+                visit(pg, '/debts', '[data-debt]')
+                see(pg, 'debts', w, cs, pics)
+                pg.click('[data-debt="Loan"]')
+                pg.wait_for_selector('[data-paid]')
+                pg.click('summary:has-text("Add an older payment")')
+                pg.fill('[name=pastdate]', '2026-01-05')
+                pg.fill('[name=pastpaid]', '9999999999')
+                pg.fill('[name=pastnote]', LONG)
+                pg.click(B('Add to history'))
+                toast(pg, 'Added to the history')
+                see(pg, 'thread', w, cs, pics)
+                visit(pg, '/calendar', '[data-day]')
+                js(pg, "document.querySelector('[data-entry]')")
+                see(pg, 'calendar', w, cs, pics)
+                visit(pg, '/accounts', '[data-account]')
+                pg.click('[data-name="Mutual funds"]')
+                pg.click('summary:has-text("Add an investment")')
+                pg.fill('[name=hname]', 'Fund ' + LONG[:60])
+                pg.fill('[name=hunits]', '123456789012.12345678')
+                pg.fill('[name=hvalue]', '9999999999')
+                pg.click('button.main:has-text("Add investment")')
+                pg.wait_for_selector('[data-holding]')
+                see(pg, 'investment', w, cs, pics)
+                visit(pg, '/entries', '[name=search]')
+                pg.click('summary:has-text("Filters")')
+                pg.check('[name=fneeds]')
+                see(pg, 'filters', w, cs, pics)
+                home(pg)
+                see(pg, 'home-full', w, cs, pics)
                 for x, sel in (('categories', '[data-account]'), ('add-account?type=loan', '[name=type]'), ('trash', '[data-trash]'), ('history', '[data-batch]'), ('backup', '#b1'), ('settings', '[name=budget]'), ('more', '.menu'), ('nothing', '.page h1')):
                     visit(pg, '/' + x, sel)
                     if x == 'trash':
@@ -151,6 +255,23 @@ with sync_playwright() as p:
                 c.close()
         ok('layouts and accessibility checks (320 to 1366 px, light and dark)', good, '%d screens' % n)
 
+        # --- printing a debt thread
+        c = b.new_context(viewport={'width': 1366, 'height': 900})
+        pg = c.new_page()
+        watch(pg, errors)
+        pg.add_init_script(FAKE_APP)
+        pg.goto(site.url('/app/'))
+        set_up(pg, {'Cash': '500', 'Loan': '123456789'}, keys=False)
+        visit(pg, '/debts', '[data-debt]')
+        pg.click('[data-debt="Loan"]')
+        pg.wait_for_selector('[data-row]')
+        pdf = pg.pdf(path=SHOTS + '/thread.pdf', format='A4', margin={'top': '12mm', 'bottom': '12mm', 'left': '12mm', 'right': '12mm'})
+        pg.set_viewport_size({'width': 703, 'height': 1000})
+        pg.emulate_media(media='print')
+        r = pg.evaluate("[document.documentElement.scrollWidth-innerWidth,getComputedStyle(document.querySelector('.cards tr')).display,getComputedStyle(document.querySelector('.bottom')).display,[...document.querySelectorAll('.noprint')].filter(x=>x.offsetParent).length]")
+        ok('a printed debt thread fits the page as a table, without menus or buttons', r == [0, 'table-row', 'none', 0] and len(pdf) > 3000, r)
+        c.close()
+
         # --- bigger text
         c = b.new_context(viewport={'width': 375, 'height': 850})
         pg = c.new_page()
@@ -160,7 +281,7 @@ with sync_playwright() as p:
         set_up(pg, {'Cash': '9999999', 'Bank account': '123456789'}, keys=False)
         pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('body{font-size:34px!important}html{font-size:200%!important}');document.adoptedStyleSheets=[s];return 1})()")
         wide = []
-        for x in ('/', '/new', '/entries', '/accounts', '/backup', '/settings', '/history'):
+        for x in ('/', '/new', '/new?what=salary', '/entries', '/accounts', '/lists', '/bills', '/bill/new', '/budgets', '/budget/new', '/goals', '/goal/new', '/calendar', '/debts', '/names', '/backup', '/settings', '/history'):
             visit(pg, x)
             pg.wait_for_timeout(300)
             if pg.evaluate('document.documentElement.scrollWidth-innerWidth') > 0:

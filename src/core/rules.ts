@@ -1,7 +1,7 @@
 /* Makes the right lines for each everyday action. The database checks the result again before saving it. */
 import { groupOf, MAX_AMOUNT, OPENING, RuleError, SORT, type Account, type EntryFields, type Kind, type Line } from './model';
 
-export type When = { date: string; payee?: string; note?: string };
+export type When = { date: string; payee?: string; note?: string; tags?: string[]; who?: string; due?: string };
 export type Part = { account: string; amount: number };
 
 function positive(n: number, what = 'amount'): number {
@@ -21,7 +21,7 @@ function make(kind: Kind, w: When, plus: Part[], minus: Part[], needsDetails = f
     all.set(p.account, (all.get(p.account) ?? 0) - p.amount);
   }
   const lines: Line[] = [...all].map(([account, n]) => ({ account, amount: n, value: n }));
-  return { date: w.date, kind, payee: (w.payee ?? '').trim(), note: (w.note ?? '').trim(), lines, needsDetails };
+  return { date: w.date, kind, payee: (w.payee ?? '').trim(), note: (w.note ?? '').trim(), lines, needsDetails, tags: w.tags ?? [], who: (w.who ?? '').trim(), due: w.due ?? '' };
 }
 
 export const spend = (w: When, from: string, parts: Part[]): EntryFields => make('expense', w, parts, [{ account: from, amount: sum(parts) }]);

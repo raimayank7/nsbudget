@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, House, List, Menu, Plus, Settings as Gear, Tags, Trash2, WalletMinimal, type LucideIcon } from 'lucide-react';
+import { Archive, CalendarDays, ChartPie, Contact, HandCoins, History, House, List, Menu, Plus, Repeat, Settings as Gear, Tags, Target, Trash2, WalletMinimal, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { offlineState, onOffline, useUpdate } from '../../shared/offline';
 import { startAutoCopies } from '../backup/service';
@@ -10,10 +10,17 @@ import { overview, type Overview } from '../core/read';
 import { holdLock } from '../lock';
 import { AccountForm, AccountPage, AccountsPage } from './Accounts';
 import Backup, { folderProblem } from './Backup';
-import { EditEntry, EntriesPage, NewEntry } from './Entries';
+import { BillForm, BillsPage } from './Bills';
+import { CalendarPage } from './Calendar';
+import { DebtPage, DebtsPage } from './Debts';
+import { EntriesPage } from './Entries';
+import { EditEntry, NewEntry } from './EntryForm';
 import Home from './Home';
 import { Messages, refresh, say, useData, useRoute, type Route } from './kit';
+import { ListsPage } from './Lists';
+import { NamesPage } from './Names';
 import { LockScreen, watchLock } from './Pin';
+import { BudgetForm, BudgetsPage, GoalForm, GoalsPage } from './Plans';
 import { HistoryPage, TrashPage } from './Records';
 import { MorePage, SettingsPage } from './Settings';
 import Setup from './Setup';
@@ -95,16 +102,20 @@ function Main() {
 
 const NAV: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/more', 'More', Menu]];
 const SIDE: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/categories', 'Categories', Tags],
+  ['/budgets', 'Budgets', ChartPie], ['/bills', 'Bills', Repeat], ['/calendar', 'Calendar', CalendarDays], ['/goals', 'Goals', Target], ['/debts', 'Loans and lending', HandCoins], ['/names', 'Shops and people', Contact],
   ['/backup', 'Backup', Archive], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]];
 
 function section(r: Route): string {
   if (r.page === 'new' || r.page === 'entry') return '/entries';
-  if (r.page === 'account' || r.page === 'add-account') return '/accounts';
+  if (r.page === 'account' || r.page === 'add-account' || r.page === 'lists') return '/accounts';
+  const parent: Record<string, string> = { budget: '/budgets', bill: '/bills', goal: '/goals', debt: '/debts' };
+  if (Object.hasOwn(parent, r.page)) return parent[r.page]!;
   return '/' + r.page;
 }
 
 const TITLES: Record<string, string> = {
   '': 'Home', entries: 'Entries', new: 'New entry', entry: 'Entry', accounts: 'Accounts', categories: 'Categories', account: 'Account', 'add-account': 'Add account or category',
+  lists: 'Add from the lists', budgets: 'Budgets', budget: 'Budget', bills: 'Bills', bill: 'Bill', calendar: 'Calendar', goals: 'Goals', goal: 'Goal', debts: 'Loans and lending', debt: 'Debt thread', names: 'Shops and people',
   more: 'More', backup: 'Backup', history: 'History', trash: 'Trash', settings: 'Settings',
 };
 
@@ -112,12 +123,23 @@ function Page({ route: r, view }: { route: Route; view: Overview }) {
   switch (r.page) {
     case '': return <Home view={view} />;
     case 'entries': return <EntriesPage view={view} account={r.ask.get('account') ?? ''} />;
-    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} />;
+    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} what={r.ask.get('what') ?? ''} use={r.ask.get('use') ?? ''} date={r.ask.get('date') ?? ''} />;
     case 'entry': return <EditEntry view={view} id={r.id} />;
     case 'accounts': return <AccountsPage view={view} categories={false} />;
     case 'categories': return <AccountsPage view={view} categories />;
     case 'add-account': return <AccountForm view={view} id="" type={r.ask.get('type') ?? ''} />;
     case 'account': return r.more === 'edit' ? <AccountForm view={view} id={r.id} type="" /> : <AccountPage view={view} id={r.id} />;
+    case 'lists': return <ListsPage view={view} list={r.ask.get('list') ?? ''} />;
+    case 'budgets': return <BudgetsPage view={view} month={r.ask.get('month')} />;
+    case 'budget': return <BudgetForm view={view} id={r.id} month={r.ask.get('month')} />;
+    case 'bills': return <BillsPage view={view} />;
+    case 'bill': return <BillForm view={view} id={r.id} account={r.ask.get('account') ?? ''} />;
+    case 'calendar': return <CalendarPage view={view} month={r.ask.get('month')} day={r.ask.get('day')} />;
+    case 'goals': return <GoalsPage view={view} />;
+    case 'goal': return <GoalForm view={view} id={r.id} />;
+    case 'debts': return <DebtsPage view={view} />;
+    case 'debt': return <DebtPage view={view} id={r.id} />;
+    case 'names': return <NamesPage view={view} />;
     case 'backup': return <Backup />;
     case 'history': return <HistoryPage view={view} />;
     case 'trash': return <TrashPage view={view} />;
@@ -134,6 +156,8 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const here = section(route);
+  /* Changing the month or day stays on the same page, so the focus and position are kept. */
+  const pageKey = route.page === 'calendar' || route.page === 'budgets' ? route.page : route.key;
   /* Categories is a tab on the Accounts page. Everything else without its own button is under More. */
   const onPhone = here === '/categories' ? '/accounts' : NAV.some(([to]) => to === here) ? here : '/more';
 
@@ -162,7 +186,7 @@ function Shell() {
     scrollTo(0, 0);
     const h = main.current?.querySelector('h1');
     if (h && !main.current!.contains(document.activeElement)) h.focus({ preventScroll: true });
-  }, [route.key]);
+  }, [pageKey]);
 
   if (view === undefined) return <p className="opening">Opening your budget…</p>;
   if (!view) return null;
@@ -182,7 +206,7 @@ function Shell() {
       </header>
       <main ref={main} tabIndex={-1} id="main">
         {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
-        <div key={route.key} className="page"><Page route={route} view={view} /></div>
+        <div key={pageKey} className="page"><Page route={route} view={view} /></div>
       </main>
       <nav aria-label="Main menu" className="bottom">
         {NAV.slice(0, 2).map(link(true))}
