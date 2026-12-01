@@ -5,21 +5,43 @@ import { apply, newId, type Command } from '../core/db';
 import { addMonths, carried, goalStates, planFor, planGroup, plannedMoves, type Carry, type ExtraOf, type Goal, type GoalState, type Plan, type PlanGroup } from '../core/extras';
 import { groupOf, RuleError, type Account } from '../core/model';
 import { plainMoney, readMoney, showDate, showMoney, today } from '../core/money';
+import { getMonthStart, periodOf, periodRange } from '../core/period';
 import { entriesBetween, monthTotals, type Overview } from '../core/read';
 import { choices, typeName } from './entry';
 import { Mark } from './icons';
-import { Amount, Ask, back, Busy, Choose, Field, Info, Money, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
+import { Amount, Ask, back, Busy, Choose, Field, Info, Loading, Money, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
+import { steer, useSwipe } from './motion';
 
-export const monthName = (m: string): string => new Date(m + '-15T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+/* Calendar months always use their own name. */
+export const plainMonth = (m: string): string => new Date(m + '-15T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+export const monthName = plainMonth;
+/* The dates of a month that does not start on the 1st, such as "25 Nov to 24 Dec". */
+export function monthDates(m: string): string {
+  if (getMonthStart() === 1) return '';
+  const [from, to] = periodRange(m);
+  return `${showDate(from).slice(0, -5)} to ${showDate(to).slice(0, -5)}`;
+}
 export const moveMonth = (m: string, by: number): string => addMonths(m + '-01', by).slice(0, 7);
 export const isMonthText = (m: string | null): m is string => !!m && /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(m);
 
-export function MonthBar({ month, set, id }: { month: string; set: (m: string) => void; id: string }) {
+/* Goes one month back or forward. Both the buttons and swiping use this. */
+export function useMonthStep(month: string, set: (m: string) => void): (by: 1 | -1) => void {
+  return (by) => {
+    const to = moveMonth(month, by);
+    if (to < '1900-01' || to > '2199-12') return;
+    steer(by > 0 ? 'next' : 'before');
+    set(to);
+  };
+}
+
+/* plain is for the calendar, which always shows whole calendar months. */
+export function MonthBar({ month, set, id, plain = false }: { month: string; set: (m: string) => void; id: string; plain?: boolean }) {
+  const step = useMonthStep(month, set);
   return (
     <div className="month">
-      <button type="button" className="icon" aria-label="Month before" disabled={month <= '1900-01'} onClick={() => set(moveMonth(month, -1))}><ChevronLeft size={20} aria-hidden="true" /></button>
-      <h2 id={id} aria-live="polite">{monthName(month)}</h2>
-      <button type="button" className="icon" aria-label="Next month" disabled={month >= '2199-12'} onClick={() => set(moveMonth(month, 1))}><ChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" className="icon" aria-label="Month before" disabled={month <= '1900-01'} onClick={() => step(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+      <h2 id={id} aria-live="polite">{monthName(month)}{!plain && monthDates(month) ? <small data-dates>{monthDates(month)}</small> : null}</h2>
+      <button type="button" className="icon" aria-label="Next month" disabled={month >= '2199-12'} onClick={() => step(1)}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
   );
 }
@@ -31,7 +53,7 @@ export type Budgets = { all: BudgetRow | null; spend: BudgetRow[]; save: BudgetR
 
 export async function loadBudgets(view: Overview, month: string): Promise<Budgets> {
   const plans = view.extras.filter((x): x is ExtraOf<'plan'> => x.kind === 'plan').map((x) => x.data);
-  const [totals, entries] = await Promise.all([monthTotals(), entriesBetween(month + '-01', addMonths(month + '-01', 1).slice(0, 8) + '00')]);
+  const [totals, entries] = await Promise.all([monthTotals(), entriesBetween(...periodRange(month))]);
   const moved = plannedMoves(entries, (id) => view.byId.get(id));
   const cats = view.accounts.filter((a) => a.type === 'expense');
   const spentIn = (m: string): number => cats.reduce((n, a) => n + (totals.get(`${a.id}|${m}`) ?? 0), 0);
@@ -77,8 +99,10 @@ function BudgetLine({ r, g, currency, month }: { r: BudgetRow; g: PlanGroup; cur
 }
 
 export function BudgetsPage({ view, month: asked }: { view: Overview; month: string | null }) {
-  const month = isMonthText(asked) ? asked : today().slice(0, 7);
+  const month = isMonthText(asked) ? asked : periodOf(today());
   const { currency } = view.settings;
+  const pick = (m: string): void => swap('/budgets?month=' + m);
+  const swipe = useSwipe<HTMLElement>(useMonthStep(month, pick));
   const b = useData(() => loadBudgets(view, month), [view, month]);
   const sum = (rows: BudgetRow[]): number => rows.reduce((n, r) => n + r.plan.amount, 0);
   const spendPlan = b ? (b.all ? b.all.plan.amount : sum(b.spend)) : 0;
@@ -89,9 +113,9 @@ export function BudgetsPage({ view, month: asked }: { view: Overview; month: str
   return (
     <>
       <div className="head"><h1 tabIndex={-1}>Budgets</h1><a className="button main" href={`#/budget/new?month=${month}`}>Add budget</a></div>
-      <section aria-labelledby="bm">
-        <MonthBar month={month} set={(m) => swap('/budgets?month=' + m)} id="bm" />
-        {!b ? <p className="opening">Opening…</p> : <>
+      <section aria-labelledby="bm" className="turns" ref={swipe}>
+        <MonthBar month={month} set={pick} id="bm" />
+        {!b ? <Loading /> : <>
           {b.all ? <ul className="plain" aria-label="All spending"><BudgetLine r={b.all} g="spend" currency={currency} month={month} /></ul> : null}
           <dl className="three" data-planned={spendPlan + sum(b.save) + sum(b.debt)}>
             <div><dt>Spending plan</dt><dd><Amount n={spendPlan} currency={currency} /></dd></div>
@@ -122,7 +146,7 @@ type PlanDraft = { account: string; from: string; amount: string; carry: Carry; 
 
 export function BudgetForm({ view, id, month }: { view: Overview; id: string; month: string | null }) {
   const { currency } = view.settings;
-  const start = isMonthText(month) ? month : today().slice(0, 7);
+  const start = isMonthText(month) ? month : periodOf(today());
   const all = view.extras.filter((x): x is ExtraOf<'plan'> => x.kind === 'plan');
   const isNew = id === 'new';
   const now = isNew ? null : planFor(all.map((x) => x.data), id, start);
@@ -196,9 +220,10 @@ export function BudgetForm({ view, id, month }: { view: Overview; id: string; mo
           <div className="row">
             <Ask button={`Stop from ${monthName(start)}`} question="Stop this budget from this month? Earlier months will not change." yes="Stop it" disabled={!!job.busy} act={() => void job.run('', () => write(0, 'The budget was stopped.'))} />
             <Ask button="Move all of it to Trash" danger question="Move this budget to Trash for every month, including earlier months?" yes="Move to Trash" disabled={!!job.busy} act={() => void job.run('', async () => {
-              saved(await apply(newId(), mine.map((x): Command => ({ do: 'extra.trash', id: x.id, rev: x.rev }))));
+              const batch = newId();
+              saved(await apply(batch, mine.map((x): Command => ({ do: 'extra.trash', id: x.id, rev: x.rev }))));
               draft.clear();
-              say('Moved to Trash. You can restore it from there.');
+              say('Moved to Trash.', batch);
               back('/budgets');
             })} />
           </div>
@@ -348,9 +373,10 @@ function TheGoal({ view, item }: { view: Overview; item: ExtraOf<'goal'> | null 
           }}>Cancel</button></div>
       </form>
       {item ? <div className="after"><button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-        saved(await apply(newId(), [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
+        const batch = newId();
+        saved(await apply(batch, [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
         draft.clear();
-        say('Moved to Trash. Your savings have not changed.');
+        say('Moved to Trash. Your savings have not changed.', batch);
         back('/goals');
       })}><Trash2 size={18} aria-hidden="true" /> Move to Trash</button></div> : null}
     </>

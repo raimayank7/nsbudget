@@ -291,3 +291,6 @@ export function choices(accounts: Account[], fits: (a: Account) => boolean, chos
 }
 
 export type { Entry };
+
+export const DEBTS = ['loan', 'card', 'borrowed', 'advance'];
+export const hasThread = (a: Account | undefined): a is Account => !!a && a.state === 'live' && [...DEBTS, 'lent', 'waiting'].includes(a.type);

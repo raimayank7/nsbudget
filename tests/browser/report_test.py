@@ -136,6 +136,7 @@ with sync_playwright() as p:
         bars.nth(bars.count() - 2).click()
         cap = pg.locator('.chart').first.locator('figcaption').inner_text().replace('\n', ' ')
         pg.locator('.chart').first.locator('summary').click()
+        js(pg, "document.querySelector('.chart table').innerText.includes('2,333.33')")
         table = pg.locator('.chart').first.locator('table').inner_text()
         ok('tapping a bar shows its exact amounts, which are also in a table', '₹400.00' in cap and '₹2,333.33' in table and '₹60,000.00' in table, cap)
         bars.last.focus()

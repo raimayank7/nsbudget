@@ -26,6 +26,8 @@ export type AccountFields = {
   from: string;
   /* Locked money, such as PPF, is never shown as ready to spend. */
   locked: boolean; hidden: boolean; note: string;
+  /* Not counted in what the person owns, owes or has ready to spend. */
+  apart?: true;
 };
 
 export const KINDS = [
@@ -43,7 +45,8 @@ export type EntryFields = {
 };
 /* What an investment or thing was worth at the end of a day, typed by the person. It is never income. */
 export type ValueFields = { account: string; date: string; value: number };
-export type SettingsFields = { name: string; currency: string };
+/* monthStart is from 1 to 28. weekStart is 0 for Sunday to 6 for Saturday. Without them, months start on the 1st and weeks on Monday. */
+export type SettingsFields = { name: string; currency: string; monthStart?: number; weekStart?: number };
 
 export type Item = { id: string; rev: string; state: 'live' | 'trash'; trashedAt: string | null };
 export type Account = AccountFields & Item;
@@ -70,11 +73,12 @@ export function isDate(v: unknown): v is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
-/* Every part must be present and valid, and no other parts are allowed. */
-export const shape = (s: Record<string, Check>): Check => (v) => {
+/* Every part must be present and valid. Extra parts may be missing, and nothing else is allowed. */
+export const shape = (s: Record<string, Check>, extra: Record<string, Check> = {}): Check => (v) => {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
   const keys = Object.keys(v);
-  return keys.length === Object.keys(s).length && keys.every((k) => Object.hasOwn(s, k) && s[k]!((v as Record<string, unknown>)[k]));
+  const fits = (parts: Record<string, Check>, k: string): boolean => Object.hasOwn(parts, k) && parts[k]!((v as Record<string, unknown>)[k]);
+  return Object.keys(s).every((k) => Object.hasOwn(v, k)) && keys.every((k) => fits(s, k) || fits(extra, k));
 };
 
 export const isWhole = (min: number, max: number): Check => (v) => Number.isSafeInteger(v) && !Object.is(v, -0) && (v as number) >= min && (v as number) <= max;
@@ -108,23 +112,25 @@ const accountParts = {
 const entryParts = { date: isDate as Check, kind: (v: unknown) => KINDS.includes(v as Kind), payee: text(80), note: text(500), lines: isLines, needsDetails: bool, tags: isTags, who: text(40), due: isDue };
 const valueParts = { account: isId, date: isDate as Check, value: isWhole(0, MAX_AMOUNT) };
 const settingsParts = { name: text(80, 1), currency: isCurrency };
+const settingsMore = { monthStart: isWhole(1, 28), weekStart: isWhole(0, 6) };
+const accountMore = { apart: (v: unknown) => v === true };
 const itemParts = {
   id: isId, rev: isRev, state: (v: unknown) => v === 'live' || v === 'trash', trashedAt: (v: unknown) => v === null || isTime(v),
 };
 const stateFits = (v: Item): boolean => (v.state === 'trash') === (v.trashedAt !== null);
 
-export const isAccountFields = shape(accountParts);
+export const isAccountFields = shape(accountParts, accountMore);
 export const isEntryFields = shape(entryParts);
 export const isValueFields = shape(valueParts);
-export const isSettingsFields = shape(settingsParts);
+export const isSettingsFields = shape(settingsParts, settingsMore);
 
-const accountShape = shape({ ...accountParts, ...itemParts });
+const accountShape = shape({ ...accountParts, ...itemParts }, accountMore);
 export const isAccount: Check = (v) => accountShape(v) && stateFits(v as Account);
 const entryShape = shape({ ...entryParts, ...itemParts, accounts: Array.isArray });
 export const isEntry: Check = (v) => entryShape(v) && stateFits(v as Entry) && JSON.stringify((v as Entry).accounts) === JSON.stringify(accountsOf((v as Entry).lines));
 const valueShape = shape({ ...valueParts, ...itemParts });
 export const isValue: Check = (v) => valueShape(v) && stateFits(v as Value);
-export const isSettings = shape({ ...settingsParts, id: (v) => v === 'settings', rev: isRev, budgetId: isId, made: isTime });
+export const isSettings = shape({ ...settingsParts, id: (v) => v === 'settings', rev: isRev, budgetId: isId, made: isTime }, settingsMore);
 
 export const accountsOf = (lines: Line[]): string[] => lines.map((l) => l.account).sort();
 

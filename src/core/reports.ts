@@ -1,17 +1,18 @@
 /* Totals for reports. Everything is worked out from saved entries. */
 import { addDays, addMonths } from './extras';
 import { groupOf, type Account, type Entry } from './model';
+import { dayOfWeek, periodOf, periodRange } from './period';
 
 export type By = 'week' | 'month' | 'year';
 export type Side = 'expense' | 'income';
 export type Group = 'category' | 'payee' | 'account';
 type Find = Map<string, Account>;
 
-/* The first and last day of the week, month or year. Weeks start on Monday. */
+/* The first and last day of the week, month or year. Weeks and months start on the person's chosen days. */
 export function rangeOf(by: By, day: string): [string, string] {
   if (by === 'year') return [day.slice(0, 4) + '-01-01', day.slice(0, 4) + '-12-31'];
-  if (by === 'month') return [day.slice(0, 7) + '-01', addDays(addMonths(day.slice(0, 7) + '-01', 1), -1)];
-  const from = addDays(day, -((new Date(day + 'T12:00:00Z').getUTCDay() + 6) % 7));
+  if (by === 'month') return periodRange(periodOf(day));
+  const from = addDays(day, -dayOfWeek(day));
   return [from, addDays(from, 6)];
 }
 
@@ -70,10 +71,10 @@ export function monthly(totals: Map<string, number>, byId: Find, last: string, c
   const out = months.map((month) => ({ month, income: 0, spending: 0, net: 0 }));
   for (const [key, n] of totals) {
     const [id = '', month = ''] = key.split('|');
-    const type = byId.get(id)?.type;
-    if (!type) continue;
-    const g = groupOf(type);
-    if (g === 'own' || g === 'owe') for (const x of out) if (month <= x.month) x.net += n;
+    const account = byId.get(id);
+    if (!account) continue;
+    const g = groupOf(account.type);
+    if ((g === 'own' || g === 'owe') && !account.apart) for (const x of out) if (month <= x.month) x.net += n;
     const at = months.indexOf(month);
     if (at >= 0 && g === 'income') out[at]!.income -= n;
     if (at >= 0 && g === 'expense') out[at]!.spending += n;

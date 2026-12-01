@@ -6,13 +6,12 @@ import { groupOf, RuleError, type Account, type AccountFields, type AccountType,
 import { plainMoney, readMoney, showDate, today } from '../core/money';
 import { isUsed, listValues, openingOf, type Overview } from '../core/read';
 import { openingBalance } from '../core/rules';
-import { choices, isMoney, shown, TYPES, typeName } from './entry';
-import { hasThread } from './Debts';
+import { choices, isMoney, shown, TYPES, typeName, hasThread } from './entry';
 import { EntryList } from './Entries';
 import { Mark } from './icons';
-import { Holdings } from './Names';
+import { Holdings } from './Holdings';
 import { CategoryTrend } from './Reports';
-import { Amount, back, Busy, Field, Money, Problem, saved, say, Text, Tick, useData, useDraft, useJob, When } from './kit';
+import { Amount, back, Busy, Field, Loading, Money, Problem, saved, say, Text, Tick, useData, useDraft, useJob, When } from './kit';
 
 type Section = { name: string; types: AccountType[] };
 const MONEY: Section[] = [
@@ -46,21 +45,21 @@ export function AccountsPage({ view, categories, open = '' }: { view: Overview; 
       <div className={open ? '' : 'masonry'}>{sections.map((s) => {
         const all = choices(ours, (a) => s.types.includes(a.type), '').concat(hidden ? ours.filter((a) => a.hidden && s.types.includes(a.type)) : []);
         if (!all.length) return null;
-        const total = ours.filter((a) => s.types.includes(a.type)).reduce((n, a) => n + size(a), 0);
+        const total = ours.filter((a) => s.types.includes(a.type) && !a.apart).reduce((n, a) => n + size(a), 0);
         return (
           <section key={s.name} className="list" aria-label={s.name}>
             <h2><span>{s.name}</span><Amount n={total} currency={currency} /></h2>
             <ul className="rows">{all.map((a) => (
               <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name} aria-current={a.id === open ? 'page' : undefined}><Mark name={a.name} from={a.from} type={a.type} />
                 <span className="text"><strong>{a.name}</strong><small>{s.types.length === 1 || a.name === typeName(a.type) ? '' : typeName(a.type)}
-                  {a.locked ? <span className="mark"><Lock size={13} aria-hidden="true" /> Locked</span> : null}{a.hidden ? <span className="mark"><EyeOff size={13} aria-hidden="true" /> Hidden</span> : null}</small></span>
+                  {a.locked ? <span className="mark"><Lock size={13} aria-hidden="true" /> Locked</span> : null}{a.hidden ? <span className="mark"><EyeOff size={13} aria-hidden="true" /> Hidden</span> : null}{a.apart ? <span className="mark" data-not-counted>Not counted</span> : null}</small></span>
                 <Amount n={size(a)} currency={currency} /><ChevronRight size={18} aria-hidden="true" className="go" />
               </a></li>))}</ul>
           </section>
         );
       })}</div>
       {ours.length ? null : <p className="empty">Nothing here yet.</p>}
-      {some ? <Tick label={categories ? 'Show hidden categories' : 'Show hidden accounts'} help="Totals always include hidden ones." on={hidden} set={setHidden} /> : null}
+      {some ? <Tick label={categories ? 'Show hidden categories' : 'Show hidden accounts'} help="Hiding something does not take it out of your totals." on={hidden} set={setHidden} /> : null}
     </>
   );
 }
@@ -89,6 +88,7 @@ export function AccountPage({ view, id }: { view: Overview; id: string }) {
         {isCategory ? <p>This month: <Amount n={shown(a, view.inMonth.get(id) ?? 0)} currency={currency} /></p> : null}
         {w ? <p>{w.items ? `This is the total of your investment list. The newest value is from ${showDate(w.from!)}` : `You typed this value for ${showDate(w.from!)}`}{w.updated ? '' : ', and money added or taken out later is included. Not updated since'}. Amount put in, less money taken out: <Amount n={w.cost} currency={currency} />.</p> : null}
         {valued && !w ? <p>Type its current value below. NSBudget never downloads prices.</p> : null}
+        {a.apart ? <p className="soft" data-apart>This account is not counted in what you own, owe or have ready to spend.</p> : null}
         {a.note ? <p>{a.note}</p> : null}
       </section>
       {isCategory ? null : <p className="row"><a className="button main" href={'#/new?account=' + id}>Add entry</a>{hasThread(a) ? <a className="button" href={'#/debt/' + id}>Open debt thread</a> : null}</p>}
@@ -99,8 +99,9 @@ export function AccountPage({ view, id }: { view: Overview; id: string }) {
       <div className="after">
         <Problem text={job.problem} />
         <button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-          saved(await apply(newId(), [{ do: 'account.trash', id, rev: a.rev }]));
-          say('Moved to Trash. You can restore it from there.');
+          const batch = newId();
+          saved(await apply(batch, [{ do: 'account.trash', id, rev: a.rev }]));
+          say('Moved to Trash.', batch);
           back('/accounts');
         })}><Trash2 size={18} aria-hidden="true" /> Move to Trash</button>
       </div>
@@ -150,9 +151,10 @@ function Values({ view, account }: { view: Overview; account: Account }) {
               setDate(v.date);
             }}>Change</button>
             <button type="button" aria-label={`Move the value for ${showDate(v.date)} to Trash`} disabled={!!job.busy} onClick={() => void job.run('', async () => {
-              saved(await apply(newId(), [{ do: 'value.trash', id: v.id, rev: v.rev }]));
+              const batch = newId();
+              saved(await apply(batch, [{ do: 'value.trash', id: v.id, rev: v.rev }]));
               if (edit?.id === v.id) stop();
-              say('Moved to Trash. You can restore it from there.');
+              say('Moved to Trash.', batch);
             })}><Trash2 size={17} aria-hidden="true" /></button>
           </span></li>))}</ul>
     </section>
@@ -167,7 +169,7 @@ export function AccountForm({ view, id, type }: { view: Overview; id: string; ty
   const a = id ? view.byId.get(id) : undefined;
   const found = useData(async () => (id ? { opening: (await openingOf(id)) ?? null, used: await isUsed(id) } : { opening: null, used: false }), [id]);
   if (id && (!a || a.state === 'trash' || groupOf(a.type) === 'system')) return missing;
-  if (!found) return <p className="opening">Opening…</p>;
+  if (!found) return <Loading />;
   const t = TYPES.find((x) => x.type === type)?.type ?? 'bank';
   return <TheForm view={view} account={a ?? null} opening={found.opening} used={found.used} type={t} />;
 }
@@ -178,7 +180,7 @@ function TheForm({ view, account, opening, used, type }: { view: Overview; accou
     const line = opening?.lines.find((l) => l.account === account!.id);
     const owe = account ? groupOf(account.type) === 'owe' : false;
     return {
-      fields: account ? { name: account.name, type: account.type, currency: account.currency, from: account.from, locked: account.locked, hidden: account.hidden, note: account.note }
+      fields: account ? { name: account.name, type: account.type, currency: account.currency, from: account.from, locked: account.locked, hidden: account.hidden, note: account.note, ...(account.apart && { apart: true as const }) }
         : { name: '', type, currency, from: '', locked: false, hidden: false, note: '' },
       opening: line ? plainMoney(Math.abs(line.value), currency) : '', other: line ? (owe ? line.value > 0 : line.value < 0) : false, from: opening?.date ?? today(),
       rev: account?.rev ?? '', openRev: opening?.rev ?? '', saveId: newId(), id: account?.id ?? newId(), openId: opening?.id ?? newId(),
@@ -231,7 +233,8 @@ function TheForm({ view, account, opening, used, type }: { view: Overview; accou
         <Field label="Type" help={used ? 'The type cannot change because this has already been used.' : TYPES.find((x) => x.type === f.type)?.help}>{(x, h) => (
           <select id={x} name="type" aria-describedby={h} value={f.type} disabled={used} onChange={(e) => {
             const next = e.target.value as AccountType;
-            set({ type: next, locked: groupOf(next) === 'own' && f.locked });
+            const { apart, ...rest } = f;
+            draft.set({ fields: { ...rest, type: next, locked: groupOf(next) === 'own' && f.locked, ...(apart && ['own', 'owe'].includes(groupOf(next)) && { apart }) } });
           }}>{types.map((t) => <option key={t.type} value={t.type}>{t.name}</option>)}</select>)}
         </Field>
         {money ? <>
@@ -245,7 +248,11 @@ function TheForm({ view, account, opening, used, type }: { view: Overview; accou
         </> : null}
         {group === 'own' ? <Tick name="locked" label="This money is locked" help="For example, PPF or a fixed deposit. It is never shown as ready to spend." on={f.locked} set={(locked) => set({ locked })} /> : null}
         <Text label="Note (optional)" name="note" maxLength={500} help="Do not type full card numbers, PINs or passwords." value={f.note} set={(note) => set({ note })} />
-        <Tick name="hidden" label={`Hide this ${what}`} help="It stays in totals and old entries, but is not offered for new ones." on={f.hidden} set={(hidden) => set({ hidden })} />
+        {group === 'own' || group === 'owe' ? <Tick name="counted" label="Count this in my totals" help="Untick this for money you only look after, such as a club's account. Its entries still count as income or spending." on={!f.apart} set={(yes) => {
+          const { apart: _, ...rest } = f;
+          draft.set({ fields: yes ? rest : { ...rest, apart: true } });
+        }} /> : null}
+        <Tick name="hidden" label={`Hide this ${what}`} help="It is not offered for new entries. Hiding it does not change your totals or old entries." on={f.hidden} set={(hidden) => set({ hidden })} />
         <Busy text={job.busy} /><Problem text={job.problem} />
         <div className="row save"><button className="main" disabled={!!job.busy || old}>Save</button>
           <button type="button" disabled={!!job.busy} onClick={() => {

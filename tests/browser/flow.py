@@ -63,6 +63,8 @@ def make_keys(pg, password=PASS, key_to=''):
 def visit(pg, to, ready='.page h1'):
     pg.evaluate('t => { location.hash = t; }', to)
     js(pg, 't => location.hash === "#" + t', to)
+    # The old screen stays until the new one is ready.
+    js(pg, "t => { const p = document.querySelector('.page'); return !p || p.dataset.route === t; }", to)
     pg.wait_for_timeout(120)
     pg.wait_for_selector(ready, timeout=20000)
 

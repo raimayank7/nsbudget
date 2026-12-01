@@ -11,6 +11,8 @@ Run one at a time, because they also measure time. Do not run them across midnig
 cd tests/browser
 python -X utf8 app_test.py chrome                            (or msedge)
 python -X utf8 report_test.py chrome                         (or msedge) reports, calculator, quick start, hidden amounts and colours
+python -X utf8 settings_test.py chrome                       (or msedge) months, weeks, Home, start page, accounts and other choices
+python -X utf8 motion_test.py chrome                         (or msedge) screen changes, swiping, the first keypad, Undo and returning to the same place
 python -X utf8 plan_test.py chrome [folder for pictures]     (or msedge)
 python -X utf8 screen_test.py <folder for pictures> <path to axe.min.js>
 

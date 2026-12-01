@@ -6,14 +6,11 @@ import { threadOf, type ExtraOf, type Thread } from '../core/extras';
 import { groupOf, OPENING, RuleError, type Account } from '../core/model';
 import { readMoney, showDate, showMoney, today } from '../core/money';
 import { listBills, type Overview } from '../core/read';
-import { choices, KIND_NAMES, shown, typeName } from './entry';
+import { choices, DEBTS, hasThread, KIND_NAMES, shown, typeName } from './entry';
 import { threadCsv } from './files';
 import { Mark } from './icons';
-import { Amount, Busy, count, giveFile, Money, Problem, saved, say, Text, useData, useJob, When } from './kit';
+import { Amount, Busy, count, giveFile, Loading, Money, Problem, saved, say, Text, useData, useJob, When } from './kit';
 
-const DEBTS = ['loan', 'card', 'borrowed', 'advance'];
-const hasThread = (a: Account | undefined): a is Account => !!a && a.state === 'live' && [...DEBTS, 'lent', 'waiting'].includes(a.type);
-export { hasThread };
 
 export function DebtsPage({ view }: { view: Overview }) {
   const { currency } = view.settings;
@@ -55,7 +52,7 @@ export function DebtPage({ view, id }: { view: Overview; id: string }) {
     };
   }, [id, view, now]);
   if (!hasThread(a)) return <><h1 tabIndex={-1}>Not found</h1><p>It may be in Trash.</p><a className="button" href="#/debts">Open loans and lending</a></>;
-  if (!d) return <p className="opening">Opening…</p>;
+  if (!d) return <Loading />;
   const lent = groupOf(a.type) === 'own';
   const past = view.extras.filter((x): x is ExtraOf<'past'> => x.kind === 'past' && x.data.account === id);
   const t = threadOf(a, d.entries, past, (x) => view.byId.get(x));
@@ -118,8 +115,9 @@ function PastDelete({ item }: { item: ExtraOf<'past'> }) {
   return (
     <>
       <button type="button" className="link noprint" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-        saved(await apply(newId(), [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
-        say('Moved to Trash. You can restore it from there.');
+        const batch = newId();
+        saved(await apply(batch, [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
+        say('Moved to Trash.', batch);
       })}><Trash2 size={16} aria-hidden="true" /> Move to Trash<span className="sr">: payment from {showDate(item.data.date)}</span></button>
       <Problem text={job.problem} />
     </>

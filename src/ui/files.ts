@@ -1,4 +1,5 @@
 /* Calendar files, spreadsheet files and the calendar grid. */
+import { dayOfWeek } from '../core/period';
 import { addDays, addMonths, type Thread } from '../core/extras';
 import { plainMoney } from '../core/money';
 
@@ -47,9 +48,9 @@ export function threadCsv(t: Thread, currency: string, what: (r: Thread['rows'][
 }
 
 /* Every day shown in the month, starting on a Monday. Days from other months are empty. */
-export function gridOf(month: string): (string | null)[] {
+export function gridOf(month: string, week = 1): (string | null)[] {
   const first = month + '-01';
-  const gap = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const gap = dayOfWeek(first, week);
   const out: (string | null)[] = Array<null>(gap).fill(null);
   const next = addMonths(first, 1);
   for (let d = first; d < next; d = addDays(d, 1)) out.push(d);

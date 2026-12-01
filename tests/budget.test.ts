@@ -42,7 +42,7 @@ const refused = async (...list: EntryFields[]): Promise<string> => {
 const balance = async (id: string): Promise<number> => ((await overview('2026-11'))!.balances.get(id) ?? 0) / R;
 
 async function totalsAreRight(): Promise<void> {
-  const want = [...totalsOf(await db.entries.toArray())].sort();
+  const want = [...totalsOf(await db.entries.toArray(), (await db.settings.get('settings'))!.monthStart ?? 1)].sort();
   const have = (await db.totals.toArray()).map((t) => [t.key, t.sum]).sort();
   expect(have).toEqual(want);
   expect((await db.totals.toArray()).reduce((n, t) => n + t.sum, 0)).toBe(0);
@@ -239,7 +239,7 @@ describe('wrong entries', () => {
     expect(BigInt(data.total) > BigInt(Number.MAX_SAFE_INTEGER)).toBe(true);
     checkData(data);
     data.entries.sort((a, b) => b.lines[0]!.account < a.lines[0]!.account ? 1 : -1);
-    expect([...totalsOf(data.entries)]).toEqual([]);
+    expect([...totalsOf(data.entries, 1)]).toEqual([]);
   });
 });
 

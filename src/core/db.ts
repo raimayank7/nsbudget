@@ -4,6 +4,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie';
 import { random, sha256, toHex, utf8 } from '../../shared/bytes';
 import type { BackupData } from '../backup/data';
 import { checkExtra, isExtraFields, keyOf, SAME, usesOf, type Extra, type ExtraFields, type ExtraOf } from './extras';
+import { periodOf } from './period';
 import {
   accountsOf, checkRules, groupOf, isAccountFields, isEntryFields, isId, isSettingsFields, isValueFields, OPENING, RuleError, SORT,
   type Account, type AccountFields, type Entry, type EntryFields, type Settings, type SettingsFields, type Value, type ValueFields,
@@ -121,8 +122,12 @@ class Work {
   private totals = new Map<string, number>();
   private history: Omit<HistoryRow, 'seq'>[] = [];
   private accounts = new Map<string, Account | undefined>();
+  private start: number;
+  private rebuild = false;
 
-  private constructor(private batch: string, private undoOf: string | null, readonly settings: Settings) {}
+  private constructor(private batch: string, private undoOf: string | null, readonly settings: Settings) {
+    this.start = settings.monthStart ?? 1;
+  }
 
   static async start(batch: string, undoOf: string | null = null): Promise<Work> {
     const s = await db.settings.get('settings');
@@ -143,7 +148,7 @@ class Work {
   private count(e: Entry | undefined, sign: 1 | -1): void {
     if (e?.state !== 'live') return;
     for (const l of e.lines) {
-      const key = l.account + '|' + e.date.slice(0, 7);
+      const key = l.account + '|' + periodOf(e.date, this.start);
       this.totals.set(key, (this.totals.get(key) ?? 0) + sign * l.value);
     }
   }
@@ -162,6 +167,7 @@ class Work {
   async putAccount(next: Account, before: Account | undefined, what: What): Promise<void> {
     if (next.id === OPENING || next.id === SORT || groupOf(next.type) === 'system') throw new RuleError('This account is used by the app and cannot be changed.');
     if (next.currency !== this.settings.currency) throw new RuleError('Foreign currencies are not ready yet.');
+    if (next.apart && !['own', 'owe'].includes(groupOf(next.type))) throw new RuleError('Only money you own or owe can be left out of your totals.');
     if (before && (before.type !== next.type || before.currency !== next.currency) && (await db.entries.where('accounts').equals(next.id).count() || await db.values.where('account').equals(next.id).count() || await db.extras.where('accounts').equals(next.id).count())) {
       throw new RuleError('The type and currency cannot change after an account has been used. Make a new account instead.');
     }
@@ -209,6 +215,11 @@ class Work {
       throw new RuleError('The main currency cannot change after the budget has been used.');
     }
     await db.settings.put(next);
+    /* A different first day changes which month an entry is in, so every total is worked out again with this save. */
+    if ((next.monthStart ?? 1) !== this.start) {
+      this.start = next.monthStart ?? 1;
+      this.rebuild = true;
+    }
     if (next.currency !== before.currency) for (const id of [OPENING, SORT]) await db.accounts.put({ ...(await db.accounts.get(id))!, currency: next.currency });
     this.note('settings', 'settings', 'edit', before, next.rev);
   }
@@ -237,6 +248,14 @@ class Work {
 
   /* Writes the totals and history last. */
   async finish(): Promise<void> {
+    if (this.rebuild) {
+      const rows = totalRows(totalsOf(await db.entries.toArray(), this.start));
+      if (!totalsFit(rows)) throw new RuleError('The totals would be too large to add up exactly.');
+      await db.totals.clear();
+      await db.totals.bulkAdd(rows);
+      await db.history.bulkAdd(this.history);
+      return;
+    }
     const keys = [...this.totals].filter(([, n]) => n !== 0).map(([k]) => k);
     const old = await db.totals.bulkGet(keys);
     const put: TotalRow[] = [];
@@ -428,13 +447,13 @@ export async function createBudget(fields: SettingsFields, commands: Command[]):
 
 /* ---- Totals ---- */
 
-export function totalsOf(entries: Iterable<Entry>): Map<string, number> {
+export function totalsOf(entries: Iterable<Entry>, start: number): Map<string, number> {
   /* Very large numbers are used on the way, so the order of entries can never change the result. */
   const all = new Map<string, bigint>();
   for (const e of entries) {
     if (e.state !== 'live') continue;
     for (const l of e.lines) {
-      const key = l.account + '|' + e.date.slice(0, 7);
+      const key = l.account + '|' + periodOf(e.date, start);
       all.set(key, (all.get(key) ?? 0n) + BigInt(l.value));
     }
   }
@@ -448,9 +467,9 @@ export const totalRows = (t: Map<string, number>): TotalRow[] => [...t].map(([ke
 
 /* Adds up every entry again and compares the result with the saved totals. If they differ, the saved totals are replaced. */
 export async function checkTotals(): Promise<{ entries: number; wrong: number }> {
-  const r = await db.transaction('rw', db.entries, db.totals, async () => {
+  const r = await db.transaction('rw', db.settings, db.entries, db.totals, async () => {
     const all = await db.entries.toArray();
-    const right = totalsOf(all);
+    const right = totalsOf(all, (await db.settings.get('settings'))?.monthStart ?? 1);
     const saved = new Map((await db.totals.toArray()).map((t) => [t.key, t.sum]));
     let wrong = 0;
     for (const key of new Set([...right.keys(), ...saved.keys()])) if (right.get(key) !== saved.get(key)) wrong++;
@@ -480,7 +499,7 @@ export async function readAll(): Promise<BackupData> {
 /* Replaces the whole budget in one step. If anything stops it, the browser keeps the old budget.
    data must have passed checkData(). The old budget is saved in the same step, so a restore can be undone. */
 export async function replaceAll(data: BackupData): Promise<void> {
-  const totals = totalRows(totalsOf(data.entries));
+  const totals = totalRows(totalsOf(data.entries, data.settings.monthStart ?? 1));
   await db.transaction('rw', [...BUDGET_TABLES, db.safety], async () => {
     if (await hasBudget()) await db.safety.put({ key: 'last', at: new Date().toISOString(), data: await readAll() });
     await Promise.all(BUDGET_TABLES.map((t) => t.clear()));

@@ -1,6 +1,8 @@
 /* Reads used by the screens. Nothing here changes the budget. */
 import { db, SETUP, type HistoryRow, type Thing } from './db';
 import { billDates, holdingsOf, type BillDate, type Extra, type ExtraOf } from './extras';
+import { today } from './money';
+import { periodOf, setStarts } from './period';
 import { groupOf, SORT, type Account, type Entry, type Settings, type Value } from './model';
 
 export type Worth = { worth: number; cost: number; from: string | null; updated: boolean; items: number };
@@ -40,10 +42,13 @@ export function worthOf(account: string, balance: number, values: Value[], entri
   return { worth: last.value + since, cost: balance, from: last.date, updated: !any, items: items.length };
 }
 
-export async function overview(month: string): Promise<Overview | null> {
+/* Without a month, it uses the one that today is in. */
+export async function overview(asked?: string): Promise<Overview | null> {
   return db.transaction('r', [db.settings, db.accounts, db.entries, db.values, db.extras, db.totals], async () => {
     const settings = await db.settings.get('settings');
     if (!settings) return null;
+    setStarts(settings);
+    const month = asked ?? periodOf(today());
     const [accounts, totals, values, entries, trashE, trashA, trashV, trashX, extras] = await Promise.all([
       db.accounts.toArray(), db.totals.toArray(), db.values.where('state').equals('live').toArray(), db.entries.count(),
       db.entries.where('state').equals('trash').count(), db.accounts.where('state').equals('trash').count(), db.values.where('state').equals('trash').count(),
@@ -68,7 +73,7 @@ export async function overview(month: string): Promise<Overview | null> {
     let ready = 0;
     let owe = 0;
     for (const a of accounts) {
-      if (a.state !== 'live') continue;
+      if (a.state !== 'live' || a.apart) continue;
       const n = worth.get(a.id)?.worth ?? balances.get(a.id) ?? 0;
       if (groupOf(a.type) === 'own') {
         own += n;

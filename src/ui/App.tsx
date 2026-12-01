@@ -12,20 +12,24 @@ import { Logo } from '../Logo';
 import { AccountForm, AccountPage, AccountsPage } from './Accounts';
 import Backup, { folderProblem } from './Backup';
 import { BillForm, BillsPage } from './Bills';
-import { CalendarPage } from './Calendar';
-import { DebtPage, DebtsPage } from './Debts';
 import { EntriesPage } from './Entries';
 import { EditEntry, NewEntry } from './EntryForm';
 import Home from './Home';
-import { go, Messages, refresh, say, swap, useData, useRoute, useWide, type Route } from './kit';
-import { ListsPage } from './Lists';
-import { NamesPage } from './Names';
+import { go, isReturning, later, Loading, loadLater, Messages, refresh, returnToPlace, say, swap, useData, useRoute, useWide, type Route } from './kit';
+import { getPref, START_PAGES, still } from './motion';
 import { LockScreen, watchLock } from './Pin';
 import { BudgetForm, BudgetsPage, GoalForm, GoalsPage } from './Plans';
-import { HistoryPage, TrashPage } from './Records';
 import { ReportsPage } from './Reports';
-import { MorePage, SettingsPage } from './Settings';
-import Setup from './Setup';
+import { HomeParts, MorePage, SettingsPage } from './Settings';
+
+const Setup = later(async () => (await import('./Setup')).default);
+const CalendarPage = later(async () => (await import('./Calendar')).CalendarPage);
+const DebtsPage = later(async () => (await import('./Debts')).DebtsPage);
+const DebtPage = later(async () => (await import('./Debts')).DebtPage);
+const ListsPage = later(async () => (await import('./Lists')).ListsPage);
+const NamesPage = later(async () => (await import('./Names')).NamesPage);
+const HistoryPage = later(async () => (await import('./Records')).HistoryPage);
+const TrashPage = later(async () => (await import('./Records')).TrashPage);
 
 type Stage = 'opening' | 'other' | 'lost' | 'failed' | 'ready';
 
@@ -69,7 +73,7 @@ export default function App() {
     was.current = null;
   }, [locked, opened]);
 
-  if (stage === 'opening') return <p className="opening">Opening NSBudget…</p>;
+  if (stage === 'opening') return <Loading text="Opening NSBudget…" />;
   if (stage === 'other') return <Stop title="NSBudget is already open" text="NSBudget is open in another window, or this browser cannot keep it to one window. Close the other window or update your browser, then try again." />;
   if (stage === 'lost') return <Stop title="Open NSBudget again" text="This window can no longer make changes safely. Everything you saved is still here." />;
   if (stage === 'failed') return <Stop title="Your budget could not be opened" text="Nothing was removed. Close the app and open it again. If this keeps happening, check for free storage and update the browser and NSBudget. Do not clear the browser's data." />;
@@ -96,7 +100,7 @@ function Main() {
     if (has === false) setSetup(true);
   }, [has]);
   /* Setup stays open until its last step, even after the budget has been made. */
-  if (has === undefined) return <p className="opening">Opening your budget…</p>;
+  if (has === undefined) return <Loading text="Opening your budget…" />;
   if (setup || !has) {
     return <Setup done={() => {
       location.replace('#/');
@@ -120,7 +124,7 @@ const SIDE: [string, [string, string, LucideIcon][]][] = [['Your money', [['/', 
 function section(r: Route): string {
   if (r.page === 'new' || r.page === 'entry') return '/entries';
   if (r.page === 'account' || r.page === 'add-account' || r.page === 'lists') return '/accounts';
-  const parent: Record<string, string> = { budget: '/budgets', bill: '/bills', goal: '/goals', debt: '/debts' };
+  const parent: Record<string, string> = { budget: '/budgets', bill: '/bills', goal: '/goals', debt: '/debts', home: '/settings' };
   if (Object.hasOwn(parent, r.page)) return parent[r.page]!;
   return '/' + r.page;
 }
@@ -128,7 +132,7 @@ function section(r: Route): string {
 const TITLES: Record<string, string> = {
   '': 'Home', entries: 'Entries', new: 'New entry', entry: 'Entry', accounts: 'Accounts', categories: 'Categories', account: 'Account', 'add-account': 'Add account or category',
   lists: 'Add from the lists', budgets: 'Budgets', budget: 'Budget', reports: 'Reports', bills: 'Bills', bill: 'Bill', calendar: 'Calendar', goals: 'Goals', goal: 'Goal', debts: 'Loans and lending', debt: 'Debt thread', names: 'Shops and people',
-  more: 'More', backup: 'Backup', history: 'History', trash: 'Trash', settings: 'Settings',
+  more: 'More', backup: 'Backup', history: 'History', trash: 'Trash', settings: 'Settings', home: 'What Home shows',
 };
 
 function Page({ route: r, view, hide }: { route: Route; view: Overview; hide: (on: boolean) => void }) {
@@ -157,6 +161,7 @@ function Page({ route: r, view, hide }: { route: Route; view: Overview; hide: (o
     case 'history': return <HistoryPage view={view} />;
     case 'trash': return <TrashPage view={view} />;
     case 'settings': return <SettingsPage view={view} />;
+    case 'home': return <HomeParts />;
     case 'more': return <MorePage />;
     default: return <><h1 tabIndex={-1}>Page not found</h1><a className="button" href="#/">Open Home</a></>;
   }
@@ -187,11 +192,20 @@ function Workspace({ route: r, view, kind, hide }: { route: Route; view: Overvie
   );
 }
 
+/* Opens the page chosen in Settings, but only when the app starts without another address. */
+let started = false;
+function openStart(): void {
+  if (started) return;
+  started = true;
+  const to = getPref('start');
+  if (to && START_PAGES.some(([p]) => p === to) && ['', '#', '#/'].includes(location.hash)) go(to);
+}
+
 function Shell({ hide }: { hide: (on: boolean) => void }) {
   const route = useRoute();
   const isWide = useWide();
   const kind = beside(route, isWide);
-  const view = useData(() => overview(today().slice(0, 7)), []);
+  const view = useData(() => overview(), []);
   const offline = useSyncExternalStore(onOffline, offlineState);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -221,6 +235,35 @@ function Shell({ hide }: { hide: (on: boolean) => void }) {
   const onPhone = here === '/categories' ? '/accounts' : NAV.some(([to]) => to === here) ? here : '/more';
 
   useEffect(() => startAutoCopies(folderProblem), []);
+  useEffect(openStart, []);
+  useEffect(() => {
+    const t = setTimeout(loadLater, 1500);
+    return () => clearTimeout(t);
+  }, []);
+  /* A shortcut on the app icon uses this window, so nothing typed is lost. */
+  useEffect(() => {
+    type Queue = { setConsumer: (f: (p: { targetURL?: string }) => void) => void };
+    (window as Window & { launchQueue?: Queue }).launchQueue?.setConsumer((p) => {
+      const to = p.targetURL ? new URL(p.targetURL).hash.slice(1) : '';
+      if (to) go(to);
+    });
+  }, []);
+  /* The round + button moves out of the way while someone scrolls down. */
+  useEffect(() => {
+    let last = scrollY;
+    const look = (): void => {
+      const y = Math.max(0, scrollY);
+      if (Math.abs(y - last) < 8) return;
+      const end = y + innerHeight > document.documentElement.scrollHeight - 30;
+      document.documentElement.toggleAttribute('data-away', y > last && y > 60 && !end);
+      last = y;
+    };
+    addEventListener('scroll', look, { passive: true });
+    return () => {
+      document.documentElement.removeAttribute('data-away');
+      removeEventListener('scroll', look);
+    };
+  }, []);
   /* The month may have changed while the app was out of sight or the PC was asleep. */
   useEffect(() => {
     let day = today();
@@ -244,16 +287,22 @@ function Shell({ hide }: { hide: (on: boolean) => void }) {
       return;
     }
     if (kind && kind === lastKind.current) document.querySelector('.side-panel')?.scrollTo(0, 0);
-    else scrollTo(0, 0);
+    else {
+      scrollTo(0, 0);
+      if (isReturning()) returnToPlace();
+    }
     lastKind.current = kind;
     const h = main.current?.querySelector('h1');
     if (h && !main.current!.contains(document.activeElement)) h.focus({ preventScroll: true });
   }, [pageKey]);
 
-  if (view === undefined) return <p className="opening">Opening your budget…</p>;
+  if (view === undefined) return <Loading text="Opening your budget…" />;
   if (!view) return null;
   const link = (phone: boolean) => ([to, name, Icon]: [string, string, LucideIcon]) => (
-    <a key={to} href={'#' + to} aria-current={(phone ? onPhone : here) === to ? 'page' : undefined}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
+    <a key={to} href={'#' + to} aria-current={(phone ? onPhone : here) === to ? 'page' : undefined} onClick={() => {
+      /* Tapping the open tab again goes to the top of the page. */
+      if (route.key === to) scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+    }}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
   );
   return (
     <div className={'shell' + (route.page === 'new' || route.page === 'entry' ? ' typing' : '')}>
@@ -273,7 +322,7 @@ function Shell({ hide }: { hide: (on: boolean) => void }) {
       </header>
       <main ref={main} tabIndex={-1} id="main">
         {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
-        <div key={kind || pageKey} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} hide={hide} /> : <Page route={route} view={view} hide={hide} />}</div>
+        <div key={kind || pageKey} data-route={route.key} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} hide={hide} /> : <Page route={route} view={view} hide={hide} />}</div>
       </main>
       <nav aria-label="Main menu" className="bottom">
         {NAV.map(link(true))}

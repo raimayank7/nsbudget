@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 
 /* ---- Choices kept on this device ---- */
 
-export type Feel = 'motion' | 'vibration' | 'keypad';
+export type Feel = 'motion' | 'vibration' | 'keypad' | 'swipe' | 'zeros';
 const read = (name: Feel): boolean => {
   try {
     return localStorage.getItem('nsbudget-no-' + name) !== 'yes';
@@ -12,7 +12,7 @@ const read = (name: Feel): boolean => {
     return true;
   }
 };
-const on: Record<Feel, boolean> = { motion: read('motion'), vibration: read('vibration'), keypad: read('keypad') };
+const on: Record<Feel, boolean> = { motion: read('motion'), vibration: read('vibration'), keypad: read('keypad'), swipe: read('swipe'), zeros: read('zeros') };
 const mark = (): void => {
   if (on.motion) delete document.documentElement.dataset.still;
   else document.documentElement.dataset.still = '';
@@ -29,6 +29,35 @@ export function setFeel(name: Feel, yes: boolean): void {
     /* The choice still works until the app closes. */
   }
 }
+
+/* Other choices kept on this device, such as the order of Home. */
+export function getPref(name: string): string {
+  try {
+    return localStorage.getItem('nsbudget-' + name) ?? '';
+  } catch {
+    return '';
+  }
+}
+export function setPref(name: string, value: string): void {
+  try {
+    if (value) localStorage.setItem('nsbudget-' + name, value);
+    else localStorage.removeItem('nsbudget-' + name);
+  } catch {
+    /* The choice is not kept, but everything still works. */
+  }
+}
+
+export const START_PAGES: [string, string][] = [['', 'Home'], ['/entries', 'Entries'], ['/calendar', 'Calendar'], ['/accounts', 'Accounts'], ['/reports', 'Reports'], ['/new', 'New entry']];
+
+export const HOME_PARTS = { spent: 'Spending', soon: 'Coming up', near: 'Budgets to watch', goals: 'Goals', month: 'This month', latest: 'Latest entries' } as const;
+export type HomePart = keyof typeof HOME_PARTS;
+/* The order of Home. A part that starts with "-" is hidden. A saved order from an older version also works. */
+export function homeOrder(): { part: HomePart; on: boolean }[] {
+  const all = Object.keys(HOME_PARTS) as HomePart[];
+  const saved = getPref('home').split(',').map((x) => ({ part: x.replace('-', '') as HomePart, on: !x.startsWith('-') })).filter((x, i, list) => all.includes(x.part) && list.findIndex((y) => y.part === x.part) === i);
+  return [...saved, ...all.filter((p) => !saved.some((x) => x.part === p)).map((part) => ({ part, on: true }))];
+}
+export const saveHome = (list: { part: HomePart; on: boolean }[]): void => setPref('home', list.map((x) => (x.on ? '' : '-') + x.part).join());
 
 const less = matchMedia('(prefers-reduced-motion: reduce)');
 export const still = (): boolean => !on.motion || less.matches;
@@ -48,7 +77,14 @@ export function loads(job: Promise<unknown>): void {
   const end = (): void => void loading--;
   job.then(end, end);
 }
-const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+/* Faster than a timer, which browsers slow down when one follows another. */
+const pipe = new MessageChannel();
+const next: (() => void)[] = [];
+pipe.port1.onmessage = () => next.shift()?.();
+const pause = (): Promise<void> => new Promise((r) => {
+  next.push(r);
+  pipe.port2.postMessage(0);
+});
 /* Slow data never holds up a screen for more than 0.3 seconds. */
 async function settled(): Promise<void> {
   const end = performance.now() + 300;
@@ -64,6 +100,7 @@ async function settled(): Promise<void> {
 export type Move = 'open' | 'back' | 'tab' | 'up' | 'down' | 'next' | 'before';
 let turn = 0;
 let after: (() => void) | null = null;
+let running: ViewTransition | null = null;
 /* Runs once the new screen has its data, and before it is shown. */
 export function onceReady(f: () => void): void {
   after = f;
@@ -85,19 +122,31 @@ export function change(move: Move, update: () => void): void {
   }
   const root = document.documentElement;
   root.dataset.move = move;
-  const t = document.startViewTransition(async () => {
+  const t = running = document.startViewTransition(async () => {
     flushSync(update);
     await settled();
     if (mine === turn) finish();
   });
   const end = (): void => {
-    if (mine === turn) delete root.dataset.move;
+    if (mine !== turn) return;
+    delete root.dataset.move;
+    running = null;
   };
   /* A newer move can stop this one early. That is fine, because its change has already been made. */
   t.ready.catch(() => undefined);
   t.updateCallbackDone.catch(() => undefined);
   t.finished.then(end, end);
 }
+
+/* While a screen moves, the browser gives taps to the whole page. The movement ends at once, and the tap goes to what is under it. */
+
+addEventListener('click', (e) => {
+  const t = running;
+  if (!t || !e.isTrusted || e.target !== document.documentElement) return;
+  const send = (): void => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('a, button, label, summary, input')?.click();
+  t.finished.then(send, send);
+  t.skipTransition();
+});
 
 /* The month buttons and swipes say which way to move. */
 let wanted: Move | null = null;
@@ -126,7 +175,7 @@ export function useSwipe<T extends HTMLElement>(move: (by: 1 | -1) => void): Ref
     const start = (e: TouchEvent): void => {
       const p = e.touches[0]!;
       /* The edges belong to the phone's own Back gesture. */
-      const skip = e.touches.length > 1 || p.clientX < 28 || p.clientX > innerWidth - 28 || (e.target as Element).closest('.scroll-x, .swipe, input, select, textarea, dialog');
+      const skip = !on.swipe || e.touches.length > 1 || p.clientX < 28 || p.clientX > innerWidth - 28 || (e.target as Element).closest('.scroll-x, .swipe, input:not([type=radio]), select, textarea, dialog');
       way = skip ? 'no' : '';
       x = p.clientX;
       y = p.clientY;

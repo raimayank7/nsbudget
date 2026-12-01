@@ -2,13 +2,15 @@
 import type { BillDate } from '../core/extras';
 import type { Entry } from '../core/model';
 import { decimals, hidden, showDate, showMoney, today } from '../core/money';
+import { getWeekStart } from '../core/period';
 import { entriesBetween, listBills, type Overview } from '../core/read';
 import { BillRow } from './Bills';
 import { describe } from './entry';
 import { Rows } from './Entries';
 import { gridOf } from './files';
 import { count, swap, useData, useWide } from './kit';
-import { isMonthText, MonthBar } from './Plans';
+import { useSwipe } from './motion';
+import { isMonthText, MonthBar, useMonthStep } from './Plans';
 
 /* A short amount for a small space, such as ₹1.2L. The full amount is beside the calendar. */
 function short(n: number, currency: string): string {
@@ -17,13 +19,16 @@ function short(n: number, currency: string): string {
   return f.format(n / 10 ** decimals(currency));
 }
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function CalendarPage({ view, month: asked, day: askedDay }: { view: Overview; month: string | null; day: string | null }) {
   const now = today();
   const isWide = useWide();
   const month = isMonthText(asked) ? asked : now.slice(0, 7);
-  const days = gridOf(month);
+  const pick = (m: string): void => swap('/calendar?month=' + m);
+  const swipe = useSwipe<HTMLTableElement>(useMonthStep(month, pick));
+  const days = gridOf(month, getWeekStart());
+  const names = DAYS.map((_, i) => DAYS[(i + getWeekStart()) % 7]!);
   const real = days.filter((d): d is string => !!d);
   const day = askedDay && real.includes(askedDay) ? askedDay : real.includes(now) ? now : real[0]!;
   const { currency } = view.settings;
@@ -53,8 +58,8 @@ export function CalendarPage({ view, month: asked, day: askedDay }: { view: Over
     <div className="calendar-page">
       <h1 tabIndex={-1}>Calendar</h1>
       <section aria-labelledby="cm">
-        <MonthBar month={month} set={(m) => swap('/calendar?month=' + m)} id="cm" />
-        <table className="calendar" aria-labelledby="cm"><thead><tr>{DAYS.map((x) => <th key={x} scope="col"><abbr title={x}>{x.slice(0, 2)}</abbr></th>)}</tr></thead>
+        <MonthBar month={month} set={pick} id="cm" plain />
+        <table className="calendar turns" ref={swipe} aria-labelledby="cm"><thead><tr>{names.map((x) => <th key={x} scope="col"><abbr title={x}>{x.slice(0, 2)}</abbr></th>)}</tr></thead>
           <tbody>{weeks.map((w, i) => <tr key={i}>{w.map((x, n) => {
             if (!x) return <td key={n} />;
             const es = entries.get(x) ?? [];

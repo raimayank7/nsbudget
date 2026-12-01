@@ -1,15 +1,17 @@
+import { Fragment, type ReactNode } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, Eye, EyeOff, ShieldCheck, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
 import { addDays, type ExtraOf } from '../core/extras';
 import { hidden, showDate, showMoney, today } from '../core/money';
+import { periodOf } from '../core/period';
 import { listBills, listEntries, overview, type Overview } from '../core/read';
 import { Logo } from '../Logo';
 import { useBackupNews } from './Backup';
 import { DateTile, whenText } from './Bills';
 import { Rows } from './Entries';
 import { Mark } from './icons';
-import { Amount, count, useData } from './kit';
-import { barText, loadBudgets, loadGoals, MonthBar } from './Plans';
+import { Amount, count, Loading, useData, useKept, useWide } from './kit';
+import { change, homeOrder, type HomePart, takeMove, useSwipe } from './motion';
+import { barText, loadBudgets, loadGoals, MonthBar, useMonthStep } from './Plans';
 import { SpendingNow } from './Reports';
 
 const ACTIONS: [string, string, LucideIcon, string][] = [
@@ -19,8 +21,11 @@ const ACTIONS: [string, string, LucideIcon, string][] = [
 export default function Home({ view, hide }: { view: Overview; hide: (on: boolean) => void }) {
   const { currency } = view.settings;
   const news = useBackupNews();
-  const now = today().slice(0, 7);
-  const [month, setMonth] = useState(now);
+  const now = periodOf(today());
+  const isWide = useWide();
+  const [month, keepMonth] = useKept('month', now);
+  const setMonth = (m: string): void => change(takeMove('tab'), () => keepMonth(m));
+  const swipe = useSwipe<HTMLElement>(useMonthStep(month, setMonth));
   const other = useData(() => overview(month), [month]);
   const latest = useData(() => listEntries(5), []);
   const day = today();
@@ -38,6 +43,54 @@ export default function Home({ view, hide }: { view: Overview; hide: (on: boolea
   const limit = budgets?.all ?? null;
   const firstMoney = view.accounts.find((a) => a.type === 'bank') ?? view.accounts.find((a) => a.type === 'cash');
   const owes = late || view.toSort || news;
+  const parts: Record<HomePart, ReactNode> = {
+    spent: latest?.entries.length ? <SpendingNow view={view} /> : null,
+    soon: soon.length ? (
+              <section aria-labelledby="h-soon"><div className="head"><h2 id="h-soon">Coming up</h2><a href="#/bills">See all</a></div>
+                <ul className="plain due-list">{soon.map((b) => <li key={b.repeat.id + b.date} className="between" data-soon={b.date}><DateTile date={b.date} /><span className="text">{b.repeat.data.name}<small>{whenText(b.date, day)}</small></span><Amount n={Math.max(0, b.amount - b.paid)} currency={currency} /></li>)}</ul>
+              </section>
+            ) : null,
+    near: near.length ? (
+              <section aria-labelledby="h-near"><div className="head"><h2 id="h-near">Watch these budgets</h2><a href="#/budgets">See all</a></div>
+                <ul className="bars">{near.map((r) => <li key={r.plan.account} data-near={r.account?.name ?? 'All spending'}><a href="#/budgets"><span>{r.account?.name ?? 'All spending'}</span><span className={r.left < 0 ? 'over' : 'near'}>{barText(r, 'spend', currency)}</span></a>
+                  <progress className={r.left < 0 ? 'bad' : 'warn'} max={1} value={r.total > 0 ? Math.max(0, Math.min(1, r.used / r.total)) : 1} aria-hidden="true" /></li>)}</ul>
+              </section>
+            ) : null,
+    goals: goals.length ? (
+              <section aria-labelledby="h-goals"><div className="head"><h2 id="h-goals">Goals</h2><a href="#/goals">See all</a></div>
+                <ul className="bars">{goals.map((g) => <li key={g.goal.id}><a href={'#/goal/' + g.goal.id}><span>{g.goal.data.name}</span><span>{Math.floor((g.saved / g.goal.data.target) * 100)}%</span></a><progress max={1} value={g.saved / g.goal.data.target} aria-hidden="true" /></li>)}</ul>
+              </section>
+            ) : null,
+    month: (
+          <section aria-labelledby="h-month" className="turns" ref={swipe}>
+            <MonthBar month={month} set={setMonth} id="h-month" />
+            {m ? <>
+              <dl className="flow" data-month={month}>
+                <div className="in"><dt><ArrowDownLeft size={16} aria-hidden="true" /> Income</dt><dd data-income={m.income}><Amount n={m.income} currency={currency} /></dd></div>
+                <div className="out"><dt><ArrowUpRight size={16} aria-hidden="true" /> Spending</dt><dd data-spending={m.spending}><Amount n={m.spending} currency={currency} /></dd></div>
+              </dl>
+              <p className="between"><span className="soft">{left < 0 ? 'Spent above income' : 'Income left'}</span><Amount n={Math.abs(left)} currency={currency} /></p>
+              {m.benefits ? <p className="help">Your employer also paid {showMoney(m.benefits, currency)}. It is not part of your take-home pay.</p> : null}
+              {top.length ? <>
+                <h3>Most spending</h3>
+                <ul className="bars marked">{top.slice(0, 5).map((x) => (
+                  <li key={x.a.id}><Mark name={x.a.name} from={x.a.from} type={x.a.type} /><div><a href={'#/account/' + x.a.id}><span>{x.a.name}</span><Amount n={x.n} currency={currency} /></a>
+                    <progress max={top[0]!.n} value={x.n} aria-hidden="true" /></div></li>))}</ul>
+              </> : <p className="soft">No spending this month.</p>}
+            </> : <Loading />}
+          </section>
+    ),
+    latest: (
+          <section className="bare" aria-labelledby="h-last">
+            <div className="head"><h2 id="h-last">Latest entries</h2>{latest?.entries.length ? <a href="#/entries">See all</a> : null}</div>
+            {latest && !latest.entries.length ? <div className="empty"><p>Your accounts are ready. Add something you spent or received. You can also type how much is in your accounts now.</p><div className="row"><a className="button main" href="#/new"><Plus size={18} aria-hidden="true" /> Add your first entry</a>{firstMoney ? <a className="button" href={`#/account/${firstMoney.id}/edit`}>Add my balance</a> : null}</div></div> : null}
+            {latest ? <Rows entries={latest.entries} view={view} /> : null}
+          </section>
+    ),
+  };
+  const order = homeOrder().filter((x) => x.on).map((x) => x.part);
+  const draw = (list: HomePart[]): ReactNode => list.map((p) => <Fragment key={p}>{parts[p]}</Fragment>);
+  const second: HomePart[] = ['month', 'latest'];
   return (
     <div className="home">
       <div className="home-logo"><Logo height={40} /></div>
@@ -71,53 +124,8 @@ export default function Home({ view, hide }: { view: Overview; hide: (on: boolea
         </section>
       ) : null}
 
-      <div className="home-grid">
-        <div>
-            {latest?.entries.length ? <SpendingNow view={view} /> : null}
-            {soon.length ? (
-              <section aria-labelledby="h-soon"><div className="head"><h2 id="h-soon">Coming up</h2><a href="#/bills">See all</a></div>
-                <ul className="plain due-list">{soon.map((b) => <li key={b.repeat.id + b.date} className="between" data-soon={b.date}><DateTile date={b.date} /><span className="text">{b.repeat.data.name}<small>{whenText(b.date, day)}</small></span><Amount n={Math.max(0, b.amount - b.paid)} currency={currency} /></li>)}</ul>
-              </section>
-            ) : null}
-            {near.length ? (
-              <section aria-labelledby="h-near"><div className="head"><h2 id="h-near">Watch these budgets</h2><a href="#/budgets">See all</a></div>
-                <ul className="bars">{near.map((r) => <li key={r.plan.account} data-near={r.account?.name ?? 'All spending'}><a href="#/budgets"><span>{r.account?.name ?? 'All spending'}</span><span className={r.left < 0 ? 'over' : 'near'}>{barText(r, 'spend', currency)}</span></a>
-                  <progress className={r.left < 0 ? 'bad' : 'warn'} max={1} value={r.total > 0 ? Math.max(0, Math.min(1, r.used / r.total)) : 1} aria-hidden="true" /></li>)}</ul>
-              </section>
-            ) : null}
-            {goals.length ? (
-              <section aria-labelledby="h-goals"><div className="head"><h2 id="h-goals">Goals</h2><a href="#/goals">See all</a></div>
-                <ul className="bars">{goals.map((g) => <li key={g.goal.id}><a href={'#/goal/' + g.goal.id}><span>{g.goal.data.name}</span><span>{Math.floor((g.saved / g.goal.data.target) * 100)}%</span></a><progress max={1} value={g.saved / g.goal.data.target} aria-hidden="true" /></li>)}</ul>
-              </section>
-            ) : null}
-        </div>
-
-        <div>
-          <section aria-labelledby="h-month">
-            <MonthBar month={month} set={setMonth} id="h-month" />
-            {m ? <>
-              <dl className="flow" data-month={month}>
-                <div className="in"><dt><ArrowDownLeft size={16} aria-hidden="true" /> Income</dt><dd data-income={m.income}><Amount n={m.income} currency={currency} /></dd></div>
-                <div className="out"><dt><ArrowUpRight size={16} aria-hidden="true" /> Spending</dt><dd data-spending={m.spending}><Amount n={m.spending} currency={currency} /></dd></div>
-              </dl>
-              <p className="between"><span className="soft">{left < 0 ? 'Spent above income' : 'Income left'}</span><Amount n={Math.abs(left)} currency={currency} /></p>
-              {m.benefits ? <p className="help">Your employer also paid {showMoney(m.benefits, currency)}. It is not part of your take-home pay.</p> : null}
-              {top.length ? <>
-                <h3>Most spending</h3>
-                <ul className="bars marked">{top.slice(0, 5).map((x) => (
-                  <li key={x.a.id}><Mark name={x.a.name} from={x.a.from} type={x.a.type} /><div><a href={'#/account/' + x.a.id}><span>{x.a.name}</span><Amount n={x.n} currency={currency} /></a>
-                    <progress max={top[0]!.n} value={x.n} aria-hidden="true" /></div></li>))}</ul>
-              </> : <p className="soft">No spending this month.</p>}
-            </> : <p className="opening">Opening…</p>}
-          </section>
-
-          <section className="bare" aria-labelledby="h-last">
-            <div className="head"><h2 id="h-last">Latest entries</h2>{latest?.entries.length ? <a href="#/entries">See all</a> : null}</div>
-            {latest && !latest.entries.length ? <div className="empty"><p>Your accounts are ready. Add something you spent or received. You can also type how much is in your accounts now.</p><div className="row"><a className="button main" href="#/new"><Plus size={18} aria-hidden="true" /> Add your first entry</a>{firstMoney ? <a className="button" href={`#/account/${firstMoney.id}/edit`}>Add my balance</a> : null}</div></div> : null}
-            {latest ? <Rows entries={latest.entries} view={view} /> : null}
-          </section>
-        </div>
-      </div>
+      {isWide ? <div className="home-grid"><div>{draw(order.filter((p) => !second.includes(p)))}</div><div>{draw(order.filter((p) => second.includes(p)))}</div></div> : <div className="home-grid"><div>{draw(order)}</div></div>}
+      <p className="arrange"><a href="#/home">Change what Home shows</a></p>
     </div>
   );
 }

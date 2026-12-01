@@ -8,7 +8,7 @@ import {
 } from '../backup/service';
 import { hasBudget, replaceAll, safetyCopy, undoRestore } from '../core/db';
 import { showDate } from '../core/money';
-import { Ask, back, Busy, clearDrafts, count, Field, giveFile, Problem, refresh, say, showTime, stamp, Text, Tick, useData, useJob } from './kit';
+import { Ask, back, Busy, clearDrafts, count, Field, giveFile, Loading, Problem, refresh, say, showTime, stamp, Text, Tick, useData, useJob } from './kit';
 
 /* ---- Choosing how to open a backup. Also used if the PIN is forgotten. ---- */
 
@@ -175,7 +175,7 @@ export default function Backup() {
   const [newKeys, setNewKeys] = useState(false);
   const [given, setGiven] = useState<{ seq: number; text: string } | null>(null);
   const job = useJob();
-  if (!d) return <p className="opening">Opening…</p>;
+  if (!d) return <Loading />;
   const { status } = d;
   return (
     <>

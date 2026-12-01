@@ -51,5 +51,5 @@ startTheme();
 watchInstall();
 void startOffline();
 createRoot(document.getElementById('app')!).render(
-  <Catch>{isInstalled() ? <Suspense fallback={<p className="opening">Opening NSBudget…</p>}><App /></Suspense> : <Gate />}</Catch>,
+  <Catch>{isInstalled() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}><App /></Suspense> : <Gate />}</Catch>,
 );

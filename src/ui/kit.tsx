@@ -1,8 +1,8 @@
 /* Small parts shared by all the screens. */
-import { Check, ChevronDown, CircleHelp, Ellipsis, Search, X } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, CircleHelp, Ellipsis, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type DependencyList, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { BackupError } from '../backup/file';
-import { onChange, type Result } from '../core/db';
+import { onChange, undo, type Result } from '../core/db';
 import { RuleError, type Account } from '../core/model';
 import { isSum, sumText } from '../core/calc';
 import { showMoney, symbol } from '../core/money';
@@ -10,6 +10,8 @@ import { CalculatorButton } from './Calculator';
 import { whichPlace } from '../install';
 import { typeName } from './entry';
 import { Mark } from './icons';
+import { buzz, change, feel, loads, type Move, onceReady, takeMove } from './motion';
+import { Sheet, shut } from './Sheet';
 
 /* ---- Pages. The address after # chooses the page, so the Back button works. ---- */
 
@@ -27,15 +29,84 @@ addEventListener('hashchange', () => {
     history.replaceState({ depth }, '');
   }
   replacing = false;
+  show();
 });
 
+/* The page being shown. It changes a moment after the address, once the new page is ready. */
+const address = (): string => location.hash.slice(1) || '/';
+const pageOf = (key: string): string => key.split('?')[0]!.split('/')[1] ?? '';
+let shown = address();
+let shownDepth = depth;
+const watchPage = new Set<() => void>();
 const onHash = (f: () => void): (() => void) => {
-  addEventListener('hashchange', f);
-  return () => removeEventListener('hashchange', f);
+  watchPage.add(f);
+  return () => watchPage.delete(f);
 };
+const TABS = ['', 'entries', 'reports', 'accounts', 'more'];
+
+function moveFor(from: string, to: string, by: number): Move {
+  const [a, b] = [pageOf(from), pageOf(to)];
+  if (a === b && by === 0) return 'tab';
+  if (b === 'new' && a !== 'new') return 'up';
+  if (a === 'new') return 'down';
+  if (TABS.includes(a) && TABS.includes(b)) return 'tab';
+  return by < 0 ? 'back' : by > 0 ? 'open' : 'tab';
+}
+
+/* iPhones already move the screen when someone swipes back from its edge. */
+let moved = false;
+addEventListener('popstate', (e) => {
+  moved = (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+});
+
+/* Back returns to the same place, with the same search and filters. Opening a page again starts it fresh. */
+history.scrollRestoration = 'manual';
+const places = new Map<number, number>();
+const kept = new Map<string, unknown>();
+let returning = false;
+const forget = (from: number): void => {
+  for (const k of kept.keys()) if (Number(k.split('|')[0]) >= from) kept.delete(k);
+  for (const k of places.keys()) if (k >= from) places.delete(k);
+};
+export const isReturning = (): boolean => returning;
+export function returnToPlace(): void {
+  const y = places.get(shownDepth) ?? 0;
+  if (returning && y) onceReady(() => scrollTo(0, y));
+}
+
+function show(): void {
+  const to = address();
+  if (to === shown && depth === shownDepth) return;
+  places.set(shownDepth, scrollY);
+  /* The address is read again here. If two changes are close together, the first can finish last. */
+  const update = (): void => {
+    const now = address();
+    if (now === shown && depth === shownDepth) return;
+    const by = depth - shownDepth;
+    returning = by < 0;
+    if (by > 0 || (by === 0 && pageOf(now) !== pageOf(shown))) forget(depth);
+    shown = now;
+    shownDepth = depth;
+    watchPage.forEach((f) => f());
+  };
+  if (moved) update();
+  else change(takeMove(moveFor(shown, to, depth - shownDepth)), update);
+  moved = false;
+}
+
+/* Like useState, but Back brings the value back too. */
+export function useKept<T>(name: string, start: T): [T, (v: T) => void] {
+  const [key] = useState(() => `${shownDepth}|${pageOf(shown)}|${name}`);
+  const [value, setValue] = useState<T>(() => (kept.has(key) ? (kept.get(key) as T) : start));
+  return [value, (v) => {
+    kept.set(key, v);
+    setValue(() => v);
+  }];
+}
+
 export type Route = { key: string; page: string; id: string; more: string; ask: URLSearchParams };
 export function useRoute(): Route {
-  const key = useSyncExternalStore(onHash, () => location.hash.slice(1) || '/');
+  const key = useSyncExternalStore(onHash, () => shown);
   const [path = '', ask = ''] = key.split('?');
   const [, page = '', id = '', more = ''] = path.split('/');
   return { key, page, id, more, ask: new URLSearchParams(ask) };
@@ -79,7 +150,9 @@ export function useData<T>(load: () => Promise<T>, deps: DependencyList): T | un
     let turn = 0;
     const get = (): void => {
       const mine = ++turn;
-      load().then((v) => on && mine === turn && setValue(() => v), (e) => on && setError(e ?? new Error('Load failed')));
+      const job = load();
+      loads(job);
+      job.then((v) => on && mine === turn && setValue(() => v), (e) => on && setError(e ?? new Error('Load failed')));
     };
     get();
     const stop = onChange(get);
@@ -119,14 +192,35 @@ export function useDraft<T extends object>(key: string, start: () => T): { value
   };
 }
 
+/* Less-used screens load after Home is ready. They are also saved for offline use, like the rest of the app. */
+const waiting: (() => Promise<unknown>)[] = [];
+export const loadLater = (): void => waiting.splice(0).forEach((f) => void f().catch(() => undefined));
+export function later<P extends object>(get: () => Promise<(p: P) => ReactNode>): (p: P) => ReactNode {
+  let Part: ((p: P) => ReactNode) | null = null;
+  const load = async (): Promise<(p: P) => ReactNode> => (Part ??= await get());
+  waiting.push(load);
+  return function Later(p: P) {
+    const part = useData(async () => ({ Part: await load() }), []);
+    const Ready = Part ?? part?.Part;
+    return Ready ? <Ready {...p} /> : <Loading />;
+  };
+}
+
 /* ---- Messages ---- */
 
-let message = { n: 0, text: '' };
+let message = { n: 0, text: '', batch: '' };
 const watching = new Set<() => void>();
-export function say(text: string): void {
-  message = { n: message.n + 1, text };
+/* batch is a save that can be undone from the message. */
+export function say(text: string, batch = ''): void {
+  message = { n: message.n + 1, text, batch };
   watching.forEach((f) => f());
+  if (/saved|added|Trash|undone/i.test(text)) buzz(12);
 }
+
+/* The entry saved last is marked for a moment, so it is easy to find in the list. */
+let latest = { id: '', at: 0 };
+export const markNew = (id: string): void => void (latest = { id, at: Date.now() });
+export const isNew = (id: string): boolean => id === latest.id && Date.now() - latest.at < 4000;
 export function Messages() {
   const m = useSyncExternalStore((f) => {
     watching.add(f);
@@ -134,10 +228,13 @@ export function Messages() {
   }, () => message);
   useEffect(() => {
     if (!m.text) return;
-    const t = setTimeout(() => say(''), 6000);
+    const t = setTimeout(() => say(''), m.batch ? 10_000 : 6000);
     return () => clearTimeout(t);
   }, [m]);
-  return <div className="toast" role="status" data-toast>{m.text ? <p key={m.n}>{m.text}</p> : null}</div>;
+  return (
+    <div className="toast"><div role="status" data-toast>{m.text ? <p key={m.n}>{/saved|added|undone/i.test(m.text) && !/not/i.test(m.text) ? <CheckCircle2 size={20} aria-hidden="true" /> : null}<span>{m.text}</span></p> : null}</div>
+      {m.batch ? <button type="button" data-undo onClick={() => void undo(m.batch).then((r) => say(r.ok ? 'Change undone.' : r.text), () => say('That could not be undone. Nothing was changed.'))}>Undo</button> : null}</div>
+  );
 }
 
 export function problemText(e: unknown): string {
@@ -178,6 +275,8 @@ export function useJob(): { busy: string; problem: string; run: (text: string, j
 }
 
 export const Problem = ({ text }: { text: string }) => <p role="alert" className={text ? 'problem' : 'none'} data-problem>{text}</p>;
+/* Grey shapes show where the page will be. They appear only if it takes more than a moment. */
+export const Loading = ({ text = 'Opening…' }: { text?: string }) => <div className="opening"><span className="sr">{text}</span><i /><i /><i /><i /></div>;
 export const Busy = ({ text }: { text: string }) => <p role="status" className={text ? 'soft' : 'none'} data-busy={text ? '1' : undefined}>{text}</p>;
 
 /* ---- Form parts ---- */
@@ -199,7 +298,7 @@ export function Text({ label, help, set, ...rest }: InputProps) {
 }
 
 /* Sums such as 500+50 are worked out when someone leaves the box or presses Enter. */
-export function Money({ label, help, currency, set, ...rest }: InputProps & { currency: string }) {
+export function Money({ label, help, currency, set, pad = 0, ...rest }: InputProps & { currency: string; pad?: number }) {
   const finish = (): boolean => {
     const done = isSum(rest.value) ? sumText(rest.value, currency) : null;
     if (done === null) return false;
@@ -212,7 +311,7 @@ export function Money({ label, help, currency, set, ...rest }: InputProps & { cu
         <input id={id} aria-describedby={h} inputMode="decimal" autoComplete="off" maxLength={60} placeholder="0.00" {...rest} onChange={(e) => set(e.target.value)} onBlur={finish} onKeyDown={(e) => {
           if (e.key === 'Enter' && finish()) e.preventDefault();
         }} />
-        <CalculatorButton value={rest.value} set={set} currency={currency} label={label} /></div>)}
+        <CalculatorButton value={rest.value} set={set} currency={currency} label={label} pad={pad} /></div>)}
     </Field>
   );
 }
@@ -246,7 +345,6 @@ export function Choose({ label, help, name, value, set, options, empty = 'Choose
   const [find, setFind] = useState('');
   useEffect(() => {
     if (!open) return;
-    if (!sheet.current!.open) sheet.current!.showModal();
     /* On a phone, the keyboard opens only when someone taps the search box. */
     if (matchMedia('(pointer: fine)').matches) search.current?.focus();
   }, [open]);
@@ -255,8 +353,9 @@ export function Choose({ label, help, name, value, set, options, empty = 'Choose
   const found = words ? options.filter((a) => `${a.name} ${typeName(a.type)}`.toLowerCase().includes(words)) : options;
   const types = [...new Set(found.map((a) => a.type))];
   const choose = (v: string): void => {
+    buzz();
     set(v);
-    sheet.current?.close();
+    shut(sheet.current);
   };
   const tiles = quick && quick.length > 2 ? (now && !quick.slice(0, 7).includes(now) ? [...quick.slice(0, 6), now] : quick.slice(0, 7)) : null;
   const row = (a: Account) => (
@@ -269,7 +368,10 @@ export function Choose({ label, help, name, value, set, options, empty = 'Choose
       <span className="name" id={id + 'l'}>{label}</span>
       {tiles ? (
         <div className="tiles" role="group" aria-labelledby={id + 'l'}>
-          {tiles.map((a) => <button key={a.id} type="button" className="tile" data-tile={a.name} aria-pressed={a.id === value} onClick={() => set(a.id)}><Mark name={a.name} from={a.from} type={a.type} /><span>{a.name}</span></button>)}
+          {tiles.map((a) => <button key={a.id} type="button" className="tile" data-tile={a.name} aria-pressed={a.id === value} onClick={() => {
+            buzz();
+            set(a.id);
+          }}><Mark name={a.name} from={a.from} type={a.type} /><span>{a.name}</span></button>)}
           <button {...open_} className="tile" aria-label={`More choices: ${label}`}><span className="badge"><Ellipsis size={20} aria-hidden="true" /></span><span aria-hidden="true">More</span></button>
         </div>
       ) : (
@@ -279,13 +381,11 @@ export function Choose({ label, help, name, value, set, options, empty = 'Choose
       )}
       {help ? <p className="help" id={id + 'h'}>{help}</p> : null}
       {open ? (
-        <dialog ref={sheet} className="sheet" aria-labelledby={id + 't'} onClose={() => {
+        <Sheet title={label} box={sheet} onClose={() => {
           setOpen(false);
           setFind('');
           field.current?.focus({ preventScroll: true });
-        }} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-          <div className="sheet-in">
-            <div className="sheet-head"><h2 id={id + 't'}>{label}</h2><button type="button" className="icon plain-button" onClick={() => sheet.current?.close()}><X size={22} aria-hidden="true" /><span className="sr">Close</span></button></div>
+        }}>
             {options.length > 7 ? <label className="search"><Search size={20} aria-hidden="true" /><span className="sr">Search</span><input ref={search} type="search" data-find placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return;
@@ -297,8 +397,7 @@ export function Choose({ label, help, name, value, set, options, empty = 'Choose
               {types.map((t) => <div key={t}>{types.length > 1 ? <h3>{typeName(t)}</h3> : null}<ul className="plain">{found.filter((a) => a.type === t).map(row)}</ul></div>)}
               {found.length ? null : <p className="empty" role="status">{options.length ? 'No matches.' : 'There is nothing to choose yet.'}</p>}
             </div>
-          </div>
-        </dialog>
+        </Sheet>
       ) : null}
     </div>
   );
@@ -333,7 +432,7 @@ export function Ask({ button, question, yes, act, danger, disabled, main }: { bu
 export function Amount({ n, currency, tone, sign }: { n: number; currency: string; tone?: string; sign?: boolean }) {
   const text = (sign && n > 0 ? '+' : '') + showMoney(n, currency).replace('-', '−⁠');
   const [, whole, small] = /^(.*\d)(\.\d+\D*)$/.exec(text) ?? ['', text, ''];
-  return <span className={'amount' + (tone ? ' ' + tone : '')}>{whole}{small ? <span className="paise">{small}</span> : null}</span>;
+  return <span className={'amount' + (tone ? ' ' + tone : '')}>{whole}{small && (feel('zeros') || !/^\.0+$/.test(small)) ? <span className="paise">{small}</span> : null}</span>;
 }
 
 export const count = (n: number, one: string, many = one + 's'): string => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;

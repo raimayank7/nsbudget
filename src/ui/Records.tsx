@@ -7,7 +7,7 @@ import { showDate, showMoney } from '../core/money';
 import { monthName } from './Plans';
 import { listHistory, listTrash, type Change, type Overview } from '../core/read';
 import { describe, KIND_NAMES, typeName } from './entry';
-import { Ask, Busy, count, Problem, saved, say, showTime, useData, useJob } from './kit';
+import { Ask, Busy, count, Loading, Problem, saved, say, showTime, useData, useJob } from './kit';
 
 type Kind = 'entry' | 'account' | 'value' | 'extra';
 
@@ -66,7 +66,7 @@ function line(kind: HistoryRow['item'], x: Thing, view: Overview): string {
 export function TrashPage({ view }: { view: Overview }) {
   const t = useData(listTrash, []);
   const job = useJob();
-  if (!t) return <p className="opening">Opening…</p>;
+  if (!t) return <Loading />;
   const total = t.entries.length + t.accounts.length + t.values.length + t.extras.length;
   const act = (kind: Kind, what: 'restore' | 'purge', x: { id: string; rev: string }): void => void job.run('', async () => {
     saved(await apply(newId(), [{ do: `${kind}.${what}`, id: x.id, rev: x.rev } as Command]));
@@ -106,6 +106,8 @@ export function TrashPage({ view }: { view: Overview }) {
 const THING = { entry: 'Entry', account: 'Account', value: 'Value', extra: 'Saved item', settings: 'Budget settings' };
 const DONE = { add: 'added', edit: 'changed', trash: 'moved to Trash', restore: 'restored', purge: 'deleted forever' };
 
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 function details(r: Change['rows'][number], view: Overview): string[] {
   const { before: a, now: b } = r;
   if (r.what !== 'edit' || !a || !b) return [];
@@ -136,6 +138,7 @@ function details(r: Change['rows'][number], view: Overview): string[] {
     note('Name', x.name, y.name);
     note('Type', typeName(x.type), typeName(y.type));
     note('Locked', yes(x.locked), yes(y.locked));
+    note('Counted in totals', yes(!x.apart), yes(!y.apart));
     note('Hidden', yes(x.hidden), yes(y.hidden));
     note('Note', x.note, y.note);
   } else if (r.item === 'extra') return extraDetails(a as Extra, b as Extra, view);
@@ -145,6 +148,8 @@ function details(r: Change['rows'][number], view: Overview): string[] {
   } else {
     note('Name', (a as Settings).name, (b as Settings).name);
     note('Currency', (a as Settings).currency, (b as Settings).currency);
+    note('First day of the month', (a as Settings).monthStart ?? 1, (b as Settings).monthStart ?? 1);
+    note('First day of the week', WEEK[(a as Settings).weekStart ?? 1], WEEK[(b as Settings).weekStart ?? 1]);
   }
   return out;
 }
@@ -153,7 +158,7 @@ export function HistoryPage({ view }: { view: Overview }) {
   const [limit, setLimit] = useState(30);
   const h = useData(() => listHistory(limit), [limit]);
   const job = useJob();
-  if (!h) return <p className="opening">Opening…</p>;
+  if (!h) return <Loading />;
   const undone = new Set(h.changes.map((c) => c.undoOf));
   return (
     <>

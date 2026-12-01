@@ -9,7 +9,7 @@ import { listBills, type Overview } from '../core/read';
 import { choices, describe, emptyForm, isMoney } from './entry';
 import { calendarFile } from './files';
 import { AnyFields, buildAny, CommonFields, toAny, withPart, type Any } from './EntryForm';
-import { Amount, Ask, back, Busy, count, Field, giveFile, Info, Problem, saved, say, Text, useData, useDraft, useJob, When } from './kit';
+import { Amount, Ask, back, Busy, count, Field, giveFile, Info, Loading, Problem, saved, say, Text, useData, useDraft, useJob, When } from './kit';
 
 export const STATUS: Record<BillDate['status'], string> = { open: 'Not marked yet', part: 'Part added', paid: 'Paid', settled: 'Already added', skipped: 'Skipped' };
 
@@ -97,7 +97,7 @@ export function BillsPage({ view }: { view: Overview }) {
     <>
       <div className="head"><h1 tabIndex={-1}>Bills</h1><a className="button main" href="#/bill/new">Add bill</a></div>
       <Info><p>NSBudget shows what is due. It does not make payments, and cannot remind you while it is closed. Nothing is added until you add or mark it.</p></Info>
-      {!dates ? <p className="opening">Opening…</p> : null}
+      {!dates ? <Loading /> : null}
       {dates && !all.length ? <p className="empty">No bills yet. Add rent, a monthly investment, a loan payment or your salary.</p> : null}
       {late.length ? (
         <section className="bare" aria-labelledby="l1"><h2 id="l1">Date has passed ({late.length.toLocaleString('en-IN')})</h2>
@@ -218,9 +218,10 @@ function TheForm({ view, item, to }: { view: Overview; item: ExtraOf<'repeat'> |
           }}>Cancel</button></div>
       </form>
       {item ? <div className="after"><button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-        saved(await apply(newId(), [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
+        const batch = newId();
+        saved(await apply(batch, [{ do: 'extra.trash', id: item.id, rev: item.rev }]));
         draft.clear();
-        say('Moved to Trash. Entries already added are still here.');
+        say('Moved to Trash. Entries already added are still here.', batch);
         back('/bills');
       })}><Trash2 size={18} aria-hidden="true" /> Move to Trash</button></div> : null}
     </>

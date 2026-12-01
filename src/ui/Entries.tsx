@@ -1,15 +1,112 @@
 /* The list of entries, with search and filters. */
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleHelp, Flag, Search, type LucideIcon } from 'lucide-react';
-import { useDeferredValue, useMemo, useState, type KeyboardEvent } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleHelp, Flag, Search, Trash2, type LucideIcon } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { apply, newId } from '../core/db';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, KINDS, OPENING, SORT, type Entry, type Kind } from '../core/model';
 import { readMoney, showDate, today } from '../core/money';
+import { periodOf, periodRange } from '../core/period';
 import { entriesBetween, listEntries, usedWords, type Filter, type Overview } from '../core/read';
 import { totalOf } from '../core/reports';
 import { choices, describe, isMoney, KIND_NAMES, shown } from './entry';
 import { colourFor, iconFor } from './icons';
-import { Amount, Choose, count, Field, go, Money, Tick, useData, useWide, When } from './kit';
+import { Amount, Choose, count, Field, go, isNew, Loading, Money, say, Tick, useData, useKept, useWide, When } from './kit';
+import { buzz, closeRow } from './motion';
 import { moveMonth } from './Plans';
+
+/* On a phone, swiping left shows a Trash button. The same button is also on the entry's own page. */
+let openRow: (() => void) | null = null;
+function Swipe({ entry, name, children }: { entry: Entry; name: string; children: ReactNode }) {
+  const row = useRef<HTMLLIElement>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const opened = useRef(false);
+  const turn = (yes: boolean): void => {
+    opened.current = yes;
+    setOpen(yes);
+    const front = row.current?.querySelector<HTMLElement>('.item');
+    if (front) front.style.translate = yes ? '-88px 0' : '';
+  };
+  useEffect(() => {
+    const el = row.current!;
+    let x = 0;
+    let y = 0;
+    let way: '' | 'x' | 'no' = 'no';
+    let slid = false;
+    const close = (): void => turn(false);
+    const front = (): HTMLElement => el.querySelector('.item')!;
+    const start = (e: TouchEvent): void => {
+      slid = false;
+      way = e.touches.length > 1 || e.touches[0]!.clientX > innerWidth - 24 || (e.target as Element).closest('button') ? 'no' : '';
+      x = e.touches[0]!.clientX;
+      y = e.touches[0]!.clientY;
+    };
+    const drag = (e: TouchEvent): void => {
+      if (way === 'no') return;
+      const dx = e.touches[0]!.clientX - x;
+      const dy = e.touches[0]!.clientY - y;
+      if (!way && Math.hypot(dx, dy) > 10) {
+        way = Math.abs(dx) > Math.abs(dy) * 1.5 && (dx < 0 || opened.current) ? 'x' : 'no';
+        if (way === 'x') {
+          slid = true;
+          if (openRow && openRow !== close) openRow();
+          setOpen(true);
+          front().style.transition = 'none';
+        }
+      }
+      if (way !== 'x') return;
+      if (e.cancelable) e.preventDefault();
+      front().style.translate = `${Math.max(-110, Math.min(0, dx + (opened.current ? -88 : 0)))}px 0`;
+    };
+    const end = (e: TouchEvent): void => {
+      if (way !== 'x') return;
+      way = 'no';
+      front().style.transition = '';
+      const dx = (e.changedTouches[0]?.clientX ?? x) - x + (opened.current ? -88 : 0);
+      const yes = e.type === 'touchend' && dx < -44;
+      if (yes && !opened.current) buzz();
+      turn(yes);
+      openRow = yes ? close : openRow === close ? null : openRow;
+    };
+    /* Letting go after a swipe must not open the entry. Tapping an open row closes it. */
+    const click = (e: MouseEvent): void => {
+      if ((e.target as Element).closest('button')) return;
+      if (!slid && !opened.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!slid) close();
+      slid = false;
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', drag, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    el.addEventListener('click', click, true);
+    return () => {
+      if (openRow === close) openRow = null;
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', drag);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+      el.removeEventListener('click', click, true);
+    };
+  }, []);
+  return (
+    <li ref={row} className={'swipe' + (isNew(entry.id) ? ' fresh' : '')}>
+      {open ? <button type="button" className="to-trash" data-swipe-trash disabled={busy} onClick={() => void (async () => {
+        setBusy(true);
+        const batch = newId();
+        await closeRow(row.current);
+        const r = await apply(batch, [{ do: 'entry.trash', id: entry.id, rev: entry.rev }]).catch(() => null);
+        if (r?.ok) return say('Moved to Trash.', batch);
+        setBusy(false);
+        turn(false);
+        say(r ? r.text : 'That did not work. Nothing was changed.');
+      })()}><Trash2 size={20} aria-hidden="true" /><span>Trash<span className="sr">: {name}</span></span></button> : null}
+      {children}
+    </li>
+  );
+}
 
 const ICONS: Record<string, LucideIcon> = { in: ArrowDownLeft, out: ArrowUpRight, move: ArrowLeftRight, sort: CircleHelp, opening: Flag };
 
@@ -47,14 +144,14 @@ export function Rows({ entries, view, account = '', totals = false, more = false
           const s = describe(e, view.byId, account);
           const [Icon, colour] = iconOf(e, view, s.tone);
           return (
-            <li key={e.id}>
+            <Swipe key={e.id + e.rev} entry={e} name={s.title}>
               <a className="item" href={e.kind === 'opening' && e.lines.length === 2 ? `#/account/${e.accounts.find((x) => x !== OPENING)}/edit` : `#/entry/${e.id}`} data-entry={e.id}>
                 <span className={'badge ' + colour}><Icon size={20} aria-hidden="true" /></span>
                 <span className="text"><strong>{s.title}</strong><small>{s.sub}{e.note ? ` · ${e.note}` : ''}{e.who ? ` · ${e.who}` : ''}</small>
                   {s.tag || e.tags.length ? <span className="tags">{s.tag ? <em className="tag">{s.tag}</em> : null}{e.tags.map((t) => <em key={t} className="tag quiet">{t}</em>)}</span> : null}</span>
                 <Amount n={s.amount} currency={view.settings.currency} tone={account ? '' : s.tone} sign={account ? false : s.tone === 'in'} />
               </a>
-            </li>
+            </Swipe>
           );
         })}
       </ul>
@@ -98,7 +195,7 @@ function EntryTable({ entries, view, account, open, balances }: { entries: Entry
         const after = left;
         left -= s.amount;
         return (
-          <tr key={e.id} data-entry={e.id} aria-current={e.id === open || undefined} onClick={(x) => (x.target as Element).closest('a') || go(href.slice(1))}>
+          <tr key={e.id} className={isNew(e.id) ? 'fresh' : ''} data-entry={e.id} aria-current={e.id === open || undefined} onClick={(x) => (x.target as Element).closest('a') || go(href.slice(1))}>
             <td className="nowrap">{showDate(e.date)}{e.date > now ? <small>Later date</small> : null}</td>
             <td><div className="cell"><span className={'badge ' + colour}><Icon size={18} aria-hidden="true" /></span><span className="text"><a href={href}>{s.title}</a>{e.note || e.who ? <small>{[e.note, e.who].filter(Boolean).join(' · ')}</small> : null}
               {s.tag || e.tags.length ? <span className="tags">{s.tag ? <em className="tag">{s.tag}</em> : null}{e.tags.map((t) => <em key={t} className="tag quiet">{t}</em>)}</span> : null}</span></div></td>
@@ -118,10 +215,10 @@ const NONE: Filter = {};
 
 export function EntryList({ view, account = '', search = '', filter = NONE, open = '', passbook = false }: { view: Overview; account?: string; search?: string; filter?: Filter; open?: string; passbook?: boolean }) {
   const isWide = useWide();
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useKept('limit ' + account + JSON.stringify(filter), PAGE);
   const words = useDeferredValue(search);
   const found = useData(() => listEntries(limit, words, account, view.byId, filter), [limit, words, account, view, filter]);
-  if (!found) return <p className="opening">Opening…</p>;
+  if (!found) return <Loading />;
   if (!found.entries.length) return <p className="empty">{words.trim() || Object.keys(filter).length ? 'No entries match your search.' : 'No entries yet.'}</p>;
   return (
     <>
@@ -141,8 +238,8 @@ const EMPTY: Typed = { quick: '', from: '', to: '', kind: '', account: '', tag: 
 /* beside is true when an entry is open next to this list on a computer. */
 export function EntriesPage({ view, account, beside = false, open = '', ask }: { view: Overview; account: string; beside?: boolean; open?: string; ask?: URLSearchParams }) {
   const isWide = useWide();
-  const [search, setSearch] = useState(ask?.get('find') ?? '');
-  const [t, setT] = useState<Typed>({ ...EMPTY, from: ask?.get('from') ?? '', to: ask?.get('to') ?? '', account: ask?.get('in') ?? '' });
+  const [search, setSearch] = useKept('search', ask?.get('find') ?? '');
+  const [t, setT] = useKept<Typed>('filters', { ...EMPTY, from: ask?.get('from') ?? '', to: ask?.get('to') ?? '', account: ask?.get('in') ?? '' });
   const set = (p: Partial<Typed>): void => setT({ ...t, ...p });
   const { currency } = view.settings;
   const used = useData(usedWords, []);
@@ -155,10 +252,9 @@ export function EntriesPage({ view, account, beside = false, open = '', ask }: {
   }), [t, least, most]);
   const on = Object.keys(filter).length + (t.account ? 1 : 0) - (t.quick && !t.kind ? 1 : 0);
   const period = useData(async () => (t.from && t.to && t.from <= t.to && !sort ? entriesBetween(t.from, t.to) : null), [t.from, t.to, sort]);
-  const month = today().slice(0, 7);
+  const month = periodOf(today());
   const last = moveMonth(month, -1);
-  const range = (m: string): [string, string] => [m + '-01', `${m}-${new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate()}`];
-  const times: [string, string, string][] = [['All dates', '', ''], ['This month', ...range(month)], ['Last month', ...range(last)]];
+  const times: [string, string, string][] = [['All dates', '', ''], ['This month', ...periodRange(month)], ['Last month', ...periodRange(last)]];
   return (
     <>
       <div className="head">{beside ? <h2 className="page-name">{sort ? 'To sort' : 'Entries'}</h2> : <h1 tabIndex={-1}>{sort ? 'To sort' : 'Entries'}</h1>}{beside ? null : <a className="button main" href="#/new">Add entry</a>}</div>

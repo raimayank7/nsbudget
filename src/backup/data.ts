@@ -74,7 +74,7 @@ export function checkData(v: unknown): asserts v is BackupData {
   }
   unique(d.entries.map((e) => e.id), 'entry');
   if (total.toString() !== d.total) return bad('total');
-  if (!totalsFit(totalRows(totalsOf(d.entries)))) return bad('totals too large');
+  if (!totalsFit(totalRows(totalsOf(d.entries, d.settings.monthStart ?? 1)))) return bad('totals too large');
 
   const days = new Set<string>();
   for (const x of d.values) {

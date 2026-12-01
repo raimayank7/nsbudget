@@ -3,11 +3,13 @@ import { ArrowRight, ChevronLeft, ChevronRight, Store } from 'lucide-react';
 import { useState } from 'react';
 import { addDays } from '../core/extras';
 import { hidden, showDate, showMoney, today } from '../core/money';
+import { periodOf } from '../core/period';
 import { entriesBetween, monthTotals, type Overview } from '../core/read';
 import { breakdown, monthly, monthsOf, moveBy, rangeBefore, rangeOf, totalOf, type By, type Group, type Side } from '../core/reports';
 import { Mark } from './icons';
-import { Amount, Info, swap, useData, useWide, When } from './kit';
-import { monthName } from './Plans';
+import { Amount, Info, Loading, swap, useData, useWide, When } from './kit';
+import { steer, useSwipe } from './motion';
+import { monthDates, monthName } from './Plans';
 
 /* ---- Charts ---- */
 
@@ -50,7 +52,7 @@ const shortMonth = (m: string): string => monthName(m).slice(0, 3);
 /* Shown on each category's page. */
 export function CategoryTrend({ id, currency, income, name }: { id: string; currency: string; income: boolean; name: string }) {
   const isWide = useWide();
-  const now = today().slice(0, 7);
+  const now = periodOf(today());
   const months = useData(async () => monthsOf(await monthTotals(), id, now, isWide ? 12 : 6), [id, now, isWide]);
   if (!months) return null;
   return (
@@ -112,6 +114,12 @@ export function ReportsPage({ view, ask }: { view: Overview; ask: URLSearchParam
   const [from, to] = by === 'dates' ? [isDay(ask.get('from')) ? ask.get('from')! : rangeOf('month', now)[0], isDay(ask.get('to')) ? ask.get('to')! : now] : rangeOf(by, at);
   const open = (p: Record<string, string>): void => swap('/reports?' + new URLSearchParams({ by, at, side, group, ...(by === 'dates' ? { from, to } : {}), ...p }).toString());
   const old = by === 'dates' ? null : rangeBefore(by, at, now);
+  const step = (n: 1 | -1): void => {
+    if (by === 'dates' || (n < 0 ? from <= '1901-01-01' : to >= '2198-12-31')) return;
+    steer(n > 0 ? 'next' : 'before');
+    open({ at: moveBy(by, at, n) });
+  };
+  const swipe = useSwipe<HTMLDivElement>(step);
   const d = useData(async () => {
     const [entries, before, totals] = await Promise.all([from <= to ? entriesBetween(from, to) : [], old ? entriesBetween(old.from, old.to) : [], monthTotals()]);
     return { key: `${from} ${to}`, entries, before, totals };
@@ -122,9 +130,9 @@ export function ReportsPage({ view, ask }: { view: Overview; ask: URLSearchParam
   const total = sums?.[side] ?? 0;
   const top = rows[0]?.n ?? 0;
   const positive = rows.reduce((n, r) => n + Math.max(0, r.n), 0);
-  const last = to.slice(0, 7) < now.slice(0, 7) ? to.slice(0, 7) : now.slice(0, 7);
+  const last = periodOf(to) < periodOf(now) ? periodOf(to) : periodOf(now);
   const months = ready ? monthly(ready.totals, view.byId, last, isWide ? 12 : 6) : [];
-  const title = by === 'month' ? monthName(at.slice(0, 7)) : by === 'year' ? at.slice(0, 4) : `${showDate(from)} to ${showDate(to)}`;
+  const title = by === 'month' ? monthName(periodOf(at)) : by === 'year' ? at.slice(0, 4) : `${showDate(from)} to ${showDate(to)}`;
   const link = (r: { key: string; name: string }): string => {
     const q = new URLSearchParams({ from, to, ...(group === 'payee' ? { find: r.name } : { in: r.key }) });
     return `#/entries?${q.toString()}`;
@@ -135,12 +143,12 @@ export function ReportsPage({ view, ask }: { view: Overview; ask: URLSearchParam
       <fieldset className="tabs four-tabs"><legend className="sr">Time period</legend>{BYS.map(([id, text]) => <label key={id}><input type="radio" name="by" value={id} checked={by === id} onChange={() => open({ by: id })} /><span>{text}</span></label>)}</fieldset>
       {by === 'dates' ? <div className="grid pair"><When label="From" name="rfrom" value={from} set={(x) => isDay(x) && open({ from: x })} /><When label="To" name="rto" value={to} set={(x) => isDay(x) && open({ to: x })} /></div> : (
         <div className="month">
-          <button type="button" className="icon" disabled={from <= '1901-01-01'} onClick={() => open({ at: moveBy(by, at, -1) })}><ChevronLeft size={20} aria-hidden="true" /><span className="sr">Before</span></button>
-          <h2 aria-live="polite">{title}</h2>
-          <button type="button" className="icon" disabled={to >= '2198-12-31'} onClick={() => open({ at: moveBy(by, at, 1) })}><ChevronRight size={20} aria-hidden="true" /><span className="sr">Next</span></button>
+          <button type="button" className="icon" disabled={from <= '1901-01-01'} onClick={() => step(-1)}><ChevronLeft size={20} aria-hidden="true" /><span className="sr">Before</span></button>
+          <h2 aria-live="polite">{title}{by === 'month' && monthDates(periodOf(at)) ? <small data-dates>{monthDates(periodOf(at))}</small> : null}</h2>
+          <button type="button" className="icon" disabled={to >= '2198-12-31'} onClick={() => step(1)}><ChevronRight size={20} aria-hidden="true" /><span className="sr">Next</span></button>
         </div>)}
       {from > to ? <p className="problem" role="alert">The first date must be before the last date.</p> : null}
-      {!ready || !sums ? <p className="opening">Adding it up…</p> : (
+      <div className="turns" ref={swipe}>{!ready || !sums ? <Loading text="Adding it up…" /> : (
         <div className="report-grid">
           <section aria-label="Where the money went or came from">
             <fieldset className="sides"><legend className="sr">Spending or income</legend>
@@ -168,7 +176,7 @@ export function ReportsPage({ view, ask }: { view: Overview; ask: URLSearchParam
               <p className="help">From your entries. Values you typed for investments and belongings are not included here.</p></section>
           </div>
         </div>
-      )}
+      )}</div>
     </>
   );
 }

@@ -13,6 +13,7 @@ LONG = 'verylongwordwithoutspaces' * 3
 
 def look(pg, name, w, cs, shot=False):
     pg.wait_for_timeout(250)
+    js(pg, "!document.getAnimations().some(a => a.playState === 'running') && !document.documentElement.dataset.move")
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
       const small=[...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
       const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
@@ -22,7 +23,10 @@ def look(pg, name, w, cs, shot=False):
     good = r[0] <= 0 and r[1] == 1 and not r[2] and not r[3] and not r[4] and not r[5]
     if not good:
         ok("layout: %s %d %s" % (name, w, cs), False, r)
+    # Boxes scroll under the Save bar, so axe checks the form without it. A separate check tabs through the boxes with the bar in place.
+    pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('.save-bar{position:static!important}');window.__old=[...document.adoptedStyleSheets];document.adoptedStyleSheets=[...window.__old,s]})()")
     a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
+    pg.evaluate('document.adoptedStyleSheets = window.__old')
     if a:
         ok('accessibility: %s %d %s' % (name, w, cs), False, a)
     if shot:
@@ -262,7 +266,7 @@ with sync_playwright() as p:
                 see(pg, 'filters', w, cs, pics)
                 home(pg)
                 see(pg, 'home-full', w, cs, pics)
-                for x, sel in (('categories', '[data-account]'), ('add-account?type=loan', '[name=type]'), ('trash', '[data-trash]'), ('history', '[data-batch]'), ('backup', '#b1'), ('settings', '[name=budget]'), ('more', '.menu'), ('nothing', '.page h1')):
+                for x, sel in (('categories', '[data-account]'), ('add-account?type=loan', '[name=type]'), ('trash', '[data-trash]'), ('history', '[data-batch]'), ('backup', '#b1'), ('settings', '[name=budget]'), ('home', '[data-part]'), ('more', '.menu'), ('nothing', '.page h1')):
                     visit(pg, '/' + x, sel)
                     if x == 'trash':
                         pg.click('button:text-is("Delete")')
@@ -291,6 +295,54 @@ with sync_playwright() as p:
         r = pg.evaluate("[document.documentElement.scrollWidth-innerWidth,getComputedStyle(document.querySelector('.cards tr')).display,getComputedStyle(document.querySelector('.bottom')).display,[...document.querySelectorAll('.noprint')].filter(x=>x.offsetParent).length]")
         ok('a printed debt thread fits the page as a table, without menus or buttons', r == [0, 'table-row', 'none', 0] and len(pdf) > 3000, r)
         c.close()
+
+        # --- the Save bar, a swiped row, and Undo
+        hid, seen_all = [], True
+        for w, cs in ((320, 'light'), (375, 'dark')):
+            c = b.new_context(viewport={'width': w, 'height': 700}, color_scheme=cs, has_touch=True, is_mobile=True)
+            pg = c.new_page()
+            watch(pg, errors)
+            pg.add_init_script(FAKE_APP + ";try{localStorage.setItem('nsbudget-no-keypad','yes')}catch{}")
+            pg.goto(site.url('/app/'))
+            set_up(pg, {'Cash': '500', 'Bank account': '9000'}, keys=False)
+            for path in ('/new', '/new?what=salary'):
+                visit(pg, path, '.save-bar')
+                pg.evaluate("document.querySelectorAll('.page details').forEach(d => d.open = true); document.querySelector('.page h1').focus()")
+                pg.wait_for_timeout(400)
+                for _ in range(45):
+                    pg.keyboard.press('Tab')
+                    pg.wait_for_timeout(30)
+                    x = pg.evaluate("""()=>{const a=document.activeElement,bar=document.querySelector('.save-bar');if(!a.matches('.page input,.page select,.page textarea')||!bar||getComputedStyle(bar).position!=='sticky'||bar.contains(a))return '';
+                      const r=a.getBoundingClientRect(),t=bar.getBoundingClientRect().top;return r.bottom>t+1||r.top<-1?`${location.hash} ${a.name} ${Math.round(r.bottom)} ${Math.round(t)}`:''}""")
+                    if x:
+                        hid.append((w, x))
+            entry(pg, 'spend', '120', category0='Groceries', account='Cash')
+            visit(pg, '/entries', '[data-entry]')
+            pg.wait_for_timeout(6500)
+            box = pg.locator('a[data-entry]').first.bounding_box()
+            cd = c.new_cdp_session(pg)
+            y = box['y'] + 25
+            cd.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': w - 60, 'y': y}]})
+            for i in range(1, 9):
+                cd.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': w - 60 - i * 16, 'y': y}]})
+            cd.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            pg.wait_for_selector('[data-swipe-trash]')
+            pg.wait_for_timeout(350)
+            # The row is moved to the side on purpose, so only accessibility is checked here.
+            a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag22aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes[0].html.slice(0,140)]))")
+            pg.screenshot(path='%s/swiped-%d-%s.png' % (SHOTS, w, cs))
+            pg.tap('[data-swipe-trash]')
+            pg.wait_for_selector('[data-undo]')
+            seen_all &= not a and look(pg, 'undo', w, cs, True)
+            split = pg.evaluate("(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('[data-undo]'));return r.getClientRects().length})()")
+            seen_all &= split == 1
+            touching = pg.evaluate("(()=>{const a=document.querySelector('[data-undo]').getBoundingClientRect(),b=document.querySelector('.plus').getBoundingClientRect();return a.right>b.left})()")
+            seen_all &= not touching
+            if a or touching:
+                print('swiped', w, cs, a, touching)
+            c.close()
+        ok('a swiped row and the Undo message pass the accessibility check, and Undo does not touch the + button', seen_all)
+        ok('the box in use is never behind the Save bar, at 320 and 375 px', not hid, hid[:6])
 
         # --- bigger text
         c = b.new_context(viewport={'width': 375, 'height': 850})

@@ -1,17 +1,20 @@
 /* One form for every kind of entry. Bills and saved entries use the same parts. */
 import { Copy, SplitSquareHorizontal, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { apply, db, getDevice, newId, setDevice, type Command } from '../core/db';
-import { sizeOf, type ExtraOf } from '../core/extras';
+import { addDays, sizeOf, type ExtraOf } from '../core/extras';
 import { groupOf, RuleError, type Account, type Entry, type EntryFields } from '../core/model';
 import { plainMoney, readMoney, showDate, showMoney, today } from '../core/money';
+import { periodOf } from '../core/period';
 import { listBills, usedWords, type Overview } from '../core/read';
 import { employerBenefit, percentOf } from '../core/rules';
 import {
   ACTIONS, build, buildPay, buildSpecial, choices, describe, emptyForm, emptyPay, emptySpecial, fitsAction, isMoney, KIND_NAMES, takeHome, toForm, toPay, toSpecial, whenOf,
   type Action, type Form, type Pay, type Special, type Tab,
 } from './entry';
-import { Amount, back, Busy, Choose, Field, Info, Money, Problem, refresh, saved, say, swap, Text, Tick, useData, useDraft, useJob, When } from './kit';
+import { Amount, back, Busy, Choose, Field, Info, Loading, markNew, Money, Problem, refresh, saved, say, swap, Text, Tick, useData, useDraft, useJob, When } from './kit';
+import { feel, getPref, isTouch } from './motion';
+import { loadBudgets, type BudgetRow } from './Plans';
 
 /* ---- Any kind of form ---- */
 
@@ -35,7 +38,7 @@ export const withPart = (a: Any, p: Partial<Form> | Partial<Special> | Partial<P
 
 const TABS: { id: Tab; name: string }[] = [{ id: 'spend', name: 'Spending' }, { id: 'income', name: 'Income' }, { id: 'move', name: 'Transfer' }, { id: 'unsure', name: 'Not sure' }];
 
-type Parts<F> = { view: Overview; f: F; set: (p: Partial<F>) => void; first?: Ref<HTMLInputElement> };
+type Parts<F> = { view: Overview; f: F; set: (p: Partial<F>) => void; first?: Ref<HTMLInputElement>; pad?: number };
 
 /* Puts the categories used most this month first. The order stays the same while the form is open. */
 function useUsual(view: Overview, list: Account[]): Account[] {
@@ -43,9 +46,9 @@ function useUsual(view: Overview, list: Account[]): Account[] {
   return [...list].sort((a, b) => Math.abs(order.get(b.id) ?? 0) - Math.abs(order.get(a.id) ?? 0));
 }
 
-export function AnyFields({ view, value, set, tabs, first, links }: { view: Overview; value: Any; set: (a: Any) => void; tabs: Tab[]; first?: Ref<HTMLInputElement>; links?: boolean }) {
+export function AnyFields({ view, value, set, tabs, first, links, pad = 0 }: { view: Overview; value: Any; set: (a: Any) => void; tabs: Tab[]; first?: Ref<HTMLInputElement>; links?: boolean; pad?: number }) {
   const change = (p: object): void => set(withPart(value, p));
-  if (value.is === 'form') return <MainFields view={view} f={value.f} set={change} tabs={tabs} first={first} links={links} />;
+  if (value.is === 'form') return <MainFields view={view} f={value.f} set={change} tabs={tabs} first={first} links={links} pad={pad} />;
   if (value.is === 'special') return <SpecialFields view={view} f={value.f} set={change} first={first} />;
   return <PayFields view={view} f={value.f} set={change} first={first} />;
 }
@@ -55,7 +58,18 @@ const OTHER_INCOME: [string, string][] = [
   ['#/new?what=salary', 'Salary with PF, tax or other deductions'], ['#/new?what=back', 'Money paid back to you'], ['#/new?what=earned', 'Earned from an advance'], ['#/new?what=employer', 'Paid by employer'],
 ];
 
-function MainFields({ view, f, set, first, tabs, links }: Parts<Form> & { tabs: Tab[]; links?: boolean }) {
+/* The date being typed, so the right month's budget is used. */
+const EntryDay = createContext('');
+
+/* Says what was left before this entry. It uses the category's budget, or the limit for all spending. */
+function BudgetLeft({ rows, id, currency }: { rows: BudgetRow[]; id: string; currency: string }) {
+  const r = id ? rows.find((x) => x.account?.id === id) ?? rows.find((x) => !x.account) : undefined;
+  if (!r) return null;
+  const name = r.account ? `the ${r.account.name} budget` : 'the limit for all spending';
+  return <p className={'budget-left' + (r.left < 0 ? ' over' : r.warn ? ' near' : '')} data-budget-left={r.left}>{r.left < 0 ? `${showMoney(-r.left, currency)} over ${name} already` : `${showMoney(r.left, currency)} left in ${name}`}</p>;
+}
+
+function MainFields({ view, f, set, first, tabs, links, pad = 0 }: Parts<Form> & { tabs: Tab[]; links?: boolean }) {
   const { currency } = view.settings;
   const all = (fits: (a: Account) => boolean, chosen: string): Account[] => choices(view.accounts, fits, chosen);
   const money = all(isMoney, f.account);
@@ -66,6 +80,8 @@ function MainFields({ view, f, set, first, tabs, links }: Parts<Form> & { tabs: 
   const loan = f.tab === 'move' && to?.type === 'loan';
   const split = f.tab === 'spend' && f.parts.length > 1;
   const total = f.parts.reduce((n, p) => n + (readMoney(p.amount, currency) ?? 0), 0);
+  const day = useContext(EntryDay);
+  const left = useData(async () => (links && day ? await loadBudgets(view, periodOf(day)) : null), [view, links, day]);
   const setTab = (tab: Tab): void => set(split ? { tab, amount: '', parts: [f.parts[0]!] } : { tab });
   const part = (i: number, p: Partial<Form['parts'][number]>): void => set({ parts: f.parts.map((x, n) => (n === i ? { ...x, ...p } : x)) });
   return (
@@ -76,7 +92,7 @@ function MainFields({ view, f, set, first, tabs, links }: Parts<Form> & { tabs: 
 
             {split ? null : (
         <div className={'big-money ' + f.tab}>
-          <Money label={loan ? 'Total paid' : 'Amount'} name="amount" currency={currency} value={f.amount} set={(amount) => set({ amount })} ref={first} />
+          <Money label={loan ? 'Total paid' : 'Amount'} name="amount" currency={currency} value={f.amount} set={(amount) => set({ amount })} ref={first} pad={pad} />
         </div>)}
 
       {f.tab === 'spend' ? <>
@@ -84,6 +100,7 @@ function MainFields({ view, f, set, first, tabs, links }: Parts<Form> & { tabs: 
           <div key={i} className={split ? 'part' : ''}>
             {split ? <Money label={`Amount ${i + 1}`} name={'amount' + i} currency={currency} value={p.amount} set={(amount) => part(i, { amount })} /> : null}
             <Choose label={split ? `Category ${i + 1}` : 'Category'} name={'category' + i} value={p.account} set={(account) => part(i, { account })} options={spending(p.account)} quick={split ? undefined : usual} />
+            {left ? <BudgetLeft rows={[...left.spend, ...(left.all ? [left.all] : [])]} id={p.account} currency={currency} /> : null}
             {split ? <button type="button" className="link" onClick={() => {
               const parts = f.parts.filter((_, n) => n !== i);
               set(parts.length === 1 ? { parts, amount: parts[0]!.amount } : { parts });
@@ -232,6 +249,7 @@ export function CommonFields({ view, value, set, noDate, children }: { view: Ove
         {noDate ? null : <When name="date" value={f.date} set={(date) => change({ date })} />}
         <Text label="Shop or person" placeholder="Optional" name="payee" list={id + 'p'} value={f.payee} set={payee} />
       </div>
+      {!noDate && f.date === today() ? <button type="button" className="link yesterday" onClick={() => change({ date: addDays(today(), -1) })}>Change date to yesterday</button> : null}
       <Text label="Note" placeholder="Optional" name="note" maxLength={500} value={f.note} set={(note) => change({ note })} />
       <details className="more" data-details open={!!(f.tags || f.who || (value.is === 'form' && value.f.refund)) || undefined}><summary>More details</summary>
         {refund ? <Tick label="This is a refund" help="It reduces spending, so it is not counted as income." name="refund" on={value.f.refund} set={(on) => change({ refund: on })} /> : null}
@@ -267,10 +285,12 @@ export function NewEntry({ view, account, what, use, date, tab = '', copy = '' }
     copy: copy ? (await db.entries.get(copy)) ?? null : null,
     bill: use && date ? (await listBills(date, date)).find((b) => b.repeat.id === use) ?? null : null,
   }), [use, date, copy]);
-  if (!d) return <p className="opening">Opening…</p>;
+  if (!d) return <Loading />;
   const { currency } = view.settings;
   const asked = TABS.find((t) => t.id === tab)?.id;
-  const usual = [account, d.last].find((id) => canUse(view, id)) ?? choices(view.accounts, ready, '')[0]?.id ?? '';
+  /* Settings can choose the last account, one account every time, or none. */
+  const pref = getPref('account');
+  const usual = canUse(view, account) ? account : pref === 'none' ? '' : [pref, d.last].find((id) => canUse(view, id)) ?? choices(view.accounts, ready, '')[0]?.id ?? '';
   if (use) {
     const item = view.extras.find((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.id === use);
     const any = item ? toAny(item.data.entry, view.byId, currency) : null;
@@ -299,7 +319,7 @@ export function NewEntry({ view, account, what, use, date, tab = '', copy = '' }
 
 export function EditEntry({ view, id }: { view: Overview; id: string }) {
   const found = useData(async () => ({ entry: (await db.entries.get(id)) ?? null }), [id]);
-  if (!found) return <p className="opening">Opening…</p>;
+  if (!found) return <Loading />;
   const e = found.entry;
   if (!e || e.state === 'trash') return <Missing text={e ? 'This entry is in Trash.' : 'This entry is no longer in your budget.'} to={e ? '#/trash' : '#/entries'} name={e ? 'Open Trash' : 'Open entries'} />;
   const any = toAny(e, view.byId, view.settings.currency);
@@ -325,9 +345,10 @@ function TrashEntry({ entry, after }: { entry: Entry; after?: () => void }) {
     <>
       <Problem text={job.problem} />
       <button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
-        saved(await apply(newId(), [{ do: 'entry.trash', id: entry.id, rev: entry.rev }]));
+        const batch = newId();
+        saved(await apply(batch, [{ do: 'entry.trash', id: entry.id, rev: entry.rev }]));
         after?.();
-        say('Moved to Trash. You can restore it from there.');
+        say('Moved to Trash.', batch);
         back('/entries');
       })}><Trash2 size={18} aria-hidden="true" /> Move to Trash</button>
     </>
@@ -345,6 +366,9 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
   const { any, saveId, id, rev, employer } = draft.value;
   const job = useJob();
   const first = useRef<HTMLInputElement>(null);
+  /* On a phone, the keypad opens first for a new entry. */
+  const padFirst = !entry && !bill && links && isTouch() && innerWidth < 960 && feel('keypad');
+  const [pad, setPad] = useState(0);
   const [done, setDone] = useState(false);
   const old = !!entry && !done && rev !== entry.rev;
   const linked = any.f.due ? view.extras.find((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.id === any.f.due.split(':')[0]) : undefined;
@@ -365,6 +389,7 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
       commands.push({ do: 'extra.add', id: id + '-k', fields: { kind: 'repeat', data: { name: keepName, entry: { ...fields, due: '' }, every: 'none', step: 1, start: fields.date, end: '', vary: false } } });
     }
     saved(await apply(saveId, commands));
+    markNew(id);
     if (entry) setDone(true);
     else if (any.is === 'form') {
       await setDevice('last-account', any.f.account).catch(() => undefined);
@@ -373,11 +398,13 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
     const next: Any = any.is === 'form' ? { is: 'form', f: { ...emptyForm(any.f.account), tab: any.f.tab, date: any.f.date, out: any.f.out } } : start;
     draft.clear(fresh(next, ''));
     say(entry ? 'Changes saved.' : bill && draft.value.whole ? 'Entry saved, and the bill is marked as paid.' : 'Entry saved.');
-    if (another) first.current?.focus();
+    if (another && padFirst) setPad((n) => n + 1);
+    else if (another) first.current?.focus();
     else back(bill ? '/bills' : '/entries');
   });
   useEffect(() => {
-    if (!entry) first.current?.focus({ preventScroll: true });
+    if (padFirst && !draft.changed) setPad(1);
+    else if (!entry) first.current?.focus({ preventScroll: true });
     /* A quick button on Home changes the type of entry, but keeps anything already typed. */
     if (asked && draft.changed && any.is === 'form' && any.f.tab !== asked && any.f.parts.length === 1) set(withPart(any, { tab: asked }));
   }, []);
@@ -406,7 +433,7 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
         e.preventDefault();
         save(false);
       }}>
-        <AnyFields view={view} value={any} set={set} tabs={tabs} first={first} links={links} />
+        <EntryDay value={any.f.date}><AnyFields view={view} value={any} set={set} tabs={tabs} first={first} links={links} pad={pad} /></EntryDay>
 
         {any.is === 'pay' && !entry ? <EmployerPart view={view} value={employer} set={(p) => draft.set({ employer: { ...employer, ...p } })} /> : null}
         <CommonFields view={view} value={any} set={set}>
