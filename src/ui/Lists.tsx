@@ -149,7 +149,7 @@ function Review({ view, draft, rows }: { view: Overview; draft: ReturnType<typeo
   return (
     <>
       <h1 tabIndex={-1}>Check before adding</h1>
-      <p className="lead">Nothing has been added yet. Add a bank, company or person if you want. For example, "HDFC Bank" makes the name "HDFC Bank Savings account".</p>
+      <p className="lead">Nothing has been added yet. Add a bank, company or person if you want. For example, "ABC Bank" makes the name "ABC Bank Savings account".</p>
       <form onSubmit={(e) => {
         e.preventDefault();
         save();
