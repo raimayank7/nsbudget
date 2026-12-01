@@ -143,6 +143,8 @@ with sync_playwright() as p:
         pg.keyboard.press('Shift+Tab')
         pg.keyboard.press('Enter')
         ok('charts work with the keyboard', pg.evaluate("document.activeElement.getAttribute('aria-pressed')") == 'true')
+        # After a scroll, the mouse can be over an earlier month, so the latest month is chosen first.
+        pg.locator('.chart').nth(1).locator('[data-bar]').last.click()
         line = pg.locator('.chart').nth(1).locator('figcaption').inner_text()
         want = home(pg)[0]
         ok('the running total is exactly the same as Home', int(re.sub(r'\D', '', re_money(line)[0])) == want, (want, line))
