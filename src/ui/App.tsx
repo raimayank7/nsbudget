@@ -16,7 +16,7 @@ import { DebtPage, DebtsPage } from './Debts';
 import { EntriesPage } from './Entries';
 import { EditEntry, NewEntry } from './EntryForm';
 import Home from './Home';
-import { Messages, refresh, say, swap, useData, useRoute, type Route } from './kit';
+import { go, Messages, refresh, say, swap, useData, useRoute, useWide, type Route } from './kit';
 import { ListsPage } from './Lists';
 import { NamesPage } from './Names';
 import { LockScreen, watchLock } from './Pin';
@@ -103,9 +103,9 @@ function Main() {
 }
 
 const NAV: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/more', 'More', Menu]];
-const SIDE: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/categories', 'Categories', Tags],
-  ['/budgets', 'Budgets', ChartPie], ['/bills', 'Bills', Repeat], ['/calendar', 'Calendar', CalendarDays], ['/goals', 'Goals', Target], ['/debts', 'Loans and lending', HandCoins], ['/names', 'Shops and people', Contact],
-  ['/backup', 'Backup', Archive], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]];
+const SIDE: [string, [string, string, LucideIcon][]][] = [['Your money', [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/calendar', 'Calendar', CalendarDays]]],
+  ['Plan', [['/budgets', 'Budgets', ChartPie], ['/bills', 'Bills', Repeat], ['/goals', 'Goals', Target], ['/debts', 'Loans and lending', HandCoins]]],
+  ['Manage', [['/categories', 'Categories', Tags], ['/names', 'Shops and people', Contact], ['/backup', 'Backup', Archive], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]]]];
 
 function section(r: Route): string {
   if (r.page === 'new' || r.page === 'entry') return '/entries';
@@ -151,13 +151,59 @@ function Page({ route: r, view }: { route: Route; view: Overview }) {
   }
 }
 
+/* On a computer, the list stays open beside an entry or account. Its search, filters and position are kept. */
+function beside(r: Route, isWide: boolean): 'entries' | 'accounts' | '' {
+  if (!isWide) return '';
+  if (r.page === 'entries' || r.page === 'new' || r.page === 'entry') return 'entries';
+  return (r.page === 'account' && r.more !== 'edit') || r.page === 'accounts' || r.page === 'categories' ? 'accounts' : '';
+}
+
+function Workspace({ route: r, view, kind }: { route: Route; view: Overview; kind: 'entries' | 'accounts' }) {
+  const panel = r.page === 'new' || r.page === 'entry' || r.page === 'account';
+  const [list, setList] = useState('');
+  useEffect(() => {
+    if (r.page === 'entries') setList(r.ask.get('account') ?? '');
+  }, [r.key]);
+  const type = view.byId.get(r.id)?.type;
+  const categories = r.page === 'categories' || (r.page === 'account' && (type === 'expense' || type === 'income' || type === 'benefit'));
+  return (
+    <div className={`workspace ${kind}${panel ? ' open' : ''}`}>
+      <div className="list-pane">{kind === 'entries'
+        ? <EntriesPage view={view} account={r.page === 'entries' ? r.ask.get('account') ?? '' : list} beside={panel} open={r.page === 'entry' ? r.id : ''} />
+        : <AccountsPage view={view} categories={categories} open={panel ? r.id : ''} />}</div>
+      {panel ? <div className="side-panel" key={r.key}><Page route={r} view={view} /></div> : null}
+    </div>
+  );
+}
+
 function Shell() {
   const route = useRoute();
+  const isWide = useWide();
+  const kind = beside(route, isWide);
   const view = useData(() => overview(today().slice(0, 7)), []);
   const offline = useSyncExternalStore(onOffline, offlineState);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const lastKind = useRef<string>('');
   const here = section(route);
+  /* Ctrl+K opens the search, and Alt+N adds an entry. Neither key types a letter by itself. */
+  useEffect(() => {
+    const press = (e: KeyboardEvent): void => {
+      if (!main.current?.offsetParent || document.querySelector('dialog[open]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const box = document.querySelector<HTMLInputElement>('[name=search]');
+        if (box) return box.select();
+        go('/entries');
+        setTimeout(() => document.querySelector<HTMLInputElement>('[name=search]')?.focus(), 150);
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyN') {
+        e.preventDefault();
+        if (location.hash !== '#/new') go('/new');
+      }
+    };
+    addEventListener('keydown', press);
+    return () => removeEventListener('keydown', press);
+  }, []);
   /* Changing the month or day stays on the same page, so the focus and position are kept. */
   const pageKey = route.page === 'calendar' || route.page === 'budgets' ? route.page : route.key;
   /* Categories is a tab on the Accounts page. Everything else without its own button is under More. */
@@ -183,9 +229,12 @@ function Shell() {
     document.title = `${TITLES[route.page] ?? 'Page not found'} - NSBudget`;
     if (first.current) {
       first.current = false;
+      lastKind.current = kind;
       return;
     }
-    scrollTo(0, 0);
+    if (kind && kind === lastKind.current) document.querySelector('.side-panel')?.scrollTo(0, 0);
+    else scrollTo(0, 0);
+    lastKind.current = kind;
     const h = main.current?.querySelector('h1');
     if (h && !main.current!.contains(document.activeElement)) h.focus({ preventScroll: true });
   }, [pageKey]);
@@ -203,17 +252,17 @@ function Shell() {
       }}>Skip to content</a>
       <header className="side">
         <a className="brand" href="#/"><img src="./icon.svg" alt="" width="34" height="34" /><span><strong>NSBudget</strong><small>{view.settings.name}</small></span></a>
-        <a className="button main add" href="#/new" onClick={(e) => {
+        <a className="button main add" href="#/new" aria-keyshortcuts="Alt+N" onClick={(e) => {
           /* One form replaces another, so Cancel goes back to the page before both. */
           if (route.page !== 'new') return;
           e.preventDefault();
           swap('/new');
-        }}><Plus size={20} aria-hidden="true" /> New entry</a>
-        <nav aria-label="Main menu" className="side-nav">{SIDE.map(link(false))}</nav>
+        }}><Plus size={20} aria-hidden="true" /> New entry<kbd aria-hidden="true">Alt+N</kbd></a>
+        <nav aria-label="Main menu" className="side-nav">{SIDE.map(([title, items]) => <div key={title} role="group" aria-label={title}><p aria-hidden="true">{title}</p>{items.map(link(false))}</div>)}</nav>
       </header>
       <main ref={main} tabIndex={-1} id="main">
         {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
-        <div key={pageKey} className="page"><Page route={route} view={view} /></div>
+        <div key={kind || pageKey} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} /> : <Page route={route} view={view} />}</div>
       </main>
       <nav aria-label="Main menu" className="bottom">
         {NAV.slice(0, 2).map(link(true))}

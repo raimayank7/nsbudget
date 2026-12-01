@@ -52,6 +52,14 @@ export function back(otherwise: string): void {
   else swap(otherwise);
 }
 
+/* Computers have room for tables, and for a list beside the details. */
+const wide = matchMedia('(min-width: 1200px)');
+const onWide = (f: () => void): (() => void) => {
+  wide.addEventListener('change', f);
+  return () => wide.removeEventListener('change', f);
+};
+export const useWide = (): boolean => useSyncExternalStore(onWide, () => wide.matches);
+
 /* ---- Data ---- */
 
 /* Asks the screens to load again after a change that is not in the budget itself, such as a new backup. */

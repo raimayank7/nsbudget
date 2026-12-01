@@ -1,19 +1,26 @@
 /* A month of entries and bill dates. */
 import type { BillDate } from '../core/extras';
 import type { Entry } from '../core/model';
-import { showDate, showMoney, today } from '../core/money';
+import { decimals, showDate, showMoney, today } from '../core/money';
 import { entriesBetween, listBills, type Overview } from '../core/read';
 import { BillRow } from './Bills';
 import { describe } from './entry';
 import { Rows } from './Entries';
 import { gridOf } from './files';
-import { count, swap, useData } from './kit';
+import { count, swap, useData, useWide } from './kit';
 import { isMonthText, MonthBar } from './Plans';
+
+/* A short amount for a small space, such as ₹1.2L. The full amount is beside the calendar. */
+function short(n: number, currency: string): string {
+  const f = new Intl.NumberFormat('en-IN', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 });
+  return f.format(n / 10 ** decimals(currency));
+}
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export function CalendarPage({ view, month: asked, day: askedDay }: { view: Overview; month: string | null; day: string | null }) {
   const now = today();
+  const isWide = useWide();
   const month = isMonthText(asked) ? asked : now.slice(0, 7);
   const days = gridOf(month);
   const real = days.filter((d): d is string => !!d);
@@ -42,7 +49,7 @@ export function CalendarPage({ view, month: asked, day: askedDay }: { view: Over
   };
   const sum = sums(todayEntries);
   return (
-    <>
+    <div className="calendar-page">
       <h1 tabIndex={-1}>Calendar</h1>
       <section aria-labelledby="cm">
         <MonthBar month={month} set={(m) => swap('/calendar?month=' + m)} id="cm" />
@@ -53,10 +60,12 @@ export function CalendarPage({ view, month: asked, day: askedDay }: { view: Over
             const bs = bills.get(x) ?? [];
             const open = bs.some((b) => b.status === 'open' || b.status === 'part');
             const marks = [es.some((e) => describe(e, view.byId).tone === 'in') && 'in', es.some((e) => describe(e, view.byId).tone !== 'in') && 'out', bs.length && (open ? 'due' : 'done')].filter(Boolean);
+            const s = isWide ? sums(es) : null;
             const text = [es.length && count(es.length, 'entry', 'entries'), bs.length && count(bs.length, 'bill date') + (open ? '' : ', marked')].filter(Boolean).join(', ') || 'nothing';
             return (
-              <td key={n}><button type="button" data-day={x} className={x === now ? 'now' : ''} aria-pressed={x === day} aria-label={`${showDate(x)}${x === now ? ', today' : ''}: ${text}`} onClick={() => swap(`/calendar?month=${month}&day=${x}`)}>
-                <span>{Number(x.slice(8))}</span><span className="dots" aria-hidden="true">{marks.map((m) => <i key={String(m)} className={String(m)} />)}</span></button></td>
+              <td key={n}><button type="button" data-day={x} className={x === now ? 'now' : ''} aria-pressed={x === day} onClick={() => swap(`/calendar?month=${month}&day=${x}`)}>
+                <span className="sr">{`${showDate(x)}${x === now ? ', today' : ''}: ${text}${s?.income ? `, income ${showMoney(s.income, currency)}` : ''}${s?.spent ? `, spending ${showMoney(s.spent, currency)}` : ''}`}</span><span aria-hidden="true">{Number(x.slice(8))}</span><span className="dots" aria-hidden="true">{marks.map((m) => <i key={String(m)} className={String(m)} />)}</span>
+                {s ? <span className="sums" aria-hidden="true">{s.income ? <b className="in">+{short(s.income, currency)}</b> : null}{s.spent ? <b>{s.spent < 0 ? '+' : '−'}{short(Math.abs(s.spent), currency)}</b> : null}{bs.filter((b) => b.status === 'open' || b.status === 'part').slice(0, 2).map((b) => <em key={b.repeat.id}>{b.repeat.data.name}</em>)}</span> : null}</button></td>
             );
           })}</tr>)}</tbody></table>
         <p className="key soft" aria-hidden="true"><span><i className="in" /> Money in</span><span><i className="out" /> Other entries</span><span><i className="due" /> Bill not marked</span><span><i className="done" /> Bill marked</span></p>
@@ -67,6 +76,6 @@ export function CalendarPage({ view, month: asked, day: askedDay }: { view: Over
         {todayBills.length ? <ul className="bills">{todayBills.map((b) => <BillRow key={b.repeat.id} b={b} view={view} />)}</ul> : null}
         {todayEntries.length ? <Rows entries={todayEntries} view={view} /> : todayBills.length ? null : <p className="empty">Nothing on this day.</p>}
       </section>
-    </>
+    </div>
   );
 }

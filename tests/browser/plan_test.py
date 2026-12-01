@@ -403,7 +403,7 @@ with sync_playwright() as p:
 
         # --- calendar
         visit(pg, '/calendar', '[data-day]')
-        ok('the calendar opens on today with a full label for each day', pg.get_attribute('[data-shown]', 'data-shown') == T.isoformat() and 'today' in pg.get_attribute('[data-day="%s"]' % T.isoformat(), 'aria-label') and 'entries' in js(pg, "d => { const l = document.querySelector(`[data-day='${d}']`).getAttribute('aria-label'); return l.includes('entries') && l }", T.isoformat()))
+        ok('the calendar opens on today with a full label for each day', pg.get_attribute('[data-shown]', 'data-shown') == T.isoformat() and 'today' in pg.locator('[data-day="%s"]' % T.isoformat()).text_content() and 'entries' in js(pg, "d => { const l = document.querySelector(`[data-day='${d}']`).textContent; return l.includes('entries') && l }", T.isoformat()))
         shot(pg, 'calendar')
         other = T.replace(day=15 if T.day != 15 else 16).isoformat()
         pg.click('[data-day="%s"]' % other)

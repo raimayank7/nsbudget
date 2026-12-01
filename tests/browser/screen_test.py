@@ -305,7 +305,7 @@ with sync_playwright() as p:
         set_up(pg, {'Cash': '500'}, keys=False)
         pg.keyboard.press('Tab')
         for _ in range(30):
-            if pg.evaluate("document.activeElement.textContent.trim()") == 'New entry':
+            if pg.evaluate("document.activeElement.textContent.trim()").startswith('New entry'):
                 break
             pg.keyboard.press('Tab')
         ring = pg.evaluate("getComputedStyle(document.activeElement).outlineStyle")

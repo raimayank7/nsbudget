@@ -1,13 +1,14 @@
 /* The list of entries, with search and filters. */
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleHelp, Flag, Search, type LucideIcon } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState, type KeyboardEvent } from 'react';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, KINDS, OPENING, SORT, type Entry, type Kind } from '../core/model';
 import { readMoney, showDate, today } from '../core/money';
 import { listEntries, usedWords, type Filter, type Overview } from '../core/read';
-import { choices, describe, KIND_NAMES } from './entry';
+import { choices, describe, isMoney, KIND_NAMES, shown } from './entry';
 import { colourFor, iconFor } from './icons';
-import { Amount, Choose, count, Field, Money, Tick, useData, When } from './kit';
+import { Amount, Choose, count, Field, go, Money, Tick, useData, useWide, When } from './kit';
+import { moveMonth } from './Plans';
 
 const ICONS: Record<string, LucideIcon> = { in: ArrowDownLeft, out: ArrowUpRight, move: ArrowLeftRight, sort: CircleHelp, opening: Flag };
 
@@ -54,10 +55,61 @@ export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: 
   ));
 }
 
+/* Up and Down move between rows. */
+function moveRow(e: KeyboardEvent<HTMLTableSectionElement>): void {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const here = (e.target as Element).closest('tr');
+  const next = e.key === 'ArrowDown' ? here?.nextElementSibling : here?.previousElementSibling;
+  const link = next?.querySelector('a');
+  if (!link) return;
+  e.preventDefault();
+  link.focus();
+}
+
+/* The computer version. An account's table also shows the balance after each entry, like a passbook. */
+function EntryTable({ entries, view, account, open, balances }: { entries: Entry[]; view: Overview; account: string; open: string; balances: boolean }) {
+  const { currency } = view.settings;
+  const name = (id: string): string => view.byId.get(id)?.name ?? '';
+  const a = view.byId.get(account);
+  const all = !!a && balances && isMoney(a) && a.type !== 'investment' && a.type !== 'thing';
+  const now = today();
+  let left = a ? shown(a, view.balances.get(a.id) ?? 0) : 0;
+  return (
+    <div className="table-box"><table className={'entries' + (account ? ' passbook' : '')}>
+      <thead><tr><th scope="col">Date</th><th scope="col">Details</th><th scope="col" className="col-cat">Category</th><th scope="col" className="col-acc">{account ? 'Other account' : 'Account'}</th><th scope="col" className="num">Amount</th>{all ? <th scope="col" className="num">Balance</th> : null}</tr></thead>
+      <tbody onKeyDown={moveRow}>{entries.map((e) => {
+        const s = describe(e, view.byId, account);
+        const [Icon, colour] = iconOf(e, view, s.tone);
+        const href = e.kind === 'opening' && e.lines.length === 2 ? `#/account/${e.accounts.find((x) => x !== OPENING)}/edit` : `#/entry/${e.id}`;
+        const part = (money: boolean, sign: number): string => e.lines.filter((l) => {
+          const x = view.byId.get(l.account);
+          return !!x && isMoney(x) === money && l.account !== account && (!sign || Math.sign(l.value) === sign);
+        }).map((l) => name(l.account)).join(', ');
+        const from = part(true, -1);
+        const to = part(true, 1);
+        const after = left;
+        left -= s.amount;
+        return (
+          <tr key={e.id} data-entry={e.id} aria-current={e.id === open || undefined} onClick={(x) => (x.target as Element).closest('a') || go(href.slice(1))}>
+            <td className="nowrap">{showDate(e.date)}{e.date > now ? <small>Later date</small> : null}</td>
+            <td><div className="cell"><span className={'badge ' + colour}><Icon size={18} aria-hidden="true" /></span><span className="text"><a href={href}>{s.title}</a>{e.note || e.who ? <small>{[e.note, e.who].filter(Boolean).join(' · ')}</small> : null}
+              {s.tag || e.tags.length ? <span className="tags">{s.tag ? <em className="tag">{s.tag}</em> : null}{e.tags.map((t) => <em key={t} className="tag quiet">{t}</em>)}</span> : null}</span></div></td>
+            <td className="col-cat">{part(false, 0) || KIND_NAMES[e.kind]}</td>
+            <td className="col-acc">{from && to ? `${from} → ${to}` : from || to || '–'}</td>
+            <td className="num"><Amount n={s.amount} currency={currency} tone={account ? (s.amount > 0 ? 'in' : '') : s.tone} sign={account ? true : s.tone === 'in'} /></td>
+            {all ? <td className="num"><Amount n={after} currency={currency} /></td> : null}
+          </tr>
+        );
+      })}</tbody>
+    </table></div>
+  );
+}
+
 const PAGE = 50;
 const NONE: Filter = {};
 
-export function EntryList({ view, account = '', search = '', filter = NONE }: { view: Overview; account?: string; search?: string; filter?: Filter }) {
+export function EntryList({ view, account = '', search = '', filter = NONE, open = '', passbook = false }: { view: Overview; account?: string; search?: string; filter?: Filter; open?: string; passbook?: boolean }) {
+  const isWide = useWide();
   const [limit, setLimit] = useState(PAGE);
   const words = useDeferredValue(search);
   const found = useData(() => listEntries(limit, words, account, view.byId, filter), [limit, words, account, view, filter]);
@@ -65,7 +117,7 @@ export function EntryList({ view, account = '', search = '', filter = NONE }: { 
   if (!found.entries.length) return <p className="empty">{words.trim() || Object.keys(filter).length ? 'No entries match your search.' : 'No entries yet.'}</p>;
   return (
     <>
-      <Rows entries={found.entries} view={view} account={account} />
+      {isWide ? <EntryTable entries={found.entries} view={view} account={account} open={open} balances={passbook} /> : <Rows entries={found.entries} view={view} account={account} />}
       {found.more ? <button type="button" onClick={() => setLimit(limit + PAGE)}>Show more</button> : <p className="soft end">{count(found.entries.length, 'entry', 'entries')} shown. That is all.</p>}
     </>
   );
@@ -74,7 +126,9 @@ export function EntryList({ view, account = '', search = '', filter = NONE }: { 
 type Typed = { from: string; to: string; kind: string; account: string; tag: string; who: string; least: string; most: string; needs: boolean };
 const EMPTY: Typed = { from: '', to: '', kind: '', account: '', tag: '', who: '', least: '', most: '', needs: false };
 
-export function EntriesPage({ view, account }: { view: Overview; account: string }) {
+/* beside is true when an entry is open next to this list on a computer. */
+export function EntriesPage({ view, account, beside = false, open = '' }: { view: Overview; account: string; beside?: boolean; open?: string }) {
+  const isWide = useWide();
   const [search, setSearch] = useState('');
   const [t, setT] = useState(EMPTY);
   const set = (p: Partial<Typed>): void => setT({ ...t, ...p });
@@ -88,12 +142,17 @@ export function EntriesPage({ view, account }: { view: Overview; account: string
     ...(typeof least === 'number' && { least }), ...(typeof most === 'number' && { most }), ...(t.needs && { needsDetails: true }),
   }), [t, least, most]);
   const on = Object.keys(filter).length + (t.account ? 1 : 0);
+  const month = today().slice(0, 7);
+  const last = moveMonth(month, -1);
+  const range = (m: string): [string, string] => [m + '-01', `${m}-${new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate()}`];
+  const times: [string, string, string][] = [['All dates', '', ''], ['This month', ...range(month)], ['Last month', ...range(last)]];
   return (
     <>
-      <div className="head"><h1 tabIndex={-1}>{sort ? 'To sort' : 'Entries'}</h1><a className="button main" href="#/new">Add entry</a></div>
+      <div className="head">{beside ? <h2 className="page-name">{sort ? 'To sort' : 'Entries'}</h2> : <h1 tabIndex={-1}>{sort ? 'To sort' : 'Entries'}</h1>}{beside ? null : <a className="button main" href="#/new">Add entry</a>}</div>
       {sort ? <p className="lead">These do not have a reason yet, so they are not counted as income or spending. Open each one and choose what it was for.</p> : <>
         <label className="search"><Search size={20} aria-hidden="true" /><span className="sr">Search entries</span>
-          <input type="search" name="search" placeholder="Search name, note, tag or account" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+          <input type="search" name="search" placeholder={isWide ? 'Search name, note, tag or account (Ctrl+K)' : 'Search name, note, tag or account'} aria-keyshortcuts="Control+K" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        {isWide ? <fieldset className="chips times"><legend className="sr">Dates</legend>{times.map(([text, from, to]) => <label key={text}><input type="radio" name="ftime" checked={t.from === from && t.to === to} onChange={() => set({ from, to })} /><span>{text}</span></label>)}</fieldset> : null}
         <details className="more filters"><summary>Filters{on ? ` (${on} used)` : ''}</summary>
           <div className="grid">
             <When label="From date" name="ffrom" required={false} value={t.from} set={(from) => set({ from })} />
@@ -111,7 +170,7 @@ export function EntriesPage({ view, account }: { view: Overview; account: string
         </details>
       </>}
       <h2 className="sr">List of entries</h2>
-      <EntryList key={JSON.stringify(filter) + t.account} view={view} account={sort ? SORT : t.account} search={search} filter={sort ? NONE : filter} />
+      <EntryList key={JSON.stringify(filter) + t.account} view={view} account={sort ? SORT : t.account} search={search} filter={sort ? NONE : filter} open={open} />
     </>
   );
 }

@@ -27,7 +27,8 @@ const CATEGORIES: Section[] = [
   { name: 'Spending', types: ['expense'] },
 ];
 
-export function AccountsPage({ view, categories }: { view: Overview; categories: boolean }) {
+/* open is the account shown beside this list on a computer. */
+export function AccountsPage({ view, categories, open = '' }: { view: Overview; categories: boolean; open?: string }) {
   const [hidden, setHidden] = useState(false);
   const { currency } = view.settings;
   const sections = categories ? CATEGORIES : MONEY;
@@ -36,12 +37,12 @@ export function AccountsPage({ view, categories }: { view: Overview; categories:
   const size = (a: Account): number => (categories ? shown(a, view.inMonth.get(a.id) ?? 0) : shown(a, view.worth.get(a.id)?.worth ?? view.balances.get(a.id) ?? 0));
   return (
     <>
-      <div className="head"><h1 tabIndex={-1}>{categories ? 'Categories' : 'Accounts'}</h1><a className="button main" href={categories ? '#/lists?list=E' : '#/lists?list=S'}>{categories ? 'Add category' : 'Add account'}</a></div>
+      <div className="head">{open ? <h2 className="page-name">{categories ? 'Categories' : 'Accounts'}</h2> : <h1 tabIndex={-1}>{categories ? 'Categories' : 'Accounts'}</h1>}<a className="button main" href={categories ? '#/lists?list=E' : '#/lists?list=S'}>{categories ? 'Add category' : 'Add account'}</a></div>
       <nav className="tabs two" aria-label="Accounts or categories">
         <a href="#/accounts" aria-current={categories ? undefined : 'page'}>Accounts</a><a href="#/categories" aria-current={categories ? 'page' : undefined}>Categories</a>
       </nav>
       {categories ? <p className="lead">Amounts are for this month.</p> : null}
-      {sections.map((s) => {
+      <div className={open ? '' : 'masonry'}>{sections.map((s) => {
         const all = choices(ours, (a) => s.types.includes(a.type), '').concat(hidden ? ours.filter((a) => a.hidden && s.types.includes(a.type)) : []);
         if (!all.length) return null;
         const total = ours.filter((a) => s.types.includes(a.type)).reduce((n, a) => n + size(a), 0);
@@ -49,14 +50,14 @@ export function AccountsPage({ view, categories }: { view: Overview; categories:
           <section key={s.name} className="list" aria-label={s.name}>
             <h2><span>{s.name}</span><Amount n={total} currency={currency} /></h2>
             <ul className="rows">{all.map((a) => (
-              <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name}><Mark name={a.name} from={a.from} type={a.type} />
+              <li key={a.id}><a className="item" href={'#/account/' + a.id} data-account={a.id} data-name={a.name} aria-current={a.id === open ? 'page' : undefined}><Mark name={a.name} from={a.from} type={a.type} />
                 <span className="text"><strong>{a.name}</strong><small>{s.types.length === 1 || a.name === typeName(a.type) ? '' : typeName(a.type)}
                   {a.locked ? <span className="mark"><Lock size={13} aria-hidden="true" /> Locked</span> : null}{a.hidden ? <span className="mark"><EyeOff size={13} aria-hidden="true" /> Hidden</span> : null}</small></span>
                 <Amount n={size(a)} currency={currency} /><ChevronRight size={18} aria-hidden="true" className="go" />
               </a></li>))}</ul>
           </section>
         );
-      })}
+      })}</div>
       {ours.length ? null : <p className="empty">Nothing here yet.</p>}
       {some ? <Tick label={categories ? 'Show hidden categories' : 'Show hidden accounts'} help="Totals always include hidden ones." on={hidden} set={setHidden} /> : null}
     </>
@@ -92,7 +93,7 @@ export function AccountPage({ view, id }: { view: Overview; id: string }) {
       {isCategory ? null : <p className="row"><a className="button main" href={'#/new?account=' + id}>Add entry</a>{hasThread(a) ? <a className="button" href={'#/debt/' + id}>Open debt thread</a> : null}</p>}
       {a.type === 'investment' ? <Holdings view={view} account={a} /> : null}
       {valued && !w?.items ? <Values view={view} account={a} /> : null}
-      <section className="bare" aria-labelledby="a-entries"><h2 id="a-entries">Entries</h2><EntryList view={view} account={id} /></section>
+      <section className="bare" aria-labelledby="a-entries"><h2 id="a-entries">Entries</h2><EntryList view={view} account={id} passbook /></section>
       <div className="after">
         <Problem text={job.problem} />
         <button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
