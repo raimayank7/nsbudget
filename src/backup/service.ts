@@ -61,7 +61,7 @@ export type Reminder = { text: string; urgent: boolean } | null;
 export function reminderFor(hasKeys: boolean, s: BackupStatus, waiting: number, now = Date.now()): Reminder {
   if (!waiting) return null;
   const changes = waiting === 1 ? '1 change is' : `${waiting.toLocaleString('en-IN')} changes are`;
-  if (!hasKeys) return waiting >= 5 ? { text: 'Backups are not set up. If this device is lost or its data is removed, your budget will be lost.', urgent: waiting >= 50 } : null;
+  if (!hasKeys) return waiting >= 5 ? { text: 'Set up backups, so you do not lose your budget.', urgent: waiting >= 50 } : null;
   const last = Math.max(...[s.lastFile, s.lastFolder].map((x) => (x ? Date.parse(x) : 0)));
   if (!last) return { text: `${changes} not backed up yet.`, urgent: waiting >= 50 };
   const days = Math.floor((now - last) / DAY);

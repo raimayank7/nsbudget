@@ -148,7 +148,7 @@ export function ReportsPage({ view, ask }: { view: Overview; ask: URLSearchParam
             </fieldset>
             <p className="between"><span className="soft">{sums.income < sums.expense ? 'Spent above income' : 'Income left'}</span><Amount n={Math.abs(sums.income - sums.expense)} currency={currency} /></p>
             {old && totalOf(ready.before, view.byId, side) ? <p className="soft" data-change>{changeText(total, totalOf(ready.before, view.byId, side), currency, `the ${by} before${old.part ? ' by this time' : ''}`)}</p> : null}
-            <fieldset className="chips"><legend className="sr">Show by</legend>{GROUPS.map(([id, text]) => <label key={id}><input type="radio" name="group" value={id} checked={group === id} onChange={() => open({ group: id })} /><span>{text}</span></label>)}</fieldset>
+            <fieldset className="chips by"><legend className="sr">Show by</legend>{GROUPS.map(([id, text]) => <label key={id}><input type="radio" name="group" value={id} checked={group === id} onChange={() => open({ group: id })} /><span>{text}</span></label>)}</fieldset>
             {rows.length ? <ul className="share">{rows.slice(0, 60).map((r) => {
               const a = view.byId.get(r.key);
               const name = r.name || (group === 'payee' ? 'No name' : 'Other');
