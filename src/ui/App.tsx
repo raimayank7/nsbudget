@@ -311,7 +311,7 @@ function Shell({ hide }: { hide: (on: boolean) => void }) {
         main.current?.focus();
       }}>Skip to content</a>
       <header className="side">
-        <a className="brand" href="#/"><Logo height={48} /><small>{view.settings.name}</small></a>
+        <a className="brand" href="#/"><Logo height={43} /><small>{view.settings.name}</small></a>
         <a className="button main add" href="#/new" aria-keyshortcuts="Alt+N" onClick={(e) => {
           /* One form replaces another, so Cancel goes back to the page before both. */
           if (route.page !== 'new') return;

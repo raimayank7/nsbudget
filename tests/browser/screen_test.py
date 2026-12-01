@@ -369,6 +369,8 @@ with sync_playwright() as p:
         pg.add_init_script(FAKE_APP)
         pg.goto(site.url('/app/'))
         set_up(pg, {'Cash': '500'}, keys=False)
+        room = pg.evaluate("(()=>{const l=[...document.querySelectorAll('.brand .nslogo img')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect()),m=document.querySelector('.side-nav').getBoundingClientRect();return [l.length,Math.round(m.right-l[1].right),Math.abs(l[1].width/l[1].height-3.223)<.1]})()")
+        ok('the logo fits inside the computer menu and keeps its shape', room[0] == 2 and room[1] >= 8 and room[2], room)
         pg.keyboard.press('Tab')
         for _ in range(30):
             if pg.evaluate("document.activeElement.textContent.trim()").startswith('New entry'):
