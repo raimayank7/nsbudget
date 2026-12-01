@@ -69,9 +69,8 @@ section.bare{background:none;border:0;box-shadow:none;padding:0}
 .amount{font-variant-numeric:tabular-nums;font-weight:700}.amount.in{color:var(--in)}
 .hero{background:var(--hero);color:var(--hero-ink);border:0;padding:22px}.hero h2,.hero>p:first-child{font-size:1rem;font-weight:500;color:var(--hero-soft);margin:0}
 .huge{font-size:clamp(1.3rem,7.4vw,2.7rem);line-height:1.15;letter-spacing:-.03em;margin:.2rem 0 1rem}.huge .amount{font-weight:750}
-.hero dl,.three{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}.hero dl>div:first-child,.three>div:last-child{grid-column:1/-1}
-@media(max-width:345px){.hero dl,.three{grid-template-columns:1fr}}
-@media(min-width:640px){.hero dl,.three{grid-template-columns:repeat(3,1fr)}.hero dl>div:first-child,.three>div:last-child{grid-column:auto}}
+.hero dl,.three{display:flex;flex-wrap:wrap;gap:12px 18px;margin:0}:is(.hero dl,.three)>div{flex:1 1 calc(50% - 9px);min-width:fit-content;max-width:100%}.hero dl>div:first-child,.three>div:last-child{flex-basis:100%}
+@media(min-width:640px){:is(.hero dl,.three)>div,.hero dl>div:first-child,.three>div:last-child{flex-basis:0}}
 .hero dl>div{border-top:1px solid #ffffff3d;padding-top:10px}.hero dt{color:var(--hero-soft);font-size:.9rem}
 .plain-hero .huge{margin-bottom:.4rem}.plain-hero p:last-child{margin-bottom:0}
 dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 16px;margin:.6rem 0}dt{color:var(--soft)}dd{margin:0;font-weight:650}
@@ -137,7 +136,7 @@ main.lock form .main{width:100%}main.lock.wide form .main{width:auto}
 .line{display:flex;gap:12px;align-items:center}.line h2{margin:0}.line .text{flex:1 1 0}.budget{border-top:1px solid var(--thin);padding:14px 0 6px}.budget:first-child{border-top:0}.budget progress,.line+progress{margin-top:12px;height:10px}.budget p{margin:6px 0}
 .over{color:var(--bad);font-weight:650}.near{color:var(--warn);font-weight:650}small.over{color:var(--bad)}
 progress.bad::-webkit-progress-value{background:var(--bad)}progress.bad::-moz-progress-bar{background:var(--bad)}progress.warn::-webkit-progress-value{background:var(--warn)}progress.warn::-moz-progress-bar{background:var(--warn)}
-.plain li{padding:6px 0}.between{display:flex;justify-content:space-between;gap:12px;align-items:center}.between>span:first-child{min-width:0}
+.plain li{padding:6px 0}.between{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}.between>span:first-child{flex:1 1 140px;min-width:0}.between>.amount{margin-left:auto}:is(.hero dl,.three) .amount{display:inline-block;max-width:100%}
 table{width:100%;border-collapse:collapse}
 .calendar{table-layout:fixed}.calendar th{font-size:.82rem;font-weight:600;color:var(--soft);padding:4px 0}.calendar abbr{text-decoration:none}.calendar td{padding:2px}
 .calendar button{display:flex;flex-direction:column;gap:3px;width:100%;min-height:52px;padding:4px 0;border-radius:12px;border-color:transparent;background:none;font-weight:600;font-variant-numeric:tabular-nums}

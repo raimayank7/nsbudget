@@ -17,8 +17,9 @@ def look(pg, name, w, cs, shot=False):
       const small=[...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
       const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
       const cut=[...document.querySelectorAll('.amount,h1,h2,strong,button,.button')].filter(x=>seen(x)&&!x.closest('.sr')&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.outerHTML.slice(0,90)).slice(0,3);
-      return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('h1')].length,small.slice(0,3),out,cut]}""")
-    good = r[0] <= 0 and r[1] == 1 and not r[2] and not r[3] and not r[4]
+      const broken=[...document.querySelectorAll('.amount')].filter(x=>{if(!seen(x))return false;const g=document.createRange();g.selectNodeContents(x);return new Set([...g.getClientRects()].map(q=>Math.round(q.top))).size>1}).map(x=>x.textContent).slice(0,3);
+      return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('h1')].length,small.slice(0,3),out,cut,broken]}""")
+    good = r[0] <= 0 and r[1] == 1 and not r[2] and not r[3] and not r[4] and not r[5]
     if not good:
         ok("layout: %s %d %s" % (name, w, cs), False, r)
     a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")

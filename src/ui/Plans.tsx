@@ -71,7 +71,7 @@ function BudgetLine({ r, g, currency, month }: { r: BudgetRow; g: PlanGroup; cur
         <small>{g === 'spend' ? 'Spent' : g === 'save' ? 'Added' : 'Paid off'} {showMoney(r.used, currency)} of {showMoney(r.total, currency)}{r.carried ? `, including ${showMoney(r.carried, currency).replace('-', '−')} carried over` : ''}</small></span>
         <a className="button" href={`#/budget/${r.plan.account}?month=${month}`}><Pencil size={17} aria-hidden="true" /><span className="sr">Change {name}</span></a></div>
       <progress className={bad ? 'bad' : r.warn && g === 'spend' ? 'warn' : ''} max={1} value={part} aria-hidden="true" />
-      <p className={bad ? 'over' : r.warn && g === 'spend' ? 'near' : 'soft'}>{bad ? 'Over budget: ' : r.warn && g === 'spend' ? 'Getting close: ' : ''}{barText(r, g, currency)}</p>
+      <p className={bad ? 'over' : r.warn && g === 'spend' ? 'near' : 'soft'}>{bad ? `Over budget by ${showMoney(-r.left, currency)}` : `${r.warn && g === 'spend' ? 'Getting close: ' : ''}${barText(r, g, currency)}`}</p>
     </li>
   );
 }
