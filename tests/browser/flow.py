@@ -1,4 +1,6 @@
 """Steps used by several browser tests. Made-up data only."""
+import re
+
 from common import *
 
 PASS = 'four random words रुपया here'
@@ -12,7 +14,7 @@ def step(pg, name):
 def set_up(pg, balances=None, keys=True, pin=''):
     """Goes through setup. Returns the recovery code if backups were set up."""
     step(pg, 'start')
-    pg.click(B('Start a new budget'))
+    pg.click(B('Choose my own setup'))
     step(pg, 'name')
     pg.click('button:text-is("Next")')
     step(pg, 'accounts')
@@ -123,6 +125,11 @@ def account(pg, name, kind, opening=''):
     if opening:
         pg.fill('[name=opening]', opening)
     save(pg, 'added')
+
+
+def re_money(text):
+    """Any rupee amount that can be read in the text."""
+    return re.findall(r'₹\s?\d[\d,.]*', text)[:3]
 
 
 def number(pg, what):

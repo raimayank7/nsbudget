@@ -4,6 +4,7 @@ import { offlineState, onOffline } from '../../shared/offline';
 import { apply, checkTotals, newId } from '../core/db';
 import type { Overview } from '../core/read';
 import { Busy, count, Problem, refresh, saved, say, Text, useData, useJob } from './kit';
+import { getTheme, setTheme, type Theme } from '../theme';
 import { PinSettings } from './Pin';
 
 type Item = [string, string, LucideIcon, string];
@@ -20,7 +21,9 @@ export function MorePage() {
   return (
     <>
       <h1 tabIndex={-1}>More</h1>
+      <h2>Plan</h2>
       <ul className="tools">{TOOLS.map(([to, name, Icon, colour]) => <li key={to}><a href={to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
+      <h2>Manage</h2>
       <ul className="rows menu">{ITEMS.map(([to, name, Icon, colour]) => (
         <li key={to}><a className="item" href={to}><span className={'badge ' + colour}><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}
       </ul>
@@ -45,6 +48,7 @@ export function SettingsPage({ view }: { view: Overview }) {
   const job = useJob();
   const check = useJob();
   const [result, setResult] = useState('');
+  const [theme, pickTheme] = useState<Theme>(getTheme);
   return (
     <>
       <h1 tabIndex={-1}>Settings</h1>
@@ -63,6 +67,13 @@ export function SettingsPage({ view }: { view: Overview }) {
           <button disabled={!!job.busy || !name.trim() || name.trim() === view.settings.name}>Save name</button>
         </form>
         <p className="soft">Main currency: {view.settings.currency}. It cannot change now because this budget already has accounts.</p>
+      </section>
+
+      <section aria-labelledby="s6"><h2 id="s6">Colours</h2>
+        <fieldset className="tabs three-tabs"><legend className="sr">Colours</legend>{([['device', 'Same as device'], ['light', 'Light'], ['dark', 'Dark']] as [Theme, string][]).map(([id, text]) => <label key={id}><input type="radio" name="theme" value={id} checked={theme === id} onChange={() => {
+          setTheme(id);
+          pickTheme(id);
+        }} /><span>{text}</span></label>)}</fieldset>
       </section>
 
       <section aria-labelledby="s2"><h2 id="s2">PIN</h2><PinSettings /></section>

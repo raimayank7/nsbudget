@@ -53,7 +53,7 @@ with sync_playwright() as p:
         # --- set up backups and a PIN during setup
         c, pg = installed(p, profiles, 'a', site.url('/app/'), CH, errors)
         step(pg, 'start')
-        pg.click(B('Start a new budget'))
+        pg.click(B('Choose my own setup'))
         pg.click('button:text-is("Next")')
         pg.locator('[name=balance]').first.fill('1000')
         pg.click('button:text-is("Next")')
@@ -293,6 +293,11 @@ with sync_playwright() as p:
             ok('%s with 50,000 entries' % name, t < limit, '%.2f s' % t)
 
         timed('Home opens', lambda: (visit(pg, '/', '[data-income]'), js(pg, "document.querySelectorAll('[data-entry]').length === 5")), 2)
+        timed('spending appears on Home', lambda: (visit(pg, '/', '[data-spent]')), 2.5)
+        year = pg.evaluate("new Date().getFullYear()")
+        timed('a report of one year opens', lambda: (visit(pg, '/reports?by=year&at=%d-01-01' % year, '[data-share], .report-grid .empty')), 4)
+        timed('a report of every entry opens', lambda: (visit(pg, '/reports?by=dates&from=1950-01-01&to=2199-12-31', '[data-share]')), 8)
+        timed('it can be shown by shop', lambda: (pg.click('[name=group][value=payee]'), js(pg, "document.querySelector('[name=group][value=payee]').checked")), 8)
         timed('the entries page opens', lambda: (visit(pg, '/entries', '[data-entry]'), js(pg, "document.querySelectorAll('[data-entry]').length === 50")), 2)
         timed('Show more works', lambda: (pg.click(B('Show more')), js(pg, "document.querySelectorAll('[data-entry]').length === 100")), 2)
         timed('searching for one old entry works', lambda: (pg.fill('[name=search]', 'made-up 12345'), js(pg, "document.querySelectorAll('[data-entry]').length === 1 && document.querySelector('[data-entry]').innerText.includes('entry 12345')")), 5)

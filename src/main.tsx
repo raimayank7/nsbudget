@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNo
 import { createRoot } from 'react-dom/client';
 import './ui/app.css';
 import { offlineState, onOffline, startOffline } from '../shared/offline';
+import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
@@ -44,6 +45,7 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
+startTheme();
 watchInstall();
 void startOffline();
 createRoot(document.getElementById('app')!).render(

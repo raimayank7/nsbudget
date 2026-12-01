@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type Dependen
 import { BackupError } from '../backup/file';
 import { onChange, type Result } from '../core/db';
 import { RuleError, type Account } from '../core/model';
+import { isSum, sumText } from '../core/calc';
 import { showMoney, symbol } from '../core/money';
+import { CalculatorButton } from './Calculator';
 import { whichPlace } from '../install';
 import { typeName } from './entry';
 import { Mark } from './icons';
@@ -196,11 +198,21 @@ export function Text({ label, help, set, ...rest }: InputProps) {
   return <Field label={label} help={help}>{(id, h) => <input id={id} aria-describedby={h} autoComplete="off" maxLength={80} {...rest} onChange={(e) => set(e.target.value)} />}</Field>;
 }
 
+/* Sums such as 500+50 are worked out when someone leaves the box or presses Enter. */
 export function Money({ label, help, currency, set, ...rest }: InputProps & { currency: string }) {
+  const finish = (): boolean => {
+    const done = isSum(rest.value) ? sumText(rest.value, currency) : null;
+    if (done === null) return false;
+    set(done);
+    return true;
+  };
   return (
     <Field label={label} help={help}>{(id, h) => (
       <div className="money"><span aria-hidden="true">{symbol(currency).trim()}</span>
-        <input id={id} aria-describedby={h} inputMode="decimal" autoComplete="off" maxLength={24} placeholder="0.00" {...rest} onChange={(e) => set(e.target.value)} /></div>)}
+        <input id={id} aria-describedby={h} inputMode="decimal" autoComplete="off" maxLength={60} placeholder="0.00" {...rest} onChange={(e) => set(e.target.value)} onBlur={finish} onKeyDown={(e) => {
+          if (e.key === 'Enter' && finish()) e.preventDefault();
+        }} />
+        <CalculatorButton value={rest.value} set={set} currency={currency} label={label} /></div>)}
     </Field>
   );
 }

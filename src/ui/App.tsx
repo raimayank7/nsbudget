@@ -1,10 +1,10 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, CalendarDays, ChartPie, Contact, HandCoins, History, House, List, Menu, Plus, Repeat, Settings as Gear, Tags, Target, Trash2, WalletMinimal, type LucideIcon } from 'lucide-react';
+import { Archive, CalendarDays, ChartNoAxesColumn, ChartPie, Contact, HandCoins, History, House, List, Menu, Plus, Repeat, Settings as Gear, Tags, Target, Trash2, WalletMinimal, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { offlineState, onOffline, useUpdate } from '../../shared/offline';
 import { startAutoCopies } from '../backup/service';
-import { hasBudget } from '../core/db';
-import { today } from '../core/money';
+import { getDevice, hasBudget, setDevice } from '../core/db';
+import { hidden, setHidden, today } from '../core/money';
 import { getPin } from '../core/pin';
 import { overview, type Overview } from '../core/read';
 import { holdLock } from '../lock';
@@ -22,6 +22,7 @@ import { NamesPage } from './Names';
 import { LockScreen, watchLock } from './Pin';
 import { BudgetForm, BudgetsPage, GoalForm, GoalsPage } from './Plans';
 import { HistoryPage, TrashPage } from './Records';
+import { ReportsPage } from './Reports';
 import { MorePage, SettingsPage } from './Settings';
 import Setup from './Setup';
 
@@ -43,6 +44,7 @@ export default function App() {
       if (!(await holdLock(() => setStage('lost')))) return setStage('other');
       try {
         const pin = await getPin();
+        setHidden((await getDevice<boolean>('hide-amounts')) === true);
         setLocked(!!pin);
         setOpened(!pin);
         setStage('ready');
@@ -87,6 +89,7 @@ export default function App() {
 
 function Main() {
   const [setup, setSetup] = useState(false);
+  const [mask, setMask] = useState(hidden);
   const has = useData(hasBudget, []);
   useEffect(() => {
     if (has === false) setSetup(true);
@@ -99,11 +102,17 @@ function Main() {
       setSetup(false);
     }} />;
   }
-  return <Shell />;
+  /* Every amount is drawn again when they are hidden or shown. Typed text is kept. */
+  return <Shell key={String(mask)} hide={(on) => {
+    setHidden(on);
+    setMask(on);
+    void setDevice('hide-amounts', on || null).catch(() => undefined);
+    setTimeout(() => document.querySelector<HTMLElement>('[data-hide]')?.focus(), 200);
+  }} />;
 }
 
-const NAV: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/more', 'More', Menu]];
-const SIDE: [string, [string, string, LucideIcon][]][] = [['Your money', [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/calendar', 'Calendar', CalendarDays]]],
+const NAV: [string, string, LucideIcon][] = [['/', 'Home', House], ['/entries', 'Entries', List], ['/reports', 'Reports', ChartNoAxesColumn], ['/accounts', 'Accounts', WalletMinimal], ['/more', 'More', Menu]];
+const SIDE: [string, [string, string, LucideIcon][]][] = [['Your money', [['/', 'Home', House], ['/entries', 'Entries', List], ['/accounts', 'Accounts', WalletMinimal], ['/reports', 'Reports', ChartNoAxesColumn], ['/calendar', 'Calendar', CalendarDays]]],
   ['Plan', [['/budgets', 'Budgets', ChartPie], ['/bills', 'Bills', Repeat], ['/goals', 'Goals', Target], ['/debts', 'Loans and lending', HandCoins]]],
   ['Manage', [['/categories', 'Categories', Tags], ['/names', 'Shops and people', Contact], ['/backup', 'Backup', Archive], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]]]];
 
@@ -117,15 +126,16 @@ function section(r: Route): string {
 
 const TITLES: Record<string, string> = {
   '': 'Home', entries: 'Entries', new: 'New entry', entry: 'Entry', accounts: 'Accounts', categories: 'Categories', account: 'Account', 'add-account': 'Add account or category',
-  lists: 'Add from the lists', budgets: 'Budgets', budget: 'Budget', bills: 'Bills', bill: 'Bill', calendar: 'Calendar', goals: 'Goals', goal: 'Goal', debts: 'Loans and lending', debt: 'Debt thread', names: 'Shops and people',
+  lists: 'Add from the lists', budgets: 'Budgets', budget: 'Budget', reports: 'Reports', bills: 'Bills', bill: 'Bill', calendar: 'Calendar', goals: 'Goals', goal: 'Goal', debts: 'Loans and lending', debt: 'Debt thread', names: 'Shops and people',
   more: 'More', backup: 'Backup', history: 'History', trash: 'Trash', settings: 'Settings',
 };
 
-function Page({ route: r, view }: { route: Route; view: Overview }) {
+function Page({ route: r, view, hide }: { route: Route; view: Overview; hide: (on: boolean) => void }) {
   switch (r.page) {
-    case '': return <Home view={view} />;
-    case 'entries': return <EntriesPage view={view} account={r.ask.get('account') ?? ''} />;
-    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} what={r.ask.get('what') ?? ''} use={r.ask.get('use') ?? ''} date={r.ask.get('date') ?? ''} tab={r.ask.get('tab') ?? ''} />;
+    case '': return <Home view={view} hide={hide} />;
+    case 'reports': return <ReportsPage view={view} ask={r.ask} />;
+    case 'entries': return <EntriesPage view={view} account={r.ask.get('account') ?? ''} ask={r.ask} />;
+    case 'new': return <NewEntry view={view} account={r.ask.get('account') ?? ''} what={r.ask.get('what') ?? ''} use={r.ask.get('use') ?? ''} date={r.ask.get('date') ?? ''} tab={r.ask.get('tab') ?? ''} copy={r.ask.get('copy') ?? ''} />;
     case 'entry': return <EditEntry view={view} id={r.id} />;
     case 'accounts': return <AccountsPage view={view} categories={false} />;
     case 'categories': return <AccountsPage view={view} categories />;
@@ -158,7 +168,7 @@ function beside(r: Route, isWide: boolean): 'entries' | 'accounts' | '' {
   return (r.page === 'account' && r.more !== 'edit') || r.page === 'accounts' || r.page === 'categories' ? 'accounts' : '';
 }
 
-function Workspace({ route: r, view, kind }: { route: Route; view: Overview; kind: 'entries' | 'accounts' }) {
+function Workspace({ route: r, view, kind, hide }: { route: Route; view: Overview; kind: 'entries' | 'accounts'; hide: (on: boolean) => void }) {
   const panel = r.page === 'new' || r.page === 'entry' || r.page === 'account';
   const [list, setList] = useState('');
   useEffect(() => {
@@ -169,14 +179,14 @@ function Workspace({ route: r, view, kind }: { route: Route; view: Overview; kin
   return (
     <div className={`workspace ${kind}${panel ? ' open' : ''}`}>
       <div className="list-pane">{kind === 'entries'
-        ? <EntriesPage view={view} account={r.page === 'entries' ? r.ask.get('account') ?? '' : list} beside={panel} open={r.page === 'entry' ? r.id : ''} />
+        ? <EntriesPage view={view} account={r.page === 'entries' ? r.ask.get('account') ?? '' : list} beside={panel} open={r.page === 'entry' ? r.id : ''} ask={r.ask} />
         : <AccountsPage view={view} categories={categories} open={panel ? r.id : ''} />}</div>
-      {panel ? <div className="side-panel" key={r.key}><Page route={r} view={view} /></div> : null}
+      {panel ? <div className="side-panel" key={r.key}><Page route={r} view={view} hide={hide} /></div> : null}
     </div>
   );
 }
 
-function Shell() {
+function Shell({ hide }: { hide: (on: boolean) => void }) {
   const route = useRoute();
   const isWide = useWide();
   const kind = beside(route, isWide);
@@ -205,7 +215,7 @@ function Shell() {
     return () => removeEventListener('keydown', press);
   }, []);
   /* Changing the month or day stays on the same page, so the focus and position are kept. */
-  const pageKey = route.page === 'calendar' || route.page === 'budgets' ? route.page : route.key;
+  const pageKey = route.page === 'calendar' || route.page === 'budgets' || route.page === 'reports' ? route.page : route.key;
   /* Categories is a tab on the Accounts page. Everything else without its own button is under More. */
   const onPhone = here === '/categories' ? '/accounts' : NAV.some(([to]) => to === here) ? here : '/more';
 
@@ -262,12 +272,11 @@ function Shell() {
       </header>
       <main ref={main} tabIndex={-1} id="main">
         {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
-        <div key={kind || pageKey} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} /> : <Page route={route} view={view} />}</div>
+        <div key={kind || pageKey} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} hide={hide} /> : <Page route={route} view={view} hide={hide} />}</div>
       </main>
       <nav aria-label="Main menu" className="bottom">
-        {NAV.slice(0, 2).map(link(true))}
-        <a className="plus" href="#/new" aria-current={route.page === 'new' ? 'page' : undefined}><Plus size={26} aria-hidden="true" /><span className="sr">New entry</span></a>
-        {NAV.slice(2).map(link(true))}
+        {NAV.map(link(true))}
+        <a className="plus" href="#/new"><Plus size={28} aria-hidden="true" /><span className="sr">New entry</span></a>
       </nav>
     </div>
   );

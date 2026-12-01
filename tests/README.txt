@@ -10,6 +10,7 @@ Run one at a time, because they also measure time. Do not run them across midnig
 
 cd tests/browser
 python -X utf8 app_test.py chrome                            (or msedge)
+python -X utf8 report_test.py chrome                         (or msedge) reports, calculator, quick start, hidden amounts and colours
 python -X utf8 plan_test.py chrome [folder for pictures]     (or msedge)
 python -X utf8 screen_test.py <folder for pictures> <path to axe.min.js>
 

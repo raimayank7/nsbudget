@@ -1,7 +1,7 @@
 /* A month of entries and bill dates. */
 import type { BillDate } from '../core/extras';
 import type { Entry } from '../core/model';
-import { decimals, showDate, showMoney, today } from '../core/money';
+import { decimals, hidden, showDate, showMoney, today } from '../core/money';
 import { entriesBetween, listBills, type Overview } from '../core/read';
 import { BillRow } from './Bills';
 import { describe } from './entry';
@@ -12,6 +12,7 @@ import { isMonthText, MonthBar } from './Plans';
 
 /* A short amount for a small space, such as ₹1.2L. The full amount is beside the calendar. */
 function short(n: number, currency: string): string {
+  if (hidden()) return '••••';
   const f = new Intl.NumberFormat('en-IN', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 });
   return f.format(n / 10 ** decimals(currency));
 }

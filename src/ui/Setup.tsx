@@ -68,7 +68,8 @@ export default function Setup({ done }: { done: () => void }) {
     if (seen.size !== used.length) throw new RuleError('Two items have the same name and type. Use different names.');
   };
 
-  const create = (e: { preventDefault(): void }): void => {
+  /* quick uses the usual accounts and categories, and opens Home straight away. Home then suggests a backup. */
+  const create = (quick: boolean) => (e: { preventDefault(): void }): void => {
     e.preventDefault();
     void job.run('Making your budget…', async () => {
       checkRows(categories);
@@ -81,7 +82,8 @@ export default function Setup({ done }: { done: () => void }) {
       }
       saved(await createBudget({ name, currency }, commands));
       void protectStorage();
-      setStep('backup');
+      if (quick) done();
+      else setStep('backup');
     });
   };
 
@@ -92,10 +94,12 @@ export default function Setup({ done }: { done: () => void }) {
         <h1 ref={title} tabIndex={-1} data-step="start">Welcome to NSBudget</h1>
         <ul className="points">{POINTS.map(([Icon, colour, name, about]) => <li key={name}><span className={'badge ' + colour}><Icon size={22} aria-hidden="true" /></span><span><strong>{name}</strong><small>{about}</small></span></li>)}</ul>
         <div className="stack">
-          <button type="button" className="main" onClick={() => setStep('name')}>Start a new budget</button>
-          <button type="button" onClick={() => setStep('restore')}>Restore a backup</button>
+          <button type="button" className="main" data-quick disabled={!!job.busy} onClick={create(true)}>Start now</button>
+          <button type="button" disabled={!!job.busy} onClick={() => setStep('name')}>Choose my own setup</button>
+          <button type="button" disabled={!!job.busy} onClick={() => setStep('restore')}>Restore a backup</button>
         </div>
-        <p className="help">This is an early version. Use only made-up entries for now.</p>
+        <Busy text={job.busy} /><Problem text={job.problem} />
+        <p className="help">Start now uses Indian rupees, with cash, one bank account and the usual categories. You can change the accounts and categories later. To use another currency, choose your own setup. This is an early version. Use only made-up entries for now.</p>
       </main>
     );
   }
@@ -152,7 +156,7 @@ export default function Setup({ done }: { done: () => void }) {
       <main className="setup">
         {head('Choose your categories')}
         <p className="lead">Categories show what you earn and spend on. You can add or hide them later.</p>
-        <form onSubmit={create}>
+        <form onSubmit={create(false)}>
           <Rows rows={categories} set={setCategories} currency="" types={['expense', 'income']} add="Add another category" />
           <Busy text={job.busy} /><Problem text={job.problem} />
           <div className="row save"><button className="main" disabled={!!job.busy}>Make my budget</button><button type="button" disabled={!!job.busy} onClick={() => setStep('accounts')}>Back</button></div>

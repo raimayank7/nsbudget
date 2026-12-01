@@ -4,7 +4,8 @@ import { useDeferredValue, useMemo, useState, type KeyboardEvent } from 'react';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, KINDS, OPENING, SORT, type Entry, type Kind } from '../core/model';
 import { readMoney, showDate, today } from '../core/money';
-import { listEntries, usedWords, type Filter, type Overview } from '../core/read';
+import { entriesBetween, listEntries, usedWords, type Filter, type Overview } from '../core/read';
+import { totalOf } from '../core/reports';
 import { choices, describe, isMoney, KIND_NAMES, shown } from './entry';
 import { colourFor, iconFor } from './icons';
 import { Amount, Choose, count, Field, go, Money, Tick, useData, useWide, When } from './kit';
@@ -25,16 +26,22 @@ function iconOf(e: Entry, view: Overview, tone: string): [LucideIcon, string] {
   return [ICONS[tone]!, tone === 'in' ? 'c5' : tone === 'move' ? 'c1' : 'c8'];
 }
 
-export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: Overview; account?: string }) {
+/* With totals, each day also shows its income and spending. The last day is left out if more of it may follow. */
+export function Rows({ entries, view, account = '', totals = false, more = false }: { entries: Entry[]; view: Overview; account?: string; totals?: boolean; more?: boolean }) {
   const days: { date: string; items: Entry[] }[] = [];
   for (const e of entries) {
     if (days.at(-1)?.date === e.date) days.at(-1)!.items.push(e);
     else days.push({ date: e.date, items: [e] });
   }
   const now = today();
-  return days.map((d) => (
+  return days.map((d, at) => {
+    const show = totals && !(more && at === days.length - 1);
+    const income = show ? totalOf(d.items, view.byId, 'income') : 0;
+    const spent = show ? totalOf(d.items, view.byId, 'expense') : 0;
+    return (
     <div key={d.date} className="day">
-      <h3>{showDate(d.date)}{d.date === now ? ' (today)' : d.date > now ? ' (later date)' : ''}</h3>
+      <div className="day-head"><h3>{showDate(d.date)}{d.date === now ? ' (today)' : d.date > now ? ' (later date)' : ''}</h3>
+        {income || spent ? <p>{income ? <Amount n={income} currency={view.settings.currency} tone="in" sign /> : null}{spent ? <Amount n={0 - spent} currency={view.settings.currency} sign /> : null}</p> : null}</div>
       <ul className="rows">
         {d.items.map((e) => {
           const s = describe(e, view.byId, account);
@@ -52,7 +59,8 @@ export function Rows({ entries, view, account = '' }: { entries: Entry[]; view: 
         })}
       </ul>
     </div>
-  ));
+    );
+  });
 }
 
 /* Up and Down move between rows. */
@@ -117,20 +125,24 @@ export function EntryList({ view, account = '', search = '', filter = NONE, open
   if (!found.entries.length) return <p className="empty">{words.trim() || Object.keys(filter).length ? 'No entries match your search.' : 'No entries yet.'}</p>;
   return (
     <>
-      {isWide ? <EntryTable entries={found.entries} view={view} account={account} open={open} balances={passbook} /> : <Rows entries={found.entries} view={view} account={account} />}
+      {isWide ? <EntryTable entries={found.entries} view={view} account={account} open={open} balances={passbook} /> : <Rows entries={found.entries} view={view} account={account} totals={!account && !words.trim() && !Object.keys(filter).some((k) => k !== 'from' && k !== 'to')} more={found.more} />}
       {found.more ? <button type="button" onClick={() => setLimit(limit + PAGE)}>Show more</button> : <p className="soft end">{count(found.entries.length, 'entry', 'entries')} shown. That is all.</p>}
     </>
   );
 }
 
-type Typed = { from: string; to: string; kind: string; account: string; tag: string; who: string; least: string; most: string; needs: boolean };
-const EMPTY: Typed = { from: '', to: '', kind: '', account: '', tag: '', who: '', least: '', most: '', needs: false };
+const QUICK: [string, string, Kind[]][] = [
+  ['', 'All', []], ['out', 'Spending', ['expense', 'refund', 'write-off']], ['in', 'Income', ['income', 'salary', 'benefit', 'advance-earned']],
+  ['move', 'Transfers', ['transfer', 'loan-payment', 'advance-in', 'advance-back', 'lend', 'lent-back', 'borrow']],
+];
+type Typed = { quick: string; from: string; to: string; kind: string; account: string; tag: string; who: string; least: string; most: string; needs: boolean };
+const EMPTY: Typed = { quick: '', from: '', to: '', kind: '', account: '', tag: '', who: '', least: '', most: '', needs: false };
 
 /* beside is true when an entry is open next to this list on a computer. */
-export function EntriesPage({ view, account, beside = false, open = '' }: { view: Overview; account: string; beside?: boolean; open?: string }) {
+export function EntriesPage({ view, account, beside = false, open = '', ask }: { view: Overview; account: string; beside?: boolean; open?: string; ask?: URLSearchParams }) {
   const isWide = useWide();
-  const [search, setSearch] = useState('');
-  const [t, setT] = useState(EMPTY);
+  const [search, setSearch] = useState(ask?.get('find') ?? '');
+  const [t, setT] = useState<Typed>({ ...EMPTY, from: ask?.get('from') ?? '', to: ask?.get('to') ?? '', account: ask?.get('in') ?? '' });
   const set = (p: Partial<Typed>): void => setT({ ...t, ...p });
   const { currency } = view.settings;
   const used = useData(usedWords, []);
@@ -138,10 +150,11 @@ export function EntriesPage({ view, account, beside = false, open = '' }: { view
   const least = t.least.trim() ? readMoney(t.least, currency, true) : undefined;
   const most = t.most.trim() ? readMoney(t.most, currency, true) : undefined;
   const filter = useMemo<Filter>(() => ({
-    ...(t.from && { from: t.from }), ...(t.to && { to: t.to }), ...(t.kind && { kinds: [t.kind] }), ...(t.tag && { tag: t.tag }), ...(t.who && { who: t.who }),
+    ...(t.from && { from: t.from }), ...(t.to && { to: t.to }), ...(t.kind ? { kinds: [t.kind] } : t.quick && { kinds: QUICK.find(([id]) => id === t.quick)![2] }), ...(t.tag && { tag: t.tag }), ...(t.who && { who: t.who }),
     ...(typeof least === 'number' && { least }), ...(typeof most === 'number' && { most }), ...(t.needs && { needsDetails: true }),
   }), [t, least, most]);
-  const on = Object.keys(filter).length + (t.account ? 1 : 0);
+  const on = Object.keys(filter).length + (t.account ? 1 : 0) - (t.quick && !t.kind ? 1 : 0);
+  const period = useData(async () => (t.from && t.to && t.from <= t.to && !sort ? entriesBetween(t.from, t.to) : null), [t.from, t.to, sort]);
   const month = today().slice(0, 7);
   const last = moveMonth(month, -1);
   const range = (m: string): [string, string] => [m + '-01', `${m}-${new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate()}`];
@@ -152,7 +165,11 @@ export function EntriesPage({ view, account, beside = false, open = '' }: { view
       {sort ? <p className="lead">These do not have a reason yet, so they are not counted as income or spending. Open each one and choose what it was for.</p> : <>
         <label className="search"><Search size={20} aria-hidden="true" /><span className="sr">Search entries</span>
           <input type="search" name="search" placeholder={isWide ? 'Search name, note, tag or account (Ctrl+K)' : 'Search name, note, tag or account'} aria-keyshortcuts="Control+K" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-        {isWide ? <fieldset className="chips times"><legend className="sr">Dates</legend>{times.map(([text, from, to]) => <label key={text}><input type="radio" name="ftime" checked={t.from === from && t.to === to} onChange={() => set({ from, to })} /><span>{text}</span></label>)}</fieldset> : null}
+        <div className="filter-row"><fieldset className="chips kinds-row"><legend className="sr">Type</legend>{QUICK.map(([id, text]) => <label key={id}><input type="radio" name="fquick" value={id} checked={t.quick === id && !t.kind} onChange={() => set({ quick: id, kind: '' })} /><span>{text}</span></label>)}</fieldset>
+        <fieldset className="chips times"><legend className="sr">Dates</legend>{times.map(([text, from, to]) => <label key={text}><input type="radio" name="ftime" checked={t.from === from && t.to === to} onChange={() => set({ from, to })} /><span>{text}</span></label>)}</fieldset></div>
+        {period ? <dl className="period" data-period><div><dt>Income</dt><dd><Amount n={totalOf(period, view.byId, 'income')} currency={currency} /></dd></div><div><dt>Spending</dt><dd><Amount n={totalOf(period, view.byId, 'expense')} currency={currency} /></dd></div>
+          <div><dt>Left</dt><dd><Amount n={totalOf(period, view.byId, 'income') - totalOf(period, view.byId, 'expense')} currency={currency} /></dd></div></dl> : null}
+        {period ? <p className="help period-note">Totals for all entries from {showDate(t.from)} to {showDate(t.to)}.</p> : null}
         <details className="more filters"><summary>Filters{on ? ` (${on} used)` : ''}</summary>
           <div className="grid">
             <When label="From date" name="ffrom" required={false} value={t.from} set={(from) => set({ from })} />
@@ -166,7 +183,7 @@ export function EntriesPage({ view, account, beside = false, open = '' }: { view
           </div>
           <Tick name="fneeds" label="Only entries that need details" on={t.needs} set={(needs) => set({ needs })} />
           {least === null || most === null ? <p className="problem" role="alert">Type the amount as a number, such as 1,250.</p> : null}
-          {on ? <button type="button" onClick={() => setT(EMPTY)}>Clear filters</button> : null}
+          {on ? <button type="button" onClick={() => setT({ ...EMPTY, quick: t.quick })}>Clear filters</button> : null}
         </details>
       </>}
       <h2 className="sr">List of entries</h2>

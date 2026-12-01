@@ -1,5 +1,5 @@
 /* One form for every kind of entry. Bills and saved entries use the same parts. */
-import { SplitSquareHorizontal, Trash2, X } from 'lucide-react';
+import { Copy, SplitSquareHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { apply, db, getDevice, newId, setDevice, type Command } from '../core/db';
 import { sizeOf, type ExtraOf } from '../core/extras';
@@ -261,11 +261,12 @@ const canUse = (view: Overview, id: string): boolean => {
 const Missing = ({ text, to, name }: { text: string; to: string; name: string }) => <><h1 tabIndex={-1}>Not found</h1><p>{text}</p><a className="button" href={to}>{name}</a></>;
 
 /* what is empty, "salary" or a lending or advance action. use is a saved entry or bill, and date is the bill date. */
-export function NewEntry({ view, account, what, use, date, tab = '' }: { view: Overview; account: string; what: string; use: string; date: string; tab?: string }) {
+export function NewEntry({ view, account, what, use, date, tab = '', copy = '' }: { view: Overview; account: string; what: string; use: string; date: string; tab?: string; copy?: string }) {
   const d = useData(async () => ({
     last: (await getDevice<string>('last-account')) ?? '',
+    copy: copy ? (await db.entries.get(copy)) ?? null : null,
     bill: use && date ? (await listBills(date, date)).find((b) => b.repeat.id === use) ?? null : null,
-  }), [use, date]);
+  }), [use, date, copy]);
   if (!d) return <p className="opening">Opening…</p>;
   const { currency } = view.settings;
   const asked = TABS.find((t) => t.id === tab)?.id;
@@ -281,6 +282,11 @@ export function NewEntry({ view, account, what, use, date, tab = '' }: { view: O
     /* For simple entries, the amount starts at what is left to pay. */
     if (b?.paid && left > 0 && start.is === 'form' && start.f.parts.length === 1 && !start.f.cost) start = withPart(start, { amount: plainMoney(left, currency) });
     return <EntryForm view={view} entry={null} start={start} name={`use ${use} ${date}`} title={item.data.name} bill={b ? { repeat: item, date, amount: b.amount, paid: b.paid } : null} />;
+  }
+  if (copy) {
+    const any = d.copy?.state === 'live' ? toAny(d.copy, view.byId, currency) : null;
+    if (!any) return <Missing text="This entry can no longer be copied." to="#/entries" name="Open entries" />;
+    return <EntryForm key={'copy ' + copy} view={view} entry={null} start={withPart(any, { date: today(), due: '' })} name={'copy ' + copy} title="Copy entry" />;
   }
   if (what === 'salary') {
     const income = view.accounts.find((a) => a.type === 'income' && /salary/i.test(a.name))?.id ?? '';
@@ -419,7 +425,10 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
           {entry || bill || any.is !== 'form' ? null : <button type="button" disabled={!!job.busy} onClick={() => save(true)}>Save and new</button>}
         </div>
       </form>
-      {entry ? <div className="after"><TrashEntry entry={entry} after={() => draft.clear()} /></div> : null}
+      {entry ? <div className="after"><div className="row tight"><a className="button" href={'#/new?copy=' + entry.id} onClick={(e) => {
+        e.preventDefault();
+        swap('/new?copy=' + entry.id);
+      }}><Copy size={18} aria-hidden="true" /> Make a copy</a></div><TrashEntry entry={entry} after={() => draft.clear()} /></div> : null}
     </>
   );
 }

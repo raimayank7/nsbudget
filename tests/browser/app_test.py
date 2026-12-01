@@ -53,7 +53,7 @@ with sync_playwright() as p:
         c, pg = installed(p, profiles, 'a', site.url('/app/'), CH, errors)
         step(pg, 'start')
         ok('an app window starts setup', True, pg.evaluate("['standalone','window-controls-overlay','minimal-ui','browser'].filter(m=>matchMedia('(display-mode: '+m+')').matches).join()"))
-        pg.click(B('Start a new budget'))
+        pg.click(B('Choose my own setup'))
         pg.fill('[name=budget]', '  ')
         pg.click('button:text-is("Next")')
         ok('a blank budget name is refused', 'Type a name' in pg.inner_text('[data-problem]'))

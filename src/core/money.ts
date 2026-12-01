@@ -47,7 +47,15 @@ function split(n: number, currency: string): [bigint, string] {
   return [v / size, d ? '.' + (v % size).toString().padStart(d, '0') : ''];
 }
 
+/* Hides amounts on the screen. Amount boxes and files always use the real numbers. */
+let hide = false;
+export const hidden = (): boolean => hide;
+export function setHidden(on: boolean): void {
+  hide = on;
+}
+
 export function showMoney(n: number, currency: string): string {
+  if (hide) return symbol(currency) + '••••';
   const [whole, part] = split(n, currency);
   return (n < 0 ? '-' : '') + symbol(currency) + group(currency).format(whole) + part;
 }

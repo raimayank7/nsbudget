@@ -1,7 +1,7 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, Eye, EyeOff, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { addDays, type ExtraOf } from '../core/extras';
-import { showDate, showMoney, today } from '../core/money';
+import { hidden, showDate, showMoney, today } from '../core/money';
 import { listBills, listEntries, overview, type Overview } from '../core/read';
 import { useBackupNews } from './Backup';
 import { DateTile, whenText } from './Bills';
@@ -9,12 +9,13 @@ import { Rows } from './Entries';
 import { Mark } from './icons';
 import { Amount, count, useData } from './kit';
 import { barText, loadBudgets, loadGoals, MonthBar } from './Plans';
+import { SpendingNow } from './Reports';
 
 const ACTIONS: [string, string, LucideIcon, string][] = [
   ['#/new?tab=spend', 'Spend', ArrowUpRight, 'c3'], ['#/new?tab=income', 'Income', ArrowDownLeft, 'c5'], ['#/new?tab=move', 'Transfer', ArrowLeftRight, 'c1'], ['#/bills', 'Bills', Receipt, 'c7'],
 ];
 
-export default function Home({ view }: { view: Overview }) {
+export default function Home({ view, hide }: { view: Overview; hide: (on: boolean) => void }) {
   const { currency } = view.settings;
   const news = useBackupNews();
   const now = today().slice(0, 7);
@@ -34,10 +35,12 @@ export default function Home({ view }: { view: Overview }) {
   const top = m ? m.accounts.filter((a) => a.type === 'expense').map((a) => ({ a, n: m.inMonth.get(a.id) ?? 0 })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n) : [];
   const left = m ? m.income - m.spending : 0;
   const limit = budgets?.all ?? null;
+  const firstMoney = view.accounts.find((a) => a.type === 'bank') ?? view.accounts.find((a) => a.type === 'cash');
   const owes = late || view.toSort || news;
   return (
     <div className="home">
-      <div className="home-head"><h1 tabIndex={-1}>{view.settings.name}</h1><p>{showDate(day)}</p></div>
+      <div className="home-head"><h1 tabIndex={-1}>{view.settings.name}</h1><p>{showDate(day)}</p>
+        <button type="button" className="plain-button hide-button" data-hide aria-pressed={hidden()} onClick={() => hide(!hidden())}>{hidden() ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}<span>Hide amounts</span></button></div>
       <section className="hero" aria-labelledby="h-ready">
         <h2 id="h-ready">Ready to spend</h2>
         <p className="huge" data-ready={view.ready}><Amount n={view.ready} currency={currency} /></p>
@@ -67,8 +70,8 @@ export default function Home({ view }: { view: Overview }) {
       ) : null}
 
       <div className="home-grid">
-        {soon.length || near.length || goals.length ? (
-          <div>
+        <div>
+            {latest?.entries.length ? <SpendingNow view={view} /> : null}
             {soon.length ? (
               <section aria-labelledby="h-soon"><div className="head"><h2 id="h-soon">Coming up</h2><a href="#/bills">See all</a></div>
                 <ul className="plain due-list">{soon.map((b) => <li key={b.repeat.id + b.date} className="between" data-soon={b.date}><DateTile date={b.date} /><span className="text">{b.repeat.data.name}<small>{whenText(b.date, day)}</small></span><Amount n={Math.max(0, b.amount - b.paid)} currency={currency} /></li>)}</ul>
@@ -85,8 +88,7 @@ export default function Home({ view }: { view: Overview }) {
                 <ul className="bars">{goals.map((g) => <li key={g.goal.id}><a href={'#/goal/' + g.goal.id}><span>{g.goal.data.name}</span><span>{Math.floor((g.saved / g.goal.data.target) * 100)}%</span></a><progress max={1} value={g.saved / g.goal.data.target} aria-hidden="true" /></li>)}</ul>
               </section>
             ) : null}
-          </div>
-        ) : null}
+        </div>
 
         <div>
           <section aria-labelledby="h-month">
@@ -109,7 +111,7 @@ export default function Home({ view }: { view: Overview }) {
 
           <section className="bare" aria-labelledby="h-last">
             <div className="head"><h2 id="h-last">Latest entries</h2>{latest?.entries.length ? <a href="#/entries">See all</a> : null}</div>
-            {latest && !latest.entries.length ? <div className="empty"><p>Your accounts are ready. Add something you spent or received.</p><a className="button main" href="#/new"><Plus size={18} aria-hidden="true" /> Add your first entry</a></div> : null}
+            {latest && !latest.entries.length ? <div className="empty"><p>Your accounts are ready. Add something you spent or received. You can also type how much is in your accounts now.</p><div className="row"><a className="button main" href="#/new"><Plus size={18} aria-hidden="true" /> Add your first entry</a>{firstMoney ? <a className="button" href={`#/account/${firstMoney.id}/edit`}>Add my balance</a> : null}</div></div> : null}
             {latest ? <Rows entries={latest.entries} view={view} /> : null}
           </section>
         </div>
