@@ -16,9 +16,18 @@ def safe_only(c):
     c.on('request', lambda r: outside.append(r.url) if r.url.startswith('http') and not r.url.startswith('http://localhost:') else None)
 
 
+def agree(pg, access='', pin=''):
+    pg.wait_for_selector('[data-stage=new]')
+    if access:
+        pg.check('input[name=access][value=%s]' % access)
+    if pg.query_selector('[name=pin]'):
+        pg.fill('[name=pin]', pin)
+    pg.click('[data-stage] button:text-is("Connect")')
+
+
 class Phone:
     def __init__(self, p, name='phone', setup=True, pin=''):
-        self.p, self.name = p, name
+        self.p, self.name, self.pin, self.access = p, name, pin, ''
         self.open()
         if setup:
             self.code = set_up(self.pg, {'Cash': '1000'}, keys=bool(pin), pin=pin)
@@ -38,12 +47,16 @@ class Phone:
     def companion(self, access=''):
         visit(self.pg, '/companion', '[data-stage]')
         self.pg.wait_for_selector('[data-stage=start]')
-        if access:
-            self.pg.check('input[name=access][value=%s]' % access)
+        self.access = access
+        if not self.pg.query_selector('details[open] [data-code=in]'):
+            self.pg.click('summary:has-text("Other ways to connect")')
 
-    def use(self, code):
+    def use(self, code, new=True):
+        """Pastes a code. For a new computer, it then agrees to connect and gives the PIN if it is asked."""
         self.pg.fill('[data-code=in]', code)
         self.pg.click(B('Use this code'))
+        if new:
+            agree(self.pg, self.access, self.pin)
 
     def stop(self):
         visit(self.pg, '/companion', '[data-stage=on]')
@@ -125,10 +138,15 @@ def code_of(pg):
     return pg.wait_for_selector('[data-code=out]', timeout=20000).input_value()
 
 
+def two_codes(pg):
+    pg.click('summary:has-text("Other ways to connect")')
+    pg.click(B('Use two codes'))
+
+
 def pair(phone, pc, access='edit'):
     phone.companion(access)
     pc.page()
-    pc.pg.click(B('Use two codes') if pc.pg.query_selector(B('Use two codes')) else B('Connect to my phone'))
+    two_codes(pc.pg)
     one = code_of(pc.pg)
     phone.use(one)
     two = code_of(phone.pg)
@@ -138,8 +156,8 @@ def pair(phone, pc, access='edit'):
 
 
 def confirm(phone, pc):
-    phone.pg.click(B('The codes match'))
-    pc.pg.click(B('The codes match'))
+    phone.pg.click(B('They match'))
+    pc.pg.click(B('They match'))
     pc.is_on()
 
 
@@ -151,7 +169,7 @@ def one_scan(phone, pc, wait=0, pin=''):
     if wait:
         pc.pg.wait_for_timeout(wait * 1000)
         code = code_of(pc.pg)
-    phone.use(code)
+    phone.use(code, False)
     phone.pg.wait_for_selector('[data-stage=ask]')
     if pin:
         phone.pg.fill('[name=pin]', pin)
@@ -190,11 +208,11 @@ with sync_playwright() as p:
         ok('NSBudget loads no connection code until Companion is opened', not any('CompanionPage' in x for x in phone.pg.evaluate("performance.getEntriesByType('resource').map(r => r.name)")))
 
         # --- first connection
-        pc.pg.click(B('Connect to my phone'))
+        two_codes(pc.pg)
         mine = code_of(pc.pg)
         phone.companion()
-        phone.use(mine[:-3])
-        ok('a code that is not complete is refused', bool(js(phone.pg, "/not complete|damaged/.test(document.querySelector('.read [role=alert]').textContent)")))
+        phone.use(mine[:-3], False)
+        ok('a code that is not complete is refused', bool(js(phone.pg, "/not complete|damaged/.test(document.querySelector('[data-stage] [role=alert]').textContent)")))
         pc.pg.fill('[data-code=in]', mine)
         pc.pg.click(B('Use this code'))
         ok('the wrong kind of code is refused', bool(js(pc.pg, "/not the phone's code/.test(document.querySelector('.read [role=alert]').textContent)")))
@@ -203,10 +221,10 @@ with sync_playwright() as p:
         ok('two codes connect, and both screens show the same check code', a == b and len(a) == 7, (len(one), len(two)))
         pc.pg.wait_for_timeout(500)
         ok('nothing from the budget is sent before both people confirm', not pc.pg.query_selector('.shell'))
-        phone.pg.click(B('The codes match'))
+        phone.pg.click(B('They match'))
         pc.pg.wait_for_timeout(700)
         ok('one confirmation is not enough', not pc.pg.query_selector('.shell'))
-        pc.pg.click(B('The codes match'))
+        pc.pg.click(B('They match'))
         pc.is_on()
         good, d = same(phone, pc)
         ok("the PC shows NSBudget's own screens with the same totals", good and rows(pc.pg, 'P-two').count() == 1, d)
@@ -303,7 +321,10 @@ with sync_playwright() as p:
         change(pc.pg, 'C-one', '55', 'C-one changed')
         press_save(pc.pg)
         rows(pc.pg, 'P-three').first.click()
+        pc.pg.wait_for_selector('button:has-text("Move to Trash") >> visible=true')
+        here = pc.pg.evaluate('location.hash')
         pc.pg.click('button:has-text("Move to Trash") >> visible=true')
+        js(pc.pg, 'h => location.hash !== h', here)   # it goes back to the list by itself first
         wait_until(lambda: pc.waiting() == 3, 8)
         n = pc.waiting()
         ok('the PC can still add, change and move to Trash', n == 3 and 'also kept in this browser' in pc.pg.inner_text('section:has(#waiting)'), n)
@@ -325,7 +346,7 @@ with sync_playwright() as p:
         phone.companion()
         pc.page()
         pc.pg.click(B('Connect with one scan'))
-        phone.use(code_of(pc.pg))
+        phone.use(code_of(pc.pg), False)
         phone.pg.fill('[name=pin]', '1111')
         phone.pg.click('[data-stage] button:text-is("Connect")')
         wrong = js(phone.pg, "[...document.querySelectorAll('[data-stage] [data-problem]')].map(x => x.textContent).join('')")
@@ -437,8 +458,8 @@ with sync_playwright() as p:
         # --- a different budget
         other = Phone(p, 'other')
         pair(other, pc)
-        other.pg.click(B('The codes match'))
-        pc.pg.click(B('The codes match'))
+        other.pg.click(B('They match'))
+        pc.pg.click(B('They match'))
         pc.pg.wait_for_selector('text=has a different budget', timeout=15000)
         ok('waiting changes are never sent to a different budget', not other.note('C-after-removal') and pc.waiting() == 1)
         other.c.close()

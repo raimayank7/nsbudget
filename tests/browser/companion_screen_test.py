@@ -6,6 +6,7 @@ from flow import *
 SHOTS, AXE = sys.argv[1], open(sys.argv[2], encoding='utf-8').read()
 os.makedirs(SHOTS, exist_ok=True)
 errors, profiles = [], Profiles()
+helper = Helper()
 phone_site, pc_site = Site(APP), Site(COMPANION)
 NAMES = {'/': 'home', '/entries': 'entries', '/reports': 'reports', '/accounts': 'accounts', '/calendar': 'calendar', '/budgets': 'budgets', '/bills': 'bills', '/goals': 'goals', '/debts': 'debts',
          '/names': 'names', '/lists': 'lists', '/trash': 'trash', '/settings': 'settings', '/more': 'more', '/new': 'new', '/connection': 'connection', '/add-account': 'add-account', '/bill/new': 'bill'}
@@ -51,12 +52,13 @@ def every(pg, names, where):
 with sync_playwright() as p:
     c = b = None
     try:
-        c, phone = installed(p, profiles, 'phone', phone_site.url('/app/'), 'chrome', errors, True)
+        helper.start()
+        c, phone = installed(p, profiles, 'phone', phone_site.url('/app/'), 'chrome', errors, True, more=helper.browser_args)
         set_up(phone, {'Cash': '25000'}, keys=False)
         phone.evaluate("navigator.mediaDevices.getUserMedia({video:true}).then(s=>{window.camStream=s;return 1})")
         for amount, cat, note in (('1250', 'Groceries', 'Weekly shop'), ('340', 'Eating out', 'Lunch'), ('899', 'Mobile and internet', 'Phone bill'), ('2100', 'Electricity', 'Power bill')):
             entry(phone, 'spend', amount, note, category0=cat)
-        b = p.chromium.launch(channel='msedge', args=FAKE)
+        b = p.chromium.launch(channel='msedge', args=FAKE + helper.browser_args)
         x = b.new_context(permissions=['camera'], viewport={'width': 1366, 'height': 850})
         pc = x.new_page()
         watch(pc, errors)
@@ -65,18 +67,31 @@ with sync_playwright() as p:
         pc.evaluate("navigator.mediaDevices.getUserMedia({video:true}).then(s=>{window.camStream=s;return 1})")
         pc.wait_for_selector(B('Connect to my phone'))
         every(pc, {'': 'start'}, '')
-        # The picture of the codes is made before they are used.
         pc.click(B('Connect to my phone'))
+        pc.wait_for_selector('[data-digits]')
+        every(pc, {'': 'pair'}, '')
+        ok('the code to scan, the six digits and Stop fit on one computer screen', pc.evaluate("[...document.querySelectorAll('.pair .qr, [data-digits], section[aria-label=Connection] button')].filter(x => x.offsetParent && x.textContent !== 'Use two codes').every(x => x.getBoundingClientRect().bottom <= innerHeight)"))
+        # The picture of the codes is made before they are used.
+        pc.click('summary:has-text("Other ways to connect")')
+        pc.click(B('Use two codes'))
         one = pc.wait_for_selector('[data-code=out]').input_value()
         every(pc, {'': 'codes'}, '')
         visit(phone, '/companion', '[data-stage=start]')
         for w in (375, 1366):
             phone.set_viewport_size({'width': w, 'height': 850})
             look(phone, 'phone-start', w, 'light', True)
-            sizes = phone.evaluate("[...document.querySelectorAll('.tick input[type=radio]')].map(x => Math.round(x.getBoundingClientRect().width))")
-            ok('the access choices are a normal size at %d px' % w, sizes == [24, 24], sizes)
+            phone.click('summary:has-text("Other ways to connect")')
+            look(phone, 'phone-other', w, 'light', True)
+            phone.click('summary:has-text("Other ways to connect")')
+        phone.click('summary:has-text("Other ways to connect")')
         phone.fill('[data-code=in]', one)
         phone.click(B('Use this code'))
+        for w in (320, 375, 1366):
+            phone.set_viewport_size({'width': w, 'height': 850})
+            look(phone, 'phone-new', w, 'light', w == 375)
+            sizes = phone.evaluate("[...document.querySelectorAll('.tick input[type=radio]')].map(x => Math.round(x.getBoundingClientRect().width))")
+            ok('the access choices are a normal size at %d px' % w, sizes == [24, 24], sizes)
+        phone.click('[data-stage] button:text-is("Connect")')
         two = phone.wait_for_selector('[data-code=out]').input_value()
         for w in (375, 1366):
             phone.set_viewport_size({'width': w, 'height': 850})
@@ -87,8 +102,8 @@ with sync_playwright() as p:
         every(pc, {'': 'check'}, '')
         phone.set_viewport_size({'width': 375, 'height': 850})
         look(phone, 'phone-check', 375, 'light', True)
-        phone.click(B('The codes match'))
-        pc.click(B('The codes match'))
+        phone.click(B('They match'))
+        pc.click(B('They match'))
         pc.wait_for_selector('.shell')
         js(pc, "!/Loading/.test(document.querySelector('[data-bar]').textContent)")
         for w in (375, 1366):
@@ -129,14 +144,15 @@ with sync_playwright() as p:
         visit(phone, '/companion', '[data-stage=start]')
         visit(pc, '/connection')
         pc.click(B('Connect to my phone'))
-        phone.fill('[data-code=in]', pc.wait_for_selector('[data-code=out]').input_value())
-        phone.click(B('Use this code'))
-        pc.fill('[data-code=in]', phone.wait_for_selector('[data-code=out]').input_value())
-        pc.click(B('Use this code'))
+        phone.fill('[name=digits]', pc.wait_for_selector('[data-digits]').get_attribute('data-digits'))
+        phone.click(B('Continue'))
+        phone.click('[data-stage] button:text-is("Connect")')
         pc.wait_for_selector('[data-check]')
         phone.wait_for_selector('[data-check]')
-        phone.click(B('The codes match'))
-        pc.click(B('The codes match'))
+        every(pc, {'': 'numbers'}, '')
+        phone.set_viewport_size({'width': 375, 'height': 850})
+        look(phone, 'phone-numbers', 375, 'light', True)
+        phone.click(B('They match'))
         pc.wait_for_selector('[data-stuck]')
         every(pc, {'/': 'home', '/connection': 'connection'}, 'choice-')
 
@@ -163,6 +179,7 @@ with sync_playwright() as p:
                 z.close()
             except Exception:
                 pass
+        helper.clean()
         phone_site.stop()
         pc_site.stop()
         profiles.clean()

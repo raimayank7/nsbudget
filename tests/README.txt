@@ -27,7 +27,12 @@ so choosing a real folder must be tested by hand.
 NSBudget and the Companion together. Build both projects first. The big backup is the one used by the safety test.
 python -X utf8 companion_test.py chrome msedge <full file name>        (the first browser acts as the phone)
 python -X utf8 companion_screen_test.py <folder for pictures> <path to axe.min.js>
+python -X utf8 pair_test.py chrome msedge                                (one scan and six digits, see below; then swap the browsers)
 python -X utf8 scan_test.py                                            (reads a code with a made-up camera picture, needs ffmpeg and Pillow)
+pair_test.py, scan_test.py and companion_screen_test.py also start the pairing helper (helper/) on this PC, with Wrangler's local
+mode (npm install -g wrangler). Nothing is put online. Their browsers send the helper's address to this PC, so they test the same
+builds that would be published. Do not use Playwright's route.fetch() there: it would use the real internet address.
+
 These use two browsers on one PC. They do not test real phones, Wi-Fi, firewalls or real cameras.
 
 The Companion uses exact copies of src/ (without NSBudget's own parts) and shared/. After changing NSBudget, run

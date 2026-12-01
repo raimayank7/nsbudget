@@ -7,14 +7,16 @@ from flow import *
 work = tempfile.mkdtemp(prefix='nsb-scan-')
 profiles, errors = Profiles(), []
 phone_site, pc_site = Site(APP), Site(COMPANION)
+helper = Helper()
 FFMPEG = shutil.which('ffmpeg') or os.path.expandvars(r'%LOCALAPPDATA%\Programs\ffmpeg\bin\ffmpeg.exe')
 with sync_playwright() as p:
     try:
-        b = p.chromium.launch(channel='msedge')
+        helper.start()
+        b = p.chromium.launch(channel='msedge', args=helper.browser_args)
         pc = b.new_page(viewport={'width': 1366, 'height': 900})
         pc.goto(pc_site.url('/'))
         pc.click('button:has-text("Connect to my phone")')
-        pc.wait_for_selector('.qr')
+        pc.wait_for_selector('[data-digits]')
         pc.locator('.qr').screenshot(path=work + '/qr.png')
         for size, turn, blur in ((420, 0, 0), (330, 8, 0.8), (300, -14, 1.0)):
             frame = Image.new('RGB', (1280, 720), '#6b7280')
@@ -32,7 +34,7 @@ with sync_playwright() as p:
             t = time.time()
             pg.click("button:has-text(\"Scan the computer's code\")")
             try:
-                pg.wait_for_selector('[data-code=out]', timeout=12000)
+                pg.wait_for_selector('[data-stage=new]', timeout=12000)
                 good = True
             except Exception:
                 good = False
@@ -45,7 +47,8 @@ with sync_playwright() as p:
         pg = x.new_page()
         pg.goto(pc_site.url('/'))
         pg.evaluate("navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')};0")
-        pg.click('button:has-text("Connect to my phone")')
+        pg.click('summary:has-text("Other ways to connect")')
+        pg.click('button:has-text("Use two codes")')
         pg.click("button:has-text(\"Scan your phone's code\")")
         pg.wait_for_selector('text=The camera is not allowed')
         ok('if the camera is refused, the code can still be pasted', bool(pg.query_selector('[data-code=in]')))
@@ -53,5 +56,5 @@ with sync_playwright() as p:
     except Exception as ex:
         ok('the test ran to the end', False, str(ex)[:400])
     finally:
-        phone_site.stop(); pc_site.stop(); profiles.clean(); shutil.rmtree(work, ignore_errors=True)
+        helper.clean(); phone_site.stop(); pc_site.stop(); profiles.clean(); shutil.rmtree(work, ignore_errors=True)
 finish()

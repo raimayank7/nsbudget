@@ -1,6 +1,7 @@
 /* Keeps the connection open while the person uses other NSBudget screens. */
-import { BadCode, decodeCode, encodeCode } from '../../shared/code';
+import { BadCode, decodeCode, encodeCode, type PairCode } from '../../shared/code';
 import { acceptOffer, acceptTrusted, newCertificate, type Link } from '../../shared/link';
+import { closeBox, decodeScan, HelperError, joinDigits, pairKeys, readOffer, SCAN, sendAnswer, sendScan, type HelperWhy, type ScanCode } from '../../shared/pairing';
 import type { Access } from '../../shared/protocol';
 import type { Trust } from '../../shared/session';
 import { actions } from './actions';
@@ -10,11 +11,15 @@ import { setConnected } from './status';
 
 const YEAR = 365 * 864e5;
 
+/* A computer that this phone does not trust yet. */
+export type NewComputer = { how: 'scan'; code: ScanCode } | { how: 'digits'; digits: string } | { how: 'codes'; offer: PairCode };
+
 export type Stage =
   | { at: 'start'; problem: string }
   | { at: 'working'; text: string }
   | { at: 'answer'; code: string }
   | { at: 'ask'; device: Device; code: string }
+  | { at: 'new'; computer: NewComputer }
   | { at: 'check'; code: string; confirmed: boolean }
   | { at: 'on'; trust: 'no' | 'asked' | 'peer' | 'yes' };
 
@@ -83,7 +88,8 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---- Connecting ---- */
 
-function run(link: Link, access: Access, trust: Trust | null): void {
+function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | null = null): void {
+  const waitMs = state.stage.at === 'answer' ? undefined : 30_000;
   const h: Host = new Host(link, 'NSBudget', access, trust, actions, {
     code: (code) => host === h && set({ stage: { at: 'check', code, confirmed: false }, peer: h.session.peerName || 'Companion' }),
     ready: () => {
@@ -106,13 +112,13 @@ function run(link: Link, access: Access, trust: Trust | null): void {
       host = null;
       start(e.text);
     },
-  });
+  }, once);
   host = h;
-  h.session.start(trust ? 30_000 : undefined).catch(() => {
+  h.session.start(waitMs).catch(() => {
     if (host !== h) return;
     host = null;
     h.disconnect('closed');
-    start(trust ? 'One scan did not work. Choose Use two codes in the Companion, then scan its new code here. The network or a firewall may be blocking the connection.'
+    start(trust ? 'One scan did not work. In the Companion, choose Connect as a new device, then scan its new code here. The network or a firewall may be blocking the connection.'
       : 'The devices did not connect. Start again in the Companion. Both devices must use the same Wi-Fi, without a VPN or guest network.');
   });
 }
@@ -125,27 +131,79 @@ export function stop(): void {
   start();
 }
 
-export async function read(text: string, access: Access): Promise<void> {
+const HELPER_TEXT: Record<HelperWhy, string> = {
+  offline: 'NSBudget could not reach the pairing helper. Check this phone\'s internet and try again. Or use two codes: see Other ways to connect in the Companion.',
+  busy: 'Too many tries. Scan the code on the computer, or wait 10 minutes.',
+  code: 'That number is not right, has expired, or was already used. Check the number on the computer now.',
+  gone: 'That code has expired. Use the new code on the computer.',
+  bad: 'The pairing helper could not use these details. Update both apps, then start again.',
+};
+const problemOf = (e: unknown): string => (e instanceof BadCode ? e.message : e instanceof HelperError ? HELPER_TEXT[e.why]
+  : 'This browser could not use that code. Make a new code in the Companion and try again.');
+
+export function useDigits(text: string): void {
+  if (state.stage.at !== 'start') return;
+  const digits = text.replace(/\s+/g, '');
+  if (!/^[0-9]{6}$/.test(digits)) return start('Type all six digits shown on the computer.');
+  turn++;
+  set({ stage: { at: 'new', computer: { how: 'digits', digits } } });
+}
+
+/* The person agreed to connect a new computer. The screen asks for the PIN first, if there is one. */
+export async function connectNew(access: Access): Promise<void> {
+  const s = state.stage;
+  if (s.at !== 'new') return;
+  const c = s.computer;
+  const mine = ++turn;
+  set({ stage: { at: 'working', text: c.how === 'codes' ? 'Making your code…' : 'Connecting…' }, access });
+  let link: Link | null = null;
+  let h: Host | null = null;
+  try {
+    const joined = c.how === 'digits' ? await joinDigits(c.digits) : null;
+    if (mine !== turn) return;
+    const offer = c.how === 'codes' ? c.offer : readOffer(joined ? joined.offer : (c as { code: ScanCode }).code.offer);
+    const cert = await newCertificate();
+    const made = await acceptOffer(offer, cert);
+    link = made.link;
+    if (mine !== turn) return link.close();
+    const answer = encodeCode(made.code);
+    const keys = c.how === 'scan' ? await pairKeys(c.code.seed, c.code.offer) : null;
+    const box = keys ? await closeBox(keys, answer) : '';
+    if (mine !== turn) return link.close();
+    certificate = cert;
+    if (c.how === 'codes') set({ stage: { at: 'answer', code: answer } });
+    /* This must be listening before the reply is sent. The computer can connect and say hello before the helper has answered us. */
+    run(link, access, null, keys?.proof ?? null);
+    h = host;
+    if (joined) await sendAnswer(joined.ticket, answer);
+    else if (keys) await sendScan(keys.room, box);
+  } catch (e) {
+    /* The reply may have arrived even if the helper's answer to us was lost. Then the connection carries on. */
+    if (h && (host !== h || state.stage.at !== 'working')) return;
+    if (h) {
+      host = null;
+      h.disconnect('closed');
+    } else link?.close();
+    if (mine === turn) start(problemOf(e));
+  }
+}
+
+export async function read(text: string): Promise<void> {
   if (state.stage.at !== 'start') return;
   const mine = ++turn;
   try {
+    if (text.trim().startsWith(SCAN)) return set({ stage: { at: 'new', computer: { how: 'scan', code: decodeScan(text) } } });
     const code = decodeCode(text);
     if (code.kind === 'answer') throw new BadCode('This is another phone\'s code. Scan the code shown in the Companion.');
     if (code.kind === 'trusted') {
       const device = await getDevice(code.pairId);
-      if (!device) throw new BadCode('This phone does not trust that Companion. In the Companion, choose Use two codes.');
+      if (!device) throw new BadCode('This phone does not trust that Companion. In the Companion, choose Connect as a new device.');
       if (mine === turn) set({ stage: { at: 'ask', device, code: text }, peer: device.name });
       return;
     }
-    set({ stage: { at: 'working', text: 'Making your code…' }, access });
-    const c = await newCertificate();
-    const { link, code: answer } = await acceptOffer(code, c);
-    if (mine !== turn) return link.close();
-    certificate = c;
-    set({ stage: { at: 'answer', code: encodeCode(answer) } });
-    run(link, access, null);
+    set({ stage: { at: 'new', computer: { how: 'codes', offer: code } } });
   } catch (e) {
-    if (mine === turn) start(e instanceof BadCode ? e.message : 'This browser could not use that code. Make a new code in the Companion and try again.');
+    if (mine === turn) start(problemOf(e));
   }
 }
 
@@ -159,12 +217,12 @@ export async function allow(): Promise<void> {
     const code = decodeCode(s.code);
     /* It may have been removed or changed while the question was open. */
     const d = await getDevice(s.device.pairId);
-    if (code.kind !== 'trusted' || !d) throw new BadCode('This phone no longer trusts that Companion. In the Companion, choose Use two codes.');
+    if (code.kind !== 'trusted' || !d) throw new BadCode('This phone no longer trusts that Companion. In the Companion, choose Connect as a new device.');
     const link = await acceptTrusted(code, d.certificate, d.secret, d.peerFingerprint);
     if (mine !== turn) return link.close();
     run(link, d.access, d);
   } catch (e) {
-    if (mine === turn) start(e instanceof BadCode ? e.message : 'This browser does not allow one scan. In the Companion, choose Use two codes.');
+    if (mine === turn) start(e instanceof BadCode ? e.message : 'This browser does not allow one scan. In the Companion, choose Connect as a new device.');
   }
 }
 

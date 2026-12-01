@@ -17,7 +17,7 @@ export class Host {
   private line: Promise<void> = Promise.resolve();
   private stopWatching: (() => void) | null = null;
 
-  constructor(link: Link, name: string, public access: Access, private trust: Trust | null, private actions: Actions, private on: Omit<SessionEvents, 'message'>) {
+  constructor(link: Link, name: string, public access: Access, private trust: Trust | null, private actions: Actions, private on: Omit<SessionEvents, 'message'>, once: CryptoKey | null = null) {
     this.session = new Session(link, 'host', name, trust, {
       ...on,
       ready: () => void this.begin().catch(() => this.disconnect('closed')),
@@ -26,7 +26,7 @@ export class Host {
         this.stop();
         on.end(e);
       },
-    });
+    }, once);
   }
 
   private stop(): void {
