@@ -1,6 +1,6 @@
 /* Reads used by the screens. Nothing here changes the budget. */
 import { db, SETUP, type HistoryRow, type Thing } from './db';
-import { billDates, holdingsOf, type BillDate, type Extra, type ExtraOf } from './extras';
+import { addDays, billDates, holdingsOf, type BillDate, type Extra, type ExtraOf } from './extras';
 import { today } from './money';
 import { periodOf, setStarts } from './period';
 import { groupOf, SORT, type Account, type Entry, type Settings, type Value } from './model';
@@ -52,7 +52,7 @@ export async function overview(asked?: string): Promise<Overview | null> {
     const [accounts, totals, values, entries, trashE, trashA, trashV, trashX, extras] = await Promise.all([
       db.accounts.toArray(), db.totals.toArray(), db.values.where('state').equals('live').toArray(), db.entries.count(),
       db.entries.where('state').equals('trash').count(), db.accounts.where('state').equals('trash').count(), db.values.where('state').equals('trash').count(),
-      db.extras.where('state').equals('trash').count(), db.extras.where('state').equals('live').filter((x) => x.kind !== 'due').toArray(),
+      db.extras.where('state').equals('trash').count(), db.extras.where('state').equals('live').toArray().then((all) => all.filter((x) => x.kind !== 'due')),
     ]);
     const byId = new Map(accounts.map((a) => [a.id, a]));
     const balances = new Map<string, number>();
@@ -80,7 +80,7 @@ export async function overview(asked?: string): Promise<Overview | null> {
         if (!a.locked && (a.type === 'cash' || a.type === 'bank' || a.type === 'wallet' || a.type === 'savings')) ready += n;
       } else if (groupOf(a.type) === 'owe') owe -= n;
     }
-    const toSort = await db.entries.where('accounts').equals(SORT).filter((e) => e.state === 'live').count();
+    const toSort = (await db.entries.where('accounts').equals(SORT).toArray()).filter((e) => e.state === 'live').length;
     return {
       settings, accounts: accounts.filter((a) => a.state === 'live'), byId, balances, worth, extras, own, ready, owe, net: own - owe,
       inMonth, month, income: 0 - sums.income, spending: sums.expense, benefits: 0 - sums.benefit, toSort,
@@ -92,6 +92,27 @@ export async function overview(asked?: string): Promise<Overview | null> {
 export type Found = { entries: Entry[]; more: boolean };
 /* Empty parts are not used. "more" also needs details, and least and most are amounts. */
 export type Filter = { from?: string; to?: string; kinds?: string[]; tag?: string; who?: string; least?: number; most?: number; needsDetails?: boolean };
+
+/* Items are loaded in groups and then filtered. Checking them one by one in the database is much slower, most of all in the Companion. */
+const newestFirst = (a: Entry, b: Entry): number => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1);
+
+/* Looks back through the entries, a month at first and then more at a time, until there are enough.
+   One transaction, so a save in the middle cannot show an entry twice or leave one out. */
+const lookBack = (from: string, to: string, most: number, fits: (e: Entry) => boolean): Promise<Entry[]> => db.transaction('r', db.entries, async () => {
+  const range = (a: string, b: string) => db.entries.where('[state+date]').between(['live', a], ['live', b], true, true);
+  const [first, last] = await Promise.all([range(from, to).first(), range(from, to).last()]);
+  const out: Entry[] = [];
+  if (!first || !last) return out;
+  let end = last.date;
+  for (let days = 31; out.length < most; days = Math.min(days * 2, 730)) {
+    const back = addDays(end, 1 - days);
+    const start = back < first.date ? first.date : back;
+    for (const e of (await range(start, end).toArray()).sort(newestFirst)) if (out.length < most && fits(e)) out.push(e);
+    if (start === first.date) break;
+    end = addDays(start, -1);
+  }
+  return out;
+});
 
 /* Newest first. Search looks at the payee, note, tags, who paid and account names. */
 export async function listEntries(limit: number, search = '', account = '', byId = new Map<string, Account>(), f: Filter = {}): Promise<Found> {
@@ -110,12 +131,8 @@ export async function listEntries(limit: number, search = '', account = '', byId
   };
   let rows: Entry[];
   if (account) {
-    rows = (await db.entries.where('accounts').equals(account).filter((e) => e.state === 'live' && fits(e)).toArray())
-      .sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1)).slice(0, limit + 1);
-  } else {
-    const all = db.entries.where('[state+date]').between(['live', f.from ?? ''], ['live', f.to || '￿'], true, true).reverse();
-    rows = await (words.length || Object.keys(f).length ? all.filter(fits) : all).limit(limit + 1).toArray();
-  }
+    rows = (await db.entries.where('accounts').equals(account).toArray()).filter((e) => e.state === 'live' && fits(e)).sort(newestFirst).slice(0, limit + 1);
+  } else rows = await lookBack(f.from ?? '', f.to || '￿', limit + 1, fits);
   return { entries: rows.slice(0, limit), more: rows.length > limit };
 }
 
@@ -142,11 +159,11 @@ export async function usedWords(): Promise<{ tags: string[]; who: string[]; paye
   const who = new Map<string, string>();
   const payees = new Map<string, string>();
   /* The latest 2,000 entries are enough for suggestions. */
-  await db.entries.where('[state+date]').between(['live', ''], ['live', '￿']).reverse().limit(2000).each((e) => {
+  for (const e of await lookBack('', '￿', 2000, () => true)) {
     for (const t of e.tags) if (!tags.has(t.toLowerCase())) tags.set(t.toLowerCase(), t);
     if (e.who && !who.has(e.who.toLowerCase())) who.set(e.who.toLowerCase(), e.who);
     if (e.payee && !payees.has(e.payee.toLowerCase())) payees.set(e.payee.toLowerCase(), e.payee);
-  });
+  }
   const list = (m: Map<string, string>): string[] => [...m.values()].sort((a, b) => a.localeCompare(b));
   return { tags: list(tags), who: list(who), payees: list(payees) };
 }
@@ -162,7 +179,7 @@ export async function listTrash(): Promise<{ entries: Entry[]; accounts: Account
 export const listValues = (account: string): Promise<Value[]> => db.values.where('account').equals(account).filter((v) => v.state === 'live').toArray();
 
 /* The entry that holds an account's opening balance, if it has one. */
-export const openingOf = (account: string): Promise<Entry | undefined> => db.entries.where('accounts').equals(account).filter((e) => e.state === 'live' && e.kind === 'opening' && e.lines.length === 2).first();
+export const openingOf = async (account: string): Promise<Entry | undefined> => (await db.entries.where('accounts').equals(account).toArray()).find((e) => e.state === 'live' && e.kind === 'opening' && e.lines.length === 2);
 
 /* Once an account is used, even by something in Trash, its type cannot change. */
 export const isUsed = async (account: string): Promise<boolean> => (await db.entries.where('accounts').equals(account).count()) + (await db.values.where('account').equals(account).count()) + (await db.extras.where('accounts').equals(account).count()) > 0;

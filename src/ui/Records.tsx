@@ -47,6 +47,9 @@ function extraDetails(x: Extra, y: Extra, view: Overview): string[] {
   return Object.keys(a!).filter((k) => JSON.stringify(a![k]) !== JSON.stringify(b![k])).map((k) => (typeof a![k] === 'object' ? `${LABELS[k] ?? 'Details'} changed.` : `${LABELS[k] ?? 'Details'}: ${word(k, a![k])} → ${word(k, b![k])}`));
 }
 
+/* One item in plain words. The Companion uses this for changes that need a choice. */
+export const thingLine = (kind: HistoryRow['item'], x: Thing, view: Overview): string => (kind === 'extra' ? `${EXTRAS[(x as Extra).kind]}: ` : '') + line(kind, x, view);
+
 function line(kind: HistoryRow['item'], x: Thing, view: Overview): string {
   const { currency } = view.settings;
   if (kind === 'entry') {
@@ -63,7 +66,7 @@ function line(kind: HistoryRow['item'], x: Thing, view: Overview): string {
   return `${(x as Settings).name}, ${(x as Settings).currency}`;
 }
 
-export function TrashPage({ view }: { view: Overview }) {
+export function TrashPage({ view, canDelete }: { view: Overview; canDelete: boolean }) {
   const t = useData(listTrash, []);
   const job = useJob();
   if (!t) return <Loading />;
@@ -80,7 +83,7 @@ export function TrashPage({ view }: { view: Overview }) {
           <span className="text">{kind === 'extra' ? `${EXTRAS[(x as Extra).kind]}: ` : ''}{line(kind, x, view)}<small>Moved here {showTime(x.trashedAt!)}</small></span>
           <span className="row tight">
             <button type="button" disabled={!!job.busy} onClick={() => act(kind, 'restore', x)}>Restore</button>
-            <Ask button="Delete" danger question="Delete this forever? This cannot be undone." yes="Delete forever" disabled={!!job.busy} act={() => act(kind, 'purge', x)} />
+            {canDelete ? <Ask button="Delete" danger question="Delete this forever? This cannot be undone." yes="Delete forever" disabled={!!job.busy} act={() => act(kind, 'purge', x)} /> : null}
           </span>
         </li>))}</ul>
       {items.length > 200 ? <p className="soft">Showing the latest 200 of {items.length.toLocaleString('en-IN')}.</p> : null}
@@ -89,11 +92,11 @@ export function TrashPage({ view }: { view: Overview }) {
   return (
     <>
       <h1 tabIndex={-1}>Trash</h1>
-      <p className="lead">Items stay here until you restore them or delete them forever. They are not counted in your totals.</p>
+      <p className="lead">Items stay here until you restore them or {canDelete ? 'delete them forever' : 'delete them forever on your phone'}. They are not counted in your totals.</p>
       <Busy text={job.busy} /><Problem text={job.problem} />
       {total ? null : <p className="empty">Trash is empty.</p>}
       {list('entry', 'Entries', t.entries)}{list('account', 'Accounts and categories', t.accounts)}{list('value', 'Values', t.values)}{list('extra', 'Budgets, bills, goals and other saved items', t.extras)}
-      {total ? <Ask button="Empty Trash" danger question={`Delete ${count(total, 'item')} forever? This cannot be undone. Older backups may still have them.`} yes="Delete all forever" disabled={!!job.busy} act={() => void job.run('Emptying Trash…', async () => {
+      {total && canDelete ? <Ask button="Empty Trash" danger question={`Delete ${count(total, 'item')} forever? This cannot be undone. Older backups may still have them.`} yes="Delete all forever" disabled={!!job.busy} act={() => void job.run('Emptying Trash…', async () => {
         saved(await emptyTrash());
         say('Trash is empty.');
       })} /> : null}
@@ -108,7 +111,7 @@ const DONE = { add: 'added', edit: 'changed', trash: 'moved to Trash', restore: 
 
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function details(r: Change['rows'][number], view: Overview): string[] {
+export function details(r: Pick<Change['rows'][number], 'item' | 'what' | 'before' | 'now'>, view: Overview): string[] {
   const { before: a, now: b } = r;
   if (r.what !== 'edit' || !a || !b) return [];
   const out: string[] = [];

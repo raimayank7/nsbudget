@@ -135,7 +135,9 @@ export const isSettings = shape({ ...settingsParts, id: (v) => v === 'settings',
 export const accountsOf = (lines: Line[]): string[] => lines.map((l) => l.account).sort();
 
 /* A message that can be shown to the person as it is. */
-export class RuleError extends Error {}
+export class PlainError extends Error {}
+/* A change that breaks the budget's rules. */
+export class RuleError extends PlainError {}
 
 type Side = { plus: readonly (Group | AccountType)[]; minus: readonly (Group | AccountType)[]; mustPlus?: readonly (Group | AccountType)[]; mustMinus?: readonly (Group | AccountType)[] };
 const MONEY = ['own', 'owe'] as const;

@@ -1,4 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
+import type { News } from './Home';
 import { useState } from 'react';
 import { openBackup, type BackupData } from '../backup/data';
 import { BackupError, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
@@ -162,12 +163,14 @@ const load = async () => {
   return { keys, status, waiting, safety, folder, trouble };
 };
 
-export function useBackupNews(): { text: string; urgent: boolean } | null {
+const OPEN = { help: 'Open Backup', to: '#/backup' };
+export function useBackupNews(): News | null {
   const d = useData(load, []);
   if (!d) return null;
-  if (d.folder.state === 'ask' && d.waiting && d.keys) return { text: `Folder copies are paused. Allow NSBudget to use "${d.folder.name}" again.`, urgent: false };
-  if (d.trouble && d.waiting) return { text: d.trouble, urgent: false };
-  return reminderFor(!!d.keys, d.status, d.waiting);
+  if (d.folder.state === 'ask' && d.waiting && d.keys) return { text: `Folder copies are paused. Allow NSBudget to use "${d.folder.name}" again.`, urgent: false, ...OPEN };
+  if (d.trouble && d.waiting) return { text: d.trouble, urgent: false, ...OPEN };
+  const r = reminderFor(!!d.keys, d.status, d.waiting);
+  return r && { ...r, ...OPEN };
 }
 
 export default function Backup() {

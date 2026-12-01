@@ -5,7 +5,6 @@ import { hidden, showDate, showMoney, today } from '../core/money';
 import { periodOf } from '../core/period';
 import { listBills, listEntries, overview, type Overview } from '../core/read';
 import { Logo } from '../Logo';
-import { useBackupNews } from './Backup';
 import { DateTile, whenText } from './Bills';
 import { Rows } from './Entries';
 import { Mark } from './icons';
@@ -18,9 +17,12 @@ const ACTIONS: [string, string, LucideIcon, string][] = [
   ['#/new?tab=spend', 'Spend', ArrowUpRight, 'c3'], ['#/new?tab=income', 'Income', ArrowDownLeft, 'c5'], ['#/new?tab=move', 'Transfer', ArrowLeftRight, 'c1'], ['#/bills', 'Bills', Receipt, 'c7'],
 ];
 
-export default function Home({ view, hide }: { view: Overview; hide: (on: boolean) => void }) {
+/* to is the page it opens. */
+export type News = { text: string; urgent: boolean; help?: string; to: string };
+
+export default function Home({ view, hide, useNews }: { view: Overview; hide: (on: boolean) => void; useNews: () => News | null }) {
   const { currency } = view.settings;
-  const news = useBackupNews();
+  const news = useNews();
   const now = periodOf(today());
   const isWide = useWide();
   const [month, keepMonth] = useKept('month', now);
@@ -119,7 +121,7 @@ export default function Home({ view, hide }: { view: Overview; hide: (on: boolea
           <ul className="plain">
             {late ? <li><a className="item" href="#/bills" data-late={late}><span className="badge warn"><CalendarClock size={20} aria-hidden="true" /></span><span className="text"><strong>{count(late, 'bill date has', 'bill dates have')} passed</strong><small>Mark {late === 1 ? 'it' : 'them'} as paid, already added or skipped</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li> : null}
             {view.toSort ? <li><a className="item" href="#/entries?account=sys-sort" data-sort={view.toSort}><span className="badge sort"><CircleHelp size={20} aria-hidden="true" /></span><span className="text"><strong>{count(view.toSort, 'entry needs', 'entries need')} a reason</strong><small>Choose what the money was for</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li> : null}
-            {news ? <li><a className="item" href="#/backup" data-news><span className={'badge ' + (news.urgent ? 'warn' : 'c1')}><ShieldCheck size={20} aria-hidden="true" /></span><span className="text"><strong>{news.text}</strong><small>Open Backup</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li> : null}
+            {news ? <li><a className="item" href={news.to} data-news><span className={'badge ' + (news.urgent ? 'warn' : 'c1')}><ShieldCheck size={20} aria-hidden="true" /></span><span className="text"><strong>{news.text}</strong><small>{news.help}</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li> : null}
           </ul>
         </section>
       ) : null}

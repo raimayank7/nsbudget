@@ -41,7 +41,7 @@ label,legend{font-weight:650}.field>label{display:block;margin:0 0 5px}
 input,select{width:100%;min-width:0;font:inherit;min-height:48px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--field);color:var(--ink);text-overflow:ellipsis;font-weight:400}
 input[type=file]{padding:10px}input[type=date]{appearance:none;-webkit-appearance:none}
 select:disabled{opacity:.75}::placeholder{color:var(--soft);opacity:1}
-input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--ac)}
+input[type=checkbox],.tick input[type=radio]{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--ac)}
 .tick{display:flex;gap:12px;align-items:center;min-height:46px;padding:6px 0;font-weight:500;cursor:pointer}.tick>span{min-width:0}
 .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--field);padding-left:13px}
 .money span{color:var(--soft);font-weight:650;flex:none}.money input{border:0;background:none;font-variant-numeric:tabular-nums}
@@ -339,3 +339,22 @@ details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;tra
 @keyframes v-rise{from{transform:translateY(45%);opacity:0}}@keyframes v-fall{to{transform:translateY(45%);opacity:0}}
 :root[data-still] *,:root[data-still] *::before,:root[data-still] *::after,:root[data-still] *::backdrop,:root[data-still] *::details-content,:root[data-still]::view-transition-group(*),:root[data-still]::view-transition-old(*),:root[data-still]::view-transition-new(*){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop,::details-content,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+
+/* The Companion */
+.steps{padding-left:24px;margin:0 0 14px}.steps li{margin:6px 0}
+.plain-set{border:0;padding:0;margin:0 0 12px;min-width:0}.plain-set legend{font-weight:650;padding:0;margin-bottom:4px}
+.qr{display:block;width:min(100%,300px);height:auto;border-radius:var(--r);margin:12px 0;border:1px solid var(--thin)}
+.camera{display:block;width:min(100%,420px);border-radius:var(--r);background:#000;margin:12px 0}
+.read form,.copy{margin-top:14px}.copy{margin-bottom:18px}.copy+h2{margin-top:26px}.read label,.copy label{display:block;font-weight:650;margin-bottom:4px}.read textarea,.copy textarea{width:100%;font:15px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin-bottom:8px}
+.read p[role=alert]:empty{display:none}.copy span[role=status]{margin-left:10px}
+.warn[role]{color:var(--bad);font-weight:600}
+.check-code{font-size:2.6rem;font-weight:750;letter-spacing:.06em;font-variant-numeric:tabular-nums;line-height:1.2;margin:8px 0}
+.linked{display:flex;gap:12px;align-items:center}.linked span:last-child{display:grid}
+.linked-bar{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;margin:0 0 12px;border:1px solid var(--thin);border-radius:99px;background:var(--ac-soft);color:var(--ink);font-size:.92rem;font-weight:600;text-decoration:none;max-width:100%}
+.linked-bar.attention{background:var(--warn-soft);border-color:var(--warn)}.linked-bar svg{flex:none}.waiting-item{margin:0 0 10px}.waiting-item p,.waiting-item ul{margin:2px 0}[data-stuck]{border-top:1px solid var(--thin);padding:12px 0}
+.devices>li{border-top:1px solid var(--thin)}.devices summary{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:52px;cursor:pointer}.devices details[open]{padding-bottom:16px}
+
+/* View only: nothing that makes a change is shown. The database also refuses every change. */
+[data-view-only] :is(a[href^="#/new"],a[href$="/edit"]:not([data-entry],[data-entry] a),a[href^="#/add-account"],a[href^="#/lists"],a[href^="#/bill/new"],a[href^="#/budget/"],a[href="#/goal/new"],.danger,.edits,.to-trash,.bill-more button,.rows.simple .row.tight,.on-account form,.side-panel>section form,.on-names section[aria-labelledby=n-form],.on-debt details.more,button.link.noprint){display:none!important}
+.view-form :is(.save-bar,.save,.after,.link,.plain-button,.money button){display:none!important}.view-form :disabled:not(.tabs input){opacity:1}.close-view{margin-top:16px}
+@media print{.linked-bar{display:none}}

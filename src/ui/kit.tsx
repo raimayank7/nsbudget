@@ -1,9 +1,8 @@
 /* Small parts shared by all the screens. */
 import { Check, CheckCircle2, ChevronDown, CircleHelp, Ellipsis, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type DependencyList, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
-import { BackupError } from '../backup/file';
 import { onChange, undo, type Result } from '../core/db';
-import { RuleError, type Account } from '../core/model';
+import { PlainError, RuleError, type Account } from '../core/model';
 import { isSum, sumText } from '../core/calc';
 import { showMoney, symbol } from '../core/money';
 import { CalculatorButton } from './Calculator';
@@ -195,10 +194,11 @@ export function useDraft<T extends object>(key: string, start: () => T): { value
 /* Less-used screens load after Home is ready. They are also saved for offline use, like the rest of the app. */
 const waiting: (() => Promise<unknown>)[] = [];
 export const loadLater = (): void => waiting.splice(0).forEach((f) => void f().catch(() => undefined));
-export function later<P extends object>(get: () => Promise<(p: P) => ReactNode>): (p: P) => ReactNode {
+/* With early = false, it loads only when someone opens it. */
+export function later<P extends object>(get: () => Promise<(p: P) => ReactNode>, early = true): (p: P) => ReactNode {
   let Part: ((p: P) => ReactNode) | null = null;
   const load = async (): Promise<(p: P) => ReactNode> => (Part ??= await get());
-  waiting.push(load);
+  if (early) waiting.push(load);
   return function Later(p: P) {
     const part = useData(async () => ({ Part: await load() }), []);
     const Ready = Part ?? part?.Part;
@@ -211,8 +211,14 @@ export function later<P extends object>(get: () => Promise<(p: P) => ReactNode>)
 let message = { n: 0, text: '', batch: '' };
 const watching = new Set<() => void>();
 /* batch is a save that can be undone from the message. */
+/* The Companion says where a change is saved, so "saved" never means only on the computer. */
+let words: (text: string) => string = (text) => text;
+export function setWords(f: (text: string) => string): void {
+  words = f;
+}
+export const lastBatch = (): string => message.batch;
 export function say(text: string, batch = ''): void {
-  message = { n: message.n + 1, text, batch };
+  message = { n: message.n + 1, text: words(text), batch };
   watching.forEach((f) => f());
   if (/saved|added|Trash|undone/i.test(text)) buzz(12);
 }
@@ -238,7 +244,7 @@ export function Messages() {
 }
 
 export function problemText(e: unknown): string {
-  if (e instanceof BackupError || e instanceof RuleError) return e.message;
+  if (e instanceof PlainError) return e.message;
   if ((e as Error)?.name === 'QuotaExceededError') return 'This device does not have enough free storage. Nothing was changed. Free some space and try again.';
   return 'That did not work. Nothing was changed. Try again, or close and open the app.';
 }

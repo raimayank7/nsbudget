@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { random, toHex } from '../shared/bytes';
 import { BadCode, decodeCode, encodeCode, ip6Bytes, usable, type Code } from '../shared/code';
-import { BadMessage, isEntry, isSave, newId, readMessage, realDate } from '../shared/protocol';
+import { BadMessage, isSave, readMessage } from '../shared/protocol';
 import { checkCode } from '../shared/session';
-import { newRev } from '../src/core/db';
 
-/* The Companion's shared part. It is kept unchanged until the Companion is joined to the new budget rules. */
+/* The connection code used by NSBudget and the Companion. */
 
 const fp = 'ab'.repeat(32);
 const offer: Code = {
@@ -63,19 +62,19 @@ describe('check code', () => {
 });
 
 describe('messages', () => {
-  const entry = { id: newId(), rev: newRev(), date: '2026-11-30', from: 'cash', to: 'groceries', paise: 100, note: 'ok', deleted: false };
+  const item = ['entries', 'a1', { id: 'a1' }];
   it('accept only the exact allowed details', () => {
-    expect(readMessage(JSON.stringify({ t: 'changed', entry }))).toEqual({ t: 'changed', entry });
-    for (const bad of [null, 1, 'x', '{}', '[]', '{"t":"restore"}', '{"t":"__proto__"}', '{"t":"constructor"}', '{"t":"ping","n":-1}', '{"t":"ping","n":1,"x":1}', '{"t":"ping","n":"1"}', 'x'.repeat(200_000),
-      JSON.stringify({ t: 'changed', entry: { ...entry, paise: 1.5 } }), JSON.stringify({ t: 'changed', entry: { ...entry, to: 'cash' } }), JSON.stringify({ t: 'changed', entry: { ...entry, date: '2026-02-30' } })]) {
+    expect(readMessage(JSON.stringify({ t: 'changed', items: [item, ['accounts', 'b', null]] }))).toEqual({ t: 'changed', items: [item, ['accounts', 'b', null]] });
+    for (const bad of [null, 1, 'x', '{}', '[]', '{"t":"restore"}', '{"t":"__proto__"}', '{"t":"constructor"}', '{"t":"ping","n":-1}', '{"t":"ping","n":1,"x":1}', '{"t":"ping","n":"1"}', 'x'.repeat(200_001),
+      ...[[['history', 'a1', { id: 'a1' }]], [['entries', 'a1', { id: 'a2' }]], [['entries', 'A_1', null]], [['entries', 'a1', []]], [['entries', 'a1']], 'x'].map((items) => JSON.stringify({ t: 'changed', items }))]) {
       expect(() => readMessage(bad)).toThrow(BadMessage);
     }
+    expect(() => readMessage(JSON.stringify({ t: 'page', req: 1, table: 'device', after: '' }))).toThrow(BadMessage);
   });
-  it('check dates, amounts and saves', () => {
-    expect([realDate('2028-02-29'), realDate('2027-02-29'), realDate('1899-12-31'), realDate('2026-1-1')]).toEqual([true, false, false, false]);
-    expect(isEntry({ ...entry, paise: 0 })).toBe(false);
-    expect(isEntry({ ...entry, note: 'x'.repeat(501) })).toBe(false);
-    expect(isSave({ op: 'wipe', saveId: 'a', id: 'b' })).toBe(false);
-    expect(isSave({ op: 'toString' })).toBe(false);
+  it('check saves', () => {
+    expect(isSave({ saveId: 'a', commands: [{ do: 'x' }] })).toBe(true);
+    expect(isSave({ saveId: 'a', undo: 'b' })).toBe(true);
+    for (const bad of [{ saveId: 'a', commands: [] }, { saveId: 'a', commands: [1] }, { saveId: 'a', commands: [{}], undo: 'b' }, { saveId: 'A', undo: 'b' }, { saveId: 'a' }, null]) expect(isSave(bad)).toBe(false);
+    expect(isSave({ saveId: 'a', commands: Array.from({ length: 1001 }, () => ({})) })).toBe(false);
   });
 });

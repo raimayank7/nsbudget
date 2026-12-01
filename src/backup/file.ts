@@ -7,6 +7,7 @@
      - the optional key file (256 random bits, HKDF)
    Any one of them opens the file. The start of the file and the header are checked together with the data,
    so changing any byte of the file makes it fail. */
+import { PlainError } from '../core/model';
 import { concat, fromB64, fromUtf8, random, sameBytes, sha256, toB64, utf8, type Bytes } from '../../shared/bytes';
 
 type By = 'passphrase' | 'recovery' | 'keyfile';
@@ -29,7 +30,7 @@ const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const CHECK = utf8('nsbudget key check v1');
 const lockText = (by: By): Bytes => utf8('nsbudget file key v1:' + by);
 
-export class BackupError extends Error {}
+export class BackupError extends PlainError {}
 
 export const cleanPassphrase = (s: string): string => s.normalize('NFKC').trim();
 

@@ -103,10 +103,10 @@ export function BillsPage({ view }: { view: Overview }) {
         <section className="bare" aria-labelledby="l1"><h2 id="l1">Date has passed ({late.length.toLocaleString('en-IN')})</h2>
           <ul className="bills" data-late={late.length}>{late.slice(0, limit).map((b, i) => <BillRow key={b.repeat.id + b.date} b={b} view={view} open={i === 0} />)}</ul>
           <div className="row">{late.length > limit ? <button type="button" onClick={() => setLimit(limit + 10)}>Show more</button> : null}
-            {late.length > 3 ? <Ask button="Mark all of these as already added" question={`Mark ${count(late.length, 'date')} as already added? No entries will be made.`} yes="Mark all" disabled={!!job.busy} act={() => void job.run('Saving…', async () => {
+            {late.length > 3 ? <span className="edits"><Ask button="Mark all of these as already added" question={`Mark ${count(late.length, 'date')} as already added? No entries will be made.`} yes="Mark all" disabled={!!job.busy} act={() => void job.run('Saving…', async () => {
               saved(await apply(newId(), late.map((b) => ({ do: 'extra.add', id: newId(), fields: { kind: 'due', data: { repeat: b.repeat.id, date: b.date, what: b.status === 'part' ? 'paid' : 'settled' } } }))));
               say('All marked.');
-            })} /> : null}</div>
+            })} /></span> : null}</div>
           <Busy text={job.busy} /><Problem text={job.problem} />
         </section>
       ) : null}

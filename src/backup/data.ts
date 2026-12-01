@@ -1,19 +1,13 @@
 /* What a backup holds, and the checks it must pass before anything on this device is replaced. */
-import { totalRows, totalsFit, totalsOf, type HistoryRow, type SaveRow } from '../core/db';
-import { checkExtra, isExtra, type Extra, type ExtraOf } from '../core/extras';
+import { totalRows, totalsFit, totalsOf, type BackupData, type HistoryRow, type SaveRow } from '../core/db';
+import { checkExtra, isExtra, type ExtraOf } from '../core/extras';
 import {
   checkRules, groupOf, isAccount, isEntry, isId, isRev, isSettings, isTime, isValue, OPENING, RuleError, SORT,
-  type Account, type Entry, type Settings, type Value,
 } from '../core/model';
 import { fromUtf8, utf8, type Bytes } from '../../shared/bytes';
 import { BackupError, openFile, type Unlock } from './file';
 
-export type BackupData = {
-  format: 'nsbudget-data'; version: 2;
-  settings: Settings; accounts: Account[]; entries: Entry[]; values: Value[]; extras: Extra[]; history: HistoryRow[]; saves: SaveRow[];
-  /* Used to check that nothing is missing. */
-  counts: number[]; total: string;
-};
+export type { BackupData };
 
 const KEYS = ['format', 'version', 'settings', 'accounts', 'entries', 'values', 'extras', 'history', 'saves', 'counts', 'total'];
 const HISTORY = ['after', 'at', 'batch', 'before', 'id', 'item', 'seq', 'undoOf', 'undone', 'what'].join();

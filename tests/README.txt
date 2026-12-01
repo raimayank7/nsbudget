@@ -2,7 +2,7 @@ NSBudget tests (made-up data only)
 
 npm ci --ignore-scripts
 npm run check      types
-npm test           core tests: money rules, forms, budgets, bills, goals, debt threads, lists, database, Trash, History, backups, PIN, and the Companion's shared part
+npm test           core tests: money rules, forms, budgets, bills, goals, debt threads, lists, database, Trash, History, backups, PIN, and what a Companion can ask for
 npm run build      build into dist/
 
 The browser tests need Python with Playwright, and Chrome and Edge. Build NSBudget first.
@@ -24,5 +24,11 @@ python -X utf8 safe_test.py chrome <full file name>          (or msedge)
 These tests run on one PC, so they do not cover real phones. The folder test uses the browser's own private folder,
 so choosing a real folder must be tested by hand.
 
-The Companion still works with the early test app. Its part will be joined to this budget in a later stage.
-Its browser tests are on the main branch. The shared/ folder must stay exactly the same in both projects.
+NSBudget and the Companion together. Build both projects first. The big backup is the one used by the safety test.
+python -X utf8 companion_test.py chrome msedge <full file name>        (the first browser acts as the phone)
+python -X utf8 companion_screen_test.py <folder for pictures> <path to axe.min.js>
+python -X utf8 scan_test.py                                            (reads a code with a made-up camera picture, needs ffmpeg and Pillow)
+These use two browsers on one PC. They do not test real phones, Wi-Fi, firewalls or real cameras.
+
+The Companion uses exact copies of src/ (without NSBudget's own parts) and shared/. After changing NSBudget, run
+"npm run copy" in the Companion project, test both, and build both. Raise PROTOCOL in shared/protocol.ts when a message changes.
