@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#05302b">
@@ -12,11 +12,15 @@
 <link rel="canonical" href="https://budget.niveshsahayak.in/terms-of-use/">
 <link rel="icon" href="../app/icon-tab.png" type="image/png">
 <style>
+@font-face{font-family:"Plus Jakarta Sans Variable";font-style:normal;font-display:swap;font-weight:200 800;src:url(../app/fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans Variable";font-style:normal;font-display:swap;font-weight:200 800;src:url(../app/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(../app/fonts/fraunces-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(../app/fonts/fraunces-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{--bg:#f7f4ec;--card:#fffdf8;--ink:#1a1f1c;--soft:#545a51;--thin:#e8dfcc;--ac:#0b5f56;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0a1513;--card:#10201d;--ink:#e9f1ee;--soft:#a8beb8;--thin:#22403a;--ac:#7fd8c8}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font:17px/1.65 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
-a{color:var(--ac)}h1,h2{font-family:Georgia,"Noto Serif",serif;line-height:1.25}
+body{margin:0;font:17px/1.65 "Plus Jakarta Sans Variable",system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+a{color:var(--ac)}h1,h2{font-family:"Fraunces Variable",Georgia,"Noto Serif",serif;font-weight:620;line-height:1.25}
 .top{background:radial-gradient(130% 120% at 0 0,#13877a,#05302b 65%);padding:18px 0}
 .top a{display:inline-flex;align-items:center;gap:6px;max-width:240px;min-height:44px}.top img{display:block;height:auto;min-width:0;flex:0 1 auto}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}

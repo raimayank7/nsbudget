@@ -10,6 +10,8 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "dexie": "4.4.7",
     "lucide-react": "1.84.0",
     "qr": "0.7.2",
