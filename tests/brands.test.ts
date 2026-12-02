@@ -22,6 +22,19 @@ describe('bank and app names', () => {
     expect(brandOf('Sbin')).toBeUndefined();
     expect(brandOf('Axisbank')).toBeUndefined();
   });
+  it('finds cards and everyday companies', () => {
+    expect(brandOf('HDFC Bank Visa card')?.name).toBe('HDFC Bank');
+    expect(brandOf('RuPay card')?.name).toBe('RuPay');
+    expect(brandOf('Swiggy')?.name).toBe('Swiggy');
+    expect(brandOf("McDonald's Sector 17")?.name).toBe("McDonald's");
+    expect(brandOf('Google Pay wallet')?.name).toBe('Google Pay');
+    expect(brandOf('Airtel Payments Bank')?.name).toBe('Airtel Payments Bank');
+    expect(brandOf('Airtel broadband')?.name).toBe('Airtel');
+    expect(brandOf('Apple orchard')).toBeUndefined();
+  });
+  it('suggests only banks, apps and cards for accounts', () => {
+    expect(findBrands('swi')).toEqual([]);
+  });
   it('suggests banks from a few letters', () => {
     expect(findBrands('ax')[0]?.name).toBe('Axis Bank');
     expect(findBrands('pay').map((x) => x.name)).toContain('Paytm');

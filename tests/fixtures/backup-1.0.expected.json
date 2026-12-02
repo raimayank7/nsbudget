@@ -1,0 +1,33 @@
+{
+  "name": "Made-up home",
+  "monthStart": 5,
+  "balances": {
+    "Cash": 250000,
+    "Eating out": 40000,
+    "Fixed deposit": 1000000,
+    "HDFC Bank savings": 2100000,
+    "Home loan": 900000,
+    "ICICI credit card": -40000,
+    "Interest on loans": 300000,
+    "Opening balances": 0,
+    "Rent": 1500000,
+    "Salary": -6000000,
+    "To sort": -50000
+  },
+  "counts": {
+    "accounts": 11,
+    "entries": 8,
+    "extras": 4,
+    "values": 0
+  },
+  "payees": [
+    "",
+    "",
+    "",
+    "",
+    "ABC Company",
+    "House owner",
+    "Swiggy",
+    "Swiggy"
+  ]
+}

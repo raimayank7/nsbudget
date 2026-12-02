@@ -4,6 +4,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
+PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
 DATE = '2 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
@@ -27,7 +28,10 @@ PAGES = {
 <p>We never receive your backups, your passphrase, your recovery code or your key file. <strong>If you lose all of them, nobody, including us, can open the backup.</strong></p>
 <p>Files you export yourself, such as spreadsheet (CSV) files, calendar (.ics) files or printouts, are not encrypted. Keep them safe.</p>
 
-<h2>3. NSBudget Companion on a computer</h2>
+<h2>3. Bank statements</h2>
+<p>When you import a bank statement (CSV, Excel or PDF), the file is read on your device only. It is not uploaded to us or anyone else, and NSBudget does not keep the file. Only the entries you choose to add are saved in your budget. A PDF password you type is used only to open the file and is never saved.</p>
+
+<h2>4. NSBudget Companion on a computer</h2>
 <p>The Companion connects your phone and your computer directly on the same Wi-Fi. What they send to each other is encrypted (WebRTC). <strong>Your budget does not travel to us or over the internet.</strong></p>
 <ul>
 <li>On a computer you have not marked as trusted, the budget is kept only while the Companion is open, in the computer's memory.</li>
@@ -35,7 +39,7 @@ PAGES = {
 <li>Use the Companion only on your own computer.</li>
 </ul>
 
-<h2>4. The pairing helper</h2>
+<h2>5. The pairing helper</h2>
 <p>When you connect a new computer with a QR code or six digits, a small online helper passes connection details between your phone and your computer. These details are the devices' addresses on your Wi-Fi and one-time connection codes. They contain nothing from your budget, and the codes stop working after a few minutes.</p>
 <ul>
 <li>The helper runs on Cloudflare Workers. Our helper does not save or log these details.</li>
@@ -44,29 +48,29 @@ PAGES = {
 <li>Trusted computers and the "two codes" way of connecting do not use the helper.</li>
 </ul>
 
-<h2>5. The camera</h2>
+<h2>6. The camera</h2>
 <p>The camera is used only to scan a connection code, and only after you press the scan button. The picture is read on your device. Nothing from the camera is saved or sent anywhere.</p>
 
-<h2>6. Hosting</h2>
+<h2>7. Hosting</h2>
 <p>GitHub Pages hosts the files of NSBudget, NSBudget Companion and this website. When you open them, GitHub receives your internet (IP) address and basic browser details, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. GitHub does not receive your entries.</p>
 
-<h2>7. What we do not do</h2>
+<h2>8. What we do not do</h2>
 <ul>
 <li>No sign-up, account, email or phone number is needed.</li>
 <li>No advertising, analytics, tracking, cookies or third-party scripts.</li>
 <li>We do not sell, share or look at your budget, because we never have it.</li>
 </ul>
 
-<h2>8. Your rights</h2>
+<h2>9. Your rights</h2>
 <p>Your budget is under your control on your own device. You can change, export or delete it at any time in the app. Because we do not hold your budget, we cannot see, correct or delete it for you. Under India's Digital Personal Data Protection Act, 2023 and other laws, you may contact us with any question about your information.</p>
 
-<h2>9. Children</h2>
+<h2>10. Children</h2>
 <p>NSBudget is meant for adults. Someone under 18 should use it only with a parent or guardian.</p>
 
-<h2>10. Changes to this policy</h2>
-<p>If we change how information is handled, we will update this page and the date at the top. NSBudget is an early version, so this may happen more often for now.</p>
+<h2>11. Changes to this policy</h2>
+<p>If we change how information is handled, we will update this page and the date at the top.</p>
 
-<h2>11. Contact</h2>
+<h2>12. Contact</h2>
 <p>For questions about this policy, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Please never send us your entries, codes, passphrase, recovery code or backups.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
@@ -75,8 +79,8 @@ PAGES = {
 <h2>1. Free to use</h2>
 <p>NSBudget and NSBudget Companion are free. You may use them for your own household and personal budget.</p>
 
-<h2>2. Early version</h2>
-<p>NSBudget is an early version. It may change, have mistakes, or be withdrawn at any time. <strong>For now, please use only made-up entries.</strong> A later version may not open budgets or backups made by this one.</p>
+<h2>2. Updates</h2>
+<p>NSBudget is updated from time to time, and features may change. Every new version is tested to open the budgets and backups made with earlier versions, from version 1.0 on. Still, keep a recent backup.</p>
 
 <h2>3. Your responsibility</h2>
 <ul>
@@ -116,17 +120,185 @@ PAGES = {
 <h2>2. Figures can be wrong</h2>
 <p>Totals, balances, reports, loan figures and bill dates depend on the entries and settings you give. Mistakes in entries, or in the app itself, can make figures wrong. <strong>Always check important figures against your bank statements, bills and receipts.</strong></p>
 
-<h2>3. Not connected to your bank</h2>
+<h2>3. Imported statements</h2>
+<p>When you import a bank statement, NSBudget suggests a category for each line from the words the bank printed. These are only suggestions and can be wrong, and a statement can be read wrongly. Check the lines before you add them.</p>
+
+<h2>4. Not connected to your bank</h2>
 <p>NSBudget does not connect to banks, cards, UPI apps or any financial account. It cannot make or receive payments. Account names in the ready-made lists are only labels for your own records. They do not mean that any bank or company supports or works with NSBudget.</p>
 
-<h2>4. Early version</h2>
-<p>NSBudget is an early version. Please use only made-up entries for now. Features may change, and data from this version may not open in a later one.</p>
+<h2>5. Updates</h2>
+<p>NSBudget changes over time. A change or a mistake in the app can affect how things are shown, so keep a recent backup.</p>
 
-<h2>5. Keeping your data safe</h2>
+<h2>6. Keeping your data safe</h2>
 <p>Your budget is saved only on your device. If the device is lost or the app is deleted, the budget can be lost, unless you have a backup and its passphrase or recovery code. We cannot recover it.</p>
 
-<h2>6. Contact</h2>
+<h2>7. Contact</h2>
 <p>If you find a mistake in the app, please tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>.</p>
+'''),
+    'help': ('Help', 'How to use NSBudget: install it, add entries, plan budgets and bills, import bank statements, make backups and use it on a computer.', '''
+<p class="lead">Short answers to everyday questions. Each part has the steps and the names of the buttons you will see.</p>
+<nav class="toc" aria-label="On this page"><a href="#install">Install</a> <a href="#entries">Entries</a> <a href="#accounts">Accounts and categories</a> <a href="#import">Bank statements</a> <a href="#budgets">Budgets, bills and goals</a> <a href="#loans">Loans and lending</a> <a href="#reports">Reports</a> <a href="#backup">Backups and a new phone</a> <a href="#computer">On a computer</a> <a href="#look">Look and safety</a></nav>
+
+<h2 id="install">1. Install NSBudget</h2>
+<ol>
+<li>Open <strong>budget.niveshsahayak.in</strong> in Chrome on Android or a computer, or in Safari on an iPhone.</li>
+<li>Choose <strong>Install NSBudget, free</strong>, then follow the steps on the screen. On an iPhone, tap Share, then <strong>Add to Home Screen</strong>.</li>
+<li>Open NSBudget from its icon. Choose <strong>Start now</strong> for the usual accounts and categories, or <strong>Choose my own setup</strong>.</li>
+</ol>
+<p>Your budget is saved on this device. After installing, NSBudget works without the internet.</p>
+
+<h2 id="entries">2. Add, change and find entries</h2>
+<ol>
+<li>Tap <strong>+</strong> (or <strong>New entry</strong> on a computer).</li>
+<li>Choose <strong>Spending</strong>, <strong>Income</strong>, <strong>Transfer</strong> or <strong>Not sure</strong>, type the amount, and choose a category and an account.</li>
+<li>Choose <strong>Save</strong>, or <strong>Save and new</strong> to add another one.</li>
+</ol>
+<p>To change or delete an entry, open <strong>Entries</strong> and tap it. Deleted entries go to <strong>Trash</strong>, where you can bring them back. After a change, a message with <strong>Undo</strong> appears for a few seconds. Use the search box on <strong>Entries</strong> to find a shop, note or amount.</p>
+<p><strong>Not sure</strong> puts money in <strong>To sort</strong>. It is not counted as spending or income until you choose what it was.</p>
+
+<h2 id="accounts">3. Accounts and categories</h2>
+<p>Accounts hold money (cash, bank, wallet, savings) or money you owe (credit card, loan). Categories say what money was for, such as Groceries or Salary.</p>
+<ol>
+<li>Open <strong>Accounts</strong> and choose <strong>Add account</strong>. To add a category, open the <strong>Categories</strong> tab and choose <strong>Add category</strong>.</li>
+<li>For a bank or wallet, tap your bank under <strong>Or tap your bank</strong>, or type the name. Its logo then appears beside the account.</li>
+<li>Type the <strong>Balance at the start</strong> and its date, so the balance in NSBudget matches your bank.</li>
+</ol>
+
+<h2 id="import">4. Import a bank statement</h2>
+<ol>
+<li>Download the statement from your bank's website or app as CSV, Excel or PDF.</li>
+<li>In NSBudget, open <strong>More</strong>, then <strong>Import a statement</strong>.</li>
+<li>Choose the account the statement belongs to, then the file. If the PDF has a password, type it. It is not saved.</li>
+<li>Check the lines. Change a category where needed: other lines of the same shop change too. Lines that may already be in NSBudget are not ticked.</li>
+<li>Choose <strong>Add</strong>. If something looks wrong, choose <strong>Undo</strong>, or find the change in <strong>History</strong>.</li>
+</ol>
+<p>The file is read on your device only. Lines NSBudget is not sure about go to <strong>To sort</strong>. A scanned picture of a statement cannot be read: use the CSV or Excel version.</p>
+
+<h2 id="budgets">5. Budgets, bills and goals</h2>
+<ul>
+<li><strong>Budgets:</strong> open <strong>Budgets</strong>, choose <strong>Add budget</strong>, pick a category or all spending and the amount for each month. Home shows what is left.</li>
+<li><strong>Bills:</strong> open <strong>Bills</strong>, choose <strong>Add bill</strong>, and say how often it comes. When you pay, choose <strong>Add payment</strong> beside it. You can also add the dates to your phone's calendar.</li>
+<li><strong>Goals:</strong> open <strong>Goals</strong>, choose <strong>Add goal</strong>, type the amount, and link the savings that count towards it.</li>
+</ul>
+
+<h2 id="loans">6. Loans and lending</h2>
+<p>Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
+
+<h2 id="reports">7. Reports</h2>
+<p>Open <strong>Reports</strong> to see spending and income by week, month, year or any dates, by category, shop or account. Tap a total to see the entries behind it. Charts have <strong>Show the numbers</strong> under them, for a table of the same figures.</p>
+
+<h2 id="backup">8. Backups and moving to a new phone</h2>
+<ol>
+<li>Open <strong>Backup</strong> and choose <strong>Set up backups</strong>. Choose a passphrase, and keep the recovery code it shows somewhere safe, on paper or in a password manager.</li>
+<li>Choose <strong>Make a backup file</strong> and keep it somewhere other than the phone, such as Google Drive or a computer.</li>
+<li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong>, pick the file and type the passphrase or recovery code.</li>
+</ol>
+<p><strong>If you lose the passphrase, the recovery code and the key file, nobody can open the backup, including us.</strong></p>
+
+<h2 id="computer">9. Use NSBudget on a computer</h2>
+<ol>
+<li>On the computer, open <strong>budget.niveshsahayak.in</strong> in Chrome or Edge and install NSBudget.</li>
+<li>Choose <strong>Use my phone's budget on this computer</strong>, then <strong>Connect to my phone</strong>.</li>
+<li>On the phone, open <strong>More</strong>, then <strong>Companion</strong>, and choose <strong>Scan the computer's code</strong>, or type the six digits.</li>
+</ol>
+<p>The phone and the computer must be on the same Wi-Fi. The budget stays on the phone. On a computer you can also use <a href="../keyboard-shortcuts/">keyboard shortcuts</a>.</p>
+
+<h2 id="look">10. Look and safety</h2>
+<ul>
+<li>Open <strong>Settings</strong>, then <strong>Look</strong>, to choose a colour theme, a font style, the text size, and light or dark.</li>
+<li>In <strong>Settings</strong>, under <strong>PIN</strong>, choose <strong>Set a PIN</strong> to hide your budget when the app opens. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
+<li>Choose the eye button on Home to hide amounts when others can see your screen.</li>
+</ul>
+
+<h2>Still need help?</h2>
+<p>Tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Never send us your entries, codes, passphrase, recovery code or backups.</p>
+'''),
+    'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first.', '''
+<p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.0, 2 December 2026</h2>
+<ul>
+<li><strong>Import a bank statement.</strong> Add a month of entries at once from a CSV, Excel or PDF statement, read on your device only. NSBudget suggests a category for each line, remembers your choices for next time, keeps money moved between your own accounts (such as ATM cash) apart from spending, and shows lines that may already be in your budget. Undo takes the whole import back out.</li>
+<li><strong>Ready for everyday use.</strong> NSBudget 1.0 is no longer a test version. Every new version is tested to open your budget and backups from version 1.0 on.</li>
+<li><strong>A new look.</strong> NSBudget now uses the colours of the NS logo: dark teal menus, warm pages and gold buttons, in light and dark mode.</li>
+<li><strong>Choose your look.</strong> In Settings, under Look, choose a colour theme (Teal and gold, Royal blue, Plum or Graphite), a font style (Classic, Modern, Friendly, Clear or your device's own) and a text size.</li>
+<li><strong>Bank and company logos.</strong> Accounts at 28 banks and 15 payment apps show the bank's or app's logo, and card networks show theirs. Shops such as Swiggy, Zomato, Netflix, Airtel and Jio show their logos too. When you add an account, tap your bank instead of typing its name.</li>
+<li><strong>One app on your computer.</strong> Install NSBudget on your computer and choose <em>Use my phone's budget on this computer</em>. The Companion then opens inside NSBudget.</li>
+<li><strong>Keyboard shortcuts, like Microsoft Office.</strong> Press and let go of <kbd>Alt</kbd> to see a letter on every button. <kbd>Ctrl</kbd> + <kbd>S</kbd> saves, and <kbd>F1</kbd> shows every shortcut. <a href="../keyboard-shortcuts/">See all keyboard shortcuts</a>.</li>
+<li><strong>Feels like a program on a computer.</strong> A status bar, the app's own title bar when installed, and new fonts and buttons.</li>
+<li><strong>The Companion has its own icon</strong>, and an Install button so it opens from the desktop and taskbar.</li>
+<li><strong>Privacy policy, terms of use and disclaimer</strong>, and this page. They open inside the app.</li>
+</ul>
+
+<h2>1 December 2026</h2>
+<ul>
+<li><strong>Connect a computer more easily.</strong> Scan one QR code, or type six digits on your phone.</li>
+<li><strong>NSBudget Companion</strong> shows your phone's budget on a computer. If the phone pauses, changes made on the computer wait and are saved on the phone later.</li>
+<li><strong>Everyday money:</strong> ready-made lists, salary, lending, loans and debt threads, bills, budgets, goals and a calendar.</li>
+<li><strong>Reports and charts</strong>, a calculator in money boxes, quick filters, copies of entries, and hiding amounts on screen.</li>
+<li><strong>A layout for computers</strong>, with tables, lists beside the details, running balances and daily totals.</li>
+<li><strong>Smoother screens</strong>, Undo, your own start of the month and week, and a choice of what Home shows.</li>
+<li><strong>The NSBudget logo</strong> and app icons.</li>
+</ul>
+
+<h2>30 November 2026</h2>
+<ul>
+<li><strong>The first version of NSBudget:</strong> accounts, entries, locked backups, an optional PIN and works offline.</li>
+</ul>
+'''),
+    'keyboard-shortcuts': ('Keyboard shortcuts', 'Every keyboard shortcut of NSBudget and NSBudget Companion on a computer, including Office-style Alt key letters.', '''
+<p class="lead">On a computer with a keyboard, you can use NSBudget and NSBudget Companion without the mouse, like a desktop program. These keys work in both apps. In the app, press <kbd>F1</kbd> to see this list.</p>
+
+<h2>1. Alt key letters, like Microsoft Office</h2>
+<ol>
+<li>Press and let go of <kbd>Alt</kbd>. A small letter appears on every button and menu item on the screen.</li>
+<li>Type the letter to use that button. Some buttons have two letters: type both.</li>
+<li>Press <kbd>Esc</kbd>, or <kbd>Alt</kbd> again, to hide the letters.</li>
+</ol>
+<p>When a list or a question is open, the letters show only on that list or question.</p>
+
+<h2>2. Go straight to a screen</h2>
+<p>Hold <kbd>Alt</kbd> and press the letter. These letters never change.</p>
+<table>
+<thead><tr><th>Keys</th><th>Opens</th></tr></thead>
+<tbody>
+<tr><td><kbd>Alt</kbd> + <kbd>H</kbd></td><td>Home</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>E</kbd></td><td>Entries</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>A</kbd></td><td>Accounts</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>R</kbd></td><td>Reports</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>C</kbd></td><td>Calendar</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>B</kbd></td><td>Budgets</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>L</kbd></td><td>Bills</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>G</kbd></td><td>Goals</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>D</kbd></td><td>Loans and lending</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>T</kbd></td><td>Categories</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>P</kbd></td><td>Shops and people</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>K</kbd></td><td>Backup (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>Companion (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>O</kbd></td><td>Connection (Companion)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>Y</kbd></td><td>History (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>U</kbd></td><td>Import a bank statement (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Trash</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td>Settings</td></tr>
+</tbody>
+</table>
+
+<h2>3. Other keys</h2>
+<table>
+<thead><tr><th>Keys</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td>New entry</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the form that is open, such as an entry, account, bill or budget</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Search entries</td></tr>
+<tr><td><kbd>F1</kbd></td><td>This list of keyboard shortcuts</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Close an open list or question, or hide the Alt letters</td></tr>
+<tr><td><kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move to the next or the previous box or button</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Use the selected button, or save a form from its last box</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Tick a box, or choose the selected option</td></tr>
+</tbody>
+</table>
+<p>On a Mac, use <kbd>Option</kbd> for <kbd>Alt</kbd> and <kbd>Cmd</kbd> for <kbd>Ctrl</kbd>. The browser or the computer may use a few of these keys for itself. If a key does not work, use the Alt letters instead.</p>
+<p>On a phone or tablet without a keyboard, tap the buttons as usual.</p>
 '''),
 }
 
@@ -148,10 +320,13 @@ h2{font-size:1.3rem;margin:32px 0 8px}.lead{font-size:1.08rem}
 .key{background:var(--card);border:1px solid var(--thin);border-left:4px solid #c4952f;border-radius:12px;padding:4px 16px;margin:18px 0}
 ul{padding-left:1.2em}li{margin:6px 0}
 nav.legal{display:flex;flex-wrap:wrap;gap:4px 18px;margin:28px 0 0;padding-top:16px;border-top:1px solid var(--thin)}nav.legal a{min-height:44px;display:inline-flex;align-items:center}
+table{border-collapse:collapse;width:100%;margin:10px 0 6px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--thin);vertical-align:top}thead th{font-size:.9rem;color:var(--soft)}td:first-child{white-space:nowrap}
+kbd{display:inline-block;font:600 .85rem "Plus Jakarta Sans Variable",system-ui,sans-serif;padding:1px 7px;border:1px solid var(--thin);border-bottom-width:2px;border-radius:6px;background:var(--card)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 6px}.toc a{min-height:36px;display:inline-flex;align-items:center}ol li,ul li{margin:6px 0}
 footer{padding:12px 0 36px;color:var(--soft);font-size:.95rem}footer p{margin:6px 0}
 '''
 
-LINKS = [('../', 'NSBudget home'), ('../privacy-policy/', 'Privacy policy'), ('../terms-of-use/', 'Terms of use'), ('../disclaimer/', 'Disclaimer')]
+LINKS = [('../', 'NSBudget home'), ('../help/', 'Help'), ('../whats-new/', "What's new"), ('../keyboard-shortcuts/', 'Keyboard shortcuts'), ('../privacy-policy/', 'Privacy policy'), ('../terms-of-use/', 'Terms of use'), ('../disclaimer/', 'Disclaimer')]
 
 for slug, (title, desc, body) in PAGES.items():
     here = ' aria-current="page"'
@@ -162,7 +337,6 @@ for slug, (title, desc, body) in PAGES.items():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#05302b">
 <title>{title} | NSBudget</title>
@@ -186,4 +360,10 @@ for slug, (title, desc, body) in PAGES.items():
     os.makedirs(os.path.join(OUT, slug), exist_ok=True)
     with open(os.path.join(OUT, slug, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
-print('wrote', len(PAGES), 'pages')
+    # The Companion keeps its own copy, so both apps can show these pages inside the app. Pictures and fonts come from NSBudget's site.
+    pc = (html.replace('../app/', SITE + '/app/').replace("img-src 'self'; font-src 'self'", f"img-src {SITE}; font-src {SITE}")
+          .replace('aria-label="NSBudget home"', 'aria-label="NSBudget Companion"').replace('>NSBudget home<', '>NSBudget Companion<'))
+    os.makedirs(os.path.join(PC_OUT, slug), exist_ok=True)
+    with open(os.path.join(PC_OUT, slug, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(pc)
+print('wrote', len(PAGES), 'pages for each app')

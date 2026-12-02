@@ -1,0 +1,181 @@
+/* Import a bank statement: choose the account and the file, check every line, then add them all in one change that Undo takes back.
+   The file is read on this device only (src/import). Shops and people chosen here are remembered for next month's statement. */
+import { FileUp } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { apply, newId, type Command } from '../core/db';
+import type { ExtraOf } from '../core/extras';
+import { groupOf, SORT, type Account } from '../core/model';
+import { showDate, showMoney } from '../core/money';
+import { entriesBetween, type Overview } from '../core/read';
+import { CannotRead, NeedPassword, rowsOf } from '../import/files';
+import { balanceCheck, entryOf, plan, readRows, teach, type Plan } from '../import/plan';
+import { BrandLogo, Mark } from './icons';
+import { Busy, count, go, Problem, saved, say, useJob } from './kit';
+
+const PAGE = 100;
+const STATEMENT_TYPES: Account['type'][] = ['bank', 'card', 'wallet', 'savings', 'loan'];
+
+export function ImportPage({ view }: { view: Overview }) {
+  const accounts = view.accounts.filter((a) => a.state === 'live' && STATEMENT_TYPES.includes(a.type));
+  const [account, setAccount] = useState(accounts[0]?.id ?? '');
+  const [file, setFile] = useState<File | null>(null);
+  const [password, setPassword] = useState<{ again: boolean } | null>(null);
+  const [plans, setPlans] = useState<Plan[] | null>(null);
+  const [check, setCheck] = useState({ checked: 0, ok: 0 });
+  const [touched, setTouched] = useState(new Set<number>());
+  const [shown, setShown] = useState(PAGE);
+  const job = useJob();
+  const acct = view.byId.get(account);
+  const { currency } = view.settings;
+
+  const read = (f: File, pw?: string): void => void job.run('Reading the statement…', async () => {
+    if (!acct) throw new CannotRead('Choose the account this statement is for.');
+    let rows: unknown[][];
+    try {
+      rows = await rowsOf(f, pw);
+    } catch (e) {
+      if (e instanceof NeedPassword) {
+        setPassword({ again: e.again });
+        return;
+      }
+      throw e;
+    }
+    setPassword(null);
+    const r = readRows(rows);
+    if (!r.found) throw new CannotRead('No statement lines were found in this file. Check that it is a bank statement with dates and amounts. If it is a PDF, try the CSV or Excel version from your bank.');
+    const dates = r.lines.map((l) => l.date).sort();
+    const pad = (d: string, n: number): string => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const near = await entriesBetween(pad(dates[0]!, -4), pad(dates[dates.length - 1]!, 4));
+    const saved = near.flatMap((e) => e.lines.filter((l) => l.account === account).map((l) => ({ date: e.date, value: l.value })));
+    const known = view.extras.filter((x): x is ExtraOf<'payee'> => x.kind === 'payee').map((x) => ({ name: x.data.name, account: x.data.account }));
+    setPlans(plan(r.lines, { account: acct, accounts: view.accounts, known, saved }));
+    setCheck(balanceCheck(r.lines));
+    setTouched(new Set());
+    setShown(PAGE);
+  });
+
+  const options = useMemo(() => {
+    const live = view.accounts.filter((a) => a.state === 'live' && a.id !== account);
+    const sort = (list: Account[]) => list.sort((a, b) => a.name.localeCompare(b.name));
+    return {
+      out: sort(live.filter((a) => a.type === 'expense')),
+      in: sort(live.filter((a) => a.type === 'income')),
+      refund: sort(live.filter((a) => a.type === 'expense')),
+      own: sort(live.filter((a) => groupOf(a.type) === 'own' || groupOf(a.type) === 'owe')),
+    };
+  }, [view.accounts, account]);
+
+  const add = (): void => void job.run('Adding the entries…', async () => {
+    if (!plans || !acct) return;
+    const picked = plans.filter((p) => p.take);
+    if (!picked.length) throw new CannotRead('Tick at least one line to add.');
+    const commands: Command[] = picked.map((p) => ({ do: 'entry.add', id: newId(), fields: entryOf(p, acct, view.accounts) }));
+    /* Remember the shops and people given a category here, so the next statement fills them in. */
+    const have = new Set(view.extras.filter((x) => x.kind === 'payee').map((x) => (x.data as { name: string }).name.trim().toLowerCase()));
+    const learnt = new Map<string, string>();
+    for (const p of picked) {
+      const name = p.payee.trim();
+      if (!name || p.other === SORT || have.has(name.toLowerCase()) || learnt.has(name.toLowerCase())) continue;
+      if (p.why !== 'sorted' && p.why !== 'company') continue;
+      learnt.set(name.toLowerCase(), p.other);
+      commands.push({ do: 'extra.add', id: newId(), fields: { kind: 'payee', data: { name, from: '', account: p.other } } });
+    }
+    const batch = newId();
+    saved(await apply(batch, commands));
+    say(`${count(picked.length, 'entry', 'entries')} added from the statement.`, batch);
+    setPlans(null);
+    setFile(null);
+    go('/entries?account=' + account);
+  });
+
+  if (!accounts.length) {
+    return <><h1 tabIndex={-1}>Import a bank statement</h1><p>Add a bank account first. Then import its statement here.</p><p><a className="button main" href="#/add-account?type=bank">Add a bank account</a></p></>;
+  }
+
+  if (!plans) {
+    return (
+      <>
+        <h1 tabIndex={-1}>Import a bank statement</h1>
+        <p className="lead">Add a month of entries at once. The statement is read on this device only. Nothing is uploaded.</p>
+        <section aria-labelledby="imp-1">
+          <h2 id="imp-1">1. Choose the account and the file</h2>
+          <div className="field"><label htmlFor="imp-acct">Statement of</label>
+            <select id="imp-acct" name="account" value={account} onChange={(e) => setAccount(e.target.value)}>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+          <div className="field"><label htmlFor="imp-file">Statement file</label>
+            <input id="imp-file" name="file" type="file" accept=".csv,.txt,.xlsx,.xls,.ods,.pdf,text/csv,application/pdf" onChange={(e) => {
+              const f = e.target.files?.[0] ?? null;
+              setFile(f);
+              setPassword(null);
+              if (f) read(f);
+            }} /></div>
+          <p className="help">CSV, Excel or PDF, as downloaded from your bank's website or app. A scanned picture of a statement cannot be read.</p>
+          {password && file ? (
+            <form className="notice" onSubmit={(e) => {
+              e.preventDefault();
+              read(file, (new FormData(e.currentTarget).get('pw') as string) ?? '');
+            }}>
+              <p><strong>{password.again ? 'That password did not open the file. Try again.' : 'This statement has a password.'}</strong> Banks often use your customer ID, date of birth or part of your name and mobile number. It is used only to open the file and is not saved.</p>
+              <div className="field"><label htmlFor="imp-pw">PDF password</label><input id="imp-pw" name="pw" type="password" autoComplete="off" /></div>
+              <button className="main">Open</button>
+            </form>
+          ) : null}
+          <Busy text={job.busy} /><Problem text={job.problem} />
+        </section>
+      </>
+    );
+  }
+
+  const picked = plans.filter((p) => p.take);
+  const money = (dir: 'in' | 'out'): number => picked.filter((p) => p.dir === dir).reduce((n, p) => n + p.amount, 0);
+  const dups = plans.filter((p) => p.dup).length;
+  const toSort = picked.filter((p) => p.other === SORT).length;
+  const set = (i: number, other: string): void => {
+    setTouched(new Set(touched).add(i));
+    setPlans(teach(plans, i, other, touched));
+  };
+  const optionsFor = (p: Plan) => (
+    <>
+      <option value={SORT}>To sort later</option>
+      {p.dir === 'out' ? <optgroup label="Spending">{options.out.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>
+        : <><optgroup label="Income">{options.in.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>
+          <optgroup label="Money back (refund)">{options.refund.map((a) => <option key={'r' + a.id} value={a.id}>{a.name}</option>)}</optgroup></>}
+      <optgroup label={p.dir === 'out' ? 'Moved to my account' : 'Moved from my account'}>{options.own.map((a) => <option key={'o' + a.id} value={a.id}>{a.name}</option>)}</optgroup>
+    </>
+  );
+  return (
+    <>
+      <h1 tabIndex={-1}>Check the statement</h1>
+      <p className="lead">{acct?.name}: {count(plans.length, 'line')} from {showDate(plans[0]!.line.date)} to {showDate(plans[plans.length - 1]!.line.date)}. Nothing is added until you choose Add.</p>
+      <div className="imp-sum">
+        <p><strong>{count(picked.length, 'line')}</strong> ticked</p>
+        <p>In <strong>{showMoney(money('in'), currency)}</strong></p>
+        <p>Out <strong>{showMoney(money('out'), currency)}</strong></p>
+        {check.checked ? <p className={check.ok === check.checked ? 'good' : 'warn'}>{check.ok === check.checked ? 'Every balance on the statement checks out.' : `${check.checked - check.ok} of ${check.checked} balances do not follow from the line before. Some lines may have been read wrongly: check them.`}</p> : null}
+        {dups ? <p className="warn">{count(dups, 'line')} may already be in NSBudget, so {dups === 1 ? 'it is' : 'they are'} not ticked. Tick {dups === 1 ? 'it' : 'them'} only if {dups === 1 ? 'it is' : 'they are'} new.</p> : null}
+        {toSort ? <p>{count(toSort, 'line')} will go to To sort. Choose a category now, or sort them later from Entries.</p> : null}
+      </div>
+      <ul className="imp-list">
+        {plans.slice(0, shown).map((p, i) => {
+          const o = view.byId.get(p.other);
+          return (
+            <li key={p.key} className={(p.take ? '' : 'off ') + (p.dup ? 'dup' : '')} data-line={i}>
+              <label className="imp-tick"><input type="checkbox" checked={p.take} onChange={(e) => setPlans(plans.map((x, j) => (j === i ? { ...x, take: e.target.checked } : x)))} /><span className="sr">Add this line</span></label>
+              <span className="imp-who">{BrandLogo({ name: p.payee }) ?? (o ? <Mark name={o.name} from={o.from} type={o.type} /> : <span className="badge c8"><FileUp size={18} aria-hidden="true" /></span>)}</span>
+              <span className="imp-text"><strong>{p.payee || 'No name'}</strong><small>{showDate(p.line.date)} · {p.line.desc}</small>{p.dup ? <small className="warn">May already be in NSBudget</small> : null}</span>
+              <span className={'amount ' + (p.dir === 'in' ? 'in' : '')}>{p.dir === 'in' ? '+' : '−'}{showMoney(p.amount, currency)}</span>
+              <select aria-label={`Category for ${p.payee || p.line.desc}`} value={p.other} onChange={(e) => set(i, e.target.value)}>{optionsFor(p)}</select>
+            </li>
+          );
+        })}
+      </ul>
+      {shown < plans.length ? <p><button type="button" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, plans.length - shown)} more lines</button></p> : null}
+      <div className="save-bar">
+        <button type="button" className="main" disabled={!!job.busy || !picked.length} onClick={add}>Add {count(picked.length, 'entry', 'entries')}</button>
+        <button type="button" disabled={!!job.busy} onClick={() => setPlans(null)}>Cancel</button>
+        <p className="help">All the lines are added as one change. If something looks wrong afterwards, choose Undo, or find the change in History.</p>
+      </div>
+      <Busy text={job.busy} /><Problem text={job.problem} />
+    </>
+  );
+}
+

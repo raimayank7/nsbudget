@@ -1,5 +1,6 @@
 /* The first start: a new budget or a backup, then backups and the optional PIN. */
-import { Landmark, Plus, ShieldCheck, WifiOff, X, type LucideIcon } from 'lucide-react';
+import { onComputer, setPcMode } from './PcMode';
+import { Landmark, MonitorSmartphone, Plus, ShieldCheck, WifiOff, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createBudget, newId, type Command } from '../core/db';
 import { groupOf, RuleError, type AccountType } from '../core/model';
@@ -98,9 +99,10 @@ export default function Setup({ done }: { done: () => void }) {
           <button type="button" className="main" data-quick disabled={!!job.busy} onClick={create(true)}>Start now</button>
           <button type="button" disabled={!!job.busy} onClick={() => setStep('name')}>Choose my own setup</button>
           <button type="button" disabled={!!job.busy} onClick={() => setStep('restore')}>Restore a backup</button>
+          {onComputer() ? <button type="button" data-pc disabled={!!job.busy} onClick={() => setPcMode(true)}><MonitorSmartphone size={20} aria-hidden="true" /> Use my phone's budget on this computer</button> : null}
         </div>
         <Busy text={job.busy} /><Problem text={job.problem} />
-        <p className="help">Start now uses Indian rupees, with cash, one bank account and the usual categories. You can change the accounts and categories later. To use another currency, choose your own setup. This is an early version. Use only made-up entries for now.</p>
+        <p className="help">Start now uses Indian rupees, with cash, one bank account and the usual categories. You can change the accounts and categories later. To use another currency, choose your own setup.</p>
       </main>
     );
   }

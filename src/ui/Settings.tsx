@@ -1,4 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
+import { VERSION } from '../version';
+import { LegalLinks } from './Legal';
 import { offlineState, onOffline } from '../../shared/offline';
 import { apply, checkTotals, newId } from '../core/db';
 import { showDate, today } from '../core/money';
@@ -105,10 +107,9 @@ export function SettingsPage({ view }: { view: Overview }) {
 
       <section aria-labelledby="s5">
         <h2 id="s5">About NSBudget</h2>
-        <p data-offline={offline.ready ? offline.version : ''}>{offline.problem || (offline.ready ? `Ready to use offline. Version ${offline.version}.` : 'Saving the app files for offline use…')}</p>
+        <p data-offline={offline.ready ? offline.version : ''}>{offline.problem || (offline.ready ? `Version ${VERSION}. Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
         <p>NSBudget has no ads, trackers or account. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
-        <p><a href="./licences.txt" target="_blank" rel="noreferrer">Open-source licences</a></p>
-        <p className="legal"><a href="../privacy-policy/" target="_blank" rel="noreferrer">Privacy policy</a> · <a href="../terms-of-use/" target="_blank" rel="noreferrer">Terms of use</a> · <a href="../disclaimer/" target="_blank" rel="noreferrer">Disclaimer</a></p>
+        <LegalLinks />
         <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
       </section>
     </>

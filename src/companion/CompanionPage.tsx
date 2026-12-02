@@ -1,4 +1,5 @@
 /* Connects a computer to this budget and manages the computers it trusts. */
+import { onComputer, setPcMode } from '../ui/PcMode';
 import { MonitorSmartphone } from 'lucide-react';
 import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Access } from '../../shared/protocol';
@@ -80,7 +81,7 @@ function Start({ problem }: { problem: string }) {
   const id = useId();
   return <>
     <ol className="steps">
-      <li>On your computer, open <strong>pc.niveshsahayak.in</strong> and choose <strong>Connect to my phone</strong>. Both devices must use the same Wi-Fi.</li>
+      <li>On your computer, open NSBudget and choose <strong>Use my phone's budget on this computer</strong>, or open <strong>pc.niveshsahayak.in</strong>. Then choose <strong>Connect to my phone</strong>. Both devices must use the same Wi-Fi.</li>
       <li>Scan the code on the computer, or type its six digits.</li>
     </ol>
     {camera ? <Camera onText={(t) => void service.read(t)} /> : null}
@@ -122,6 +123,7 @@ export function CompanionPage() {
     <>
       <h1 tabIndex={-1}>Companion</h1>
       {stage.at === 'start' || stage.at === 'on' ? <p className="lead">Use this budget on a computer. The budget always stays on this device.</p> : null}
+      {onComputer() && stage.at === 'start' ? <div className="notice"><p><strong>Is your budget on your phone?</strong> This computer can show it instead. The budget on this computer stays here, hidden, until you switch back.</p><button type="button" data-pc onClick={() => setPcMode(true)}>Use my phone's budget on this computer</button></div> : null}
 
       <section aria-label="Connection" data-stage={stage.at}>
         {stage.at === 'start' ? <Start problem={stage.problem} /> : null}
