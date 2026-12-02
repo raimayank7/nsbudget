@@ -86,7 +86,7 @@ export function plan(lines: Line[], c: Context): Plan[] {
     const text = `${line.desc} ${line.ref}`;
     const found = Payee.payee(line.desc) as { name: string; core: string; purpose: string };
     const brand = brandOf(text) ?? (found.name ? brandOf(found.name) : undefined);
-    const payee = (brand?.name ?? found.name).slice(0, 80);
+    let payee = (brand?.name ?? found.name).slice(0, 80);
     let other = '';
     let why: Plan['why'] = '';
     const fits = (id: string): boolean => {
@@ -109,8 +109,14 @@ export function plan(lines: Line[], c: Context): Plan[] {
           why = 'bank words';
         }
       };
-      if (dir === 'out' && /^\s*(atw|nwd|eaw)-|\b(atm\s*(wdl|withdrawal|cash)|cash\s*(wdl|withdrawal)|nfs\s*cash)\b/.test(w)) pick(cash);
-      else if (dir === 'in' && /\b(cash\s*(dep|deposit)|cdm|by\s*cash)\b/.test(w)) pick(cash);
+      /* An ATM line names the town or the machine, not a shop. */
+      if (dir === 'out' && /^\s*(atw|nwd|eaw)-|\b(atm\s*(wdl|withdrawal|cash)|cash\s*(wdl|withdrawal)|nfs\s*cash)\b/.test(w)) {
+        pick(cash);
+        payee = 'ATM';
+      } else if (dir === 'in' && /\b(cash\s*(dep|deposit)|cdm|by\s*cash)\b/.test(w)) {
+        pick(cash);
+        payee = 'Cash deposit';
+      }
       else if (dir === 'out' && /\b(credit\s*card|card\s*payment|cc\s*payment|cred\s*club|billdesk.*card)\b/.test(w) && cards.length === 1) pick(cards[0]!.id);
       else if (dir === 'in' && (found.purpose === 'salary' || /\bsalary\b|\bsal\b/.test(w))) pick(category(c.accounts, 'income', ['salary']));
       else if (dir === 'in' && /\b(int(erest)?\.?\s*(credit|paid|pd|cr)|credit\s*interest|savings?\s*interest|fd\s*interest)\b/.test(w)) pick(category(c.accounts, 'income', ['interest']));

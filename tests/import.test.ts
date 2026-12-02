@@ -54,7 +54,7 @@ describe('what each line becomes', () => {
   it('uses known companies, plain bank words and saved shops', () => {
     expect(by(0)).toEqual({ other: 'food', why: 'company', payee: 'Swiggy' });
     expect(by(1)).toMatchObject({ other: 'sal', why: 'bank words' });
-    expect(by(2)).toMatchObject({ other: 'cash', why: 'bank words' });
+    expect(by(2)).toEqual({ other: 'cash', why: 'bank words', payee: 'ATM' });
     expect(by(3)).toEqual({ other: 'phone', why: 'company', payee: 'Airtel' });
     expect(by(4)).toMatchObject({ other: 'groc', why: 'known', payee: 'Ramesh Kumar' });
     expect(by(6)).toMatchObject({ other: 'fees', why: 'bank words' });
