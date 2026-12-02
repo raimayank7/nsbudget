@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg = b.new_page()
         watch(pg, errors)
         pg.goto(site.url('/'))
-        ok('the website page opens without the app', pg.inner_text('h1') == 'NSBudget' and pg.evaluate('document.scripts.length') == 0)
+        ok('the website page opens without the app', 'Know where your money goes' in pg.inner_text('h1') and pg.evaluate('document.scripts.length') == 0)
         pg.goto(site.url('/app/'))
         pg.wait_for_selector('text=ready for offline use', timeout=20000)
         ok('a normal browser tab shows install steps and makes no budget', pg.evaluate(DBS) == [] and bool(pg.query_selector('text=How to install')) and not pg.query_selector('[data-step]'))

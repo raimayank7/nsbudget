@@ -8,8 +8,8 @@
   "display": "standalone",
   "lang": "en",
   "dir": "ltr",
-  "background_color": "#ffffff",
-  "theme_color": "#1b5bb8",
+  "background_color": "#f7f4ec",
+  "theme_color": "#05302b",
   "categories": [
     "finance"
   ],

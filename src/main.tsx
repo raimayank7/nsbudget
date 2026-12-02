@@ -27,9 +27,13 @@ function Gate() {
       <p>The budget opens only after you install it. Your entries stay on your device. <strong>This is an early version, so use only made-up entries for now.</strong></p>
       {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
       {done ? <p role="status">Now open NSBudget from your apps.</p> : null}
-      <section><h2>How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
+      <div className="gate-steps">
+        <section><h2>How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
+        <img className="gate-shot" src="./shots/phone-home.webp" alt="" width="390" height="844" />
+      </div>
       <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
       <p className="soft">GitHub hosts this page and can see visitors' IP addresses. It does not receive your entries. <a href="./licences.txt" target="_blank" rel="noreferrer">Open-source licences</a></p>
+      <p className="soft legal"><a href="../privacy-policy/" target="_blank" rel="noreferrer">Privacy policy</a> · <a href="../terms-of-use/" target="_blank" rel="noreferrer">Terms of use</a> · <a href="../disclaimer/" target="_blank" rel="noreferrer">Disclaimer</a></p>
       <p className="soft">Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
     </main>
   );
