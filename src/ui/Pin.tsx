@@ -63,12 +63,12 @@ function Forgot({ open, back }: { open: (note: string) => void; back: () => void
   return (
     <main className="lock wide">
       <h1>Open without the PIN</h1>
-      <p>Use this device's current backup passphrase, recovery code or key file. Your budget will not change. The PIN will be removed, and you can make a new one in Settings.</p>
+      <p>Use this device's current backup password, recovery code or key file. Your budget will not change. The PIN will be removed, and you can make a new one in Settings.</p>
       <form onSubmit={(e) => {
         e.preventDefault();
         void job.run('Checking…', async () => {
           const keys = await getKeys();
-          if (!keys) throw new BackupError('Backups are not set up on this device, so this cannot be used.');
+          if (!keys) throw new BackupError('Backups have no password on this device, so this cannot be used.');
           if (!(await fitsKeys(keys, await toUnlock(by, secret, file)))) throw new BackupError('That does not match the current backup keys on this device.');
           await removePin();
           open('The PIN was removed. You can make a new one in Settings.');
@@ -151,7 +151,7 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
     if (!r.ok) throw new BackupError(r.wait ? waitText(r.wait) : 'The current PIN is not right.');
   };
   const warning = <p>A PIN hides the screens from someone using your unlocked device. <strong>It does not encrypt the budget on this device</strong>, so use your device's screen lock too.</p>;
-  if (!d.pin && !d.keys) return <>{warning}<p>Set up backups first. If you forget the PIN, your backup passphrase or recovery code can open the app.</p><a className="button" href="#/backup">Set up backups</a></>;
+  if (!d.pin && !d.keys) return <>{warning}<p>First add a password for your backups on the Backup page. If you forget the PIN, that password or its recovery code opens the app.</p><a className="button" href="#/backup">Open Backup</a></>;
   if (!mode) {
     return (
       <>

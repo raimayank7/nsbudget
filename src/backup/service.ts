@@ -23,6 +23,9 @@ export async function waitingChanges(): Promise<number> {
   return db.history.where('seq').above((await getStatus()).seq).count();
 }
 
+/* Stops locking new backups. Backups made earlier keep their password. */
+export const dropKeys = (): Promise<void> => setDevice('backup-keys', null);
+
 /* After new keys are made, every change needs a new backup. */
 export async function saveKeys(keys: BackupKeys): Promise<void> {
   await db.transaction('rw', db.device, async () => {
@@ -33,7 +36,6 @@ export async function saveKeys(keys: BackupKeys): Promise<void> {
 
 export async function makeBackup(): Promise<{ file: Bytes; seq: number; entries: number }> {
   const keys = await getKeys();
-  if (!keys) throw new BackupError('Set up backups first.');
   const data = await readAll();
   const seq = data.history.reduce((n, h) => Math.max(n, h.seq), 0);
   return { file: await makeFile(toBytes(data), keys), seq, entries: data.entries.length };
@@ -58,12 +60,11 @@ export async function noteAllWaiting(): Promise<void> {
 
 export type Reminder = { text: string; urgent: boolean } | null;
 
-export function reminderFor(hasKeys: boolean, s: BackupStatus, waiting: number, now = Date.now()): Reminder {
+export function reminderFor(_hasKeys: boolean, s: BackupStatus, waiting: number, now = Date.now()): Reminder {
   if (!waiting) return null;
   const changes = waiting === 1 ? '1 change is' : `${waiting.toLocaleString('en-IN')} changes are`;
-  if (!hasKeys) return waiting >= 5 ? { text: 'Set up backups, so you do not lose your budget.', urgent: waiting >= 50 } : null;
   const last = Math.max(...[s.lastFile, s.lastFolder].map((x) => (x ? Date.parse(x) : 0)));
-  if (!last) return { text: `${changes} not backed up yet.`, urgent: waiting >= 50 };
+  if (!last) return waiting >= 5 ? { text: `${changes} not backed up yet.`, urgent: waiting >= 50 } : null;
   const days = Math.floor((now - last) / DAY);
   if (days >= 7 || waiting >= 100) return { text: `${changes} not in a backup. The last one was ${days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`}.`, urgent: days >= 30 };
   return null;
@@ -149,7 +150,7 @@ export function startAutoCopies(problem: (text: string) => void, wait = 60_000, 
   let stopped = false;
   const go = async (): Promise<void> => {
     first = 0;
-    if (stopped || !(await getKeys()) || (await folderState()).state !== 'ready' || !(await waitingChanges())) return;
+    if (stopped || (await folderState()).state !== 'ready' || !(await waitingChanges())) return;
     await saveToFolder();
     problem('');
   };

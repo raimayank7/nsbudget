@@ -15,11 +15,13 @@ SKIP = "(()=>{if(!window.realNow){window.realNow=Date.now.bind(Date);window.skip
 def choose(pg, how, secret, f):
     """Opens and checks a backup. Returns the problem, if there is one."""
     pg.set_input_files('[name=backup]', f)
-    pg.select_option('[name=by]', how)
-    if how == 'keyfile':
-        pg.set_input_files('[name=keyfile]', secret)
-    else:
-        pg.fill('[name=secret]', secret)
+    pg.wait_for_timeout(400)
+    if pg.query_selector('[name=by]'):
+        pg.select_option('[name=by]', how)
+        if how == 'keyfile':
+            pg.set_input_files('[name=keyfile]', secret)
+        else:
+            pg.fill('[name=secret]', secret)
     pg.click(B('Open and check'))
     js(pg, "document.querySelector('[data-found]') || [...document.querySelectorAll('[data-problem]')].some(x => x.textContent)", timeout=90000)
     return '' if pg.query_selector('[data-found]') else ' '.join(pg.locator('[data-problem]').all_inner_texts()).strip()
@@ -28,9 +30,9 @@ def choose(pg, how, secret, f):
 def make_backup(pg, to):
     visit(pg, '/backup', BACK)
     with pg.expect_download(timeout=90000) as d:
-        pg.click(B('Make a backup file'))
+        pg.click('[data-save-backup]')
     d.value.save_as(to)
-    pg.wait_for_selector('[data-given]')
+    js(pg, "document.querySelector('[data-waiting]').dataset.waiting === '0'", timeout=90000)
 
 
 def hide(pg, on):
@@ -59,29 +61,37 @@ with sync_playwright() as p:
         pg.click('button:text-is("Next")')
         pg.click(B('Make my budget'))
         step(pg, 'backup')
-        pg.fill('[name=pass]', 'too short')
-        pg.fill('[name=again]', 'too short')
-        pg.click(B('Set up backups'))
-        js(pg, "document.querySelector('[data-problem]').textContent")
-        a = pg.inner_text('[data-problem]')
+        pg.click(B('Later'))
+        pg.wait_for_selector('[data-net]')
+        visit(pg, '/settings', '#s2')
+        ok('a PIN needs a backup password first', pg.query_selector('a.button:text-is("Open Backup")') is not None)
+        visit(pg, '/backup', '[data-save-backup]')
+        pg.click('[data-add-password]')
+        pg.fill('[name=pass]', 'short1')
+        pg.fill('[name=again]', 'short1')
+        pg.click(B('Lock my backups'))
+        js(pg, "document.querySelector('section:has(#b5) [data-problem]').textContent")
+        a = pg.inner_text('section:has(#b5) [data-problem]')
         pg.fill('[name=pass]', PASS)
-        pg.click(B('Set up backups'))
-        js(pg, "document.querySelector('[data-problem]').textContent.includes('different')")
-        ok('a short passphrase, or two that are different, is refused', 'at least 12' in a)
+        pg.click(B('Lock my backups'))
+        js(pg, "document.querySelector('section:has(#b5) [data-problem]').textContent.includes('different')")
+        ok('a short password, or two that are different, is refused', 'at least 8' in a)
         key = work + '/test.nsbkey'
         code = make_keys(pg, key_to=key)
         ok('the recovery code must be saved before finishing', re.fullmatch(r'(\w{4}-){8}\w{4}', code))
-        step(pg, 'pin')
+        visit(pg, '/settings', '#s2')
+        pg.click(B('Set a PIN'))
         for pin, again, want in (('1234', '1234', 'easy to guess'), ('12', '12', '4 to 12'), ('2580', '2581', 'different')):
             pg.fill('[name=newpin]', pin)
             pg.fill('[name=newpin2]', again)
             pg.click(B('Save PIN'))
-            js(pg, "t => document.querySelector('[data-problem]').textContent.includes(t)", want)
+            js(pg, "t => document.querySelector('section:has(#s2) [data-problem]').textContent.includes(t)", want)
         ok('easy, short and different PINs are refused', True)
+        pg.fill('[name=newpin]', '2580')
         pg.fill('[name=newpin2]', '2580')
         pg.select_option('[name=after]', '1')
         pg.click(B('Save PIN'))
-        pg.wait_for_selector('[data-net]')
+        js(pg, "!document.querySelector('[name=newpin]')", timeout=20000)
         kept = pg.evaluate("""new Promise(r=>{const q=indexedDB.open('nsbudget');q.onsuccess=()=>{const g=q.result.transaction('device').objectStore('device').get('backup-keys');g.onsuccess=()=>{q.result.close();r(g.result.value.slots.map(s=>[s.by,s.key.extractable,s.key.usages.join()]))}}})""")
         ok('the saved backup keys cannot be read out and can only lock files', kept == [[x, False, 'encrypt'] for x in ('passphrase', 'recovery', 'keyfile')], kept)
         entry(pg, 'spend', '250', 'SECRET-WORD', category0='Groceries', account='Cash')
@@ -91,13 +101,7 @@ with sync_playwright() as p:
         make_backup(pg, bak)
         raw = open(bak, 'rb').read()
         ok('the backup is encrypted', raw.startswith(b'NSBUDGET1\n') and b'SECRET-WORD' not in raw and code.encode() not in raw, '%d bytes' % len(raw))
-        pg.click('button:text-is("No")')
-        pg.wait_for_selector('[data-given]', state='detached')
-        n1 = int(pg.get_attribute('[data-waiting]', 'data-waiting'))
-        make_backup(pg, bak)
-        pg.click(B('Yes, it is saved'))
-        js(pg, "document.querySelector('[data-waiting]').dataset.waiting === '0'")
-        ok('changes count as backed up only after the person says the file is saved', n1 > 10 and pg.inner_text('[data-last-file]') != 'None yet', n1)
+        ok('one press saves the backup and counts it as backed up', pg.inner_text('[data-last-file]') != 'None yet')
         ok('a check opens the backup without changing anything', choose(pg, 'passphrase', PASS, bak) == '' and 'All checks passed' in pg.inner_text('[data-found]'), pg.inner_text('[data-found]').split('\n')[0])
         pg.click(B('Close without restoring'))
 
@@ -213,18 +217,17 @@ with sync_playwright() as p:
         pg.click(B('Close without restoring'))
 
         # --- new keys
-        pg.click(B('Make new keys'))
+        pg.click(B('Change the password'))
         new_pass = PASS + ' new one'
         pg.locator('section:has(#b5) [name=pass]').fill(new_pass)
         pg.locator('section:has(#b5) [name=again]').fill(new_pass)
-        pg.click('section:has(#b5) button:has-text("Set up backups")')
+        pg.click('section:has(#b5) button:has-text("Lock my backups")')
         pg.wait_for_selector('[data-recovery]', timeout=60000)
         pg.check('[name=kept]')
         pg.click('button:text-is("Finish")')
-        toast(pg, 'new keys')
+        toast(pg, 'locked with this password')
         bak2 = work + '/new.nsbudget'
         make_backup(pg, bak2)
-        pg.click(B('Yes, it is saved'))
         a = choose(pg, 'passphrase', PASS, bak2)
         b1 = choose(pg, 'passphrase', new_pass, bak2)
         pg.click(B('Close without restoring'))
@@ -241,7 +244,7 @@ with sync_playwright() as p:
             problem = choose(pg, how, secret, bak)
             pg.click(B('Use this budget'))
             step(pg, 'backup')
-            pg.click(B('Skip for now'))
+            pg.click(B('Later'))
             pg.wait_for_selector('[data-net]')
             good = home(pg)[0] == 75000 and problem == ''
             visit(pg, '/entries', '[data-entry]')
@@ -316,12 +319,8 @@ with sync_playwright() as p:
         visit(pg, '/settings', B('Check now'))
         timed('checking every total works', lambda: (pg.click(B('Check now')), pg.wait_for_selector('[data-totals]:has-text("All totals are right")', timeout=30000)), 12)
         timed('the history opens', lambda: visit(pg, '/history', '[data-batch]'), 3)
-        visit(pg, '/backup', 'section:has(#b1)')
-        make_keys(pg)
         big2 = work + '/big2.nsbudget'
-        pg.wait_for_selector(B('Make a backup file'))
         timed('making and checking a backup works', lambda: make_backup(pg, big2), 20)
-        pg.click(B('Yes, it is saved'))
         c.close()
         c, pg = installed(p, profiles, 'keyfile', site.url('/app/'), CH, errors)
         timed('the app starts again', lambda: pg.wait_for_selector('[data-income]'), 5)

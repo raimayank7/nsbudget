@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '2 December 2026'
+DATE = '3 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 
@@ -24,8 +24,9 @@ PAGES = {
 </ul>
 
 <h2>2. Backups</h2>
-<p>Backups are files that you choose to save, for example on your device, a pen drive or your own cloud storage. Every backup is locked (encrypted) with AES-256-GCM. It opens only with your passphrase, your recovery code or your optional key file.</p>
-<p>We never receive your backups, your passphrase, your recovery code or your key file. <strong>If you lose all of them, nobody, including us, can open the backup.</strong></p>
+<p>Backups are files that you choose to save, for example on your device, a pen drive or your own cloud storage. We never receive them.</p>
+<p><strong>A backup saved without a password is not encrypted.</strong> Anyone who gets the file can open it with NSBudget and read your budget. Keep such files in a safe place.</p>
+<p>If you add a password for backups (optional, on the Backup page), every new backup is locked (encrypted) with AES-256-GCM. It opens only with your password, your recovery code or your optional key file. We never receive any of them. <strong>If you lose all of them, nobody, including us, can open a locked backup.</strong></p>
 <p>Files you export yourself, such as spreadsheet (CSV) files, calendar (.ics) files or printouts, are not encrypted. Keep them safe.</p>
 
 <h2>3. Bank statements</h2>
@@ -71,7 +72,7 @@ PAGES = {
 <p>If we change how information is handled, we will update this page and the date at the top.</p>
 
 <h2>12. Contact</h2>
-<p>For questions about this policy, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Please never send us your entries, codes, passphrase, recovery code or backups.</p>
+<p>For questions about this policy, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Please never send us your entries, codes, password, recovery code or backups.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
 <p class="lead">These terms apply to NSBudget, NSBudget Companion and this website, made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. By using them, you agree to these terms. If you do not agree, please do not use them.</p>
@@ -84,8 +85,8 @@ PAGES = {
 
 <h2>3. Your responsibility</h2>
 <ul>
-<li>You are responsible for your device, your entries and your backups. Make backups regularly and keep your passphrase and recovery code safe.</li>
-<li>We cannot recover a budget or backup that is lost, deleted or locked with a forgotten passphrase.</li>
+<li>You are responsible for your device, your entries and your backups. Make backups regularly, keep them in a safe place, and if you use a backup password, keep it and the recovery code safe.</li>
+<li>We cannot recover a budget or backup that is lost, deleted or locked with a forgotten password.</li>
 <li>Use NSBudget Companion only on your own computer, and keep it off shared or public computers.</li>
 <li>Check important figures against your bank statements and receipts.</li>
 </ul>
@@ -130,7 +131,7 @@ PAGES = {
 <p>NSBudget changes over time. A change or a mistake in the app can affect how things are shown, so keep a recent backup.</p>
 
 <h2>6. Keeping your data safe</h2>
-<p>Your budget is saved only on your device. If the device is lost or the app is deleted, the budget can be lost, unless you have a backup and its passphrase or recovery code. We cannot recover it.</p>
+<p>Your budget is saved only on your device. If the device is lost or the app is deleted, the budget can be lost, unless you have a backup (and, if it is locked, its password or recovery code). We cannot recover it.</p>
 
 <h2>7. Contact</h2>
 <p>If you find a mistake in the app, please tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>.</p>
@@ -189,11 +190,11 @@ PAGES = {
 
 <h2 id="backup">8. Backups and moving to a new phone</h2>
 <ol>
-<li>Open <strong>Backup</strong> and choose <strong>Set up backups</strong>. Choose a passphrase, and keep the recovery code it shows somewhere safe, on paper or in a password manager.</li>
-<li>Choose <strong>Make a backup file</strong> and keep it somewhere other than the phone, such as Google Drive or a computer.</li>
-<li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong>, pick the file and type the passphrase or recovery code.</li>
+<li>Open <strong>Backup</strong> and press <strong>Save a backup</strong>. Keep the file somewhere other than the phone, such as Google Drive or a computer.</li>
+<li>On a computer, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em>, and NSBudget saves a copy there after each change while it is open.</li>
+<li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong> and pick the file.</li>
 </ol>
-<p><strong>If you lose the passphrase, the recovery code and the key file, nobody can open the backup, including us.</strong></p>
+<p>A backup without a password can be opened by anyone who gets the file. To lock your backups, choose <strong>Add a password</strong> on the Backup page and keep the recovery code it shows. <strong>If you lose the password, the recovery code and the key file, nobody can open a locked backup, including us.</strong></p>
 
 <h2 id="computer">9. Use NSBudget on a computer</h2>
 <ol>
@@ -215,6 +216,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.1, 3 December 2026</h2>
+<ul>
+<li><strong>Simpler backups.</strong> One button, <em>Save a backup</em>, saves the file at once. A password is now optional: add one on the Backup page if you want your backups locked. Backups you saved earlier with a password still open with it.</li>
+<li><strong>Sizes like normal software on a computer.</strong> Smaller text, headings and rows when you use a mouse, so more fits on the screen. Phones keep the larger touch sizes.</li>
+<li><strong>Fixes.</strong> The colour themes and font samples in Settings show properly, choice buttons no longer split words, and the key labels in the status bar follow the font you choose.</li>
+</ul>
 
 <h2>Version 1.0, 2 December 2026</h2>
 <ul>

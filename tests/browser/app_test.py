@@ -83,7 +83,7 @@ with sync_playwright() as p:
         ok('no budget is made before the last button', pg.evaluate("new Promise(r=>{const q=indexedDB.open('nsbudget');q.onsuccess=()=>{const n=q.result.transaction('settings').objectStore('settings').count();n.onsuccess=()=>{q.result.close();r(n.result)}}})") == 0)
         pg.click(B('Make my budget'))
         step(pg, 'backup')
-        pg.click(B('Skip for now'))
+        pg.click(B('Later'))
         pg.wait_for_selector('[data-net]')
         ok('the budget starts with the right balances', home(pg) == [5200000, 5200000, 0, 0], home(pg))
 
@@ -369,7 +369,7 @@ with sync_playwright() as p:
         ok('opens offline after the browser was fully closed, with the same amounts', home(pg) == end, home(pg))
         entry(pg, 'spend', '5', 'Added offline', category0='Travel', account=bank)
         ok('an entry can be added offline', home(pg)[3] == end[3] + 500)
-        visit(pg, '/backup', 'text=Check or restore')
+        visit(pg, '/backup', 'text=Bring back a backup')
         ok('all pages work offline', True)
         c.close()
         site.start()

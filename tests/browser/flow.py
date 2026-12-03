@@ -27,28 +27,36 @@ def set_up(pg, balances=None, keys=True, pin=''):
     step(pg, 'categories')
     pg.click(B('Make my budget'))
     step(pg, 'backup')
+    pg.click(B('Later'))
+    pg.wait_for_selector('[data-net]', timeout=20000)
     code = ''
     if keys:
+        visit(pg, '/backup', '[data-save-backup]')
+        pg.click('[data-add-password]')
         code = make_keys(pg)
-        step(pg, 'pin')
         if pin:
-            pg.fill('[name=newpin]', pin)
-            pg.fill('[name=newpin2]', pin)
-            pg.click(B('Save PIN'))
-        else:
-            pg.click(B('Not now'))
-    else:
-        pg.click(B('Skip for now'))
-    pg.wait_for_selector('[data-net]', timeout=20000)
+            set_pin(pg, pin)
     return code
+
+
+def set_pin(pg, pin, after=None):
+    visit(pg, '/settings', '#s2')
+    pg.click(B('Set a PIN'))
+    pg.fill('[name=newpin]', pin)
+    pg.fill('[name=newpin2]', pin)
+    if after is not None:
+        pg.select_option('[name=after]', after)
+    pg.click(B('Save PIN'))
+    js(pg, "!document.querySelector('[name=newpin]')", timeout=20000)
 
 
 def make_keys(pg, password=PASS, key_to=''):
     pg.fill('[name=pass]', password)
     pg.fill('[name=again]', password)
     if key_to:
+        pg.click('summary:text-is("More")')
         pg.check('[name=wantfile]')
-    pg.click(B('Set up backups') + ' >> visible=true')
+    pg.click(B('Lock my backups') + ' >> visible=true')
     code = pg.wait_for_selector('[data-recovery]', timeout=90000).inner_text().strip()
     if key_to:
         with pg.expect_download() as d:

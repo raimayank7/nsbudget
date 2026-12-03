@@ -109,7 +109,7 @@ export function checkData(v: unknown): asserts v is BackupData {
 export const toBytes = (d: BackupData): Bytes => utf8(JSON.stringify(d));
 
 /* Opens the file and checks everything inside it. It does not change the budget. */
-export async function openBackup(file: Bytes, unlock: Unlock): Promise<BackupData> {
+export async function openBackup(file: Bytes, unlock?: Unlock): Promise<BackupData> {
   const plain = await openFile(file, unlock);
   let data: unknown;
   try {

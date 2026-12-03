@@ -8,7 +8,7 @@ import { readMoney, today } from '../core/money';
 import { openingBalance } from '../core/rules';
 import { FIRST_CATEGORIES, FIRST_MONEY, toAccount, type Choice } from '../core/starter';
 import { Logo } from '../Logo';
-import { KeySetup, Restore } from './Backup';
+import { Restore } from './Backup';
 import { TYPES, typeName } from './entry';
 import { Busy, Field, Money, Problem, saved, Text, Tick, useJob, When } from './kit';
 import { PinSettings } from './Pin';
@@ -171,8 +171,8 @@ export default function Setup({ done }: { done: () => void }) {
     return (
       <main className="setup">
         {head('Protect your budget')}
-        <p className="lead">Your budget is ready and saved on this device. If you lose the device or its data is cleared, you will need a backup. Set up encrypted backups now.</p>
-        <section><h2>Encrypted backups</h2><KeySetup done={() => setStep('pin')} cancel={done} cancelText="Skip for now" /></section>
+        <p className="lead">Your budget is ready and saved on this device. If you lose the device or its data is cleared, a backup file brings it back. You can save one any time from Backup in the menu.</p>
+        <div className="row"><a className="button main" href="#/backup" onClick={done}>Go to Backup</a><button type="button" onClick={done}>Later</button></div>
       </main>
     );
   }

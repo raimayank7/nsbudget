@@ -2,14 +2,15 @@
 import type { News } from './Home';
 import { useState } from 'react';
 import { openBackup, type BackupData } from '../backup/data';
-import { BackupError, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
+import { BackupError, isLocked, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
+import { getPin } from '../core/pin';
 import {
-  allowFolder, canUseFolder, chooseFolder, folderState, forgetFolder, getKeys, getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor,
+  allowFolder, canUseFolder, chooseFolder, dropKeys, folderState, forgetFolder, getKeys, getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor,
   saveKeys, saveToFolder, waitingChanges,
 } from '../backup/service';
 import { hasBudget, replaceAll, safetyCopy, undoRestore } from '../core/db';
 import { showDate } from '../core/money';
-import { Ask, back, Busy, clearDrafts, count, Field, giveFile, Loading, Problem, refresh, say, showTime, stamp, Text, Tick, useData, useJob } from './kit';
+import { Ask, Busy, clearDrafts, count, Field, giveFile, Loading, Problem, refresh, say, showTime, stamp, Text, Tick, useData, useJob } from './kit';
 
 /* ---- Choosing how to open a backup. Also used if the PIN is forgotten. ---- */
 
@@ -24,18 +25,18 @@ export function UnlockFields({ by, setBy, secret, setSecret, setKeyFile }: {
           setSecret('');
           setKeyFile(null);
         }}>
-          <option value="passphrase">Passphrase</option><option value="recovery">Recovery code</option><option value="keyfile">Key file</option>
+          <option value="passphrase">Password</option><option value="recovery">Recovery code</option><option value="keyfile">Key file</option>
         </select>)}
       </Field>
       {by === 'keyfile' ? <Field label="Key file">{(id) => <input id={id} name="keyfile" type="file" onChange={(e) => setKeyFile(e.target.files?.[0] ?? null)} />}</Field>
-        : <Text label={by === 'passphrase' ? 'Passphrase' : 'Recovery code'} name="secret" type={by === 'passphrase' ? 'password' : 'text'} autoCapitalize="off" spellCheck={false} maxLength={1000} value={secret} set={setSecret} />}
+        : <Text label={by === 'passphrase' ? 'Password' : 'Recovery code'} name="secret" type={by === 'passphrase' ? 'password' : 'text'} autoCapitalize="off" spellCheck={false} maxLength={1000} value={secret} set={setSecret} />}
     </>
   );
 }
 
 export async function toUnlock(by: Unlock['by'], secret: string, keyFile: File | null): Promise<Unlock> {
   if (by !== 'keyfile') {
-    if (!secret.trim()) throw new BackupError(by === 'passphrase' ? 'Type the passphrase.' : 'Type the recovery code.');
+    if (!secret.trim()) throw new BackupError(by === 'passphrase' ? 'Type the password.' : 'Type the recovery code.');
     return { by, value: secret };
   }
   if (!keyFile || keyFile.size > 10_000) throw new BackupError('Choose your NSBudget key file.');
@@ -56,11 +57,11 @@ export function KeySetup({ done, cancel, cancelText = 'Cancel' }: { done: () => 
     return (
       <div data-keys-made>
         <h3>Your recovery code</h3>
-        <p>It opens your backups if you forget the passphrase. Write it on paper and keep it safe. <strong>NSBudget will not show it again.</strong></p>
+        <p>It opens your locked backups if you forget the password. Write it on paper and keep it safe. <strong>NSBudget will not show it again.</strong></p>
         <p className="keep" data-recovery>{made.recoveryCode}</p>
         {made.keyFile ? <>
           <h3>Your key file</h3>
-          <p>It can open your backups without the passphrase. Keep it private, and do not keep it in the same place as your backups.</p>
+          <p>It can open your locked backups without the password. Keep it private, and do not keep it in the same place as your backups.</p>
           <button type="button" onClick={() => void giveFile(`NSBudget-key-${stamp()}.nsbkey`, made.keyFile!, 'application/json').then((r) => setNote(r.text))}>Save key file</button>
           <p role="status">{note}</p>
         </> : null}
@@ -79,19 +80,21 @@ export function KeySetup({ done, cancel, cancelText = 'Cancel' }: { done: () => 
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
-      void job.run('Making your keys. This is slow on purpose, to make the passphrase harder to guess…', async () => {
-        if (pass !== again) throw new BackupError('The two passphrases are different.');
+      void job.run('Setting the password. This takes a few seconds on purpose, to make it harder to guess…', async () => {
+        if (pass !== again) throw new BackupError('The two passwords are different.');
         setMade(await makeKeys(pass, wantFile));
         setPass('');
         setAgain('');
       });
     }}>
-      <Text label="Passphrase" name="pass" type="password" autoComplete="new-password" maxLength={1000} help={`At least ${MIN_PASSPHRASE} characters. Four or more random words work well.`} value={pass} set={setPass} />
+      <Text label="Password" name="pass" type="password" autoComplete="new-password" maxLength={1000} help={`At least ${MIN_PASSPHRASE} characters.`} value={pass} set={setPass} />
       <Text label="Type it again" name="again" type="password" autoComplete="new-password" maxLength={1000} value={again} set={setAgain} />
-      <Tick label="Make a key file too" help="Optional. This file can open your backups on its own." name="wantfile" on={wantFile} set={setWantFile} />
+      <details className="more"><summary>More</summary>
+        <Tick label="Also make a key file" help="A file that can open your locked backups without the password." name="wantfile" on={wantFile} set={setWantFile} />
+      </details>
       <Busy text={job.busy} /><Problem text={job.problem} />
       <div className="row">
-        <button className="main" disabled={!!job.busy}>Set up backups</button>
+        <button className="main" disabled={!!job.busy}>Lock my backups</button>
         <button type="button" disabled={!!job.busy} onClick={cancel}>{cancelText}</button>
       </div>
     </form>
@@ -107,6 +110,7 @@ export function Restore({ done }: { done: () => void }) {
   const [keyFile, setKeyFile] = useState<File | null>(null);
   const [found, setFound] = useState<BackupData | null>(null);
   const [replaces, setReplaces] = useState(false);
+  const [locked, setLocked] = useState(false);
   const job = useJob();
   if (found) {
     const live = found.entries.filter((e) => e.state === 'live');
@@ -136,14 +140,25 @@ export function Restore({ done }: { done: () => void }) {
       void job.run('Opening and checking the whole backup…', async () => {
         if (!file) throw new BackupError('Choose a backup file.');
         if (file.size > MAX_FILE) throw new BackupError('This file is too large to be an NSBudget backup.');
-        const data = await openBackup(new Uint8Array(await file.arrayBuffer()), await toUnlock(by, secret, keyFile));
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const needs = isLocked(bytes);
+        if (needs && !locked) {
+          setLocked(true);
+          throw new BackupError('This backup is locked. Type its password, then press Open and check again.');
+        }
+        const data = await openBackup(bytes, needs ? await toUnlock(by, secret, keyFile) : undefined);
         setReplaces(await hasBudget());
         setSecret('');
         setFound(data);
       });
     }}>
-      <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}</Field>
-      <UnlockFields by={by} setBy={setBy} secret={secret} setSecret={setSecret} setKeyFile={setKeyFile} />
+      <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
+        const f = e.target.files?.[0] ?? null;
+        setFile(f);
+        setLocked(false);
+        if (f && f.size <= MAX_FILE) void f.slice(0, 20_000).arrayBuffer().then((b) => { try { setLocked(isLocked(new Uint8Array(b))); } catch { /* checked fully on Open */ } });
+      }} />}</Field>
+      {locked ? <UnlockFields by={by} setBy={setBy} secret={secret} setSecret={setSecret} setKeyFile={setKeyFile} /> : null}
       <Busy text={job.busy} /><Problem text={job.problem} />
       <button className={'main'} disabled={!!job.busy}>Open and check</button>
     </form>
@@ -159,15 +174,15 @@ export function folderProblem(text: string): void {
 }
 
 const load = async () => {
-  const [keys, status, waiting, safety, folder] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState()]);
-  return { keys, status, waiting, safety, folder, trouble };
+  const [keys, status, waiting, safety, folder, pin] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState(), getPin()]);
+  return { keys, status, waiting, safety, folder, trouble, pin };
 };
 
 const OPEN = { help: 'Open Backup', to: '#/backup' };
 export function useBackupNews(): News | null {
   const d = useData(load, []);
   if (!d) return null;
-  if (d.folder.state === 'ask' && d.waiting && d.keys) return { text: `Folder copies are paused. Allow NSBudget to use "${d.folder.name}" again.`, urgent: false, ...OPEN };
+  if (d.folder.state === 'ask' && d.waiting) return { text: `Folder copies are paused. Allow NSBudget to use "${d.folder.name}" again.`, urgent: false, ...OPEN };
   if (d.trouble && d.waiting) return { text: d.trouble, urgent: false, ...OPEN };
   const r = reminderFor(!!d.keys, d.status, d.waiting);
   return r && { ...r, ...OPEN };
@@ -175,56 +190,38 @@ export function useBackupNews(): News | null {
 
 export default function Backup() {
   const d = useData(load, []);
-  const [newKeys, setNewKeys] = useState(false);
-  const [given, setGiven] = useState<{ seq: number; text: string } | null>(null);
+  const [password, setPassword] = useState(false);
   const job = useJob();
   if (!d) return <Loading />;
   const { status } = d;
+  const last = [status.lastFile, status.lastFolder].filter(Boolean).sort().pop() ?? null;
   return (
     <>
       <h1 tabIndex={-1}>Backup</h1>
-      <p className="lead">Your budget is stored only on this device. Backups are encrypted and can be opened on a new device.</p>
+      <p className="lead">Your budget is kept only on this device. Save a backup file, so you can bring your budget back if this device is lost, or move it to a new one.</p>
 
       <section aria-labelledby="b1">
-        <h2 id="b1">Back up</h2>
-        {!d.keys ? <KeySetup done={() => {
-          say('Backups are set up. Now make your first one.');
+        <h2 id="b1">Save a backup</h2>
+        <dl>
+          <dt>Last backup</dt><dd data-last-file>{last ? showTime(last) : 'None yet'}</dd>
+          <dt>Changes since then</dt><dd data-waiting={d.waiting}>{d.waiting.toLocaleString('en-IN')}</dd>
+        </dl>
+        <Busy text={job.busy} /><Problem text={job.problem} />
+        <button type="button" className="main" data-save-backup disabled={!!job.busy} onClick={() => void job.run('Making and checking the backup…', async () => {
+          const b = await makeBackup();
+          const r = await giveFile(`NSBudget-${stamp()}.nsbudget`, b.file, 'application/octet-stream');
+          if (!r.given) throw new BackupError(r.text);
+          await noteBackup('lastFile', b.seq);
+          say(r.text.startsWith('The file was passed') ? r.text : 'The backup file is saved. Keep a copy somewhere other than this device too.');
           refresh();
-        }} cancel={() => back('/')} cancelText="Not now" /> : <>
-          <dl>
-            <dt>Last backup file</dt><dd data-last-file>{status.lastFile ? showTime(status.lastFile) : 'None yet'}</dd>
-            {d.folder.state !== 'none' || status.lastFolder ? <><dt>Last folder copy</dt><dd data-last-folder>{status.lastFolder ? showTime(status.lastFolder) : 'None yet'}</dd></> : null}
-            <dt>Changes not backed up</dt><dd data-waiting={d.waiting}>{d.waiting.toLocaleString('en-IN')}</dd>
-          </dl>
-          <Busy text={job.busy} /><Problem text={job.problem} />
-          {given ? (
-            <div className="notice" data-given>
-              <p>{given.text}</p>
-              <p><strong>Is the backup file saved?</strong></p>
-              <div className="row">
-                <button type="button" className="main" onClick={() => void job.run('', async () => {
-                  await noteBackup('lastFile', given.seq);
-                  setGiven(null);
-                  say('Good. Keep a copy somewhere other than this device too.');
-                  refresh();
-                })}>Yes, it is saved</button>
-                <button type="button" onClick={() => setGiven(null)}>No</button>
-              </div>
-            </div>
-          ) : (
-            <button type="button" className="main" disabled={!!job.busy} onClick={() => void job.run('Making and checking the backup…', async () => {
-              const b = await makeBackup();
-              const r = await giveFile(`NSBudget-${stamp()}.nsbudget`, b.file, 'application/octet-stream');
-              if (!r.given) throw new BackupError(r.text);
-              setGiven({ seq: b.seq, text: r.text });
-            })}>Make a backup file</button>)}
-        </>}
+        })}>Save a backup</button>
+        <p className="hint" data-lock-state={d.keys ? 'on' : 'off'}>{d.keys ? 'Your backups are locked with your password.' : 'Your backups are not locked with a password. Anyone who gets the file can open it. You can add a password below.'}</p>
       </section>
 
-      {d.keys && (canUseFolder() || d.folder.state !== 'none') ? (
+      {canUseFolder() || d.folder.state !== 'none' ? (
         <section aria-labelledby="b2">
-          <h2 id="b2">Folder copies</h2>
-          <p>While the app is open, NSBudget saves an encrypted copy to a folder shortly after each change. It keeps one copy for each day of the week and one for each month.</p>
+          <h2 id="b2">Save copies by themselves</h2>
+          <p>Choose a folder once. While the app is open, NSBudget saves a copy there a minute after each change: one for each day of the week and one for each month.</p>
           {d.trouble ? <p className="problem" data-folder-problem>{d.trouble}</p> : null}
           {d.folder.state === 'none' ? (
             <button type="button" disabled={!!job.busy} onClick={() => void job.run('', async () => {
@@ -244,7 +241,7 @@ export default function Backup() {
                 say('A new copy is in the folder.');
                 refresh();
               })}>{d.folder.state === 'ask' ? 'Allow and save a copy' : 'Save a copy now'}</button>
-              <Ask button="Stop folder copies" question="Stop saving copies? Files already in the folder will stay there." yes="Stop copies" act={() => void job.run('', async () => {
+              <Ask button="Stop copies" question="Stop saving copies? Files already in the folder will stay there." yes="Stop copies" act={() => void job.run('', async () => {
                 await forgetFolder();
                 trouble = '';
                 refresh();
@@ -255,8 +252,8 @@ export default function Backup() {
       ) : null}
 
       <section aria-labelledby="b3">
-        <h2 id="b3">Check or restore a backup</h2>
-        <p>NSBudget opens and checks the whole file first. Nothing changes until you choose to restore it.</p>
+        <h2 id="b3">Bring back a backup</h2>
+        <p>Choose the backup file. NSBudget checks it first, and nothing changes until you choose to use it.</p>
         <Restore done={() => {
           say('The backup was restored.');
           refresh();
@@ -277,17 +274,29 @@ export default function Backup() {
         </section>
       ) : null}
 
-      {d.keys ? (
-        <section aria-labelledby="b5">
-          <h2 id="b5">New passphrase and recovery code</h2>
-          <p>Use this if someone may know your passphrase or recovery code. <strong>Your old backups will still need the old passphrase, code or key file</strong>, so keep those.</p>
-          {newKeys ? <KeySetup done={() => {
-            setNewKeys(false);
-            say('The new keys are ready. Make a new backup now.');
-            refresh();
-          }} cancel={() => setNewKeys(false)} /> : <button type="button" onClick={() => setNewKeys(true)}>Make new keys</button>}
-        </section>
-      ) : null}
+      <section aria-labelledby="b5">
+        <h2 id="b5">Password for backups (optional)</h2>
+        {password ? <KeySetup done={() => {
+          setPassword(false);
+          say('New backups will be locked with this password. Save a backup now.');
+          refresh();
+        }} cancel={() => setPassword(false)} /> : d.keys ? <>
+          <p>New backups are locked with your password. Backups saved earlier keep the password they were saved with.</p>
+          <div className="row">
+            <button type="button" onClick={() => setPassword(true)}>Change the password</button>
+            <Ask button="Remove the password" question={d.pin ? 'Your PIN needs the backup password if you forget the PIN. Remove the PIN in Settings first.' : 'Save new backups without a password? Anyone who gets those files can open them. Backups saved earlier keep their password.'}
+              yes={d.pin ? 'OK' : 'Remove the password'} act={() => void job.run('', async () => {
+                if (d.pin) return;
+                await dropKeys();
+                say('New backups will be saved without a password.');
+                refresh();
+              })} />
+          </div>
+        </> : <>
+          <p>Lock your backups so only someone with the password can open them. You will also get a recovery code in case you forget it.</p>
+          <button type="button" data-add-password onClick={() => setPassword(true)}>Add a password</button>
+        </>}
+      </section>
     </>
   );
 }

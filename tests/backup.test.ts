@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { concat, fromB64, random, toB64, utf8, type Bytes } from '../shared/bytes';
+import { concat, fromB64, fromUtf8, random, toB64, utf8, type Bytes } from '../shared/bytes';
 import { checkData, openBackup, toBytes, type BackupData } from '../src/backup/data';
-import { BackupError, fitsKeys, makeFile, makeKeys, makeRecoveryCode, readHeader, readRecoveryCode } from '../src/backup/file';
+import { BackupError, fitsKeys, isLocked, makeFile, makeKeys, makeRecoveryCode, openFile, readHeader, readRecoveryCode } from '../src/backup/file';
 import {
   getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor, saveKeys, saveToFolder, startAutoCopies, waitingChanges, type BackupStatus,
 } from '../src/backup/service';
@@ -72,6 +72,17 @@ describe('encrypted files', () => {
     await expect(open(concat(file, new Uint8Array(1)))).rejects.toThrow(BackupError);
   }, 60_000);
 
+  it('save without a password when none is set, and catch a damaged unlocked file', async () => {
+    const plain = utf8(JSON.stringify({ hello: 'नमस्ते ₹1,250', n: [1, 2, 3] }));
+    const file = await makeFile(plain, null);
+    expect(isLocked(file)).toBe(false);
+    expect(isLocked(await makeFile(plain, made.keys))).toBe(true);
+    expect(fromUtf8(await openFile(file))).toBe(fromUtf8(plain));
+    const bad = file.slice(); bad[bad.length - 3]! ^= 1;
+    await expect(openFile(bad)).rejects.toThrow(/damaged/);
+    await expect(openFile(await makeFile(plain, made.keys))).rejects.toThrow('locked');
+  });
+
   it('refuse unsafe passphrase settings and short passphrases', async () => {
     const { header, body } = readHeader(await makeFile(utf8('{}'), made.keys));
     for (const rounds of [1, 599_999, 99_000_000, 1.5]) {
@@ -81,7 +92,7 @@ describe('encrypted files', () => {
       new DataView(len.buffer).setUint32(0, h.length);
       expect(() => readHeader(concat(utf8('NSBUDGET1\n'), len, h, body))).toThrow('not safe');
     }
-    await expect(makeKeys('  short one ', false)).rejects.toThrow('at least 12');
+    await expect(makeKeys('  short  ', false)).rejects.toThrow('at least 8');
   });
 
   it('have recovery codes that catch typing mistakes', async () => {
@@ -242,7 +253,7 @@ describe('backup copies and reminders', () => {
     expect(reminderFor(true, at(90), 0, now)).toBeNull();
     expect(reminderFor(false, none, 4, now)).toBeNull();
     expect(reminderFor(false, none, 50, now)).toMatchObject({ urgent: true });
-    expect(reminderFor(true, none, 1, now)!.text).toContain('1 change is not backed up');
+    expect(reminderFor(true, none, 5, now)!.text).toContain('5 changes are not backed up');
     expect(reminderFor(true, at(6), 99, now)).toBeNull();
     expect(reminderFor(true, at(7), 1, now)!.text).toContain('7 days ago');
     expect(reminderFor(true, at(0), 100, now)!.text).toContain('today');

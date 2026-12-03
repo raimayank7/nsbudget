@@ -6,7 +6,9 @@
      - the recovery code (160 random bits, HKDF)
      - the optional key file (256 random bits, HKDF)
    Any one of them opens the file. The start of the file and the header are checked together with the data,
-   so changing any byte of the file makes it fail. */
+   so changing any byte of the file makes it fail.
+   Owner 3 Dec 2026: the password is optional. A backup made without one is version 2: no locks, the data is only
+   zipped, and a SHA-256 of the data in the header catches a damaged file. Anyone who has such a file can read it. */
 import { PlainError } from '../core/model';
 import { concat, fromB64, fromUtf8, random, sameBytes, sha256, toB64, utf8, type Bytes } from '../../shared/bytes';
 
@@ -16,7 +18,7 @@ type KeySlot = { by: By; salt: string; rounds?: number; key: CryptoKey; check: {
 /* Kept on this device so backups can be made without asking each time. The keys cannot be read out, and can only lock. */
 export type BackupKeys = { made: string; slots: KeySlot[] };
 type Lock = { by: By; salt: string; rounds?: number; iv: string; key: string };
-type Header = { version: 1; made: string; zip: boolean; iv: string; locks: Lock[] };
+type Header = { version: 1; made: string; zip: boolean; iv: string; locks: Lock[] } | { version: 2; made: string; zip: boolean; sum: string; locks: [] };
 
 const MAGIC = utf8('NSBUDGET1\n');
 const MAX_HEADER = 16_384;
@@ -25,7 +27,7 @@ const MAX_DATA = 1024 * 1024 * 1024;
 export const ROUNDS = 1_000_000;
 const MIN_ROUNDS = 600_000;
 const MAX_ROUNDS = 10_000_000;
-export const MIN_PASSPHRASE = 12;
+export const MIN_PASSPHRASE = 8;
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const CHECK = utf8('nsbudget key check v1');
 const lockText = (by: By): Bytes => utf8('nsbudget file key v1:' + by);
@@ -144,10 +146,19 @@ async function unzip(data: Bytes): Promise<Bytes> {
 }
 
 /* Makes the file, then opens it again in memory to check that it holds exactly the same data. */
-export async function makeFile(plain: Bytes, keys: BackupKeys): Promise<Bytes> {
+export async function makeFile(plain: Bytes, keys: BackupKeys | null): Promise<Bytes> {
   let body = plain;
   const canZip = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
   if (canZip) body = await zip(body);
+  if (!keys) {
+    const sum = await sha256(plain);
+    const header = utf8(JSON.stringify({ version: 2, made: new Date().toISOString(), zip: canZip, sum: toB64(sum), locks: [] } satisfies Header));
+    const length = new Uint8Array(4);
+    new DataView(length.buffer).setUint32(0, header.length);
+    const file = concat(MAGIC, length, header, body);
+    if (!sameBytes(await sha256(await openFile(file)), sum)) throw new BackupError('The new backup did not pass its check, so it was not saved. Try again.');
+    return file;
+  }
   const fileKey = random(32);
   const iv = random(12);
   const locks: Lock[] = [];
@@ -191,6 +202,11 @@ export function readHeader(file: Bytes): { header: Header; start: Bytes; body: B
   } catch {
     throw new BackupError('This backup is damaged.');
   }
+  if (h?.version === 2) {
+    if (typeof h.zip !== 'boolean' || !Array.isArray(h.locks) || h.locks.length) throw new BackupError('This backup is damaged.');
+    bytesOf(h.sum, 32);
+    return { header: h, start: file.slice(0, at), body: file.slice(at) };
+  }
   if (h?.version !== 1) throw new BackupError('This backup was made by a newer version. Update NSBudget and try again.');
   if (typeof h.zip !== 'boolean' || !Array.isArray(h.locks) || h.locks.length < 1 || h.locks.length > 3) throw new BackupError('This backup is damaged.');
   bytesOf(h.iv, 12);
@@ -209,15 +225,28 @@ export function readHeader(file: Bytes): { header: Header; start: Bytes; body: B
 export type Unlock = { by: 'passphrase'; value: string } | { by: 'recovery'; value: string } | { by: 'keyfile'; value: string };
 
 const WRONG: Record<By, string> = {
-  passphrase: 'This passphrase does not open the backup. An older backup may need an older passphrase.',
+  passphrase: 'This password does not open the backup. An older backup may need an older password.',
   recovery: 'This recovery code does not open the backup. An older backup may need an older code.',
   keyfile: 'This key file does not open the backup. An older backup may need an older key file.',
 };
 
-export async function openFile(file: Bytes, unlock: Unlock): Promise<Bytes> {
+/* True when the file needs a password, recovery code or key file to open. */
+export const isLocked = (file: Bytes): boolean => readHeader(file).header.version === 1;
+
+export async function openFile(file: Bytes, unlock?: Unlock): Promise<Bytes> {
   const { header, start, body } = readHeader(file);
+  if (header.version === 2) {
+    let plain = body;
+    if (header.zip) {
+      if (typeof DecompressionStream === 'undefined') throw new BackupError('Update this browser to open the backup.');
+      try { plain = await unzip(body); } catch { throw new BackupError('This backup is damaged.'); }
+    }
+    if (!sameBytes(await sha256(plain), fromB64(header.sum))) throw new BackupError('This backup is damaged or was changed. Nothing was replaced.');
+    return plain;
+  }
+  if (!unlock) throw new BackupError('This backup is locked. Type its password.');
   const lock = header.locks.find((l) => l.by === unlock.by);
-  if (!lock) throw new BackupError(unlock.by === 'keyfile' ? 'This backup was made without a key file. Use the passphrase or recovery code.' : 'This backup cannot be opened this way. Try another way.');
+  if (!lock) throw new BackupError(unlock.by === 'keyfile' ? 'This backup was made without a key file. Use the password or recovery code.' : 'This backup cannot be opened this way. Try another way.');
   const key = await openingKey(unlock, fromB64(lock.salt), lock.rounds);
   let raw: Bytes;
   try {
