@@ -70,6 +70,7 @@ export function SettingsPage({ view }: { view: Overview }) {
           });
         }}>
           <Text label="Budget name" name="budget" value={name} set={setName} />
+          {!name.trim() && <p className="soft" role="status">Type a name for the budget. The old name stays until you save a new one.</p>}
           <Problem text={job.problem} />
           <button disabled={!!job.busy || !name.trim() || name.trim() === view.settings.name}>Save name</button>
         </form>
@@ -111,6 +112,7 @@ export function SettingsPage({ view }: { view: Overview }) {
         <p>NSBudget has no ads, trackers or account. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
         <LegalLinks />
         <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
+        <p className="soft">© {new Date().getFullYear()} Nivesh Sahayak. All rights reserved.</p>
       </section>
     </>
   );

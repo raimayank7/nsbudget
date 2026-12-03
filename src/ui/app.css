@@ -480,7 +480,7 @@ kbd{display:inline-block;font:600 .8rem var(--font),system-ui,sans-serif;padding
 .look-pick label{display:block;position:relative;cursor:default}.look-pick input{position:absolute;inset:0;width:1px;height:1px;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}
 .look-pick span{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid var(--thin);border-radius:14px;background:var(--card);font-weight:650;font-size:.92rem;min-height:44px}
 .look-pick input:checked+span{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}.look-pick input:focus-visible+span{outline:3px solid var(--gold-hi);outline-offset:2px}
-.swatch{display:flex;height:34px;border-radius:9px;overflow:hidden;border:1px solid #0001}.swatch i{flex:1}.swatch i:first-child{flex:2}
+.pal{display:flex;height:34px;border-radius:9px;overflow:hidden;border:1px solid #0001}.pal i{flex:1}.pal i:first-child{flex:2}   /* audit 3 Dec: own name, the chart legend .swatch (11 px) squeezed the theme strips to nothing */
 .font-sample{font-size:1.35rem;line-height:1.1;font-weight:650}
 /* Import a bank statement */
 .imp-sum{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;background:var(--band);border:1px solid var(--thin);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}.imp-sum p{margin:0}.imp-sum .good{color:var(--in)}.imp-sum .warn,.imp-list .warn{color:var(--warn)}
