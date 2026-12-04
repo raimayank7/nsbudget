@@ -92,7 +92,7 @@ export default function Setup({ done }: { done: () => void }) {
   if (step === 'start') {
     return (
       <main className="setup welcome">
-        <Logo height={80} />
+        <Logo height={80} animate />
         <h1 ref={title} tabIndex={-1} data-step="start">Welcome to NSBudget</h1>
         <ul className="points">{POINTS.map(([Icon, colour, name, about]) => <li key={name}><span className={'badge ' + colour}><Icon size={22} aria-hidden="true" /></span><span><strong>{name}</strong><small>{about}</small></span></li>)}</ul>
         <div className="stack">

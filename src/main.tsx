@@ -22,7 +22,7 @@ function Gate() {
   const [done, setDone] = useState(false);
   return (
     <main className="gate">
-      <Logo height={72} />
+      <Logo height={72} animate />
       <h1>Install NSBudget</h1>
       <p>The budget opens only after you install it. Your entries stay on your device.</p>
       {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
