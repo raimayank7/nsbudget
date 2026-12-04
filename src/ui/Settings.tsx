@@ -10,6 +10,7 @@ import { DeviceChoices } from './Device';
 import { Busy, count, Field, Problem, refresh, saved, say, Text, useData, useJob } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
+import { budgetCode } from '../core/budgetid';
 
 async function storage(): Promise<{ safe: boolean; used: string }> {
   const s = navigator.storage;
@@ -77,6 +78,8 @@ export function SettingsPage({ view }: { view: Overview }) {
         <p className="soft">Main currency: {view.settings.currency}. It cannot change now because this budget already has accounts.</p>
       </section>
 
+      <section aria-labelledby="s10" id="budget-id"><h2 id="s10">Your NSBudget ID</h2><BudgetId budgetId={view.settings.budgetId} /></section>
+
       <section aria-labelledby="s8"><h2 id="s8">Months and weeks</h2>
         <StartDays key={view.settings.rev} view={view} />
       </section>
@@ -114,6 +117,18 @@ export function SettingsPage({ view }: { view: Overview }) {
         <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
         <p className="soft">© {new Date().getFullYear()} Nivesh Sahayak. All rights reserved.</p>
       </section>
+    </>
+  );
+}
+
+/* Tells this budget apart from others when someone asks Nivesh Sahayak for help. Kept only here; never sent. */
+function BudgetId({ budgetId }: { budgetId: string }) {
+  const code = useData(() => budgetCode(budgetId), [budgetId]);
+  return (
+    <>
+      <p className="budget-id"><code data-budget-id>{code ?? '…'}</code>
+        <button type="button" disabled={!code} onClick={() => void navigator.clipboard.writeText(code!).then(() => say('NSBudget ID copied.'), () => say(code!))}>Copy</button></p>
+      <p className="soft">This ID belongs to this budget. It stays the same if you restore a backup on a new phone, and a new budget gets a new ID. It is never sent anywhere; share it with Nivesh Sahayak only if you ask for help.</p>
     </>
   );
 }

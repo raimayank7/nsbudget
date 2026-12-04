@@ -6,6 +6,7 @@ import {
 } from '../core/model';
 import { fromUtf8, utf8, type Bytes } from '../../shared/bytes';
 import { BackupError, openFile, type Unlock } from './file';
+import { fileOk } from '../core/files';
 
 export type { BackupData };
 
@@ -35,8 +36,9 @@ export function checkData(v: unknown): asserts v is BackupData {
   const d = v as BackupData;
   if (!d || typeof d !== 'object' || d.format !== 'nsbudget-data') return bad('format');
   if ((d.version as number) === 1) throw new BackupError('This backup is from the early test app and cannot be opened here.');
-  if (d.version !== 2) throw new BackupError('This backup was made by a newer version. Update NSBudget and try again.');
-  if (Object.keys(d).length !== KEYS.length || !KEYS.every((k) => Object.hasOwn(d, k))) return bad('parts');
+  if (d.version !== 2 && d.version !== 3) throw new BackupError('This backup was made by a newer version. Update NSBudget and try again.');
+  const keys = d.version === 3 ? [...KEYS, 'files'] : KEYS;   /* version 3 = with supporting files */
+  if (Object.keys(d).length !== keys.length || !keys.every((k) => Object.hasOwn(d, k))) return bad('parts');
   if (!isSettings(d.settings)) return bad('settings');
   const lists = [d.accounts, d.entries, d.values, d.extras, d.history, d.saves];
   if (!lists.every(Array.isArray) || !Array.isArray(d.counts) || d.counts.length !== 6 || !lists.every((l, i) => l.length === d.counts[i])) return bad('number of items');
@@ -67,6 +69,11 @@ export function checkData(v: unknown): asserts v is BackupData {
     }
   }
   unique(d.entries.map((e) => e.id), 'entry');
+  if (d.version === 3) {
+    const ids = new Set(d.entries.map((e) => e.id));
+    if (!Array.isArray(d.files) || !d.files.length || !d.files.every((f) => fileOk(f, ids))) return bad('an attached file');
+    unique(d.files.map((f) => f.id), 'attached file');
+  }
   if (total.toString() !== d.total) return bad('total');
   if (!totalsFit(totalRows(totalsOf(d.entries, d.settings.monthStart ?? 1)))) return bad('totals too large');
 

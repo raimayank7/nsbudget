@@ -1,9 +1,10 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, Unplug } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies } from '../backup/service';
-import { connectedTo, onStatus } from '../companion/status';
+import { connectedTo, disconnect, onStatus } from '../companion/status';
 import { getDevice, hasBudget, setDevice } from '../core/db';
+import { dropOrphans } from '../core/files';
 import { hidden, setHidden } from '../core/money';
 import { getPin } from '../core/pin';
 import { holdLock } from '../lock';
@@ -104,7 +105,11 @@ function BudgetApp() {
 /* Shown on every page while a computer is connected. */
 function Linked() {
   const peer = useSyncExternalStore(onStatus, connectedTo);
-  return peer ? <a className="linked-bar" href="#/companion"><MonitorSmartphone size={18} aria-hidden="true" /> Connected to {peer}</a> : null;
+  return peer ? <div className="linked-row"><a className="linked-bar" href="#/companion"><MonitorSmartphone size={18} aria-hidden="true" /> Connected to {peer}</a>
+    <button type="button" className="linked-off" data-disconnect onClick={() => {
+      disconnect();
+      say(`Disconnected from ${peer}.`);
+    }}><Unplug size={17} aria-hidden="true" /> Disconnect</button></div> : null;
 }
 
 function Main() {
@@ -115,6 +120,8 @@ function Main() {
     if (has === false) setSetup(true);
   }, [has]);
   useEffect(() => startAutoCopies(folderProblem), []);
+  /* files of entries deleted forever, or of forms never saved, are removed once at start */
+  useEffect(() => void dropOrphans().catch(() => 0), []);
   /* Setup stays open until its last step, even after the budget has been made. */
   if (has === undefined) return <Loading text="Opening your budget…" />;
   if (setup || !has) {

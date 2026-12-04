@@ -20,6 +20,8 @@ PAGES = {
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
 <li>The optional PIN in NSBudget only hides the screens. It does not encrypt the saved budget.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
+<li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
+<li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
 <li>If you delete the app, clear the browser's site data or lose the device, the budget on it is gone. Only your own backups can bring it back.</li>
 </ul>
 
@@ -36,6 +38,7 @@ PAGES = {
 <p>The Companion connects your phone and your computer directly on the same Wi-Fi. What they send to each other is encrypted (WebRTC). <strong>Your budget does not travel to us or over the internet.</strong></p>
 <ul>
 <li>On a computer you have not marked as trusted, the budget is kept only while the Companion is open, in the computer's memory.</li>
+<li>Attached files stay on your phone. The Companion does not receive them.</li>
 <li>On a computer you mark as trusted, the Companion keeps a locked copy of the budget and any changes still waiting for your phone. The copy is deleted after 7 days without connecting. Waiting changes are kept until your phone saves them or you choose Clear this PC.</li>
 <li>Use the Companion only on your own computer.</li>
 </ul>
@@ -157,6 +160,7 @@ PAGES = {
 </ol>
 <p>To change or delete an entry, open <strong>Entries</strong> and tap it. Deleted entries go to <strong>Trash</strong>, where you can bring them back. After a change, a message with <strong>Undo</strong> appears for a few seconds. Use the search box on <strong>Entries</strong> to find a shop, note or amount.</p>
 <p><strong>Not sure</strong> puts money in <strong>To sort</strong>. It is not counted as spending or income until you choose what it was.</p>
+<p>To keep a bill photo or receipt with an entry, choose <strong>Attach a photo or PDF</strong> in the entry (up to 5 files). Tap a file to see it or save a copy, or tap <strong>×</strong> to take it off. Entries with files show a paperclip. The files are in your backups and stay on your phone.</p>
 
 <h2 id="accounts">3. Accounts and categories</h2>
 <p>Accounts hold money (cash, bank, wallet, savings) or money you owe (credit card, loan). Categories say what money was for, such as Groceries or Salary.</p>
@@ -165,6 +169,7 @@ PAGES = {
 <li>For a bank or wallet, tap your bank under <strong>Or tap your bank</strong>, or type the name. Its logo then appears beside the account.</li>
 <li>Type the <strong>Balance at the start</strong> and its date, so the balance in NSBudget matches your bank.</li>
 </ol>
+<p>While you add an entry, you can also make a new category right in the list: open <strong>Category</strong> (or <strong>What was it for?</strong> for income) and choose <strong>Add a new category</strong>. To rename a category or hide one you no longer use, open it under <strong>Accounts</strong>, <strong>Categories</strong>, and choose <strong>Change</strong>.</p>
 
 <h2 id="import">4. Import a bank statement</h2>
 <ol>
@@ -203,13 +208,14 @@ PAGES = {
 <li>Choose <strong>Use my phone's budget on this computer</strong>, then <strong>Connect to my phone</strong>.</li>
 <li>On the phone, open <strong>More</strong>, then <strong>Companion</strong>, and choose <strong>Scan the computer's code</strong>, or type the six digits.</li>
 </ol>
-<p>The phone and the computer must be on the same Wi-Fi. The budget stays on the phone. On a computer you can also use <a href="../keyboard-shortcuts/">keyboard shortcuts</a>.</p>
+<p>To disconnect, choose <strong>Disconnect</strong> on the bar at the top of any screen on the phone, or on the <strong>Connection</strong> page on the computer. The phone and the computer must be on the same Wi-Fi. The budget stays on the phone. On a computer you can also use <a href="../keyboard-shortcuts/">keyboard shortcuts</a>.</p>
 
 <h2 id="look">10. Look and safety</h2>
 <ul>
 <li>Open <strong>Settings</strong>, then <strong>Look</strong>, to choose a colour theme, a font style, the text size, and light or dark.</li>
 <li>In <strong>Settings</strong>, under <strong>PIN</strong>, choose <strong>Set a PIN</strong> to hide your budget when the app opens. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
 <li>Choose the eye button on Home to hide amounts when others can see your screen.</li>
+<li>Your <strong>NSBudget ID</strong> is in <strong>Settings</strong>. If you ask us for help, you can share it so we know which budget you mean. Never send us your entries or backups.</li>
 </ul>
 
 <h2>Still need help?</h2>
@@ -217,6 +223,14 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.3, 4 December 2026</h2>
+<ul>
+<li><strong>Attach bill photos and receipts.</strong> Any entry can have up to 5 supporting files: photos or PDFs. Tap <em>Attach a photo or PDF</em> in the entry. Photos are made smaller to save space. Entries with files show a paperclip, and the files are in your backups. They stay on your phone; the Companion does not show them.</li>
+<li><strong>Add a category while you type an entry.</strong> In the Category list, and in <em>What was it for?</em> for income, choose <em>Add a new category</em>. Rename or hide categories later under Accounts › Categories.</li>
+<li><strong>Disconnect from any screen.</strong> While a computer is connected, the bar at the top of every screen has a Disconnect button.</li>
+<li><strong>Your NSBudget ID.</strong> Settings shows a short ID for your budget, such as NSBG-7K3P-9QXM-4D2F. It stays the same when you restore a backup on a new phone. It is never sent anywhere; share it with us only if you ask for help.</li>
+</ul>
 
 <h2>Version 1.2, 4 December 2026</h2>
 <ul>

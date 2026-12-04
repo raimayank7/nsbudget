@@ -134,7 +134,7 @@ describe('backup checks', () => {
     }
     for (const x of [null, 1, 'x', [], {}]) expect(() => checkData(x)).toThrow(BackupError);
     expect(() => checkData({ ...data, version: 1 })).toThrow('early test app');
-    expect(() => checkData({ ...data, version: 3 })).toThrow('newer version');
+    expect(() => checkData({ ...data, version: 4 })).toThrow('newer version');
   });
 
   it('never include the PIN, backup keys or folder', async () => {

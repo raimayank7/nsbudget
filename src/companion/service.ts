@@ -7,7 +7,7 @@ import type { Trust } from '../../shared/session';
 import { actions } from './actions';
 import { addDevice, changeDevice, getDevice, removeAllDevices, removeDevice, type Device } from './devices';
 import { Host } from './host';
-import { setConnected } from './status';
+import { setConnected, setStopper } from './status';
 
 const YEAR = 365 * 864e5;
 
@@ -130,6 +130,7 @@ export function stop(): void {
   h?.disconnect();
   start();
 }
+setStopper(stop);
 
 const HELPER_TEXT: Record<HelperWhy, string> = {
   offline: 'NSBudget could not reach the pairing helper. Check this phone\'s internet and try again. Or use two codes: see Other ways to connect in the Companion.',
