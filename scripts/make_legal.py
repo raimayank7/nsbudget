@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '3 December 2026'
+DATE = '4 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 
@@ -79,6 +79,7 @@ PAGES = {
 
 <h2>1. Free to use</h2>
 <p>NSBudget and NSBudget Companion are free. You may use them for your own household and personal budget.</p>
+<p>Reports you print or save as a PDF, and statement files (CSV) you download, end with a small line: <em>Made with NSBudget · Designed &amp; Developed by: Nivesh Sahayak</em>. It shows only on the printed or saved copy, never on your screen, and it carries none of your data.</p>
 
 <h2>2. Updates</h2>
 <p>NSBudget is updated from time to time, and features may change. Every new version is tested to open the budgets and backups made with earlier versions, from version 1.0 on. Still, keep a recent backup.</p>
@@ -216,6 +217,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.2, 4 December 2026</h2>
+<ul>
+<li><strong>Print your reports.</strong> Reports has a Print button. Printed and PDF reports, and downloaded statement files, end with a small line saying they were made with NSBudget.</li>
+<li><strong>A livelier logo.</strong> The NS logo draws itself once when you open NSBudget, and it is lined up properly on every screen size.</li>
+<li><strong>Fixes on phones.</strong> The logo on the phone Home screen is the right size again, and pulling down at the top of a page no longer reloads the app by mistake.</li>
+</ul>
 
 <h2>Version 1.1, 3 December 2026</h2>
 <ul>
