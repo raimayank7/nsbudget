@@ -59,8 +59,9 @@ class Phone:
             agree(self.pg, self.access, self.pin)
 
     def stop(self):
-        visit(self.pg, '/companion', '[data-stage=on]')
-        self.pg.click('[data-stage] ' + 'button:text-is("Disconnect")')
+        # the Disconnect button on the bar of every phone screen (4 Dec 2026), used from another screen
+        visit(self.pg, '/entries', '[data-disconnect]')
+        self.pg.click('[data-disconnect]')
 
 
 class Pc:

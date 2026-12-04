@@ -11,6 +11,7 @@ from PIL import Image
 from flow import *
 
 CH = sys.argv[1]
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else ''   # optional folder for pictures
 FAKE_APP = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);"
 errors = []
 
@@ -50,6 +51,13 @@ with sync_playwright() as p:
     # --- A new spending category from inside the entry form
     visit(pg, '/new', '[name=tab]')
     pg.fill('[name=amount]', '640')
+    if SHOTS:
+        pg.locator('[name=category0]').first.click()
+        pg.click('dialog[open] [data-add-choice]')
+        pg.fill('dialog[open] #add-choice', 'Pet care')
+        pg.screenshot(path=os.path.join(SHOTS, 'add-category.png'))
+        pg.keyboard.press('Escape')
+        js(pg, "!document.querySelector('dialog[open]')")
     add_choice(pg, 'category0', 'Pet care')
     ok('a new category can be added from the pick list, and it is chosen', chosen(pg, 'category0') == 'Pet care', chosen(pg, 'category0'))
     pg.locator('[name=category0]').first.click()
@@ -73,6 +81,9 @@ with sync_playwright() as p:
     box.set_input_files([TEXT])
     js(pg, "document.querySelector('[data-attach] .problem')")
     ok('a text file is refused', 'photo or a PDF' in pg.inner_text('[data-attach] .problem'))
+    if SHOTS:
+        pg.locator('[data-attach]').scroll_into_view_if_needed()
+        pg.screenshot(path=os.path.join(SHOTS, 'attach.png'))
     pg.click('[data-attach] [data-file="bill photo.jpg"] .file-open')
     pg.wait_for_selector('dialog[open] .file-big img')
     big = pg.evaluate("document.querySelector('dialog[open] .file-big img').naturalWidth")
@@ -114,6 +125,9 @@ with sync_playwright() as p:
     visit(pg, '/settings', '[data-budget-id]')
     js(pg, "/^NSBG-/.test(document.querySelector('[data-budget-id]').textContent)")
     one = pg.inner_text('[data-budget-id]')
+    if SHOTS:
+        pg.locator('#budget-id').scroll_into_view_if_needed()
+        pg.screenshot(path=os.path.join(SHOTS, 'budget-id.png'))
     ok('Settings shows the NSBudget ID', re.fullmatch(r'NSBG-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}', one) is not None, one)
     pg.reload()
     pg.wait_for_selector('.page h1', timeout=30000)
