@@ -154,6 +154,7 @@ describe('the calendar and files', () => {
       'Date,Details,Added,Paid,Off the balance,Interest and fees,Balance left,Note',
       '2026-11-01,"\'+Opening",1000.00,0.00,0.00,0.00,1000.00,',
       '2026-12-01,"Loan, payment",0.00,100.00,85.00,15.00,915.00,"\'=HYPERLINK(""x""), ""y"""', '',
+      'Made with NSBudget,Designed & Developed by: Nivesh Sahayak,https://www.niveshsahayak.in/', '',
     ]);
   });
 });
