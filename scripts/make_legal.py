@@ -214,7 +214,7 @@ PAGES = {
 <h2>Still need help?</h2>
 <p>Tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Never send us your entries, codes, passphrase, recovery code or backups.</p>
 '''),
-    'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first.', '''
+    'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
 <h2>Version 1.1, 3 December 2026</h2>
@@ -350,6 +350,15 @@ for slug, (title, desc, body) in PAGES.items():
 <title>{title} | NSBudget</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{SITE}/{slug}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NSBudget">
+<meta property="og:title" content="{title} | NSBudget">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{SITE}/{slug}/">
+<meta property="og:image" content="{SITE}/app/shots/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../app/icon-tab.png" type="image/png">
 <style>{STYLE}</style>
 </head>
