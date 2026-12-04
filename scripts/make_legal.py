@@ -92,6 +92,7 @@ PAGES = {
 <li>You are responsible for your device, your entries and your backups. Make backups regularly, keep them in a safe place, and if you use a backup password, keep it and the recovery code safe.</li>
 <li>We cannot recover a budget or backup that is lost, deleted or locked with a forgotten password.</li>
 <li>Use NSBudget Companion only on your own computer, and keep it off shared or public computers.</li>
+<li>Attach only files you are allowed to keep, such as your own bills and receipts. Attached files are kept on your device and in your backups, so anyone who can open your device or a backup without a password can see them.</li>
 <li>Check important figures against your bank statements and receipts.</li>
 </ul>
 
@@ -135,7 +136,7 @@ PAGES = {
 <p>NSBudget changes over time. A change or a mistake in the app can affect how things are shown, so keep a recent backup.</p>
 
 <h2>6. Keeping your data safe</h2>
-<p>Your budget is saved only on your device. If the device is lost or the app is deleted, the budget can be lost, unless you have a backup (and, if it is locked, its password or recovery code). We cannot recover it.</p>
+<p>Your budget, and any files attached to entries, are saved only on your device. If the device is lost or the app is deleted, they can be lost, unless you have a backup (and, if it is locked, its password or recovery code). We cannot recover it.</p>
 
 <h2>7. Contact</h2>
 <p>If you find a mistake in the app, please tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>.</p>
