@@ -15,8 +15,9 @@ def look(pg, name, w, cs, shot=False):
     pg.wait_for_timeout(250)
     js(pg, "!document.getAnimations().some(a => a.playState === 'running') && !document.documentElement.dataset.move")
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
-      const small=[...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
-      const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
+      /* computers (960 px and up, with a mouse) use desktop-software sizes since version 1.1 (owner): the 44 px touch rule is for phones and tablets */
+      const small=matchMedia('(min-width: 960px) and (pointer: fine)').matches ? [] : [...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
+      const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip,.scroll-x')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
       const cut=[...document.querySelectorAll('.amount,h1,h2,strong,button,.button')].filter(x=>seen(x)&&!x.closest('.sr')&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.outerHTML.slice(0,90)).slice(0,3);
       const broken=[...document.querySelectorAll('.amount')].filter(x=>{if(!seen(x))return false;const g=document.createRange();g.selectNodeContents(x);const q=[...g.getClientRects()];return Math.max(...q.map(z=>z.top))>Math.min(...q.map(z=>z.bottom))-1}).map(x=>x.textContent).slice(0,3);
       return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('h1')].length,small.slice(0,3),out,cut,broken]}""")
@@ -104,7 +105,10 @@ with sync_playwright() as p:
                 pg.fill('[name=newpin]', '2580')
                 pg.fill('[name=newpin2]', '2580')
                 pg.click(B('Save PIN'))
-                js(pg, "!document.querySelector('[name=newpin]')", timeout=20000)
+                pg.wait_for_selector('[data-pin-code] code', timeout=20000)
+                see(pg, 'pin-code', w, cs)
+                pg.click(B('I have written it down'))
+                js(pg, "!document.querySelector('[name=newpin]') && !document.querySelector('[data-pin-code]')", timeout=20000)
                 entry(pg, 'income', '123456789.50', 'A long note ' + LONG, income='Salary', account='Bank account')
                 entry(pg, 'spend', '98765432.10', category0='Groceries', account='Bank account')
                 entry(pg, 'unsure', '10000', account='Cash')

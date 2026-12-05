@@ -86,7 +86,7 @@ export function SettingsPage({ view }: { view: Overview }) {
 
       <DeviceChoices view={view} />
 
-      <section aria-labelledby="s2"><h2 id="s2">PIN</h2><PinSettings /></section>
+      <section aria-labelledby="s2"><h2 id="s2">Screen lock (PIN)</h2><PinSettings /></section>
 
       <section aria-labelledby="s3">
         <h2 id="s3">Storage on this device</h2>

@@ -1,8 +1,10 @@
-/* The optional PIN only hides the screens. It does not encrypt the budget, so the device also needs its own lock. */
+/* The screen lock: an optional PIN that nobody can get past to see or use the budget on this device (owner 5 Dec 2026). It does not
+   encrypt the budget, so the device also needs its own lock. Since 5 Dec 2026 it no longer needs a backup password: setting a PIN makes a
+   recovery code (shown once) that opens the app if the PIN is forgotten; the backup password, when there is one, still works too. */
 import { fromB64, random, sameBytes, toB64, utf8, type Bytes } from '../../shared/bytes';
 import { db, getDevice, setDevice } from './db';
 
-export type PinRow = { salt: string; rounds: number; hash: string; after: number };
+export type PinRow = { salt: string; rounds: number; hash: string; after: number; rec?: { salt: string; rounds: number; hash: string } };
 type Tries = { wrong: number; until: number };
 
 const ROUNDS = 600_000;
@@ -23,10 +25,25 @@ async function hash(pin: string, salt: Bytes, rounds: number): Promise<Bytes> {
 
 export const getPin = (): Promise<PinRow | null> => getDevice<PinRow>('pin');
 
-export async function setPin(pin: string, after: number): Promise<void> {
-  if (pinProblem(pin)) throw new Error('Bad PIN');
+const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+/* A recovery code: 16 letters and numbers (80 bits) in 4 groups, easy to write down and to read out. */
+export function newRecoveryCode(): string {
+  const b = random(16);
+  return [...b].map((x) => LETTERS[x % 32]).join('').replace(/(.{4})(?=.)/g, '$1-');
+}
+const cleanCode = (code: string): string => code.toUpperCase().replace(/[^0-9A-Z]/g, '');
+const recOf = async (code: string): Promise<NonNullable<PinRow['rec']>> => {
   const salt = random(16);
+  return { salt: toB64(salt), rounds: ROUNDS, hash: toB64(await hash(cleanCode(code), salt, ROUNDS)) };
+};
+
+/* rec: a new recovery code to keep with the PIN; without one the PIN keeps the code it had. */
+export async function setPin(pin: string, after: number, rec?: string): Promise<void> {
+  if (pinProblem(pin)) throw new Error('Bad PIN');
+  const salt = random(16), had = await getPin();
   const row: PinRow = { salt: toB64(salt), rounds: ROUNDS, hash: toB64(await hash(pin, salt, ROUNDS)), after };
+  if (rec) row.rec = await recOf(rec);
+  else if (had?.rec) row.rec = had.rec;
   await db.transaction('rw', db.device, async () => {
     await setDevice('pin', row);
     await setDevice('pin-tries', null);
@@ -70,6 +87,38 @@ export function tryPin(pin: string): Promise<{ ok: boolean; wait: number }> {
     });
     if (sameBytes(await hash(pin, fromB64(row.salt), row.rounds), fromB64(row.hash))) {
       await setDevice('pin-tries', null);
+      return { ok: true, wait: 0 };
+    }
+    return { ok: false, wait: waitAfter(wrong) };
+  });
+  line = next.catch(() => undefined);
+  return next;
+}
+
+/* A new recovery code for the PIN already set (the old code stops working). */
+export async function newRecovery(code: string): Promise<void> {
+  const p = await getPin();
+  if (p) await setDevice('pin', { ...p, rec: await recOf(code) });
+}
+
+/* Opens the app with the recovery code: counted like a PIN try (same waits); when right, the PIN is removed. */
+export function tryRecovery(code: string): Promise<{ ok: boolean; wait: number }> {
+  const next = line.then(async () => {
+    const wait = await waitLeft();
+    if (wait) return { ok: false, wait };
+    const row = await getPin();
+    if (!row) return { ok: true, wait: 0 };
+    if (!row.rec) return { ok: false, wait: 0 };
+    const wrong = await db.transaction('rw', db.device, async () => {
+      const n = ((await getDevice<Tries>('pin-tries'))?.wrong ?? 0) + 1;
+      await setDevice('pin-tries', { wrong: n, until: Date.now() + waitAfter(n) });
+      return n;
+    });
+    if (sameBytes(await hash(cleanCode(code), fromB64(row.rec.salt), row.rec.rounds), fromB64(row.rec.hash))) {
+      await db.transaction('rw', db.device, async () => {
+        await setDevice('pin', null);
+        await setDevice('pin-tries', null);
+      });
       return { ok: true, wait: 0 };
     }
     return { ok: false, wait: waitAfter(wrong) };

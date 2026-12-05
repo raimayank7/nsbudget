@@ -178,7 +178,7 @@ export default function Setup({ done }: { done: () => void }) {
   }
   return (
     <main className="setup">
-      {head('Add a PIN?')}
+      {head('Lock NSBudget with a PIN?')}
       <section><PinSettings done={done} cancel={done} /></section>
     </main>
   );

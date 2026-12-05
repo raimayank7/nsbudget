@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '5 December 2026'
+DATE = '6 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 
@@ -18,7 +18,7 @@ PAGES = {
 <p>Everything you enter (accounts, entries, budgets, bills, goals, loans, categories and settings) is saved in your browser's storage on the device where you installed NSBudget. It is not sent to us, and we have no server that holds budgets.</p>
 <ul>
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
-<li>The optional PIN in NSBudget only hides the screens. It does not encrypt the saved budget.</li>
+<li>The optional screen lock (a PIN) stops other people from opening NSBudget on your device. It does not encrypt the saved budget. The PIN and its recovery code are kept on your device only as scrambled values (a one-way hash), never as typed, and never sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
@@ -214,7 +214,9 @@ PAGES = {
 <h2 id="look">10. Look and safety</h2>
 <ul>
 <li>Open <strong>Settings</strong>, then <strong>Look</strong>, to choose a colour theme, a font style, the text size, and light or dark.</li>
-<li>In <strong>Settings</strong>, under <strong>PIN</strong>, choose <strong>Set a PIN</strong> to hide your budget when the app opens. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
+<li>In <strong>Settings</strong>, under <strong>Screen lock (PIN)</strong>, choose <strong>Set a PIN</strong>. Nobody can then open NSBudget on this device without your PIN: not when the app starts, and not after you leave it. Under <em>Lock the app</em> choose when it locks again (at once when you leave it, or after 1, 5 or 15 minutes).</li>
+<li>When you set the PIN, NSBudget shows a <strong>recovery code</strong> once. Write it down and keep it away from the phone. If you forget the PIN, choose <em>Forgot your PIN?</em> and type the code: the app opens and the PIN is removed, so you can set a new one. <em>New recovery code</em> in Settings makes a new one (the old one stops working).</li>
+<li>After 5 wrong tries the app makes you wait, longer each time. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
 <li>Choose the eye button on Home to hide amounts when others can see your screen.</li>
 <li>Your <strong>NSBudget ID</strong> is in <strong>Settings</strong>. If you ask us for help, you can share it so we know which budget you mean. Never send us your entries or backups.</li>
 </ul>
@@ -224,6 +226,11 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.5, 6 December 2026</h2>
+<ul>
+<li><strong>Screen lock for everyone.</strong> Set a PIN in Settings › Screen lock (PIN), no backup password needed any more. Nobody can open NSBudget without it. You get a recovery code once, for the day you forget the PIN.</li>
+</ul>
 
 <h2>Version 1.4, 5 December 2026</h2>
 <ul>

@@ -47,7 +47,11 @@ def set_pin(pg, pin, after=None):
     if after is not None:
         pg.select_option('[name=after]', after)
     pg.click(B('Save PIN'))
-    js(pg, "!document.querySelector('[name=newpin]')", timeout=20000)
+    pg.wait_for_selector('[data-pin-code] code', timeout=20000)   # a new PIN shows its recovery code once
+    code = pg.inner_text('[data-pin-code] code')
+    pg.click(B('I have written it down'))
+    js(pg, "!document.querySelector('[name=newpin]') && !document.querySelector('[data-pin-code]')", timeout=20000)
+    return code
 
 
 def make_keys(pg, password=PASS, key_to=''):
