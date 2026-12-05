@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '4 December 2026'
+DATE = '5 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 
@@ -224,6 +224,11 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.4, 5 December 2026</h2>
+<ul>
+<li><strong>A safer NSBudget ID.</strong> The last letter of your NSBudget ID is now a check letter, so a mistyped or made-up ID is found at once. Your ID changes once with this update. We never ask for your password, backups or money.</li>
+</ul>
 
 <h2>Version 1.3, 4 December 2026</h2>
 <ul>

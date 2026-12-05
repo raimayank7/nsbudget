@@ -4,7 +4,7 @@ import { checkData, openBackup, toBytes } from '../src/backup/data';
 import { makeFile } from '../src/backup/file';
 import { apply, createBudget, db, emptyTrash, newId, readAll, replaceAll, type Command } from '../src/core/db';
 import { dropOrphans, fileCounts, filesOf, saveFiles, type FileRow } from '../src/core/files';
-import { budgetCode } from '../src/core/budgetid';
+import { budgetCode, validCode } from '../src/core/budgetid';
 import { spend } from '../src/core/rules';
 
 async function fresh(): Promise<void> {
@@ -86,5 +86,9 @@ describe('NSBudget ID', () => {
     expect(a).toMatch(/^NSBG-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     expect(await budgetCode('2026-12-04-abc')).toBe(a);
     expect(await budgetCode('2026-12-04-abd')).not.toBe(a);
+    expect(validCode(a)).toBe(true);
+    const wrong = a.slice(0, -1) + (a.endsWith('2') ? '3' : '2');
+    expect(validCode(wrong)).toBe(false);
+    expect(validCode(a.slice(0, 5) + a[6] + a[5] + a.slice(7))).toBe(a[5] === a[6]);
   });
 });
