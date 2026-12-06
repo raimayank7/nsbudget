@@ -58,4 +58,12 @@ describe('a big budget', () => {
     }
     expect(slow).toEqual([]);
   }, 60_000);
+  it('the search index sees a new entry and a renamed account at once', async () => {
+    expect((await read.listEntries(10, 'brandnewword', '', new Map())).entries).toEqual([]);
+    await apply(newId(), [{ do: 'entry.add', id: newId(), fields: spend({ date: '2026-12-06', payee: 'x', note: 'brandnewword' }, 'cash', [{ account: 'cat1', amount: 500 }]) }]);
+    expect((await read.listEntries(10, 'brandnewword', '', new Map())).entries).toHaveLength(1);
+    const byId = new Map([['cat1', { id: 'cat1', name: 'Groceries' } as never]]);
+    expect((await read.listEntries(10, 'brandnewword groceries', '', byId)).entries).toHaveLength(1);
+  });
 });
+

@@ -70,7 +70,8 @@ export function checkData(v: unknown): asserts v is BackupData {
   }
   unique(d.entries.map((e) => e.id), 'entry');
   if (d.version === 3) {
-    const ids = new Set(d.entries.map((e) => e.id));
+    /* files belong to an entry, or to a document reminder (an automatic item) */
+    const ids = new Set([...d.entries.map((e) => e.id), ...d.extras.filter((x) => x.kind === 'auto').map((x) => x.id)]);
     if (!Array.isArray(d.files) || !d.files.length || !d.files.every((f) => fileOk(f, ids))) return bad('an attached file');
     unique(d.files.map((f) => f.id), 'attached file');
   }

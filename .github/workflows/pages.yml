@@ -57,13 +57,39 @@ jobs:
         run: |
           set -o pipefail
           fail=0
-          for t in "app_test.py chrome" "settings_test.py chrome" "report_test.py chrome" "motion_test.py chrome" "plan_test.py chrome" "files_test.py chrome"                    "import_test.py" "sheet_test.py" "paste_test.py" "summary_test.py" "split_test.py" "bio_test.py" "bill_test.py" "pin_test.py chrome"                    "tech_test.py" "auto_test.py" "planning_test.py" "safe_test.py chrome $RUNNER_TEMP/big.nsbudget"; do
+          for t in "app_test.py chrome" "settings_test.py chrome" "report_test.py chrome" "motion_test.py chrome" "plan_test.py chrome" "files_test.py chrome"                    "import_test.py" "sheet_test.py" "paste_test.py" "summary_test.py" "split_test.py" "bio_test.py" "bill_test.py" "pin_test.py chrome"                    "tech_test.py" "auto_test.py" "planning_test.py" "recurring_test.py" "keep_test.py" "safe_test.py chrome $RUNNER_TEMP/big.nsbudget"; do
             echo "== $t"
             python -X utf8 $t 2>&1 | tail -25 || fail=1
           done
           mkdir -p "$RUNNER_TEMP/shots"
           python -X utf8 screen_test.py "$RUNNER_TEMP/shots" ../../node_modules/axe-core/axe.min.js 2>&1 | tail -25 || fail=1
           exit $fail
+      # Screen pictures compared with the last good ones, kept in the Actions cache (the first run, or a commit message
+      # with [new pictures], makes new good ones). Differences are uploaded so they can be looked at.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/good-pictures
+          key: visual-${{ github.run_id }}
+          restore-keys: visual-
+      - name: Picture test
+        working-directory: tests/browser
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -o pipefail
+          extra=""; case "$MESSAGE" in *"[new pictures]"*) extra="--update";; esac
+          python -X utf8 visual_test.py "$RUNNER_TEMP/good-pictures" "$RUNNER_TEMP/pictures" $extra 2>&1 | tail -30
+      - if: success()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/good-pictures
+          key: visual-${{ github.run_id }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
 
   publish:
     needs: [build, browser]

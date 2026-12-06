@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountOn, dueOf, nextOf, remindersOf, toAdd, type Auto } from '../src/core/auto';
+import { amountOn, dueOf, expiryOf, nextOf, reachDate, remindersOf, rulesOf, toAdd, type Auto } from '../src/core/auto';
 import type { ExtraOf } from '../src/core/extras';
 import { checkRules, type Account, type AccountType, type Entry, type EntryFields } from '../src/core/model';
 import { move, openingBalance } from '../src/core/rules';
@@ -94,5 +94,44 @@ describe('things NSBudget adds by itself', () => {
     const wk = dueOf(auto('c5', { name: 'Milk', how: 'regular', flow: 'out', every: 'week', account: 'bank', other: 'rent', amount: 50_000, start: '2026-11-20', on: true }), [], '2026-12-06');
     expect(wk.map((y) => y.date)).toEqual(['2026-11-20', '2026-11-27', '2026-12-04']);
     expect(nextOf({ name: 'Rent', how: 'regular', flow: 'out', every: 'month', account: 'bank', other: 'rent', amount: 1_500_000, day: 1, start: '2026-09-01', on: true }, '2026-12-06')).toEqual({ date: '2027-01-01', amount: 1_500_000 });
+  });
+  it('skip one date and pause for some months', () => {
+    const a: Auto = { name: 'Rent', how: 'regular', flow: 'out', every: 'month', account: 'bank', other: 'rent', amount: 1_000_000, day: 1, start: '2026-01-01', on: true, skip: ['2026-03-01'], pauseFrom: '2026-06-01', pauseTo: '2026-08-31' };
+    expect(dueOf(auto('d1', a), [], '2026-10-06').map((y) => y.date)).toEqual(['2026-01-01', '2026-02-01', '2026-04-01', '2026-05-01', '2026-09-01', '2026-10-01']);
+    expect(nextOf({ ...a, skip: ['2026-11-01'] }, '2026-10-06')!.date).toBe('2026-12-01');
+  });
+  it('a rise every April (school fees), counted from the month, not the start', () => {
+    const a: Auto = { name: 'Fees', how: 'regular', flow: 'out', every: 'month', account: 'bank', other: 'rent', amount: 500_000, start: '2025-11-10', on: true, topup: 800, topupHow: 'percent', topupEvery: 12, topupMonth: 4 };
+    expect(amountOn(a, '2026-03-10')).toBe(500_000);
+    expect(amountOn(a, '2026-04-10')).toBe(540_000);
+    expect(amountOn(a, '2027-04-10')).toBe(583_200);
+  });
+  it('SIP goal check: when the fund reaches the goal', () => {
+    const a: Auto = { name: 'SIP', how: 'move', account: 'mf', other: 'bank', amount: 1_000_000, day: 5, start: '2026-01-05', on: true, goal: 50_000_000 };
+    expect(reachDate(a, 0, '2026-01-01')).toBe('2030-02-05');
+    expect(reachDate({ ...a, ret: 1200 }, 0, '2026-01-01') < '2029-06-01').toBe(true);
+    expect(reachDate({ ...a, goal: 0 }, 0)).toBe('');
+  });
+  it('EPF interest once a year on 31 March, on the month-end balances', () => {
+    const open = ent(openingBalance('2025-04-01', 'ppf', 120_000_000));
+    const d = dueOf(auto('d2', { name: 'EPF', how: 'interest', kind: 'epf', account: 'ppf', other: 'int', rate: 825, start: '2025-04-01', on: true }), [open], '2026-12-06');
+    expect(d.map((y) => [y.date, y.fields!.lines.find((l) => l.account === 'ppf')!.value])).toEqual([['2026-03-31', 9_900_000]]);
+  });
+  it('documents: next expiry when it renews every year, and a reminder before it', () => {
+    const a: Auto = { name: 'Car insurance', how: 'doc', account: '', end: '2025-12-20', months: 12, before: 30, start: '2025-01-01', on: true };
+    expect(expiryOf(a, '2026-12-06')).toBe('2026-12-20');
+    expect(remindersOf([auto('d3', a)], [], '2026-12-06').map((r) => r.text)).toEqual(['Car insurance: renew by']);
+    expect(remindersOf([auto('d4', { ...a, months: 0, end: '2026-11-30' })], [], '2026-12-06').map((r) => r.text)).toEqual(['Car insurance: expired']);
+  });
+  it('spending rules: Swiggy over 3,000 this month', () => {
+    const food = acc('food', 'expense', 'Food');
+    const isExp = (id: string): boolean => id === 'food' || id === 'rent';
+    const e1 = ent({ ...move({ date: '2026-12-02', payee: 'Swiggy' }, 'bank', 'food', 200_000), kind: 'expense' });
+    const e2 = ent({ ...move({ date: '2026-12-03', payee: 'swiggy instamart' }, 'bank', 'food', 150_000), kind: 'expense' });
+    const e3 = ent({ ...move({ date: '2026-12-03', payee: 'Zomato' }, 'bank', 'food', 900_000), kind: 'expense' });
+    const r = rulesOf([auto('d5', { name: 'Swiggy', how: 'limit', account: '', match: 'swiggy', amount: 300_000, start: '2026-12-01', on: true })], [e1, e2, e3], isExp);
+    expect([r[0]!.spent, r[0]!.over]).toEqual([350_000, true]);
+    const c = rulesOf([auto('d6', { name: 'Food', how: 'limit', account: '', other: food.id, amount: 2_000_000, start: '2026-12-01', on: true })], [e1, e2, e3], isExp);
+    expect([c[0]!.spent, c[0]!.over, c[0]!.near]).toEqual([1_250_000, false, false]);
   });
 });

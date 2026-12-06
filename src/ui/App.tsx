@@ -12,7 +12,7 @@ import { Logo } from '../Logo';
 import { CompanionFrame, isPcMode } from './PcMode';
 import { ImportPage } from './Import';
 import { SummaryPage } from './Summary';
-import { AutoPage, useAutoRunner } from './Auto';
+import { AutoPage, useAutoRunner, useVersionNote } from './Auto';
 import { PlanningPage } from './Planning';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, say, useData } from './kit';
@@ -39,7 +39,7 @@ const SITE: Site = {
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
   useNews: useBackupNews,
-  Background: ({ view }) => { useAutoRunner(view); return null; },
+  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); return null; },
   canDelete: true,
   settings: (view) => <SettingsPage view={view} />,
 };

@@ -23,7 +23,7 @@ PAGES = {
 <li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen, with long numbers hidden; it is sent only if you press Send on WhatsApp, and then WhatsApp's own privacy terms apply.</li>
 <li>Something you share into NSBudget from another app is read on your device and is not kept after it fills the entry.</li>
 <li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
-<li>Recurring entries and planning are worked out on your device from your own entries. Nothing is sent anywhere.</li>
+<li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents stay on your device and go into your backups like other attached files. Nothing is sent anywhere.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -211,7 +211,22 @@ PAGES = {
 <li><strong>Trips and events:</strong> give it a name, a budget and dates. While it is on, new spending has a tick <em>Part of …</em>; ticked spending counts towards it, and Home shows how much is left.</li>
 <li><strong>Savings challenges:</strong> choose the amount to add each week and the account. Home shows the week and how much should be saved by now.</li>
 <li><strong>Tax saving:</strong> choose the savings and categories that count for 80C or 80D. NSBudget adds up what went into them since 1 April. This is for the old tax regime only; check with your tax filer.</li>
+<li><strong>Documents and renewals:</strong> insurance, vehicle PUC, passport, licence or a warranty, with its date, how often it renews and a photo. Home reminds you before the date (30 days by default).</li>
+<li><strong>Spending rules:</strong> a category, a shop name or both, and the most to spend in a month, for example "Swiggy, ₹3,000". Home warns you at 80% and when it is over.</li>
+<li><strong>Gold by weight:</strong> add jewellery or coins with their weight and purity (24K, 22K, 18K, 14K). Type today's rate for 1 gram of 24K and press <strong>Value my gold</strong>; 22K is valued at 22/24 of it. Making charges are not counted.</li>
 </ul>
+
+<h2 id="recurring-more">More about recurring entries</h2>
+<ul>
+<li><strong>Make this recurring:</strong> open any spending, income or transfer and press <strong>Make this recurring</strong>; the form is filled from it, starting next month.</li>
+<li><strong>Skip next</strong> leaves out one date; <strong>Pause</strong> leaves out every date between two dates, and it starts again by itself after.</li>
+<li><strong>A rise every year:</strong> for salary or school fees, choose the increase and <em>When: Every April</em> (or any month).</li>
+<li><strong>Goal check for a SIP:</strong> type the goal and the return you expect; the list shows about when the fund reaches it. Returns are not certain.</li>
+<li><strong>EPF or NPS from your employer:</strong> your employer's share is added every month. <strong>EPF interest</strong> is added on 31 March on each month's closing balance, at the rate you type.</li>
+</ul>
+
+<h2 id="family">Family view</h2>
+<p>Under <strong>More details</strong> on an entry, choose who spent or received it; the family members you have used appear as buttons. In <strong>Reports</strong>, choose <strong>Family member</strong> to see each person's spending.</p>
 
 <h2 id="voice">Say it</h2>
 <p>On a new entry, press <strong>Say it</strong> and say the amount, what it was for and the account, for example "200 on tea, cash" or "got salary 52,000 in HDFC". Check the form and save. Your phone's speech recognition turns the words into text; in Chrome this is done by Google's speech service.</p>
@@ -280,6 +295,17 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.8, 6 December 2026</h2>
+<ul>
+<li><strong>Recurring entries.</strong> More › Recurring entries: add, change, skip, pause or delete entries that repeat, and turn any entry into one with <em>Make this recurring</em>.</li>
+<li><strong>Top-up SIP</strong> by a percentage or an amount, and a yearly rise in a chosen month for salary or school fees. A goal check shows about when a SIP reaches its goal.</li>
+<li><strong>EPF and NPS:</strong> the employer's share every month, and EPF interest every 31 March.</li>
+<li><strong>Documents and renewals</strong> with a photo and a reminder, <strong>spending rules</strong> with a warning on Home, and <strong>gold by weight</strong>.</li>
+<li><strong>Family view:</strong> mark who spent it, and see each person in Reports.</li>
+<li><strong>A friendlier Home:</strong> a greeting, small drawings, a tip a day and a burst of colour when you reach a goal. Turn movement off in Settings › Show animations.</li>
+<li><strong>Faster search</strong> in very large budgets, and a short note after each update.</li>
+</ul>
 
 <h2>Version 1.7, 6 December 2026</h2>
 <ul>
