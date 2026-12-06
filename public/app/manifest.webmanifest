@@ -47,6 +47,17 @@
       ]
     },
     {
+      "name": "Add from a bank message",
+      "url": "./#/new?tab=spend&paste=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Add income",
       "url": "./#/new?tab=income",
       "icons": [

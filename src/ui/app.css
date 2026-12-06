@@ -571,3 +571,6 @@ main.lock.pinpad form .keypad .key-ok{font-size:1rem;font-weight:700;background:
 .sh-names li>span{flex:1 1 160px;min-width:0}.sh-names select{flex:1 1 170px;min-width:0;max-width:100%}
 .imp-list .bad{color:var(--bad)}
 .sh-fold>summary{cursor:pointer;color:var(--ac);font-weight:600;min-height:44px;display:flex;align-items:center}.sh-fold[open]>summary{margin-bottom:8px}
+/* Fill an entry from a bank message */
+.paste-msg{margin:0 0 12px}.paste-msg.open{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--thin);border-radius:var(--r);background:var(--band)}
+.paste-msg textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--field);color:var(--ink);resize:vertical}

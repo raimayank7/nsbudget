@@ -17,6 +17,8 @@ import { FileError, saveFiles } from '../core/files';
 import { Amount, back, Busy, Choose, Field, Info, Loading, markNew, Money, Problem, refresh, saved, say, swap, Text, Tick, useData, useDraft, useJob, When } from './kit';
 import { feel, getPref, isTouch } from './motion';
 import { loadBudgets, type BudgetRow } from './Plans';
+import { nameKey, readMessage } from '../core/sms';
+import { brandOf } from '../data/brands';
 
 /* ---- Any kind of form ---- */
 
@@ -437,6 +439,7 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
           back(bill ? '/bills' : '/entries');
         }}>Cancel</button></div>
       {bill ? <p className="notice" data-bill={bill.date}>Bill date: <strong>{showDate(bill.date)}</strong>. {bill.paid ? `${showMoney(bill.paid, currency)} of ${showMoney(bill.amount, currency)} has been added.` : `Usual amount: ${showMoney(bill.amount, currency)}.`} NSBudget keeps a record, but does not make the payment.</p> : null}
+      {!entry && !bill && any.is === 'form' ? <PasteMessage view={view} f={any.f} set={(p) => set(withPart(any, p))} open={location.hash.includes('paste=1')} /> : null}
       {draft.changed && !job.busy ? <p className="help" data-draft>Not saved yet. Your typing is kept while the app is open.</p> : null}
       {old ? <div className="notice"><p>This entry has changed since you started editing it. Your typing has not been saved.</p>
         <button type="button" onClick={() => draft.clear(fresh(start))}>Use the newest version</button></div> : null}
@@ -497,4 +500,54 @@ function help(a: Account | undefined, side: 'from' | 'to'): string {
   if (a.type === 'loan') return side === 'from' ? 'This is new loan money. It raises what you owe.' : '';
   if (a.type === 'advance') return side === 'from' ? 'This is a new advance. It is not income until you earn it.' : 'This is an advance you paid back.';
   return a.locked && groupOf(a.type) === 'own' ? 'This money is locked, so it is not shown as ready to spend.' : '';
+}
+
+/* Fill the form from a bank SMS or UPI app message the person pastes (owner 6 Dec 2026). Read on this device only; the person checks
+   the form and saves it as usual. The account is found by the last numbers in its name or note; the category by a shop or person
+   given one before. */
+function PasteMessage({ view, f, set, open: startOpen }: { view: Overview; f: Form; set: (p: Partial<Form>) => void; open: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const [text, setText] = useState('');
+  const [note, setNote] = useState('');
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (open) box.current?.focus(); }, [open]);
+  const { currency } = view.settings;
+  const fill = (t: string): void => {
+    const m = readMessage(t);
+    if (!m.amount) { setNote('No amount was found in this message. Paste the whole message from your bank or UPI app.'); return; }
+    const live = view.accounts.filter((a) => a.state === 'live');
+    const acct = m.last4 ? live.find((a) => isMoney(a) && (a.name + ' ' + a.note).includes(m.last4)) : undefined;
+    const name = brandOf(m.payee)?.name ?? m.payee;
+    const core = nameKey(name);
+    const known = core ? view.extras.find((x): x is ExtraOf<'payee'> => x.kind === 'payee' && nameKey(x.data.name) === core) : undefined;
+    const cat = known?.data.account ? view.byId.get(known.data.account) : undefined;
+    const p: Partial<Form> = { amount: plainMoney(m.amount, currency), payee: name, ...(m.date && { date: m.date }), ...(m.ref && !f.note && { note: 'Ref ' + m.ref }), ...(acct && { account: acct.id }) };
+    if (m.dir === 'in') { p.tab = 'income'; if (cat?.type === 'income') p.income = cat.id; }
+    else { p.tab = 'spend'; if (cat?.type === 'expense') p.parts = [{ account: cat.id, amount: '' }]; }
+    set(p);
+    setOpen(false);
+    setText('');
+    setNote(`Filled from the message: ${m.dir === 'in' ? 'money in' : 'money out'} ${showMoney(m.amount, currency)}${name ? ', ' + name : ''}${m.date ? ', ' + showDate(m.date) : ''}${acct ? ', ' + acct.name : m.last4 ? ` (no account ending ${m.last4} found: choose it)` : ''}. Check it and save.`);
+  };
+  if (!open) {
+    return (
+      <div className="paste-msg">
+        <button type="button" className="plain-button" data-paste-open onClick={() => setOpen(true)}>Fill from a bank message</button>
+        {note ? <p className="help" data-paste-note>{note}</p> : null}
+      </div>
+    );
+  }
+  return (
+    <div className="paste-msg open" data-paste>
+      <label htmlFor="paste-text"><strong>Paste the SMS or UPI app message</strong></label>
+      <textarea id="paste-text" name="pastetext" ref={box} rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Rs.450.00 debited from A/c XX1234 on 05-12-26 to VPA shop@bank…" />
+      <p className="help">Copy the message in your Messages or UPI app, then paste it here. It is read on this phone only and is not kept.</p>
+      {note ? <p className="problem">{note}</p> : null}
+      <div className="row">
+        <button type="button" className="main" onClick={() => fill(text)} disabled={!text.trim()}>Fill the entry</button>
+        {navigator.clipboard?.readText ? <button type="button" onClick={() => void navigator.clipboard.readText().then((t) => { setText(t); fill(t); }, () => setNote('NSBudget was not allowed to read the copied text. Paste it into the box instead.'))}>Paste and fill</button> : null}
+        <button type="button" className="plain-button" onClick={() => { setOpen(false); setNote(''); }}>Close</button>
+      </div>
+    </div>
+  );
 }
