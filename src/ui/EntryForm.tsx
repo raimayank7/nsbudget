@@ -18,6 +18,9 @@ import { Amount, back, Busy, Choose, Field, Info, Loading, markNew, Money, Probl
 import { feel, getPref, isTouch } from './motion';
 import { loadBudgets, type BudgetRow } from './Plans';
 import { nameKey, readMessage } from '../core/sms';
+import { readBill } from '../core/billtext';
+import { hooks } from '../core/hooks';
+import { prepare } from '../core/files';
 import { brandOf } from '../data/brands';
 
 /* ---- Any kind of form ---- */
@@ -483,7 +486,7 @@ function EntryForm({ view, entry, start, name, title, bill = null, links = false
           back(bill ? '/bills' : '/entries');
         }}>Cancel</button></div>
       {bill ? <p className="notice" data-bill={bill.date}>Bill date: <strong>{showDate(bill.date)}</strong>. {bill.paid ? `${showMoney(bill.paid, currency)} of ${showMoney(bill.amount, currency)} has been added.` : `Usual amount: ${showMoney(bill.amount, currency)}.`} NSBudget keeps a record, but does not make the payment.</p> : null}
-      {!entry && !bill && any.is === 'form' ? <PasteMessage view={view} f={any.f} set={(p) => set(withPart(any, p))} open={location.hash.includes('paste=1')} /> : null}
+      {!entry && !bill && any.is === 'form' ? <PasteMessage view={view} f={any.f} set={(p) => set(withPart(any, p))} open={location.hash.includes('paste=1')} attach={(row) => { const fl = draft.value.files ?? noPending(); draft.set({ files: { ...fl, add: [...fl.add, row] } }); }} /> : null}
       {draft.changed && !job.busy ? <p className="help" data-draft>Not saved yet. Your typing is kept while the app is open.</p> : null}
       {old ? <div className="notice"><p>This entry has changed since you started editing it. Your typing has not been saved.</p>
         <button type="button" onClick={() => draft.clear(fresh(start))}>Use the newest version</button></div> : null}
@@ -550,7 +553,7 @@ function help(a: Account | undefined, side: 'from' | 'to'): string {
 /* Fill the form from a bank SMS or UPI app message the person pastes (owner 6 Dec 2026). Read on this device only; the person checks
    the form and saves it as usual. The account is found by the last numbers in its name or note; the category by a shop or person
    given one before. */
-function PasteMessage({ view, f, set, open: startOpen }: { view: Overview; f: Form; set: (p: Partial<Form>) => void; open: boolean }) {
+function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overview; f: Form; set: (p: Partial<Form>) => void; open: boolean; attach: (row: Awaited<ReturnType<typeof prepare>>) => void }) {
   const [open, setOpen] = useState(startOpen);
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
@@ -574,10 +577,40 @@ function PasteMessage({ view, f, set, open: startOpen }: { view: Overview; f: Fo
     setText('');
     setNote(`Filled from the message: ${m.dir === 'in' ? 'money in' : 'money out'} ${showMoney(m.amount, currency)}${name ? ', ' + name : ''}${m.date ? ', ' + showDate(m.date) : ''}${acct ? ', ' + acct.name : m.last4 ? ` (no account ending ${m.last4} found: choose it)` : ''}. Check it and save.`);
   };
+  /* A bill photo (NSBudget only): the text is read on this device, the total, date and shop fill the form, the photo is attached. */
+  const [reading, setReading] = useState('');
+  const photo = (file: File): void => {
+    setNote('');
+    setReading('Getting the photo ready…');
+    void (async () => {
+      try {
+        const row = await prepare(file);
+        attach(row);
+        setReading('Reading the bill… (the first time takes longer)');
+        const ocr = await hooks.ocr!();
+        const text = await ocr.readPhoto(row.blob, (p) => setReading(`Reading the bill… ${Math.round(p * 100)}%`));
+        const b = readBill(text);
+        const p: Partial<Form> = { tab: 'spend', ...(b.amount && { amount: plainMoney(b.amount, currency) }), ...(b.shop && !f.payee && { payee: b.shop }), ...(b.date && { date: b.date }) };
+        const known = b.shop ? view.extras.find((x): x is ExtraOf<'payee'> => x.kind === 'payee' && nameKey(x.data.name) === nameKey(b.shop)) : undefined;
+        const cat = known?.data.account ? view.byId.get(known.data.account) : undefined;
+        if (cat?.type === 'expense') p.parts = [{ account: cat.id, amount: '' }];
+        set(p);
+        setNote(b.amount ? `Read from the photo: ${showMoney(b.amount, currency)}${b.shop ? ', ' + b.shop : ''}${b.date ? ', ' + showDate(b.date) : ''}. The photo is attached. Check it and save.` : 'The total could not be read from this photo. The photo is attached; type the amount. A sharp, straight photo in good light reads best.');
+      } catch (e) {
+        setNote('The photo could not be read: ' + ((e as Error).message || 'try again') + '.');
+      } finally {
+        setReading('');
+      }
+    })();
+  };
   if (!open) {
     return (
       <div className="paste-msg">
-        <button type="button" className="plain-button" data-paste-open onClick={() => setOpen(true)}>Fill from a bank message</button>
+        <div className="row">
+          <button type="button" className="plain-button" data-paste-open onClick={() => setOpen(true)}>Fill from a bank message</button>
+          {hooks.ocr ? <label className="button plain-button" data-bill-photo>Read a bill photo<input type="file" accept="image/*" capture="environment" className="sr" name="billphoto" disabled={!!reading} onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) photo(fl); }} /></label> : null}
+        </div>
+        {reading ? <p className="soft" role="status" data-reading>{reading}</p> : null}
         {note ? <p className="help" data-paste-note>{note}</p> : null}
       </div>
     );

@@ -5,6 +5,10 @@ import { offlineState, onOffline, startOffline } from '../shared/offline';
 import { Logo } from './Logo';
 import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
+import { hooks } from './core/hooks';
+
+/* reading bill photos: NSBudget only */
+hooks.ocr = async () => (await import('./import/ocr')).ocr;
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
 const App = lazy(() => import('./ui/App'));

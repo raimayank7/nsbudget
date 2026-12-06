@@ -10,7 +10,7 @@ function ok(y: number, m: number, d: number): string {
   return t.getUTCMonth() === m - 1 ? `${y}-${pad(m)}-${pad(d)}` : '';
 }
 /* Indian messages write the day first: 05-12-26, 05/12/2026, 5 Dec 2026, 05-Dec-26, or 2026-12-05. */
-function dateOf(s: string): string {
+export function dateOf(s: string): string {
   let m;
   if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return ok(+m[1]!, +m[2]!, +m[3]!);
   if ((m = s.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{2,4})/))) return ok(+m[3]!, +m[2]!, +m[1]!);
