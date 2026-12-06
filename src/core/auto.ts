@@ -14,11 +14,13 @@ import { fdCredits, fdMaturity, ppfYear, rdMaturity } from './interest';
 import { RuleError, type Entry, type EntryFields } from './model';
 import { earn, move, payLoan, type When } from './rules';
 
-export type AutoHow = 'interest' | 'move' | 'emi' | 'value' | 'rise' | 'card' | 'salary';
+export type AutoHow = 'interest' | 'move' | 'emi' | 'value' | 'rise' | 'card' | 'salary' | 'trip' | 'challenge' | 'tax';
 export type Auto = {
   name: string; how: AutoHow; account: string; on: boolean; start: string;
   other?: string; into?: string; kind?: 'savings' | 'fd' | 'rd' | 'ppf'; payout?: 'cumulative' | 'quarter' | 'month';
   rate?: number; amount?: number; months?: number; day?: number; due?: number; repeat?: string;
+  /* trip: end date; tax: the section a category or account counts for (old tax regime) */
+  end?: string; section?: '80c' | '80d';
 };
 
 export const TAG = 'auto';
