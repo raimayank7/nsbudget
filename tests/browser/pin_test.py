@@ -1,5 +1,6 @@
 """Screen lock (5 Dec 2026): a PIN without any backup password, its recovery code, and the lock on opening. All data is made up.
    Use: python -X utf8 pin_test.py chrome   (or msedge)"""
+import os
 import re
 import sys
 
@@ -12,7 +13,7 @@ errors = []
 with sync_playwright() as p:
     site = Site(APP)
     b = p.chromium.launch(channel=CH)
-    c = b.new_context(viewport={'width': 390, 'height': 844})
+    c = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=os.environ.get('NSB_SCHEME', 'light'))
     pg = c.new_page()
     watch(pg, errors)
     pg.add_init_script(FAKE_APP)
@@ -29,6 +30,13 @@ with sync_playwright() as p:
     # --- opening the app again: locked until the PIN is typed
     pg.reload()
     pg.wait_for_selector('[data-locked]', timeout=30000)
+    pg.wait_for_timeout(600)
+    if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2] + '/lock-390.png')
+    # the number pad: a wrong PIN typed on the keys checks itself at the PIN's length, the right one opens
+    for d in '1111': pg.click('.keypad button:text-is("%s")' % d)
+    js(pg, "!document.querySelector('[data-busy]') && document.querySelector('[data-problem]') && document.querySelector('[data-problem]').textContent", timeout=20000)
+    ok('the number pad checks a 4-number PIN as soon as it is typed', 'not right' in pg.inner_text('[data-locked]'))
+    if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2] + '/lock-wrong-390.png')
     ok('the app opens locked, nothing of the budget is shown', not pg.query_selector('.shell:not([hidden]) [data-net]') or pg.evaluate("!!document.querySelector('[inert]')"))
     pg.fill('[name=pin]', '1111')
     pg.click('button:text-is("Open")')
@@ -43,11 +51,18 @@ with sync_playwright() as p:
     visit(pg, '/settings', '#s2')
     pg.select_option('[name=after]', '0')
     pg.wait_for_timeout(800)
+    ok('Open as soon as the PIN is typed is on by default', pg.is_checked('[name=pinauto]'))
+    pg.uncheck('[name=pinauto]')
+    pg.wait_for_timeout(800)
     pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'});document.dispatchEvent(new Event('visibilitychange'))")
     pg.wait_for_timeout(300)
     pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'visible'});document.dispatchEvent(new Event('visibilitychange'))")
     pg.wait_for_selector('[data-locked]', timeout=10000)
     ok('leaving the app and coming back locks it', True)
+    for d in '4826': pg.click('.keypad button:text-is("%s")' % d)
+    pg.wait_for_timeout(1500)
+    ok('with the choice turned off, the whole PIN typed does not open by itself', pg.query_selector('[data-locked]') is not None and pg.evaluate("document.querySelectorAll('.pin-dots i.on').length") == 4)
+    for _ in range(4): pg.click('.keypad .key-x')
 
     # --- forgotten PIN: the recovery code
     pg.click(B('Forgot your PIN?'))
@@ -75,6 +90,15 @@ with sync_playwright() as p:
     code3 = pg.inner_text('[data-pin-code] code')
     pg.click(B('I have written it down'))
     ok('New recovery code needs the PIN and shows a different code', code3 != code2)
+    pg.select_option('[name=after]', '0'); pg.wait_for_timeout(600)
+    pg.check('[name=pinauto]'); pg.wait_for_timeout(800)
+    pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'});document.dispatchEvent(new Event('visibilitychange'))")
+    pg.wait_for_timeout(300)
+    pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'visible'});document.dispatchEvent(new Event('visibilitychange'))")
+    pg.wait_for_selector('[data-locked]', timeout=10000)
+    for d in '7391': pg.click('.keypad button:text-is("%s")' % d)
+    js(pg, "!document.querySelector('[data-locked]') && document.querySelector('.page h1')", timeout=30000)
+    ok('with the choice on, tapping the whole PIN opens the app without Open', True)
     c.close()
 
     ok('no errors were reported', not errors, errors[:5])

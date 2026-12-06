@@ -1,11 +1,12 @@
 /* The screen lock (optional PIN): the lock screen, and its settings. It hides the screens; it does not encrypt the budget. */
-import { KeyRound } from 'lucide-react';
+import { Delete } from 'lucide-react';
+import { Logo } from '../Logo';
 import { useEffect, useRef, useState } from 'react';
 import { BackupError, fitsKeys, type Unlock } from '../backup/file';
 import { getKeys } from '../backup/service';
-import { getPin, LOCK_AFTER, newRecovery, newRecoveryCode, pinProblem, removePin, setLockAfter, setPin, tryPin, tryRecovery, waitLeft } from '../core/pin';
+import { getPin, LOCK_AFTER, newRecovery, newRecoveryCode, pinProblem, removePin, setLockAfter, setPin, setPinManual, tryPin, tryRecovery, waitLeft } from '../core/pin';
 import { toUnlock, UnlockFields } from './Backup';
-import { Busy, Field, Problem, refresh, say, Text, useData, useJob } from './kit';
+import { Busy, Field, Problem, refresh, say, Text, Tick, useData, useJob } from './kit';
 
 const PIN = { type: 'password', inputMode: 'numeric', autoComplete: 'off', maxLength: 12 } as const;
 const waitText = (ms: number): string => {
@@ -13,15 +14,22 @@ const waitText = (ms: number): string => {
   return `Too many wrong tries. Try again in ${s >= 60 ? `${Math.ceil(s / 60)} min` : `${s} seconds`}.`;
 };
 
+/* The lock screen (owner 6 Dec 2026: "too simple"): like a bank app's MPIN screen. Logo, dots for the numbers typed, a big
+   number pad. When the PIN's length is known it opens as soon as the last number is tapped; a keyboard still works (the box is
+   there for it and for screen readers), and the Open key checks whatever was typed. */
 export function LockScreen({ open }: { open: (note: string) => void }) {
   const [pin, set] = useState('');
   const [wait, setWait] = useState(0);
   const [forgot, setForgot] = useState(false);
+  const [len, setLen] = useState(0);
+  const [shake, setShake] = useState(0);
   const job = useJob();
   const box = useRef<HTMLInputElement>(null);
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   useEffect(() => {
     void waitLeft().then(setWait);
-    box.current?.focus();
+    void getPin().then((p) => setLen(p && !p.manual ? p.len || 0 : 0));
+    if (!touch) box.current?.focus();
   }, [forgot]);
   useEffect(() => {
     if (!wait) return;
@@ -29,26 +37,47 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
     return () => clearInterval(t);
   }, [!wait]);
 
+  const check = (p: string): void => void job.run('Checking…', async () => {
+    if (!p) throw new BackupError('Type your PIN.');
+    const r = await tryPin(p);
+    set('');
+    if (r.ok) return open('');
+    setWait(r.wait);
+    setShake((n) => n + 1);
+    try { navigator.vibrate?.(120); } catch { /* no vibration here */ }
+    if (!touch) box.current?.focus();
+    if (!r.wait) throw new BackupError('That PIN is not right.');
+  });
+  const stop = !!job.busy || !!wait;
+  const tap = (d: string): void => {
+    if (stop) return;
+    const p = (pin + d).slice(0, 12);
+    set(p);
+    if (len && p.length === len) check(p);
+    else if (!touch) box.current?.focus();
+  };
+  const slots = Math.max(len || 4, pin.length);
+
   if (forgot) return <Forgot open={open} back={() => setForgot(false)} />;
   return (
-    <main className="lock" data-locked>
-      <KeyRound size={36} aria-hidden="true" />
-      <h1>NSBudget is locked</h1>
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        void job.run('Checking…', async () => {
-          if (!pin) throw new BackupError('Type your PIN.');
-          const r = await tryPin(pin);
-          set('');
-          if (r.ok) return open('');
-          setWait(r.wait);
-          box.current?.focus();
-          if (!r.wait) throw new BackupError('That PIN is not right.');
-        });
-      }}>
-        <Text label="PIN" name="pin" {...PIN} value={pin} set={set} ref={box} />
-        <Busy text={job.busy} /><Problem text={wait ? waitText(wait) : job.problem} />
-        <button className="main" disabled={!!job.busy || !!wait}>Open</button>
+    <main className="lock pinpad" data-locked>
+      <Logo height={36} />
+      <h1>Welcome back</h1>
+      <p className="soft">Enter your PIN to open NSBudget</p>
+      <form onSubmit={(e) => { e.preventDefault(); check(pin); }}>
+        <label className="sr" htmlFor="lockpin">PIN</label>
+        <input id="lockpin" className="pin-in" name="pin" {...PIN} inputMode={touch ? 'none' : 'numeric'} value={pin} ref={box}
+          onChange={(e) => set(e.target.value.replace(/\D/g, '').slice(0, 12))} />
+        <div key={shake} className={'pin-dots' + (shake ? ' shake' : '')} aria-hidden="true" onClick={() => box.current?.focus()}>
+          {Array.from({ length: slots }, (_, i) => <i key={i} className={i < pin.length ? 'on' : ''} />)}
+        </div>
+        <div className="pin-msg"><Busy text={job.busy} /><Problem text={wait ? waitText(wait) : job.problem} /></div>
+        <div className="keypad" role="group" aria-label="Number pad">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button type="button" key={d} disabled={stop} onClick={() => tap(d)}>{d}</button>)}
+          <button type="button" className="key-x" aria-label="Delete the last number" disabled={stop || !pin} onClick={() => { set(pin.slice(0, -1)); if (!touch) box.current?.focus(); }}><Delete size={26} aria-hidden="true" /></button>
+          <button type="button" disabled={stop} onClick={() => tap('0')}>0</button>
+          <button className="main key-ok" disabled={stop}>Open</button>
+        </div>
       </form>
       <button type="button" className="link" onClick={() => setForgot(true)}>Forgot your PIN?</button>
     </main>
@@ -173,6 +202,7 @@ const afterText = (m: number): string => (m === 0 ? 'At once when I leave the ap
 
 export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () => void }) {
   const d = useData(async () => ({ pin: await getPin(), keys: await getKeys() }), []);
+  const [auto, setAuto] = useState<boolean | null>(null);   /* the tick changes at once; the saved choice follows */
   const [mode, setMode] = useState<'' | 'new' | 'remove' | 'rec'>(done ? 'new' : '');
   const [shown, setShown] = useState('');
   const [old, setOld] = useState('');
@@ -206,6 +236,8 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
               changed();
             })}>{LOCK_AFTER.map((m) => <option key={m} value={m}>{afterText(m)}</option>)}</select>)}
           </Field>
+          <Tick name="pinauto" label="Open as soon as the PIN is typed" help="No need to press Open. Turn this off to press Open yourself after typing the PIN."
+            on={auto ?? !d.pin.manual} set={(v) => { setAuto(v); void job.run('', async () => { await setPinManual(!v); changed(); }); }} />
           <Problem text={job.problem} />
           <div className="row"><button type="button" onClick={() => setMode('new')}>Change PIN</button><button type="button" onClick={() => setMode('rec')}>New recovery code</button><button type="button" onClick={() => setMode('remove')}>Remove PIN</button></div>
           {!d.pin.rec ? <p className="note">This PIN has no recovery code yet. Press New recovery code and write it down.</p> : null}
