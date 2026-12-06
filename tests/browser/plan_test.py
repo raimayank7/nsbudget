@@ -201,7 +201,9 @@ with sync_playwright() as p:
         dl.value.save_as(work + '/t.csv')
         text = open(work + '/t.csv', encoding='utf-8-sig').read()
         shot(pg, 'thread')
-        ok('an older payment is only for history, and the thread can be saved as a file', a and number(pg, 'left') == 828000 and home(pg) == before and text.count('\n') == 5 and '8280.00' in text, text[:120])
+        lft = number(pg, 'left')
+        hm = home(pg)
+        ok('an older payment is only for history, and the thread can be saved as a file', a and lft == 828000 and hm == before and text.count('\n') == 7 and '8280.00' in text and 'Designed & Developed by: Nivesh Sahayak' in text, [a, lft, hm, before, text.count('\n'), text[-260:]])
 
         # --- bills
         visit(pg, '/bill/new', '[name=billname]')

@@ -130,7 +130,7 @@ with sync_playwright() as p:
         pg.evaluate('skip += 70000')
         pg.wait_for_selector('[data-locked]', timeout=12000)
         hidden = pg.evaluate("(()=>{const s=document.querySelector('.shell').parentElement;return s.hidden&&s.inert&&!document.querySelector('[name=note]').offsetParent&&document.activeElement.name==='pin'})()")
-        ok('it locks after 1 minute without use, not before, and the page is hidden', not a and hidden)
+        ok('it locks after 1 minute without use, not before, and the page is hidden', not a and hidden, pg.evaluate("(()=>{const s=document.querySelector('.shell').parentElement;return [s.hidden,s.inert,!!document.querySelector('[name=note]').offsetParent,document.activeElement.name||document.activeElement.tagName]})()"))
         type_pin(pg, '2580')
         js(pg, "!document.querySelector('[data-locked]')")
         ok('what was typed is still there after unlocking, and the cursor goes back to it', pg.input_value('[name=note]') == 'Half-typed while locking' and pg.evaluate('document.activeElement.name') == 'note')

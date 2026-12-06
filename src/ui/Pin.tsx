@@ -33,6 +33,7 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
     void getPin().then((p) => {
       setLen(p && !p.manual ? p.len || 0 : 0);
       setBio(!!p?.bio);
+      if (!touch) box.current?.focus();   /* again once the PIN is read: the screen may have redrawn meanwhile */
       if (p?.bio && !forgot && document.visibilityState === 'visible') tryBio();   /* asks at once; the button below asks again */
     });
     /* locked while the app was away: ask when it comes back */

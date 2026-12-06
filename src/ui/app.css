@@ -583,7 +583,7 @@ main.lock.pinpad form .keypad .key-ok{font-size:1rem;font-weight:700;background:
 .sum-bar{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--c-out);min-width:2px}
 .print-only{display:none}
 @media print{.print-only{display:block}.summary .month{display:none}.summary h1{font-size:16pt}.sum-big p{border:1px solid #999;background:none}.sum-table :is(th,td){padding:4px 6px}.sum-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.summary section{break-inside:avoid}@page{size:A4;margin:14mm}}
-.net-span{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.net-span button{min-height:36px;padding:4px 12px;font-size:.88rem}.net-span button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.net-span{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.net-span button{min-height:44px;padding:4px 14px;font-size:.9rem}@media(min-width:960px) and (pointer:fine){.net-span button{min-height:34px}}.net-span button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
 /* Split a bill with friends */
 .friends{margin:6px 0 12px}.friend-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.friend-list li{display:flex;gap:6px;align-items:center}.friend-list input{flex:1 1 auto;min-width:0}.friend-list input[name^=friendamt]{flex:0 0 7.5em}.friend-share{flex:0 0 auto;min-width:6em;text-align:end;font-variant-numeric:tabular-nums;color:var(--soft)}
 .pinpad .bio-btn{margin-top:18px;gap:8px;border-radius:999px;padding:10px 20px}
