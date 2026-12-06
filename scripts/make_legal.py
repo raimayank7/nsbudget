@@ -228,6 +228,17 @@ PAGES = {
 <h2 id="gullu">Gullu</h2>
 <p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never on a form, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
 
+<h2 id="tell">Tell Gullu</h2>
+<p>Tap Gullu, then <strong>Tell me…</strong>, and type or say:</p>
+<ul>
+<li><strong>An entry:</strong> "spent 450 on groceries from SBI", "got salary 52,000 in HDFC", "moved 5,000 from HDFC to savings". The new entry opens filled in; check it and press Save. Gullu never saves anything by itself.</li>
+<li><strong>A question:</strong> "How much did I spend on food this month?", "How much did I earn last month?", "What is my cash balance?", "What do I owe on my card?", "When is rent due?". Gullu answers from your budget, with a button to see the entries.</li>
+</ul>
+<p>Gullu understands these kinds of sentences, not free conversation. It works it all out on your device. When you speak instead of typing, your phone's speech recognition turns it into text; in Chrome this is done by Google's speech service.</p>
+
+<h2 id="streak">Streak and badges</h2>
+<p>The small flame beside Gullu counts the days in a row you added something. Missed a day? A <strong>rest day</strong> keeps it going (2 each month), and today never counts as missed until it is over. Entries NSBudget adds by itself do not count. Gullu celebrates at 3, 7, 14, 30, 100 days and more. <strong>More › Streak and badges</strong> shows the last five weeks and the badges: first step, one week, one month, a full month, a hundred days, a goal reached, a challenge done and a whole year. There are no points and no comparing with others; it stays on your device. Hide it in <strong>Settings › Show my streak</strong>.</p>
+
 <h2 id="family">Family view</h2>
 <p>Under <strong>More details</strong> on an entry, choose who spent or received it; the family members you have used appear as buttons. In <strong>Reports</strong>, choose <strong>Family member</strong> to see each person's spending.</p>
 
@@ -306,6 +317,8 @@ PAGES = {
 <li><strong>EPF and NPS:</strong> the employer's share every month, and EPF interest every 31 March.</li>
 <li><strong>Documents and renewals</strong> with a photo and a reminder, <strong>spending rules</strong> with a warning on Home, and <strong>gold by weight</strong>.</li>
 <li><strong>Family view:</strong> mark who spent it, and see each person in Reports.</li>
+<li><strong>Tell Gullu:</strong> type or say an entry and it opens filled in to check and save, or ask how much you spent on something, a balance or when a bill is due.</li>
+<li><strong>A gentle streak:</strong> a flame beside Gullu counts the days in a row you recorded something, with 2 rest days a month and badges. No points, nothing shared.</li>
 <li><strong>Meet Gullu,</strong> a little clay gullak in the corner of the main screens. Tap it for a tip, or it speaks up now and then with a question or a suggestion from your budget (a bill date that passed, a backup, a spending rule), with a button that takes you there. It hops when you save and cheers when you reach a goal. Turn it off in Settings › Show Gullu; movement stops with Settings › Show animations off.</li>
 <li><strong>Faster search</strong> in very large budgets, and a short note after each update.</li>
 </ul>
@@ -432,6 +445,7 @@ PAGES = {
 <tr><td><kbd>Alt</kbd> + <kbd>S</kbd></td><td>Month summary (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>W</kbd></td><td>Recurring entries (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>J</kbd></td><td>Planning (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>V</kbd></td><td>Streak and badges (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Trash</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td>Settings</td></tr>
 </tbody>
