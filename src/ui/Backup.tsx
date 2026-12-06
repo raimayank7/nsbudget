@@ -223,7 +223,7 @@ export default function Backup() {
       {canUseFolder() || d.folder.state !== 'none' ? (
         <section aria-labelledby="b2">
           <h2 id="b2">Save copies by themselves</h2>
-          <p>Choose a folder once. While the app is open, NSBudget saves a copy there a minute after each change: one for each day of the week and one for each month.</p>
+          <p>Choose a place once, such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: it cannot see or change anything else. While the app is open, it saves a copy there a minute after each change: one for each day of the week and one for each month.</p>
           {d.trouble ? <p className="problem" data-folder-problem>{d.trouble}</p> : null}
           {d.folder.state === 'none' ? (
             <button type="button" disabled={!!job.busy} onClick={() => void job.run('', async () => {

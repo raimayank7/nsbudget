@@ -77,10 +77,17 @@ type Folder = FileSystemDirectoryHandle & Partial<Perms>;
 
 export const canUseFolder = (): boolean => typeof (window as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
 
+/* Its own folder only (owner 6 Dec 2026): NSBudget makes (or uses) a folder called NSBudget inside the one chosen and keeps only
+   that folder. The folder that was chosen is not kept, so after a restart the browser can let NSBudget into its own folder only,
+   never into the rest of Documents or the phone's storage. The browser itself never lets a web app outside a folder it was given. */
+export const OWN_FOLDER = 'NSBudget';
+async function ownFolder(picked: Folder): Promise<Folder> {
+  return picked.name === OWN_FOLDER ? picked : ((await picked.getDirectoryHandle(OWN_FOLDER, { create: true })) as Folder);
+}
 export async function chooseFolder(): Promise<boolean> {
   const pick = (window as unknown as { showDirectoryPicker(o: object): Promise<Folder> }).showDirectoryPicker;
   try {
-    await setDevice('backup-folder', await pick({ id: 'nsbudget', mode: 'readwrite' }));
+    await setDevice('backup-folder', await ownFolder(await pick({ id: 'nsbudget', mode: 'readwrite', startIn: 'documents' })));
     return true;
   } catch (e) {
     if ((e as Error).name === 'AbortError') return false;
@@ -126,9 +133,14 @@ let busy: Promise<void> | null = null;
 /* Keeps one copy for each day of the week, and one for each month. */
 export function saveToFolder(now = new Date()): Promise<void> {
   busy ??= (async () => {
-    const folder = await getDevice<Folder>('backup-folder');
+    let folder = await getDevice<Folder>('backup-folder');
     if (!folder) throw new BackupError('Choose a folder first.');
     if ((await folderState()).state !== 'ready') throw new BackupError('Allow NSBudget to use the folder again.');
+    /* a folder chosen before 1.8: move into its own NSBudget folder inside it, and keep only that from now on */
+    if (folder.name !== OWN_FOLDER) {
+      folder = await ownFolder(folder);
+      await setDevice('backup-folder', folder);
+    }
     const { file, seq } = await makeBackup();
     try {
       await writeFile(folder, `NSBudget-${DAYS[now.getDay()]}.nsbudget`, file);

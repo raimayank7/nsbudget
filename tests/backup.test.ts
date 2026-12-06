@@ -149,7 +149,14 @@ describe('backup checks', () => {
 class Folder {
   name = 'My backups';
   files = new Map<string, Uint8Array>();
+  dirs = new Map<string, Folder>();
   fail: '' | 'write' | 'damage' | 'denied' = '';
+  /* NSBudget makes its own NSBudget folder inside the chosen one */
+  async getDirectoryHandle(name: string) {
+    if (!this.dirs.has(name)) { const d = new Folder(); d.name = name; d.fail = this.fail; this.dirs.set(name, d); }
+    return this.dirs.get(name)!;
+  }
+  get own(): Folder { return this.dirs.get('NSBudget')!; }
   async queryPermission() {
     return this.fail === 'denied' ? 'prompt' : 'granted';
   }
@@ -185,10 +192,21 @@ describe('backup copies and reminders', () => {
     await add(food('In the copy'));
     expect(await waitingChanges()).toBeGreaterThan(0);
     await saveToFolder(new Date(2026, 10, 30, 12));
-    expect([...f.files.keys()]).toEqual(['NSBudget-Mon.nsbudget', 'NSBudget-2026-11.nsbudget']);
-    const d = await openBackup(f.files.get('NSBudget-Mon.nsbudget') as Bytes, { by: 'recovery', value: made.recoveryCode });
+    expect(f.files.size).toBe(0);
+    expect([...f.own.files.keys()]).toEqual(['NSBudget-Mon.nsbudget', 'NSBudget-2026-11.nsbudget']);
+    const d = await openBackup(f.own.files.get('NSBudget-Mon.nsbudget') as Bytes, { by: 'recovery', value: made.recoveryCode });
     expect(d.entries[0]!.note).toBe('In the copy');
     expect([await waitingChanges(), !!(await getStatus()).lastFolder]).toEqual([0, true]);
+    vi.restoreAllMocks();
+  });
+
+  it('use a chosen folder that is already called NSBudget as it is', async () => {
+    const f = new Folder();
+    f.name = 'NSBudget';
+    await use(f);
+    await add();
+    await saveToFolder(new Date(2026, 10, 30, 12));
+    expect([f.files.size, f.dirs.size]).toEqual([2, 0]);
     vi.restoreAllMocks();
   });
 
@@ -212,16 +230,16 @@ describe('backup copies and reminders', () => {
     await add();
     await add();
     await vi.waitFor(async () => expect(await waitingChanges()).toBe(0), 3000);
-    expect(f.files.size).toBe(2);
-    f.files.clear();
-    f.fail = 'write';
+    expect(f.own.files.size).toBe(2);
+    f.own.files.clear();
+    f.own.fail = 'write';
     await add();
     await vi.waitFor(() => expect(problems.at(-1)).toContain('could not be saved'), 3000);
     stop();
-    f.fail = '';
+    f.own.fail = '';
     await add();
     await new Promise((ok) => setTimeout(ok, 150));
-    expect([f.files.size, await waitingChanges() > 0]).toEqual([0, true]);
+    expect([f.own.files.size, await waitingChanges() > 0]).toEqual([0, true]);
     vi.restoreAllMocks();
   });
 

@@ -279,7 +279,7 @@ PAGES = {
 <h2 id="backup">8. Backups and moving to a new phone</h2>
 <ol>
 <li>Open <strong>Backup</strong> and press <strong>Save a backup</strong>. Keep the file somewhere other than the phone, such as Google Drive or a computer.</li>
-<li>On a computer, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em>, and NSBudget saves a copy there after each change while it is open.</li>
+<li>On a computer or an Android phone, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em> and pick a place such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: the browser does not let it see or change anything outside it. It saves a copy there after each change while it is open (on Android, once a day on your first tap).</li>
 <li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong> and pick the file.</li>
 </ol>
 <p>A backup without a password can be opened by anyone who gets the file. To lock your backups, choose <strong>Add a password</strong> on the Backup page and keep the recovery code it shows. <strong>If you lose the password, the recovery code and the key file, nobody can open a locked backup, including us.</strong></p>
@@ -320,6 +320,7 @@ PAGES = {
 <li><strong>Tell Gullu:</strong> type or say an entry and it opens filled in to check and save, or ask how much you spent on something, a balance or when a bill is due.</li>
 <li><strong>A gentle streak:</strong> a flame beside Gullu counts the days in a row you recorded something, with 2 rest days a month and badges. No points, nothing shared.</li>
 <li><strong>Meet Gullu,</strong> a little clay gullak in the corner of the main screens. Tap it for a tip, or it speaks up now and then with a question or a suggestion from your budget (a bill date that passed, a backup, a spending rule), with a button that takes you there. It hops when you save and cheers when you reach a goal. Turn it off in Settings › Show Gullu; movement stops with Settings › Show animations off.</li>
+<li><strong>Its own folder:</strong> backup copies now go into a folder called NSBudget, and NSBudget keeps access to that folder only. A folder chosen earlier gets an NSBudget folder inside it at the next copy.</li>
 <li><strong>Faster search</strong> in very large budgets, and a short note after each update.</li>
 </ul>
 
