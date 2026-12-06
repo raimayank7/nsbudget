@@ -691,3 +691,7 @@ html[data-still] .bubble{animation:none}@media (prefers-reduced-motion:reduce){.
 .gullu .g-look{transition:transform .35s cubic-bezier(.3,.7,.4,1)}.gullu.g-looking:not([data-look]) .g-look{transform:translate(var(--lx),var(--ly))}
 .buddy-button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.quip{animation:none}.buddy,.gullu .g-look{transition:none}}
+/* Phone walk-through fixes (6 Dec 2026) */
+.sum-table th small{display:block;color:var(--soft);font-size:.8rem}
+.legal-text .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.legal-text .toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--thin);border-radius:999px;background:var(--card);text-decoration:none;font-size:.9rem}
+.form-page .bottom .plus{display:none}

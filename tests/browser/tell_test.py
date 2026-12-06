@@ -10,10 +10,15 @@ now = datetime.datetime.now().replace(hour=11, minute=0, second=0, microsecond=0
 
 def tell(pg, text):
     visit(pg, '/', '[data-net]')
-    if not pg.query_selector('[data-tell]'):
-        if not pg.query_selector('[data-bubble]'):
+    pg.wait_for_timeout(800)   # Gullu may speak up by itself just after Home opens
+    for _ in range(8):
+        if pg.query_selector('[data-tell]'):
+            break
+        if pg.query_selector('[data-bubble] [data-tell-open]'):
+            pg.click('[data-bubble] [data-tell-open]')
+        else:
             pg.click('.buddy-button')
-        pg.click('[data-tell-open]')
+        pg.wait_for_timeout(700)
     pg.fill('#tell-box', text)
     pg.press('#tell-box', 'Enter')
 

@@ -5,8 +5,12 @@ import { flushSync } from 'react-dom';
 /* ---- Choices kept on this device ---- */
 
 export type Feel = 'motion' | 'vibration' | 'keypad' | 'swipe' | 'zeros' | 'gullu' | 'streak';
+/* Most choices are on until turned off. The number pad first for a new entry is off until turned on (owner 6 Dec 2026:
+   "let the user decide"), kept as nsbudget-keypad-first. */
+const OFF_FIRST: Feel[] = ['keypad'];
 const read = (name: Feel): boolean => {
   try {
+    if (OFF_FIRST.includes(name)) return localStorage.getItem('nsbudget-' + name + '-first') === 'yes';
     return localStorage.getItem('nsbudget-no-' + name) !== 'yes';
   } catch {
     return true;
@@ -23,7 +27,8 @@ export function setFeel(name: Feel, yes: boolean): void {
   on[name] = yes;
   mark();
   try {
-    if (yes) localStorage.removeItem('nsbudget-no-' + name);
+    if (OFF_FIRST.includes(name)) { if (yes) localStorage.setItem('nsbudget-' + name + '-first', 'yes'); else localStorage.removeItem('nsbudget-' + name + '-first'); }
+    else if (yes) localStorage.removeItem('nsbudget-no-' + name);
     else localStorage.setItem('nsbudget-no-' + name, 'yes');
   } catch {
     /* The choice still works until the app closes. */

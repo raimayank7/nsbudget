@@ -30,7 +30,7 @@ export function StreakPage() {
       <p className="lead">Each day you add something to NSBudget counts. Missed a day? A rest day keeps your streak going ({REST_DAYS} a month). Entries NSBudget adds by itself do not count.</p>
       <div className="sum-big streak-big" data-streak={s.current}>
         <p><small>Days in a row</small><strong><Flame size={26} aria-hidden="true" /> {s.current.toLocaleString('en-IN')}</strong><small>{s.current ? `since ${showDate(s.since)}` : 'Add an entry today to start'}</small></p>
-        <p><small>Best ever</small><strong>{s.best.toLocaleString('en-IN')}</strong><small>{s.total.toLocaleString('en-IN')} days recorded in all</small></p>
+        <p><small>Best ever</small><strong>{s.best.toLocaleString('en-IN')}</strong><small>{s.total.toLocaleString('en-IN')} {s.total === 1 ? 'day' : 'days'} recorded in all</small></p>
         <p><small>Rest days left this month</small><strong>{s.restLeft}</strong><small>of {REST_DAYS}</small></p>
       </div>
       <section aria-labelledby="st-c"><h2 id="st-c">The last five weeks</h2>

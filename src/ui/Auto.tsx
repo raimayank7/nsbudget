@@ -87,7 +87,7 @@ const KINDS: { how: AutoHow; kind?: Auto['kind']; name: string; help: string; ty
   { how: 'salary', name: 'Salary day', help: 'A reminder on payday to add your saved salary.', types: [] },
 ];
 const REMIND: AutoHow[] = ['card', 'rise', 'salary'];
-const PLANS: AutoHow[] = ['trip', 'challenge', 'tax'];
+const PLANS: AutoHow[] = ['trip', 'challenge', 'tax', 'doc', 'limit'];
 const kindOf = (a: Auto): number => Math.max(0, KINDS.findIndex((y) => y.how === a.how && (y.kind ?? '') === (a.kind ?? '')));
 const EVERY: Record<NonNullable<Auto['every']>, string> = { week: 'Every week', month: 'Every month', quarter: 'Every 3 months', half: 'Every 6 months', year: 'Every year' };
 

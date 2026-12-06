@@ -43,10 +43,13 @@ with sync_playwright() as p:
     # on a touch phone the amount opens NSBudget's own number pad: tap it like a person
     visit(pg, '/new', '[name=tab]')
     pg.check('[name=tab][value=spend]')
-    pg.wait_for_selector('dialog[open] button:text-is("Next")', timeout=10000)
+    pg.wait_for_timeout(600)
+    if not pg.query_selector('dialog[open]'):
+        pg.click('[data-calculator]')
+    pg.wait_for_selector('dialog[open] [data-use]', timeout=10000)
     for k in '250':
         pg.click('dialog[open] button:text-is("%s")' % k)
-    pg.click('dialog[open] button:text-is("Next")')
+    pg.click('dialog[open] [data-use]')
     pg.wait_for_selector('dialog[open]', state='detached')
     ok('the number pad put in the amount', '250' in pg.input_value('[name=amount]'), pg.input_value('[name=amount]'))
     pick(pg, 'category0', 'Groceries')
