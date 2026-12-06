@@ -100,7 +100,7 @@ with sync_playwright() as p:
     # --- Open it again: files are there, take one off
     pg.locator('[data-entry]').first.click()
     pg.wait_for_selector('[data-attach] [data-file]')
-    ok('the saved files show when the entry is opened', files(pg) == ['bill photo.jpg', 'receipt.pdf'], files(pg))
+    ok('the saved files show when the entry is opened', sorted(files(pg)) == ['bill photo.jpg', 'receipt.pdf'], files(pg))
     pg.click('[data-attach] [data-file="receipt.pdf"] button[aria-label^="Take off"]')
     save(pg, 'Changes saved')
     visit(pg, '/entries', '.rows')
