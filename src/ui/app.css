@@ -583,3 +583,4 @@ main.lock.pinpad form .keypad .key-ok{font-size:1rem;font-weight:700;background:
 .sum-bar{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--c-out);min-width:2px}
 .print-only{display:none}
 @media print{.print-only{display:block}.summary .month{display:none}.summary h1{font-size:16pt}.sum-big p{border:1px solid #999;background:none}.sum-table :is(th,td){padding:4px 6px}.sum-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.summary section{break-inside:avoid}@page{size:A4;margin:14mm}}
+.net-span{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.net-span button{min-height:36px;padding:4px 12px;font-size:.88rem}.net-span button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
