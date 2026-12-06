@@ -695,3 +695,18 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .sum-table th small{display:block;color:var(--soft);font-size:.8rem}
 .legal-text .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.legal-text .toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--thin);border-radius:999px;background:var(--card);text-decoration:none;font-size:.9rem}
 .form-page .bottom .plus{display:none}
+/* Desktop-software sizes for the 1.9 parts (owner rule 3 Dec 2026: computers use program sizes, not blog sizes) */
+@media(min-width:960px) and (pointer:fine){
+  .pay-row{padding:2px 0}.pay-row .icon{min-width:30px;min-height:30px;padding:4px}.pay-row dt,.pay-row dd{font-size:.92rem}
+  .list-pane .head h2,.list-pane>h2,.list-pane h1{font-size:1.3rem!important}
+  .receive .qr-card{max-width:280px}.quip{font-size:.85rem}
+}
+/* Phone sizes like everyday Android budget apps (owner 6 Dec 2026: "comparing to Tarsi, Money Manager and TimelyBills they are
+   still big"): 14 px text, 20 px page titles, 16 px headings, buttons and fields 44 px (the smallest comfortable tap area). */
+@media not ((min-width:960px) and (pointer:fine)){
+  :root{font-size:87.5%}:root[data-size=large]{font-size:100%}:root[data-size=larger]{font-size:112.5%}
+  h1{font-size:1.43rem!important}h2{font-size:1.14rem}h3{font-size:1rem}
+  button,.button{min-height:44px;padding:7px 14px}input,select{min-height:44px;padding:8px 11px}
+  .tick{min-height:44px}.news,.more summary,.actions a,.toast button,.file-open,.date-tile,.chart figcaption>div{min-height:44px}
+  .side-nav a{min-height:44px}
+}
