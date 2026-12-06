@@ -559,6 +559,19 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
   const [note, setNote] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (open) box.current?.focus(); }, [open]);
+  /* Share › NSBudget from Messages or the gallery: the service worker kept the text or photo (owner 6 Dec 2026) */
+  useEffect(() => {
+    if (!location.hash.includes('shared=1') || !('caches' in window)) return;
+    void (async () => {
+      const keep = await caches.open('share-nsbudget-app');
+      const t = await keep.match(new URL('shared-text', location.href).href);
+      const p = await keep.match(new URL('shared-photo', location.href).href);
+      await keep.delete(new URL('shared-text', location.href).href);
+      await keep.delete(new URL('shared-photo', location.href).href);
+      if (p && hooks.ocr) photo(new File([await p.blob()], decodeURIComponent(p.headers.get('X-Name') || 'photo.jpg'), { type: p.headers.get('Content-Type') || 'image/jpeg' }));
+      else if (t) { const text = await t.text(); setText(text); fill(text); }
+    })();
+  }, []);
   const { currency } = view.settings;
   const fill = (t: string): void => {
     const m = readMessage(t);

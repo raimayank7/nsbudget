@@ -1,4 +1,5 @@
 /* The menu and all the screens used by NSBudget and the Companion. */
+import { hooks } from '../core/hooks';
 import { VERSION } from '../version';
 import { LegalPage, LEGAL } from './Legal';
 import { MENU_KEYS, startKeyTips } from './keytips';
@@ -210,8 +211,13 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
   }, []);
   /* A shortcut on the app icon uses this window, so nothing typed is lost. */
   useEffect(() => {
-    type Queue = { setConsumer: (f: (p: { targetURL?: string }) => void) => void };
+    type Queue = { setConsumer: (f: (p: { targetURL?: string; files?: { getFile(): Promise<File> }[] }) => void) => void };
     (window as Window & { launchQueue?: Queue }).launchQueue?.setConsumer((p) => {
+      /* a .nsbudget file opened from the Files app or the desktop (owner 6 Dec 2026): Backup opens with it chosen */
+      if (p.files?.length) {
+        void p.files[0]!.getFile().then((f) => { hooks.openBackup = f; go('/backup'); refresh(); });
+        return;
+      }
       const to = p.targetURL ? new URL(p.targetURL).hash.slice(1) : '';
       if (to) go(to);
     });

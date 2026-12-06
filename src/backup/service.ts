@@ -143,6 +143,26 @@ export function saveToFolder(now = new Date()): Promise<void> {
   return busy;
 }
 
+/* Android (owner 6 Dec 2026, as in NSBiz): Chrome there takes the folder permission back seconds after Allow, so a copy is saved once a
+   day: on the first tap of the day NSBudget asks for the folder (the browser only asks straight after a tap) and saves at once. */
+const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+export function startDailyCopy(problem: (text: string) => void): () => void {
+  if (!ANDROID) return () => undefined;
+  const today = (): string => new Date().toISOString().slice(0, 10);
+  const tap = (): void => {
+    void (async () => {
+      const f = await getDevice<Folder>('backup-folder');
+      if (!f || localStorage.getItem('nsbudget-day-copy') === today()) return;
+      localStorage.setItem('nsbudget-day-copy', today());
+      if ((await folderState()).state !== 'ready' && !(await allowFolder())) return;
+      await saveToFolder();
+      problem('');
+    })().catch((e) => problem(e instanceof BackupError ? e.message : 'The copy could not be saved in the folder.'));
+  };
+  addEventListener('pointerup', tap, true);
+  return () => removeEventListener('pointerup', tap, true);
+}
+
 /* While the app is open, saves a copy one minute after the last change, but never waits more than ten minutes. */
 export function startAutoCopies(problem: (text: string) => void, wait = 60_000, longest = 600_000): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -1,3 +1,4 @@
+import { clearProblems, problems, problemText } from '../core/problems';
 import { useState, useSyncExternalStore } from 'react';
 import { VERSION } from '../version';
 import { LegalLinks } from './Legal';
@@ -98,6 +99,8 @@ export function SettingsPage({ view }: { view: Overview }) {
         })}>Ask the browser to protect it</button> : null}
       </section>
 
+      <ProblemLog />
+
       <section aria-labelledby="s4">
         <h2 id="s4">Check the totals</h2>
         <p>NSBudget adds up every entry again and compares the result with its saved totals. It corrects any saved total that is wrong. Your entries do not change.</p>
@@ -130,5 +133,23 @@ function BudgetId({ budgetId }: { budgetId: string }) {
         <button type="button" disabled={!code} onClick={() => void navigator.clipboard.writeText(code!).then(() => say('NSBudget ID copied.'), () => say(code!))}>Copy</button></p>
       <p className="soft">This ID belongs to this budget. It stays the same if you restore a backup on a new phone, and a new budget gets a new ID. It is never sent anywhere; share it with Nivesh Sahayak only if you ask for help.</p>
     </>
+  );
+}
+
+/* Problems on this device (owner 6 Dec 2026): errors kept only here; the person can send them to Nivesh Sahayak. No budget in it. */
+function ProblemLog() {
+  const [list, setList] = useState(problems);
+  return (
+    <section aria-labelledby="s11"><h2 id="s11">Problems on this device</h2>
+      {list.length ? <>
+        <p>{count(list.length, 'problem')} noted, newest {showDate(list.at(-1)!.at.slice(0, 10))}. The log holds only what went wrong and where, never your entries or amounts.</p>
+        <details><summary>Show the log</summary><pre className="problem-log" data-problem-log>{problemText(list)}</pre></details>
+        <div className="row">
+          <a className="button main" href={'https://wa.me/918054009300?text=' + encodeURIComponent(problemText(list.slice(-15)))} target="_blank" rel="noopener">Send on WhatsApp</a>
+          <button type="button" onClick={() => void navigator.clipboard?.writeText(problemText(list)).then(() => say('The log is copied.'))}>Copy</button>
+          <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); }}>Clear</button>
+        </div>
+      </> : <p className="soft" data-problem-log-empty>No problems noted on this device.</p>}
+    </section>
   );
 }

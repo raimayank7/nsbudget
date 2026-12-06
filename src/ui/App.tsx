@@ -1,7 +1,7 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
 import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Unplug } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { startAutoCopies } from '../backup/service';
+import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
 import { getDevice, hasBudget, setDevice } from '../core/db';
 import { dropOrphans } from '../core/files';
@@ -122,6 +122,9 @@ function Main() {
     if (has === false) setSetup(true);
   }, [has]);
   useEffect(() => startAutoCopies(folderProblem), []);
+  useEffect(() => startDailyCopy(folderProblem), []);
+  /* ask the browser, quietly, not to clear the budget when the device is low on space (owner 6 Dec 2026); Chrome decides without asking */
+  useEffect(() => { void navigator.storage?.persisted?.().then((yes) => { if (!yes) void navigator.storage.persist?.().catch(() => false); }).catch(() => undefined); }, []);
   /* files of entries deleted forever, or of forms never saved, are removed once at start */
   useEffect(() => void dropOrphans().catch(() => 0), []);
   /* Setup stays open until its last step, even after the budget has been made. */

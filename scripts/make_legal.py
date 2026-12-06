@@ -20,6 +20,8 @@ PAGES = {
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
 <li>The optional screen lock (a PIN) stops other people from opening NSBudget on your device. It does not encrypt the saved budget. The PIN and its recovery code are kept on your device only as scrambled values (a one-way hash), never as typed, and never sent to us.</li>
 <li>Bill photos you read are read on your device. The reading files come from NSBudget's own website, not another company, and the photo is never sent anywhere. A pasted bank message is also read on your device and is not kept.</li>
+<li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen, with long numbers hidden; it is sent only if you press Send on WhatsApp, and then WhatsApp's own privacy terms apply.</li>
+<li>Something you share into NSBudget from another app is read on your device and is not kept after it fills the entry.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -259,6 +261,10 @@ PAGES = {
 
 <h2>Version 1.7, 6 December 2026</h2>
 <ul>
+<li><strong>Share into NSBudget.</strong> In your Messages app or gallery, choose Share › NSBudget on a bank message or a bill photo, and a new entry opens already filled.</li>
+<li><strong>Open a backup file directly</strong> from the Files app or your computer: NSBudget opens Backup with it chosen.</li>
+<li><strong>Daily copy on Android.</strong> With a backup folder chosen, NSBudget saves the day's copy on your first tap of the day.</li>
+<li><strong>Problems on this device.</strong> Settings keeps a short log of anything that went wrong, never your entries, that you can send to us on WhatsApp.</li>
 <li><strong>Read a bill photo.</strong> On a new entry, press <em>Read a bill photo</em> and take a picture of the bill: the total, the shop and the date are read on your phone and filled in, and the photo is attached to the entry.</li>
 <li><strong>Unlock with fingerprint or face.</strong> Turn it on in Settings › Screen lock (PIN). The PIN still works.</li>
 <li><strong>Split a bill with friends.</strong> On a spending entry, tick <em>Split with friends</em> and type their names. Your share is spending; each friend's share is money they owe you, in Loans and lending, until they pay you back.</li>

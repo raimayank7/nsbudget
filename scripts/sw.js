@@ -58,6 +58,19 @@ self.addEventListener('message', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const r = e.request;
+  /* Share › NSBudget from another app (owner 6 Dec 2026): the text or photo is kept for the new entry, which opens filled */
+  if (r.method === 'POST' && r.url.split(/[?#]/)[0] === url('share')) {
+    e.respondWith((async () => {
+      const form = await r.formData();
+      const keep = await caches.open('share-' + NAME);
+      const text = [form.get('title'), form.get('text'), form.get('url')].filter((x) => typeof x === 'string' && x).join(' ');
+      const photo = form.get('photo');
+      if (photo && typeof photo !== 'string') await keep.put(url('shared-photo'), new Response(photo, { headers: { 'Content-Type': photo.type || 'image/jpeg', 'X-Name': encodeURIComponent(photo.name || 'photo.jpg') } }));
+      else if (text) await keep.put(url('shared-text'), new Response(text));
+      return Response.redirect(url('./#/new?tab=spend&shared=1'), 303);
+    })());
+    return;
+  }
   if (r.method !== 'GET' || !r.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
     const asked = r.url.split(/[?#]/)[0];

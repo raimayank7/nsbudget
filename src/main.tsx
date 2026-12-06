@@ -6,6 +6,10 @@ import { Logo } from './Logo';
 import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
 import { hooks } from './core/hooks';
+import { startProblemLog } from './core/problems';
+import { VERSION } from './version';
+
+startProblemLog(VERSION);
 
 /* reading bill photos: NSBudget only */
 hooks.ocr = async () => (await import('./import/ocr')).ocr;

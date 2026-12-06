@@ -1,4 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
+import { hooks } from '../core/hooks';
 import type { News } from './Home';
 import { useState } from 'react';
 import { openBackup, type BackupData } from '../backup/data';
@@ -104,7 +105,7 @@ export function KeySetup({ done, cancel, cancelText = 'Cancel' }: { done: () => 
 /* ---- Restore ---- */
 
 export function Restore({ done }: { done: () => void }) {
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(() => { const f = hooks.openBackup ?? null; hooks.openBackup = undefined; return f; });
   const [by, setBy] = useState<Unlock['by']>('passphrase');
   const [secret, setSecret] = useState('');
   const [keyFile, setKeyFile] = useState<File | null>(null);
@@ -152,6 +153,7 @@ export function Restore({ done }: { done: () => void }) {
         setFound(data);
       });
     }}>
+      {file && !found ? <p className="notice" data-opened-file>Chosen: <strong>{file.name}</strong>. Press Open and check.</p> : null}
       <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
         const f = e.target.files?.[0] ?? null;
         setFile(f);
