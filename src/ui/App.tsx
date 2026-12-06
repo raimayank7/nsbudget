@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Unplug } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Repeat2, Unplug } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -12,6 +12,7 @@ import { Logo } from '../Logo';
 import { CompanionFrame, isPcMode } from './PcMode';
 import { ImportPage } from './Import';
 import { SummaryPage } from './Summary';
+import { AutoPage, useAutoRunner } from './Auto';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, say, useData } from './kit';
 import { LockScreen, watchLock } from './Pin';
@@ -25,15 +26,17 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 
 const SITE: Site = {
   name: 'NSBudget',
-  manage: [['/summary', 'Month summary', FileText], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/summary', 'Month summary', FileText], ['/automatic', 'Automatic', Repeat2], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
+    automatic: { title: 'Automatic', draw: (view) => <AutoPage view={view} /> },
     summary: { title: 'Month summary', draw: (view) => <SummaryPage view={view} /> },
     import: { title: 'Import entries', draw: (view) => <ImportPage view={view} /> },
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
   useNews: useBackupNews,
+  Background: ({ view }) => { useAutoRunner(view); return null; },
   canDelete: true,
   settings: (view) => <SettingsPage view={view} />,
 };

@@ -46,6 +46,8 @@ export type Site = {
   viewOnly?: boolean;
   /* Only NSBudget can delete things forever. */
   canDelete?: boolean;
+  /* Runs while the app is open, with the budget (NSBudget: automatic items). */
+  Background?: (p: { view: Overview }) => ReactNode;
   settings: (view: Overview) => ReactNode;
 };
 type Item = [string, string, LucideIcon];
@@ -301,6 +303,7 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
       <main ref={main} tabIndex={-1} id="main">
         {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
         {site.bar}
+        {site.Background ? <site.Background view={view} /> : null}
         <div key={kind || pageKey} data-route={route.key} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} hide={hide} site={site} /> : <Page route={route} view={view} hide={hide} site={site} />}</div>
         <p className="print-credit" aria-hidden="true">Made with NSBudget · Designed &amp; Developed by: Nivesh Sahayak · www.niveshsahayak.in</p>
       </main>
