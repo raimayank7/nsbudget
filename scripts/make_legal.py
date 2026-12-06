@@ -225,6 +225,9 @@ PAGES = {
 <li><strong>EPF or NPS from your employer:</strong> your employer's share is added every month. <strong>EPF interest</strong> is added on 31 March on each month's closing balance, at the rate you type.</li>
 </ul>
 
+<h2 id="gullu">Gullu</h2>
+<p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never on a form, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
+
 <h2 id="family">Family view</h2>
 <p>Under <strong>More details</strong> on an entry, choose who spent or received it; the family members you have used appear as buttons. In <strong>Reports</strong>, choose <strong>Family member</strong> to see each person's spending.</p>
 
@@ -303,7 +306,7 @@ PAGES = {
 <li><strong>EPF and NPS:</strong> the employer's share every month, and EPF interest every 31 March.</li>
 <li><strong>Documents and renewals</strong> with a photo and a reminder, <strong>spending rules</strong> with a warning on Home, and <strong>gold by weight</strong>.</li>
 <li><strong>Family view:</strong> mark who spent it, and see each person in Reports.</li>
-<li><strong>A friendlier Home:</strong> a greeting, small drawings, a tip a day and a burst of colour when you reach a goal. Turn movement off in Settings › Show animations.</li>
+<li><strong>Meet Gullu,</strong> a little clay gullak in the corner of the main screens. Tap it for a tip, or it speaks up now and then with a question or a suggestion from your budget (a bill date that passed, a backup, a spending rule), with a button that takes you there. It hops when you save and cheers when you reach a goal. Turn it off in Settings › Show Gullu; movement stops with Settings › Show animations off.</li>
 <li><strong>Faster search</strong> in very large budgets, and a short note after each update.</li>
 </ul>
 
