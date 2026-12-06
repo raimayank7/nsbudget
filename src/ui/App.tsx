@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, Unplug } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Unplug } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -11,6 +11,7 @@ import { holdLock } from '../lock';
 import { Logo } from '../Logo';
 import { CompanionFrame, isPcMode } from './PcMode';
 import { ImportPage } from './Import';
+import { SummaryPage } from './Summary';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, say, useData } from './kit';
 import { LockScreen, watchLock } from './Pin';
@@ -24,9 +25,10 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 
 const SITE: Site = {
   name: 'NSBudget',
-  manage: [['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/summary', 'Month summary', FileText], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
+    summary: { title: 'Month summary', draw: (view) => <SummaryPage view={view} /> },
     import: { title: 'Import entries', draw: (view) => <ImportPage view={view} /> },
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },

@@ -574,3 +574,12 @@ main.lock.pinpad form .keypad .key-ok{font-size:1rem;font-weight:700;background:
 /* Fill an entry from a bank message */
 .paste-msg{margin:0 0 12px}.paste-msg.open{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--thin);border-radius:var(--r);background:var(--band)}
 .paste-msg textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--field);color:var(--ink);resize:vertical}
+/* Month summary: one A4 page to print, save as PDF or share */
+.summary .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.summary .head .row{display:flex;gap:8px;flex-wrap:wrap}
+.sum-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.sum-big p{margin:0;padding:12px 14px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card)}.sum-big strong{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.sum-big .in{color:var(--c-in)}.sum-big .bad{color:var(--bad)}
+.sum-table{width:100%;border-collapse:collapse;margin:0 0 16px}.sum-table :is(th,td){padding:7px 8px;border-bottom:1px solid var(--thin);text-align:start;vertical-align:top}.sum-table th[scope=row]{font-weight:500;position:relative}
+.sum-table .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.sum-table thead th{font-size:.82rem;color:var(--soft);font-weight:600}.sum-table tr.over td{color:var(--bad)}
+.sum-bar{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--c-out);min-width:2px}
+.print-only{display:none}
+@media print{.print-only{display:block}.summary .month{display:none}.summary h1{font-size:16pt}.sum-big p{border:1px solid #999;background:none}.sum-table :is(th,td){padding:4px 6px}.sum-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.summary section{break-inside:avoid}@page{size:A4;margin:14mm}}

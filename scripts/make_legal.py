@@ -190,6 +190,17 @@ PAGES = {
 <li>Check the lines and choose <strong>Add</strong>. Lines that may already be in NSBudget are not ticked. Everything, including new accounts and categories, is one change that <strong>Undo</strong> takes back.</li>
 </ol>
 
+<h2 id="message">Fill an entry from a bank message</h2>
+<ol>
+<li>In your Messages or UPI app, copy the message about the payment.</li>
+<li>In NSBudget, open a new entry and press <strong>Fill from a bank message</strong> (or long-press the NSBudget icon and choose <strong>Add from a bank message</strong>).</li>
+<li>Paste the message and press <strong>Fill the entry</strong>. The amount, money in or out, the shop or person, the date and the account (from its last numbers) are filled in. Check them, choose the category if needed, and save.</li>
+</ol>
+<p>The message is read on your phone only and is not kept. A web app cannot read your SMS by itself, so the message has to be copied.</p>
+
+<h2 id="summary">Month summary</h2>
+<p>Open <strong>More</strong>, then <strong>Month summary</strong>. It shows one month on one page. Press <strong>Print or save as PDF</strong> to keep it, or <strong>Share</strong> to send it as text, for example on WhatsApp.</p>
+
 <h2 id="budgets">5. Budgets, bills and goals</h2>
 <ul>
 <li><strong>Budgets:</strong> open <strong>Budgets</strong>, choose <strong>Add budget</strong>, pick a category or all spending and the amount for each month. Home shows what is left.</li>
@@ -238,6 +249,8 @@ PAGES = {
 
 <h2>Version 1.6, 6 December 2026</h2>
 <ul>
+<li><strong>Month summary.</strong> More › Month summary shows a month on one page: income, spending, what you saved, where the money went, budgets and the biggest spends. Print it or save it as a PDF, or share it as text on WhatsApp.</li>
+<li><strong>Fill from a bank message.</strong> On a new entry, paste a bank SMS or UPI app message and the amount, shop, date and account are filled in for you to check. Long-press the NSBudget icon for <em>Add from a bank message</em>.</li>
 <li><strong>Import your own sheet.</strong> More › Import entries now also takes any Excel or CSV with one entry a row, NSBudget's own template, or an export from another budget app such as Money Manager. You check the columns, the names and every line before anything is added.</li>
 <li><strong>A new lock screen.</strong> Big number keys and dots for the numbers typed, like a bank app. It opens as soon as the whole PIN is typed (turn this off in Settings › Screen lock (PIN) to press Open yourself). A PIN set earlier learns this after you open the app with it once.</li>
 </ul>
@@ -336,6 +349,7 @@ PAGES = {
 <tr><td><kbd>Alt</kbd> + <kbd>O</kbd></td><td>Connection (Companion)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>Y</kbd></td><td>History (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>U</kbd></td><td>Import entries: a bank statement or your own sheet (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>S</kbd></td><td>Month summary (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Trash</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td>Settings</td></tr>
 </tbody>
