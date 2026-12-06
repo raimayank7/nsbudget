@@ -220,10 +220,12 @@ with sync_playwright() as p:
         visit(pg, '/backup', BACK)
         pg.click(B('Choose a folder'))
         toast(pg, 'first copy')
-        names = "navigator.storage.getDirectory().then(r=>r.getDirectoryHandle('copies')).then(async d=>{const o=[];for await(const [n,h] of d)o.push([n,(await h.getFile()).size]);return o.sort()})"
+        names = "navigator.storage.getDirectory().then(r=>r.getDirectoryHandle('copies')).then(d=>d.getDirectoryHandle('NSBudget')).then(async d=>{const o=[];for await(const [n,h] of d)o.push([n,(await h.getFile()).size]);return o.sort()})"
         files = pg.evaluate(names)
+        outside = pg.evaluate("navigator.storage.getDirectory().then(r=>r.getDirectoryHandle('copies')).then(async d=>{const o=[];for await(const [n,h] of d)o.push(n+':'+h.kind);return o})")
+        ok('copies go only into its own NSBudget folder inside the chosen one', outside == ['NSBudget:directory'], outside)
         ok('a folder gets one copy for the day and one for the month', len(files) == 2 and all(re.fullmatch(r'NSBudget-(Sun|Mon|Tue|Wed|Thu|Fri|Sat|\d{4}-\d\d)\.nsbudget', f[0]) and f[1] > 500 for f in files), files)
-        copy = pg.evaluate("n=>navigator.storage.getDirectory().then(r=>r.getDirectoryHandle('copies')).then(d=>d.getFileHandle(n)).then(h=>h.getFile()).then(f=>f.arrayBuffer()).then(b=>[...new Uint8Array(b)])", files[0][0])
+        copy = pg.evaluate("n=>navigator.storage.getDirectory().then(r=>r.getDirectoryHandle('copies')).then(d=>d.getDirectoryHandle('NSBudget')).then(d=>d.getFileHandle(n)).then(h=>h.getFile()).then(f=>f.arrayBuffer()).then(b=>[...new Uint8Array(b)])", files[0][0])
         open(work + '/copy.nsbudget', 'wb').write(bytes(copy))
         ok('the folder copy can be opened', choose(pg, 'keyfile', key, work + '/copy.nsbudget') == '')
         pg.click(B('Close without restoring'))
