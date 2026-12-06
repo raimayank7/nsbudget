@@ -65,5 +65,11 @@ describe('a big budget', () => {
     const byId = new Map([['cat1', { id: 'cat1', name: 'Groceries' } as never]]);
     expect((await read.listEntries(10, 'brandnewword groceries', '', byId)).entries).toHaveLength(1);
   });
+  it('the search index also sees a change written straight into the database (the Companion copy)', async () => {
+    const e = (await read.listEntries(1, 'brandnewword', '', new Map())).entries[0]!;
+    await db.entries.put({ ...e, note: 'otherfreshword' });
+    expect((await read.listEntries(10, 'otherfreshword', '', new Map())).entries).toHaveLength(1);
+    expect((await read.listEntries(10, 'brandnewword', '', new Map())).entries).toHaveLength(0);
+  });
 });
 
