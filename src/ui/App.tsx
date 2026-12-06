@@ -27,11 +27,12 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 
 const SITE: Site = {
   name: 'NSBudget',
-  manage: [['/summary', 'Month summary', FileText], ['/automatic', 'Automatic', Repeat2], ['/planning', 'Planning', Plane], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
-    automatic: { title: 'Automatic', draw: (view) => <AutoPage view={view} /> },
+    recurring: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
+    automatic: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     summary: { title: 'Month summary', draw: (view) => <SummaryPage view={view} /> },
     import: { title: 'Import entries', draw: (view) => <ImportPage view={view} /> },
     companion: { title: 'Companion', draw: () => <CompanionPage /> },

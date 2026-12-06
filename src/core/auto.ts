@@ -8,20 +8,64 @@
      value     a thing loses rate% of its value every year, as spending on other (for example Depreciation)
      rise      a saved bill (repeat) goes up by rate% every year on start
      card      credit card: statement on day, due on due (a reminder only, no entry)
-     salary    salary day: repeat is the saved salary, offered on day (a reminder only, no entry) */
+     salary    salary day: repeat is the saved salary, offered on day (a reminder only, no entry)
+     regular   any regular entry (owner 6 Dec 2026: "Recurring entries, add, edit and delete"): flow out = spending from account on
+               category other, in = income other into account, move = account to other; every week, month, quarter, half year or year,
+               on day, from start to end (optional)
+   Top-up (move and regular, owner 6 Dec 2026 "Top-up SIP"): every topupEvery months the amount goes up by topup (percent x 100 or
+   paise, topupHow), never above topupCap when one is set. Each step is rounded to the rupee, the way fund houses do. */
 import { addDays, addMonths, type ExtraOf } from './extras';
 import { fdCredits, fdMaturity, ppfYear, rdMaturity } from './interest';
 import { RuleError, type Entry, type EntryFields } from './model';
-import { earn, move, payLoan, type When } from './rules';
+import { earn, move, payLoan, spend, type When } from './rules';
 
-export type AutoHow = 'interest' | 'move' | 'emi' | 'value' | 'rise' | 'card' | 'salary' | 'trip' | 'challenge' | 'tax';
+export type AutoHow = 'regular' | 'interest' | 'move' | 'emi' | 'value' | 'rise' | 'card' | 'salary' | 'trip' | 'challenge' | 'tax';
 export type Auto = {
   name: string; how: AutoHow; account: string; on: boolean; start: string;
   other?: string; into?: string; kind?: 'savings' | 'fd' | 'rd' | 'ppf'; payout?: 'cumulative' | 'quarter' | 'month';
   rate?: number; amount?: number; months?: number; day?: number; due?: number; repeat?: string;
   /* trip: end date; tax: the section a category or account counts for (old tax regime) */
   end?: string; section?: '80c' | '80d';
+  every?: 'week' | 'month' | 'quarter' | 'half' | 'year'; flow?: 'out' | 'in' | 'move';
+  topup?: number; topupHow?: 'percent' | 'amount'; topupEvery?: number; topupCap?: number;
 };
+
+const STEP: Record<NonNullable<Auto['every']>, number> = { week: 0, month: 1, quarter: 3, half: 6, year: 12 };
+
+/* The amount on a date, after the top-ups since the start. */
+export function amountOn(a: Auto, date: string): number {
+  const base = a.amount ?? 0;
+  if (!a.topup || !a.topupEvery) return base;
+  const months = (+date.slice(0, 4) - +a.start.slice(0, 4)) * 12 + (+date.slice(5, 7) - +a.start.slice(5, 7)) - (+date.slice(8) < +a.start.slice(8) ? 1 : 0);
+  const steps = Math.max(0, Math.floor(months / a.topupEvery));
+  let n = base;
+  for (let k = 0; k < steps; k++) {
+    n = a.topupHow === 'amount' ? n + a.topup : Math.round((n * (1 + a.topup / 10000)) / 100) * 100;
+    if (a.topupCap && n >= a.topupCap) return a.topupCap;
+  }
+  return n;
+}
+
+/* The dates of a regular entry or SIP, from the start, up to and including to (at most 2,000). */
+export function datesOf(a: Auto, to: string): string[] {
+  const out: string[] = [];
+  const every = a.how === 'regular' ? a.every ?? 'month' : 'month';
+  const count = a.how === 'regular' ? 2000 : a.months || 2000;
+  const day = a.day ?? +a.start.slice(8);
+  for (let k = 0; k < count; k++) {
+    const d = every === 'week' ? addDays(a.start, 7 * k) : onDay(addMonths(a.start, k * STEP[every]).slice(0, 7), day);
+    if (d > to || (a.end && d > a.end)) break;
+    if (d >= a.start) out.push(d);
+  }
+  return out;
+}
+
+/* The next date from today and its amount, for the list. */
+export function nextOf(a: Auto, now = today()): { date: string; amount: number } | null {
+  if (!a.on || !(a.how === 'regular' || a.how === 'move' || a.how === 'emi')) return null;
+  const date = datesOf(a, addDays(now, 400)).find((d) => d > now);
+  return date ? { date, amount: amountOn(a, date) } : null;
+}
 
 export const TAG = 'auto';
 const today = (): string => new Date().toISOString().slice(0, 10);
@@ -96,13 +140,19 @@ export function dueOf(x: ExtraOf<'auto'>, entries: Entry[], now = today()): Due[
         if (v > 0) add(`${y}-03-31`, () => earn(w(`${y}-03-31`, 'PPF interest'), a.account, income, v), 'PPF interest');
       }
     }
+  } else if (a.how === 'regular') {
+    for (const d of datesOf(a, now)) {
+      const n = amountOn(a, d);
+      add(d, () => a.flow === 'in' ? earn(w(d, a.name), a.account, a.other ?? '', n)
+        : a.flow === 'move' ? move(w(d, a.name), a.account, a.other ?? '', n) : spend(w(d, a.name), a.account, [{ account: a.other ?? '', amount: n }]), a.name);
+    }
   } else if (a.how === 'move' || a.how === 'emi') {
     const months = a.months || 600;
     const bal = balances(entries, a.account);
     for (let k = 0; k < months; k++) {
       const d = onDay(addMonths(a.start, k).slice(0, 7), a.day ?? +a.start.slice(8));
       if (d > now) break;
-      if (a.how === 'move') add(d, () => move(w(d, a.name), a.other ?? '', a.account, a.amount ?? 0), a.name);
+      if (a.how === 'move') add(d, () => move(w(d, a.name), a.other ?? '', a.account, amountOn(a, d)), a.name);
       else add(d, () => {
         const owed = Math.max(0, -bal(addDays(d, -1)));
         const interest = Math.min(a.amount ?? 0, Math.round((owed * r(a)) / 1200));

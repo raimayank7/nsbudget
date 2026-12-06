@@ -53,8 +53,10 @@ const PARTS: Record<ExtraKind, Check> = {
   payee: shape({ name: text(80, 1), from: isFrom, account: (v) => v === '' || isId(v) }),
   past: shape({ account: isId, date: isDate, paid: isWhole(1, MAX_AMOUNT), cost: money, note: text(500) }),
   holding: shape({ account: isId, name: text(80, 1), from: isFrom, units: (v) => typeof v === 'string' && /^(\d{1,12}(\.\d{1,8})?)?$/.test(v), cost: money, value: money, date: isDate }),
-  auto: shape({ name: text(80, 1), how: one('interest', 'move', 'emi', 'value', 'rise', 'card', 'salary', 'trip', 'challenge', 'tax'), account: (v) => v === '' || isId(v), on: bool, start: isDate }, {
+  auto: shape({ name: text(80, 1), how: one('regular', 'interest', 'move', 'emi', 'value', 'rise', 'card', 'salary', 'trip', 'challenge', 'tax'), account: (v) => v === '' || isId(v), on: bool, start: isDate }, {
     end: dateOrNone, section: one('80c', '80d'),
+    every: one('week', 'month', 'quarter', 'half', 'year'), flow: one('out', 'in', 'move'),
+    topup: isWhole(1, MAX_AMOUNT), topupHow: one('percent', 'amount'), topupEvery: isWhole(1, 60), topupCap: money,
     other: (v) => v === '' || isId(v), into: (v) => v === '' || isId(v), kind: one('savings', 'fd', 'rd', 'ppf'), payout: one('cumulative', 'quarter', 'month'),
     rate: isWhole(0, 5000), amount: money, months: isWhole(0, 600), day: isWhole(1, 31), due: isWhole(1, 31), repeat: (v) => v === '' || isId(v),
   }),

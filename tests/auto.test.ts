@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueOf, remindersOf, toAdd, type Auto } from '../src/core/auto';
+import { amountOn, dueOf, nextOf, remindersOf, toAdd, type Auto } from '../src/core/auto';
 import type { ExtraOf } from '../src/core/extras';
 import { checkRules, type Account, type AccountType, type Entry, type EntryFields } from '../src/core/model';
 import { move, openingBalance } from '../src/core/rules';
@@ -7,7 +7,7 @@ import { move, openingBalance } from '../src/core/rules';
 const acc = (id: string, type: AccountType, name = id): Account => ({ id, name, type, currency: 'INR', from: '', locked: false, hidden: false, note: '', rev: '0'.repeat(16), state: 'live', trashedAt: null });
 const accounts = [acc('opening', 'opening', 'Opening'), acc('bank', 'bank'), acc('fd', 'savings', 'HDFC FD'), acc('rd', 'savings', 'Post office RD'), acc('ppf', 'savings', 'PPF'),
   acc('mf', 'investment', 'Index fund'), acc('loan', 'loan', 'Home loan'), acc('car', 'thing', 'Car'), acc('int', 'income', 'Interest'), acc('loanint', 'expense', 'Loan interest'),
-  acc('dep', 'expense', 'Depreciation'), acc('card', 'card', 'HDFC card')];
+  acc('dep', 'expense', 'Depreciation'), acc('card', 'card', 'HDFC card'), acc('rent', 'expense', 'Rent'), acc('pay', 'income', 'Salary')];
 const byId = new Map(accounts.map((a) => [a.id, a]));
 const ok = (e: EntryFields | null): void => { expect(e).not.toBeNull(); expect(() => checkRules(e!, (id) => byId.get(id), 'INR')).not.toThrow(); };
 let n = 0;
@@ -69,5 +69,30 @@ describe('things NSBudget adds by itself', () => {
     const r = remindersOf([auto('a9', { name: 'HDFC card', how: 'card', account: 'card', day: 25, due: 10, start: '2026-01-01', on: true }),
       auto('b1', { name: 'HDFC FD', how: 'interest', kind: 'fd', account: 'fd', rate: 700, amount: 1, months: 12, start: '2025-12-10', on: true })], [spent], '2026-12-06');
     expect(r.map((x) => [x.date, x.text])).toEqual([['2026-12-10', 'HDFC card: bill due'], ['2026-12-10', 'HDFC FD matures']]);
+  });
+  it('top-up SIP: 10% more every year, rounded to the rupee, never above the cap', () => {
+    const a: Auto = { name: 'SIP', how: 'move', account: 'mf', other: 'bank', amount: 500_000, day: 5, start: '2024-01-05', on: true, topup: 1000, topupHow: 'percent', topupEvery: 12 };
+    expect(amountOn(a, '2024-12-05')).toBe(500_000);
+    expect(amountOn(a, '2025-01-05')).toBe(550_000);
+    expect(amountOn(a, '2026-01-05')).toBe(605_000);
+    expect(amountOn({ ...a, amount: 333_300 }, '2025-01-05')).toBe(366_600);
+    expect(amountOn({ ...a, topupCap: 600_000 }, '2026-06-05')).toBe(600_000);
+    expect(amountOn({ ...a, topup: 50_000, topupHow: 'amount', topupEvery: 6 }, '2025-01-05')).toBe(600_000);
+    const d = dueOf(auto('c1', a), [], '2025-02-06');
+    expect(d.map((y) => y.fields!.lines.find((l) => l.account === 'mf')!.value)).toEqual([...Array(12).fill(500_000), 550_000, 550_000]);
+  });
+  it('regular entries: rent out every month, salary in, a quarterly move, with an end date', () => {
+    const rent = dueOf(auto('c2', { name: 'Rent', how: 'regular', flow: 'out', every: 'month', account: 'bank', other: 'rent', amount: 1_500_000, day: 1, start: '2026-09-01', on: true }), [], '2026-12-06');
+    expect(rent.map((y) => y.date)).toEqual(['2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01']);
+    rent.forEach((y) => ok(y.fields));
+    expect(rent[0]!.fields!.lines.find((l) => l.account === 'rent')!.value).toBe(1_500_000);
+    const pay = dueOf(auto('c3', { name: 'Salary', how: 'regular', flow: 'in', every: 'month', account: 'bank', other: 'pay', amount: 5_000_000, day: 31, start: '2026-09-30', on: true }), [], '2026-12-06');
+    expect(pay.map((y) => y.date)).toEqual(['2026-09-30', '2026-10-31', '2026-11-30']);
+    pay.forEach((y) => ok(y.fields));
+    const q = dueOf(auto('c4', { name: 'PPF', how: 'regular', flow: 'move', every: 'quarter', account: 'bank', other: 'ppf', amount: 100_000, start: '2026-01-10', end: '2026-08-01', on: true }), [], '2026-12-06');
+    expect(q.map((y) => y.date)).toEqual(['2026-01-10', '2026-04-10', '2026-07-10']);
+    const wk = dueOf(auto('c5', { name: 'Milk', how: 'regular', flow: 'out', every: 'week', account: 'bank', other: 'rent', amount: 50_000, start: '2026-11-20', on: true }), [], '2026-12-06');
+    expect(wk.map((y) => y.date)).toEqual(['2026-11-20', '2026-11-27', '2026-12-04']);
+    expect(nextOf({ name: 'Rent', how: 'regular', flow: 'out', every: 'month', account: 'bank', other: 'rent', amount: 1_500_000, day: 1, start: '2026-09-01', on: true }, '2026-12-06')).toEqual({ date: '2027-01-01', amount: 1_500_000 });
   });
 });
