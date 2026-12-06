@@ -22,6 +22,8 @@ PAGES = {
 <li>Bill photos you read are read on your device. The reading files come from NSBudget's own website, not another company, and the photo is never sent anywhere. A pasted bank message is also read on your device and is not kept.</li>
 <li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen, with long numbers hidden; it is sent only if you press Send on WhatsApp, and then WhatsApp's own privacy terms apply.</li>
 <li>Something you share into NSBudget from another app is read on your device and is not kept after it fills the entry.</li>
+<li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
+<li>Automatic items and planning are worked out on your device from your own entries. Nothing is sent anywhere.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -194,6 +196,24 @@ PAGES = {
 <li>Check the lines and choose <strong>Add</strong>. Lines that may already be in NSBudget are not ticked. Everything, including new accounts and categories, is one change that <strong>Undo</strong> takes back.</li>
 </ol>
 
+<h2 id="automatic">Automatic: interest, SIPs, EMIs and more</h2>
+<ol>
+<li>Open <strong>More</strong>, then <strong>Automatic</strong>, and press <strong>Add something automatic</strong>.</li>
+<li>Choose what it is: savings account interest, an FD, an RD, PPF, a SIP, a loan EMI, a credit card bill, something that loses value, a bill that goes up every year, or salary day.</li>
+<li>Type the rate and amounts. For an FD or RD, NSBudget shows the maturity amount the way banks work it out. Save.</li>
+</ol>
+<p>From then on, each time you open NSBudget it adds what has fallen due, tagged <strong>auto</strong>, once only. Home shows a short note with Undo. To stop one, press <strong>Stop</strong>; the entries already added stay. Your bank's own figures can differ by a few rupees: change an entry if needed. When FD or savings interest passes ₹50,000 in the year, NSBudget reminds you that banks usually cut TDS.</p>
+
+<h2 id="planning">Planning: trips, challenges and tax saving</h2>
+<ul>
+<li><strong>Trips and events:</strong> give it a name, a budget and dates. While it is on, new spending has a tick <em>Part of …</em>; ticked spending counts towards it, and Home shows how much is left.</li>
+<li><strong>Savings challenges:</strong> choose the amount to add each week and the account. Home shows the week and how much should be saved by now.</li>
+<li><strong>Tax saving:</strong> choose the savings and categories that count for 80C or 80D. NSBudget adds up what went into them since 1 April. This is for the old tax regime only; check with your tax filer.</li>
+</ul>
+
+<h2 id="voice">Say it</h2>
+<p>On a new entry, press <strong>Say it</strong> and say the amount, what it was for and the account, for example "200 on tea, cash" or "got salary 52,000 in HDFC". Check the form and save. Your phone's speech recognition turns the words into text; in Chrome this is done by Google's speech service.</p>
+
 <h2 id="photo">Read a bill photo</h2>
 <ol>
 <li>Open a new entry and press <strong>Read a bill photo</strong>. Take a picture of the bill, or choose one.</li>
@@ -261,6 +281,11 @@ PAGES = {
 
 <h2>Version 1.7, 6 December 2026</h2>
 <ul>
+<li><strong>Automatic.</strong> More › Automatic: type an interest rate and NSBudget adds the interest on savings accounts, FDs, RDs and PPF by itself. Also SIPs and monthly savings, loan EMIs split into interest and principal, things that lose value each year, bills that rise every year, and reminders for credit card bills, salary day and FDs maturing. Each entry it adds is tagged <em>auto</em>, added once only, and can be changed or deleted.</li>
+<li><strong>Planning.</strong> More › Planning: a budget for a trip or event, savings challenges (₹100 more each week), and tax saving for 80C and 80D (old tax regime).</li>
+<li><strong>By the end of the month.</strong> Home shows what your ready money should be at the month end, from the bills still due and your automatic items.</li>
+<li><strong>Year in review.</strong> Month summary now also shows a whole year: its months side by side and where the money went.</li>
+<li><strong>Say it.</strong> On a new entry, press <em>Say it</em> and say, for example, "200 on tea, cash".</li>
 <li><strong>Share into NSBudget.</strong> In your Messages app or gallery, choose Share › NSBudget on a bank message or a bill photo, and a new entry opens already filled.</li>
 <li><strong>Open a backup file directly</strong> from the Files app or your computer: NSBudget opens Backup with it chosen.</li>
 <li><strong>Daily copy on Android.</strong> With a backup folder chosen, NSBudget saves the day's copy on your first tap of the day.</li>
@@ -374,6 +399,8 @@ PAGES = {
 <tr><td><kbd>Alt</kbd> + <kbd>Y</kbd></td><td>History (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>U</kbd></td><td>Import entries: a bank statement or your own sheet (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>S</kbd></td><td>Month summary (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>W</kbd></td><td>Automatic (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>J</kbd></td><td>Planning (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Trash</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td>Settings</td></tr>
 </tbody>

@@ -1,4 +1,5 @@
 """Shared parts for the browser tests. Made-up data only. Uses real Chrome and Edge on this PC."""
+import sys
 import http.server, os, shutil, socket, subprocess, tempfile, threading, time
 from playwright.sync_api import sync_playwright
 
@@ -169,3 +170,5 @@ def finish():
     print('\n%d checks, %d passed, %d failed' % (len(results), len(results) - len(bad), len(bad)), flush=True)
     for r in bad:
         print('  FAILED:', r[0], r[2])
+    if bad:
+        sys.exit(1)   # so GitHub's check fails too (6 Dec 2026)

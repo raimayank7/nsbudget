@@ -12,7 +12,7 @@ d = tempfile.mkdtemp()
 path = os.path.join(d, 'bill.jpg')
 img = Image.new('RGB', (900, 120 + 60 * len(LINES)), 'white')
 draw = ImageDraw.Draw(img)
-font = ImageFont.truetype('C:/Windows/Fonts/consola.ttf', 34)
+font = next((ImageFont.truetype(f, 34) for f in ('C:/Windows/Fonts/consola.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf') if os.path.exists(f)), None) or ImageFont.load_default(34)
 for i, t in enumerate(LINES): draw.text((50, 50 + 60 * i), t, fill='black', font=font)
 img.save(path, quality=90)
 

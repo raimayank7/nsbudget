@@ -32,8 +32,41 @@ jobs:
         with:
           path: dist
 
-  publish:
+  # Every browser test, in Chrome, before anything goes live (owner 6 Dec 2026). Made-up data only.
+  browser:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.0'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm install --no-save --ignore-scripts axe-core@4.14.0
+      - run: pip install playwright==1.64.1 pypdf==7.0.1 pillow==13.0.0
+      - run: NSB_BIG="$RUNNER_TEMP/big.nsbudget" npx vitest run tests/big.test.ts
+      - name: Browser tests
+        working-directory: tests/browser
+        run: |
+          set -o pipefail
+          fail=0
+          for t in "app_test.py chrome" "settings_test.py chrome" "report_test.py chrome" "motion_test.py chrome" "plan_test.py chrome" "files_test.py chrome"                    "import_test.py" "sheet_test.py" "paste_test.py" "summary_test.py" "split_test.py" "bio_test.py" "bill_test.py" "pin_test.py chrome"                    "tech_test.py" "auto_test.py" "planning_test.py" "safe_test.py chrome $RUNNER_TEMP/big.nsbudget"; do
+            echo "== $t"
+            python -X utf8 $t 2>&1 | tail -25 || fail=1
+          done
+          mkdir -p "$RUNNER_TEMP/shots"
+          python -X utf8 screen_test.py "$RUNNER_TEMP/shots" ../../node_modules/axe-core/axe.min.js 2>&1 | tail -25 || fail=1
+          exit $fail
+
+  publish:
+    needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
