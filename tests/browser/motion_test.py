@@ -338,14 +338,14 @@ with sync_playwright() as p:
     m = json.load(open(APP + '/app/manifest.webmanifest', encoding='utf-8'))
     c, pg = new_page(b, site, script="Object.defineProperty(window, 'launchQueue', { value: { setConsumer: (f) => { window.__launch = f; } } });")
     good = []
-    for s, sel in zip(m['shortcuts'], ('[name=tab][value=spend]', '[name=pastetext]', '[name=tab][value=income]', '[name=search]')):
+    for s, sel in zip(m['shortcuts'], ('[name=tab][value=spend]', '[name=pastetext]', '[name=tab][value=income]', 'h1:has-text("Receive money")')):
         visit(pg, '/more', '.tools')
         pg.evaluate("u => window.__launch({ targetURL: new URL(u, location.href).href })", s['url'])
         pg.wait_for_selector(sel)
         good.append(pg.is_checked(sel) if 'tab' in sel else True)
     pg.evaluate("window.__launch({ targetURL: new URL('./', location.href).href })")
     pg.wait_for_timeout(200)
-    ok('the app icon shortcuts use this window and open the right page', good == [True] * 4 and m['launch_handler']['client_mode'] == 'focus-existing' and pg.evaluate('location.hash') == '#/entries', good)
+    ok('the app icon shortcuts use this window and open the right page', good == [True] * 4 and m['launch_handler']['client_mode'] == 'focus-existing' and pg.evaluate('location.hash') == '#/receive', good)
     c.close()
 
     ok('no errors were reported', not errors, errors[:5])

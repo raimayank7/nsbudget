@@ -69,15 +69,17 @@
       ]
     },
     {
-      "name": "Entries",
-      "url": "./#/entries",
+      "name": "Receive money",
+      "url": "./#/receive",
       "icons": [
         {
           "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
-      ]
+      ],
+      "short_name": "Receive",
+      "description": "Show your UPI QR to get paid"
     }
   ],
   "display_override": [

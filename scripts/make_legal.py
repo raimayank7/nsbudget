@@ -23,7 +23,7 @@ PAGES = {
 <li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen, with long numbers hidden; it is sent only if you press Send on WhatsApp, and then WhatsApp's own privacy terms apply.</li>
 <li>Something you share into NSBudget from another app is read on your device and is not kept after it fills the entry.</li>
 <li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
-<li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents stay on your device and go into your backups like other attached files. Nothing is sent anywhere.</li>
+<li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -228,6 +228,14 @@ PAGES = {
 <h2 id="gullu">Gullu</h2>
 <p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never on a form, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
 
+<h2 id="pay">Payment details and Receive money</h2>
+<ol>
+<li>Open a bank, wallet or savings account and choose <strong>Add payment details</strong>. Type what you have: the name on the account, the bank, the account number, the IFSC (on your cheque book or passbook), the branch and your UPI ID (in your UPI app under your profile). Save.</li>
+<li><strong>Share details</strong> sends them as one message, for example on WhatsApp. Each line also has a copy button.</li>
+<li><strong>Receive money</strong> shows a UPI QR. Type an amount and a note if you like; the person paying scans it with any UPI app and sees them filled in. <strong>Share the QR</strong> sends it as a picture. You can also open it from More › Receive money, or by long-pressing the NSBudget icon.</li>
+</ol>
+<p>NSBudget does not see or check payments. When the money arrives, check it in your bank or UPI app, then press <strong>Got it? Add as income</strong>. Payment details stay on your device and in your backups; lock your backups with a password if you keep account numbers in NSBudget.</p>
+
 <h2 id="tell">Tell Gullu</h2>
 <p>Tap Gullu, then <strong>Tell me…</strong>, and type or say:</p>
 <ul>
@@ -309,6 +317,14 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.9, 6 December 2026</h2>
+<ul>
+<li><strong>Payment details:</strong> keep the name, bank, account number, IFSC, branch and UPI ID on a bank, wallet or savings account, and share them in one message with one tap. The account number shows only its last 4 digits until you press the eye.</li>
+<li><strong>Receive money:</strong> a UPI QR made from your UPI ID, with an amount and note if you like. Anyone pays you by scanning it with any UPI app. Share the QR as a picture, or long-press the NSBudget icon and choose Receive money.</li>
+<li><strong>A livelier Gullu:</strong> it keeps blinking and looking around while Home is open, looks towards where you tap, says a word after you save, giggles when tapped three times, ducks while you scroll, and opens Tell me when you hold it down. Say "show my QR" to open Receive money.</li>
+<li><strong>Fixed:</strong> the choices on the Import page were stretched on phones; shop names ending in Pvt Ltd or Limited now match the same shop; gold can be kept only on an investment account, as the form now says.</li>
+</ul>
 
 <h2>Version 1.8, 6 December 2026</h2>
 <ul>

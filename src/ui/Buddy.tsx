@@ -101,8 +101,46 @@ export function Buddy({ view }: { view: Overview }) {
     })().catch(() => undefined);
   }, [view.extras, news?.text]);
 
-  /* a hop when something is saved */
-  useEffect(() => onChange(() => setHop((n) => n + 1)), []);
+  /* a hop when something is saved, and a short word about it the next time Home shows */
+  const [quip, setQuip] = useState('');
+  const pending = useRef('');
+  useEffect(() => onChange(() => {
+    setHop((n) => n + 1);
+    void db.entries.where('[state+date]').equals(['live', today()]).count().then((n) => {
+      const lines = n === 1 ? ['Noted! Your first entry today.', 'Got it! First one today.'] : [`Noted! ${n} entries today.`, `Done! That makes ${n} today.`, `Saved. ${n} entries today, nice!`];
+      pending.current = lines[Math.floor(Math.random() * lines.length)]!;
+      if (place() === '' || place() === '#/') { setQuip(pending.current); pending.current = ''; }
+    });
+  }), []);
+  useEffect(() => { if (show && pending.current) { setQuip(pending.current); pending.current = ''; } }, [here]);
+  useEffect(() => {
+    if (!quip) return;
+    const t = window.setTimeout(() => setQuip(''), 3800);
+    return () => clearTimeout(t);
+  }, [quip]);
+  /* it looks towards where you tap, and ducks down while the page scrolls */
+  const [look, setLook] = useState<{ x: number; y: number } | null>(null);
+  const [ducked, setDucked] = useState(false);
+  useEffect(() => {
+    if (!show) return;
+    let t = 0, d = 0;
+    const tap = (e: PointerEvent): void => {
+      const b = box.current?.querySelector('.buddy-button')?.getBoundingClientRect();
+      if (!b || box.current?.contains(e.target as Node)) return;
+      const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), r = Math.hypot(dx, dy) || 1;
+      setLook({ x: dx / r, y: dy / r });
+      clearTimeout(t);
+      t = window.setTimeout(() => setLook(null), 2500);
+    };
+    const scroll = (): void => { setDucked(true); clearTimeout(d); d = window.setTimeout(() => setDucked(false), 700); };
+    document.addEventListener('pointerdown', tap, true);
+    addEventListener('scroll', scroll, { passive: true });
+    return () => { document.removeEventListener('pointerdown', tap, true); removeEventListener('scroll', scroll); clearTimeout(t); clearTimeout(d); };
+  }, [show]);
+  /* tapped three times quickly: it giggles; held down: Tell me */
+  const taps = useRef<number[]>([]);
+  const held = useRef(0);
+  const longPress = useRef(false);
   /* a bubble without buttons goes away by itself */
   useEffect(() => {
     if (!say || say.go || say.ask || say.key === 'tip' || tell !== null) return;
@@ -149,6 +187,10 @@ export function Buddy({ view }: { view: Overview }) {
     const bills = view.extras.filter((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.state === 'live').map((x) => x.data.name);
     const q = readQuestion(t, { out: live.filter((a) => a.type === 'expense'), in: live.filter((a) => a.type === 'income'), money: own, bills }, day);
     if (q) { setTell(null); void answer(q).then((s) => alive.current && setSay(s)); return; }
+    /* "show my QR", "receive money", "share my account details" */
+    if (/\b(qr|receive money|get paid|payment qr)\b/i.test(t) && !/\d/.test(t)) { close(); location.hash = '#/receive'; return; }
+    const pay = view.extras.find((x): x is ExtraOf<'payinfo'> => x.kind === 'payinfo' && x.state === 'live');
+    if (/\b(account (number|details)|ifsc|bank details|upi id)\b/i.test(t) && !/\d/.test(t) && pay) { close(); location.hash = '#/account/' + pay.data.account; return; }
     close();
     location.hash = '#/new?say=' + encodeURIComponent(t);
   };
@@ -168,6 +210,10 @@ export function Buddy({ view }: { view: Overview }) {
 
   if (!show) return null;
   const tap = (): void => {
+    if (longPress.current) { longPress.current = false; return; }
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 1200), now];
+    if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; setQuip(['Hehe! That tickles.', 'Hee hee! Stop it!', 'Ha ha! I am awake, I promise.'][Math.floor(Math.random() * 3)]!); return; }
     if (say || tell !== null) return close();
     const fresh = list.current[0];
     if (fresh) { setSay(fresh); list.current = list.current.slice(1); return; }
@@ -176,7 +222,7 @@ export function Buddy({ view }: { view: Overview }) {
   };
   const mood: Mood = say?.mood ?? (tell !== null ? 'think' : greeting().time === 'night' ? 'sleep' : 'happy');
   return (
-    <div className="buddy" data-buddy ref={box}>
+    <div className={'buddy' + (ducked && !say && tell === null ? ' ducked' : '')} data-buddy ref={box}>
       {tell !== null ? (
         <form className="bubble tell" data-tell onSubmit={(e) => { e.preventDefault(); submit(tell); }}>
           <label htmlFor="tell-box"><strong>Tell me</strong> an entry to add, or ask a question</label>
@@ -201,9 +247,12 @@ export function Buddy({ view }: { view: Overview }) {
           <button type="button" className="icon plain-button close" onClick={close}><X size={16} aria-hidden="true" /><span className="sr">Close</span></button>
         </div>
       ) : null}
+      {quip && !say && tell === null ? <p className="quip" data-quip aria-hidden="true">{quip}</p> : null}
       <div className="buddy-row">
-        <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? 'Close Gullu' : 'Gullu: tips, questions and Tell me'} onClick={tap}>
-          <Gullu key={mood} mood={mood} size={58} poke={hop} />
+        <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? 'Close Gullu' : 'Gullu: tips, questions and Tell me'} onClick={tap}
+          onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
+          onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
+          <Gullu key={mood} mood={mood} size={62} poke={hop} lively look={look} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>

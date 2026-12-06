@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -15,6 +15,7 @@ import { SummaryPage } from './Summary';
 import { AutoPage, useAutoRunner, useVersionNote } from './Auto';
 import { Buddy } from './Buddy';
 import { StreakPage } from './Streak';
+import { ReceivePage } from './Pay';
 import { PlanningPage } from './Planning';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, say, useData } from './kit';
@@ -29,13 +30,14 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 
 const SITE: Site = {
   name: 'NSBudget',
-  manage: [['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/streak', 'Streak and badges', Flame], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
     recurring: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     automatic: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     streak: { title: 'Streak and badges', draw: () => <StreakPage /> },
+    receive: { title: 'Receive money', draw: (view) => <ReceivePage view={view} /> },
     summary: { title: 'Month summary', draw: (view) => <SummaryPage view={view} /> },
     import: { title: 'Import entries', draw: (view) => <ImportPage view={view} /> },
     companion: { title: 'Companion', draw: () => <CompanionPage /> },

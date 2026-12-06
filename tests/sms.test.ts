@@ -27,3 +27,12 @@ describe('fill an entry from a bank message', () => {
     expect(readMessage('Hello, how are you?')).toEqual({ dir: '', amount: 0, payee: '', date: '', last4: '', ref: '' });
   });
 });
+
+import { nameKey } from '../src/core/sms';
+describe('shop names match without company words', () => {
+  it('drops Pvt Ltd, Limited, the, stores, and spaces', () => {
+    expect(nameKey('Reliance Retail Pvt Ltd')).toBe(nameKey('RELIANCE RETAIL'));
+    expect(nameKey('The Sharma Stores')).toBe('sharma');
+    expect(nameKey('Coconut shop')).toBe('coconut');
+  });
+});
