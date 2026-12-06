@@ -19,6 +19,7 @@ PAGES = {
 <ul>
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
 <li>The optional screen lock (a PIN) stops other people from opening NSBudget on your device. It does not encrypt the saved budget. The PIN and its recovery code are kept on your device only as scrambled values (a one-way hash), never as typed, and never sent to us.</li>
+<li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
@@ -236,6 +237,7 @@ PAGES = {
 <li>In <strong>Settings</strong>, under <strong>Screen lock (PIN)</strong>, choose <strong>Set a PIN</strong>. Nobody can then open NSBudget on this device without your PIN: not when the app starts, and not after you leave it. Under <em>Lock the app</em> choose when it locks again (at once when you leave it, or after 1, 5 or 15 minutes).</li>
 <li>When you set the PIN, NSBudget shows a <strong>recovery code</strong> once. Write it down and keep it away from the phone. If you forget the PIN, choose <em>Forgot your PIN?</em> and type the code: the app opens and the PIN is removed, so you can set a new one. <em>New recovery code</em> in Settings makes a new one (the old one stops working).</li>
 <li>The locked screen has a number pad. NSBudget opens as soon as the whole PIN is typed; to press <em>Open</em> yourself instead, turn off <em>Open as soon as the PIN is typed</em> in Settings, under Screen lock (PIN).</li>
+<li>On a phone or computer with a fingerprint reader, face unlock or Windows Hello, tick <em>Unlock with fingerprint or face</em> under Screen lock (PIN). NSBudget then asks for it when you open the app; the PIN still works if it does not.</li>
 <li>After 5 wrong tries the app makes you wait, longer each time. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
 <li>Choose the eye button on Home to hide amounts when others can see your screen.</li>
 <li>Your <strong>NSBudget ID</strong> is in <strong>Settings</strong>. If you ask us for help, you can share it so we know which budget you mean. Never send us your entries or backups.</li>
@@ -249,6 +251,7 @@ PAGES = {
 
 <h2>Version 1.6, 6 December 2026</h2>
 <ul>
+<li><strong>Unlock with fingerprint or face.</strong> Turn it on in Settings › Screen lock (PIN). The PIN still works.</li>
 <li><strong>Split a bill with friends.</strong> On a spending entry, tick <em>Split with friends</em> and type their names. Your share is spending; each friend's share is money they owe you, in Loans and lending, until they pay you back.</li>
 <li><strong>Net worth over time.</strong> In Reports, <em>What you own minus what you owe</em> can now go back 6 months, 1, 2 or 5 years, with the change over that time.</li>
 <li><strong>Month summary.</strong> More › Month summary shows a month on one page: income, spending, what you saved, where the money went, budgets and the biggest spends. Print it or save it as a PDF, or share it as text on WhatsApp.</li>

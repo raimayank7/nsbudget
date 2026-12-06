@@ -1,5 +1,6 @@
 /* The screen lock (optional PIN): the lock screen, and its settings. It hides the screens; it does not encrypt the budget. */
-import { Delete } from 'lucide-react';
+import { Delete, Fingerprint } from 'lucide-react';
+import { bioAvailable, bioCheck, bioOff, bioSetUp } from '../core/bio';
 import { Logo } from '../Logo';
 import { useEffect, useRef, useState } from 'react';
 import { BackupError, fitsKeys, type Unlock } from '../backup/file';
@@ -23,12 +24,21 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
   const [forgot, setForgot] = useState(false);
   const [len, setLen] = useState(0);
   const [shake, setShake] = useState(0);
+  const [bio, setBio] = useState(false);
   const job = useJob();
   const box = useRef<HTMLInputElement>(null);
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   useEffect(() => {
     void waitLeft().then(setWait);
-    void getPin().then((p) => setLen(p && !p.manual ? p.len || 0 : 0));
+    void getPin().then((p) => {
+      setLen(p && !p.manual ? p.len || 0 : 0);
+      setBio(!!p?.bio);
+      if (p?.bio && !forgot && document.visibilityState === 'visible') tryBio();   /* asks at once; the button below asks again */
+    });
+    /* locked while the app was away: ask when it comes back */
+    const back = (): void => { if (document.visibilityState === 'visible' && !forgot) void getPin().then((p) => { if (p?.bio) tryBio(); }); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
     if (!touch) box.current?.focus();
   }, [forgot]);
   useEffect(() => {
@@ -48,6 +58,12 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
     if (!touch) box.current?.focus();
     if (!r.wait) throw new BackupError('That PIN is not right.');
   });
+  const asking = useRef(false);
+  function tryBio(): void {
+    if (asking.current) return;
+    asking.current = true;
+    void bioCheck().then((ok) => { if (ok) open(''); }, () => undefined).finally(() => { asking.current = false; });
+  }
   const stop = !!job.busy || !!wait;
   const tap = (d: string): void => {
     if (stop) return;
@@ -79,6 +95,7 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
           <button className="main key-ok" disabled={stop}>Open</button>
         </div>
       </form>
+      {bio ? <button type="button" className="bio-btn" data-bio onClick={tryBio}><Fingerprint size={22} aria-hidden="true" /> Use fingerprint or face</button> : null}
       <button type="button" className="link" onClick={() => setForgot(true)}>Forgot your PIN?</button>
     </main>
   );
@@ -236,6 +253,7 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
               changed();
             })}>{LOCK_AFTER.map((m) => <option key={m} value={m}>{afterText(m)}</option>)}</select>)}
           </Field>
+          <BioTick on={!!d.pin.bio} changed={changed} />
           <Tick name="pinauto" label="Open as soon as the PIN is typed" help="No need to press Open. Turn this off to press Open yourself after typing the PIN."
             on={auto ?? !d.pin.manual} set={(v) => { setAuto(v); void job.run('', async () => { await setPinManual(!v); changed(); }); }} />
           <Problem text={job.problem} />
@@ -276,5 +294,24 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
       <Busy text={job.busy} /><Problem text={job.problem} />
       <div className="row"><button className="main" disabled={!!job.busy}>{mode === 'new' ? 'Save PIN' : mode === 'rec' ? 'Make the code' : 'Remove PIN'}</button><button type="button" onClick={close}>{done ? 'Not now' : 'Cancel'}</button></div>
     </form>
+  );
+}
+
+/* Unlock with fingerprint or face: offered only where the device has its own lock the browser can use. */
+function BioTick({ on, changed }: { on: boolean; changed: () => void }) {
+  const [can, setCan] = useState(false);
+  const [now, setNow] = useState<boolean | null>(null);
+  const job = useJob();
+  useEffect(() => { void bioAvailable().then(setCan); }, []);
+  if (!can) return null;
+  return (
+    <>
+      <Tick name="pinbio" label="Unlock with fingerprint or face" help="Uses this device's own fingerprint, face or screen lock. The PIN still works too." on={now ?? on}
+        set={(v) => { setNow(v); void job.run(v ? 'Waiting for your fingerprint or face…' : '', async () => {
+          try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); throw new Error(v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.'); }
+          changed();
+        }); }} />
+      <Busy text={job.busy} /><Problem text={job.problem} />
+    </>
   );
 }

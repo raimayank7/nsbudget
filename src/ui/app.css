@@ -586,3 +586,4 @@ main.lock.pinpad form .keypad .key-ok{font-size:1rem;font-weight:700;background:
 .net-span{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.net-span button{min-height:36px;padding:4px 12px;font-size:.88rem}.net-span button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
 /* Split a bill with friends */
 .friends{margin:6px 0 12px}.friend-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.friend-list li{display:flex;gap:6px;align-items:center}.friend-list input{flex:1 1 auto;min-width:0}.friend-list input[name^=friendamt]{flex:0 0 7.5em}.friend-share{flex:0 0 auto;min-width:6em;text-align:end;font-variant-numeric:tabular-nums;color:var(--soft)}
+.pinpad .bio-btn{margin-top:18px;gap:8px;border-radius:999px;padding:10px 20px}

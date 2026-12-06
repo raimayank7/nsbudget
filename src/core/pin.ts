@@ -4,7 +4,7 @@
 import { fromB64, random, sameBytes, toB64, utf8, type Bytes } from '../../shared/bytes';
 import { db, getDevice, setDevice } from './db';
 
-export type PinRow = { salt: string; rounds: number; hash: string; after: number; len?: number; manual?: boolean; rec?: { salt: string; rounds: number; hash: string } };
+export type PinRow = { salt: string; rounds: number; hash: string; after: number; len?: number; manual?: boolean; bio?: { id: string; key: string; alg: number }; rec?: { salt: string; rounds: number; hash: string } };
 type Tries = { wrong: number; until: number };
 
 const ROUNDS = 600_000;
@@ -41,7 +41,7 @@ const recOf = async (code: string): Promise<NonNullable<PinRow['rec']>> => {
 export async function setPin(pin: string, after: number, rec?: string): Promise<void> {
   if (pinProblem(pin)) throw new Error('Bad PIN');
   const salt = random(16), had = await getPin();
-  const row: PinRow = { salt: toB64(salt), rounds: ROUNDS, hash: toB64(await hash(pin, salt, ROUNDS)), after, len: pin.length, manual: had?.manual };   /* len: the lock screen opens as soon as that many numbers are tapped */
+  const row: PinRow = { salt: toB64(salt), rounds: ROUNDS, hash: toB64(await hash(pin, salt, ROUNDS)), after, len: pin.length, manual: had?.manual, bio: had?.bio };   /* len: the lock screen opens as soon as that many numbers are tapped */
   if (rec) row.rec = await recOf(rec);
   else if (had?.rec) row.rec = had.rec;
   await db.transaction('rw', db.device, async () => {
