@@ -172,15 +172,23 @@ PAGES = {
 </ol>
 <p>While you add an entry, you can also make a new category right in the list: open <strong>Category</strong> (or <strong>What was it for?</strong> for income) and choose <strong>Add a new category</strong>. To rename a category or hide one you no longer use, open it under <strong>Accounts</strong>, <strong>Categories</strong>, and choose <strong>Change</strong>.</p>
 
-<h2 id="import">4. Import a bank statement</h2>
+<h2 id="import">4. Import a bank statement or your own sheet</h2>
 <ol>
 <li>Download the statement from your bank's website or app as CSV, Excel or PDF.</li>
-<li>In NSBudget, open <strong>More</strong>, then <strong>Import a statement</strong>.</li>
+<li>In NSBudget, open <strong>More</strong>, then <strong>Import entries</strong>, and choose <strong>A bank statement</strong>.</li>
 <li>Choose the account the statement belongs to, then the file. If the PDF has a password, type it. It is not saved.</li>
 <li>Check the lines. Change a category where needed: other lines of the same shop change too. Lines that may already be in NSBudget are not ticked.</li>
 <li>Choose <strong>Add</strong>. If something looks wrong, choose <strong>Undo</strong>, or find the change in <strong>History</strong>.</li>
 </ol>
 <p>The file is read on your device only. Lines NSBudget is not sure about go to <strong>To sort</strong>. A scanned picture of a statement cannot be read: use the CSV or Excel version.</p>
+<h3>Your own sheet, or another budget app</h3>
+<ol>
+<li>Open <strong>More</strong>, then <strong>Import entries</strong>, and choose <strong>My own sheet or another app</strong>. If you are starting a sheet, press <strong>Download the template</strong>: it opens in Excel with the right columns and four examples.</li>
+<li>Choose the Excel or CSV file. An export from Money Manager or another budget app works too.</li>
+<li>Check <strong>Which column is which</strong>. NSBudget matches the columns by their headings; change any that are wrong.</li>
+<li>Check <strong>What each name becomes</strong>: each account and category in the sheet is matched to yours by name. A name NSBudget does not have is added as a new account or category, or you can pick one of yours, or To sort.</li>
+<li>Check the lines and choose <strong>Add</strong>. Lines that may already be in NSBudget are not ticked. Everything, including new accounts and categories, is one change that <strong>Undo</strong> takes back.</li>
+</ol>
 
 <h2 id="budgets">5. Budgets, bills and goals</h2>
 <ul>
@@ -230,6 +238,7 @@ PAGES = {
 
 <h2>Version 1.6, 6 December 2026</h2>
 <ul>
+<li><strong>Import your own sheet.</strong> More › Import entries now also takes any Excel or CSV with one entry a row, NSBudget's own template, or an export from another budget app such as Money Manager. You check the columns, the names and every line before anything is added.</li>
 <li><strong>A new lock screen.</strong> Big number keys and dots for the numbers typed, like a bank app. It opens as soon as the whole PIN is typed (turn this off in Settings › Screen lock (PIN) to press Open yourself). A PIN set earlier learns this after you open the app with it once.</li>
 </ul>
 
@@ -326,7 +335,7 @@ PAGES = {
 <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>Companion (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>O</kbd></td><td>Connection (Companion)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>Y</kbd></td><td>History (NSBudget)</td></tr>
-<tr><td><kbd>Alt</kbd> + <kbd>U</kbd></td><td>Import a bank statement (NSBudget)</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>U</kbd></td><td>Import entries: a bank statement or your own sheet (NSBudget)</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Trash</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td>Settings</td></tr>
 </tbody>

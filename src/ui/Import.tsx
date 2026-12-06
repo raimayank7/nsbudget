@@ -1,7 +1,7 @@
 /* Import a bank statement: choose the account and the file, check every line, then add them all in one change that Undo takes back.
    The file is read on this device only (src/import). Shops and people chosen here are remembered for next month's statement. */
 import { FileUp } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { apply, newId, type Command } from '../core/db';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, SORT, type Account } from '../core/model';
@@ -10,12 +10,32 @@ import { entriesBetween, type Overview } from '../core/read';
 import { CannotRead, NeedPassword, rowsOf } from '../import/files';
 import { balanceCheck, entryOf, plan, readRows, teach, type Plan } from '../import/plan';
 import { BrandLogo, Mark } from './icons';
+import { ImportSheet } from './ImportSheet';
 import { Busy, count, go, Problem, saved, say, useJob } from './kit';
 
 const PAGE = 100;
 const STATEMENT_TYPES: Account['type'][] = ['bank', 'card', 'wallet', 'savings', 'loan'];
 
+/* Two kinds of import (owner 6 Dec 2026): a bank statement, or your own sheet / another app's export. */
 export function ImportPage({ view }: { view: Overview }) {
+  const [what, setWhat] = useState<'statement' | 'sheet'>(() => (location.hash.includes('what=sheet') ? 'sheet' : 'statement'));
+  const pick = (
+    <fieldset className="imp-what">
+      <legend>What are you importing?</legend>
+      <label><input type="radio" name="impwhat" value="statement" checked={what === 'statement'} onChange={() => setWhat('statement')} /><span><strong>A bank statement</strong><small>CSV, Excel or PDF from your bank. Categories are suggested.</small></span></label>
+      <label><input type="radio" name="impwhat" value="sheet" checked={what === 'sheet'} onChange={() => setWhat('sheet')} /><span><strong>My own sheet or another app</strong><small>Excel or CSV with date, amount, category… or a Money Manager export.</small></span></label>
+    </fieldset>
+  );
+  if (what === 'sheet') return <SheetStart view={view} pick={pick} />;
+  return <StatementImport view={view} pick={pick} />;
+}
+
+/* The sheet import draws its own page once a file is read; before that it sits under the same heading and choice. */
+function SheetStart({ view, pick }: { view: Overview; pick: ReactNode }) {
+  return <ImportSheet view={view} before={<><h1 tabIndex={-1}>Import</h1><p className="lead">Add many entries at once. Files are read on this device only. Nothing is uploaded.</p>{pick}</>} />;
+}
+
+function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
   const accounts = view.accounts.filter((a) => a.state === 'live' && STATEMENT_TYPES.includes(a.type));
   const [account, setAccount] = useState(accounts[0]?.id ?? '');
   const [file, setFile] = useState<File | null>(null);
@@ -89,14 +109,15 @@ export function ImportPage({ view }: { view: Overview }) {
   });
 
   if (!accounts.length) {
-    return <><h1 tabIndex={-1}>Import a bank statement</h1><p>Add a bank account first. Then import its statement here.</p><p><a className="button main" href="#/add-account?type=bank">Add a bank account</a></p></>;
+    return <><h1 tabIndex={-1}>Import</h1>{pick}<p>Add a bank account first. Then import its statement here.</p><p><a className="button main" href="#/add-account?type=bank">Add a bank account</a></p></>;
   }
 
   if (!plans) {
     return (
       <>
-        <h1 tabIndex={-1}>Import a bank statement</h1>
-        <p className="lead">Add a month of entries at once. The statement is read on this device only. Nothing is uploaded.</p>
+        <h1 tabIndex={-1}>Import</h1>
+        <p className="lead">Add many entries at once. Files are read on this device only. Nothing is uploaded.</p>
+        {pick}
         <section aria-labelledby="imp-1">
           <h2 id="imp-1">1. Choose the account and the file</h2>
           <div className="field"><label htmlFor="imp-acct">Statement of</label>

@@ -69,3 +69,18 @@ export async function rowsOf(file: File, password?: string): Promise<unknown[][]
   if (/\.(csv|txt|tsv)$/.test(name) || file.type.startsWith('text/')) return Statement.csvRows(await file.text()) as unknown[][];
   throw new CannotRead('Choose a CSV, Excel or PDF statement.');
 }
+
+/* Every sheet of a workbook, for importing your own sheet (a CSV is one sheet). */
+export async function sheetsOf(file: File): Promise<{ name: string; rows: unknown[][] }[]> {
+  const name = file.name.toLowerCase();
+  if (/\.(csv|txt|tsv)$/.test(name) || file.type.startsWith('text/')) return [{ name: file.name, rows: Statement.csvRows(await file.text()) as unknown[][] }];
+  if (!/\.(xlsx|xls|xlsm|ods)$/.test(name)) throw new CannotRead('Choose an Excel or CSV file.');
+  const { read } = await import('hucre');
+  let book;
+  try {
+    book = await read(new Uint8Array(await file.arrayBuffer()));
+  } catch {
+    throw new CannotRead('This spreadsheet could not be opened. If it has a password, open it in Excel, save a copy without one, and try again.');
+  }
+  return book.sheets.map((s: { name?: string; rows: unknown }, i: number) => ({ name: s.name || 'Sheet ' + (i + 1), rows: s.rows as unknown[][] })).filter((s: { rows: unknown[][] }) => s.rows.length);
+}
