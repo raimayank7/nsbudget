@@ -1,4 +1,5 @@
 /* The first start: a new budget or a backup, then backups and the optional PIN. */
+import { OFFERED } from '../core/currency';
 import { onComputer, setPcMode } from './PcMode';
 import { Landmark, MonitorSmartphone, Plus, ShieldCheck, WifiOff, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -19,8 +20,8 @@ const row = (c: Choice, own = false): Row => ({ ...c, key: newId(), balance: '',
 
 const currencies = (): { code: string; name: string }[] => {
   const names = new Intl.DisplayNames('en', { type: 'currency' });
-  const list = (Intl.supportedValuesOf?.('currency') ?? ['INR', 'USD', 'EUR', 'GBP', 'AED']).filter((c) => /^[A-Z]{3}$/.test(c) && c !== 'INR');
-  return ['INR', ...list].map((code) => ({ code, name: names.of(code) ?? code }));
+  /* only currencies in use today, each with its sign (core/currency.ts) */
+  return OFFERED.map((code) => ({ code, name: names.of(code) ?? code }));
 };
 
 const POINTS: [LucideIcon, string, string, string][] = [

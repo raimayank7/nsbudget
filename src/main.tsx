@@ -13,6 +13,7 @@ startProblemLog(VERSION);
 
 /* reading bill photos: NSBudget only */
 hooks.ocr = async () => (await import('./import/ocr')).ocr;
+hooks.backedUp = async () => { const s = await (await import('./backup/service')).getStatus(); return !!(s.lastFile || s.lastFolder); };
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
 const App = lazy(() => import('./ui/App'));

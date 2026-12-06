@@ -42,7 +42,8 @@ def hide(pg, on):
 
 def type_pin(pg, pin):
     pg.fill('[name=pin]', pin)
-    pg.click('button:text-is("Open")')
+    pg.wait_for_timeout(400)
+    if pg.query_selector('[data-locked]') and not pg.query_selector('[data-busy]') and pg.input_value('[name=pin]'): pg.click('button:text-is("Open")')   # a typed PIN opens by itself when complete
     js(pg, "!document.querySelector('[data-locked]') || (!document.querySelector('[data-busy]') && document.querySelector('[data-problem]').textContent)", timeout=20000)
 
 

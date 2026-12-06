@@ -81,10 +81,10 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
       <Logo height={36} />
       <h1>Welcome back</h1>
       <p className="soft">Enter your PIN to open NSBudget</p>
-      <form onSubmit={(e) => { e.preventDefault(); check(pin); }}>
+      <form onSubmit={(e) => { e.preventDefault(); if (!stop && pin) check(pin); }}>
         <label className="sr" htmlFor="lockpin">PIN</label>
         <input id="lockpin" className="pin-in" name="pin" {...PIN} inputMode={touch ? 'none' : 'numeric'} value={pin} ref={box}
-          onChange={(e) => set(e.target.value.replace(/\D/g, '').slice(0, 12))} />
+          onChange={(e) => { const p = e.target.value.replace(/\D/g, '').slice(0, 12); set(p); if (len && p.length === len && !stop && p.length > pin.length) check(p); }} />
         <div key={shake} className={'pin-dots' + (shake ? ' shake' : '')} aria-hidden="true" onClick={() => box.current?.focus()}>
           {Array.from({ length: slots }, (_, i) => <i key={i} className={i < pin.length ? 'on' : ''} />)}
         </div>

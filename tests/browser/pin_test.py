@@ -39,11 +39,13 @@ with sync_playwright() as p:
     if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2] + '/lock-wrong-390.png')
     ok('the app opens locked, nothing of the budget is shown', not pg.query_selector('.shell:not([hidden]) [data-net]') or pg.evaluate("!!document.querySelector('[inert]')"))
     pg.fill('[name=pin]', '1111')
-    pg.click('button:text-is("Open")')
+    pg.wait_for_timeout(400)
+    if pg.query_selector('[data-locked]') and not pg.query_selector('[data-busy]') and pg.input_value('[name=pin]'): pg.click('button:text-is("Open")')   # a typed PIN opens by itself when complete
     js(pg, "(document.querySelector('[data-problem]')||{}).textContent.includes('not right')")
     ok('a wrong PIN is refused', pg.query_selector('[data-locked]') is not None)
     pg.fill('[name=pin]', '4826')
-    pg.click('button:text-is("Open")')
+    pg.wait_for_timeout(400)
+    if pg.query_selector('[data-locked]') and not pg.query_selector('[data-busy]') and pg.input_value('[name=pin]'): pg.click('button:text-is("Open")')   # a typed PIN opens by itself when complete
     js(pg, "!document.querySelector('[data-locked]') && document.querySelector('.page h1')", timeout=30000)
     ok('the right PIN opens the app', not pg.query_selector('[data-locked]'))
 

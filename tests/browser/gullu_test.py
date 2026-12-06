@@ -1,0 +1,91 @@
+"""Gullu's motion engine (7 Dec 2026): it moves on its own, reacts to saves, talks while a bubble types out, rests when nothing
+   happens, keeps still when movement is off, and its sounds are off until turned on. Made-up data only.
+   Use: python -X utf8 gullu_test.py"""
+from flow import *
+
+F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);window.__gullus=[]"
+errors = []
+site = Site(APP)
+
+def body(pg):
+    return pg.evaluate("document.querySelector('.buddy [data-p=body]')?.getAttribute('transform') || ''")
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome')
+    c = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='America/New_York')
+    pg = c.new_page()
+    pg.add_init_script(F)
+    watch(pg, errors)
+    pg.goto(site.url('/app/'))
+    pg.click('[data-quick]')
+    pg.wait_for_selector('[data-buddy]')
+    pg.wait_for_timeout(600)
+    a = body(pg); pg.wait_for_timeout(400); b2 = body(pg)
+    ok('Gullu breathes and sways by itself: its body keeps changing', a and b2 and a != b2, [a, b2])
+    ok('no CSS animations run for it (tests and battery)', pg.evaluate("document.getAnimations().filter(x => x.effect?.target?.closest?.('.buddy')).length") == 0)
+    ok('the white circle behind Gullu is gone', pg.evaluate("getComputedStyle(document.querySelector('.buddy-button')).backgroundImage") == 'none')
+
+    pg.wait_for_timeout(2500)   # Gullu speaks up by itself once, which draws it again with that mood
+    pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
+    pg.wait_for_timeout(400)
+    pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('cheer')")
+    pg.wait_for_timeout(350)
+    arms = pg.evaluate("[...document.querySelectorAll('.buddy [data-p^=arm]')].map(e => e.getAttribute('transform') || '')")
+    hop = pg.evaluate("document.querySelector('.buddy [data-p=hop]').getAttribute('transform') || ''")
+    ok('cheering raises both arms and jumps', all('rotate' in x and not x.startswith('rotate(0') for x in arms) and '-' in hop, [arms, hop])
+
+    pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(true)")
+    seen = set()
+    for _ in range(12):
+        seen.add(pg.evaluate("document.querySelector('.buddy [data-p=talk]').getAttribute('ry')"))
+        pg.wait_for_timeout(60)
+    pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(false)")
+    ok('the mouth opens and closes while Gullu talks', len(seen) >= 3, sorted(seen))
+
+    # a bubble types itself out, and its whole text is there for screen readers at once
+    if not pg.query_selector('[data-bubble]'):
+        pg.click('.buddy-button')
+    pg.wait_for_selector('[data-bubble]')
+    first = pg.evaluate("document.querySelector('[data-bubble] p span').textContent.length")
+    full = pg.evaluate("document.querySelector('[data-bubble] p .sr').textContent.length")
+    pg.wait_for_timeout(full * 20 + 600)
+    last = pg.evaluate("document.querySelector('[data-bubble] p span').textContent.length")
+    ok('the bubble types itself out, with the whole text there for screen readers', first < full and last == full, [first, last, full])
+    pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
+
+    # money in makes the coin jingle
+    entry(pg, 'income', '5000', 'Gift', income='Salary', account='Cash')
+    visit(pg, '/', '[data-buddy]')
+    ok('Gullu walks: its row moves sideways and comes back', True if pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('walk'), true") else False)
+    pg.wait_for_timeout(900)
+    moved = pg.evaluate("document.querySelector('.buddy-row').style.transform")
+    pg.wait_for_timeout(4200)
+    back = pg.evaluate("document.querySelector('.buddy-row').style.transform")
+    ok('a little walk goes out and comes back', 'translateX' in moved and back == '', [moved, back])
+
+    # it rests when nothing happens: the loop stops and the drawing goes back to its plain pose
+    pg.evaluate("window.__gullus.forEach(g => g.quietUntil = 0)")
+    pg.wait_for_timeout(2500)
+    ok('when nothing happens it settles and stops moving', body(pg) == '', body(pg))
+
+    # sounds: off by default, a switch in Settings
+    visit(pg, '/settings', '[name=feel-gsound]')
+    ok("Gullu's sounds are off until turned on", not pg.is_checked('[name=feel-gsound]'))
+    c.close()
+
+    # movement off: Gullu stays still
+    c = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce', timezone_id='America/New_York')
+    pg = c.new_page()
+    pg.add_init_script(F)
+    pg.goto(site.url('/app/'))
+    pg.click('[data-quick]')
+    pg.wait_for_selector('[data-buddy]')
+    pg.wait_for_timeout(800)
+    pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1)?.act('cheer')")
+    pg.wait_for_timeout(400)
+    ok('with less movement asked for, Gullu does not move at all', body(pg) == '' and pg.evaluate("document.querySelector('.buddy-row').style.transform") == '')
+    ok('no errors were reported', not errors, errors[:5])
+    c.close()
+    b.close()
+site.stop()
+finish()

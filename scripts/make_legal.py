@@ -8,11 +8,16 @@ PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
 DATE = '6 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
+# Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
+GRIEVANCE = 'Love Rai, Nivesh Sahayak'
+GRIEVANCE_EMAIL = 'loveraimfd@gmail.com'
+COURTS = 'Ludhiana, Punjab'
+KEEP_MESSAGES = '12 months'
 
 PAGES = {
     'privacy-policy': ('Privacy policy', 'How NSBudget and NSBudget Companion handle your information: your budget stays on your device.', '''
 <p class="lead">NSBudget is a home budget app. NSBudget Companion lets you see and use that budget on a computer. Both are made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. In this policy, "we" means Nivesh Sahayak.</p>
-<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system, no ads and no trackers, and we never receive your entries.</p></div>
+<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system, no ads and no trackers, and we never receive your entries unless you send them to us yourself.</p></div>
 
 <h2>1. Your budget stays on your device</h2>
 <p>Everything you enter (accounts, entries, budgets, bills, goals, loans, categories and settings) is saved in your browser's storage on the device where you installed NSBudget. It is not sent to us, and we have no server that holds budgets.</p>
@@ -20,11 +25,11 @@ PAGES = {
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
 <li>The optional screen lock (a PIN) stops other people from opening NSBudget on your device. It does not encrypt the saved budget. The PIN and its recovery code are kept on your device only as scrambled values (a one-way hash), never as typed, and never sent to us.</li>
 <li>Bill photos you read are read on your device. The reading files come from NSBudget's own website, not another company, and the photo is never sent anywhere. A pasted bank message is also read on your device and is not kept.</li>
-<li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen, with long numbers hidden; it is sent only if you press Send on WhatsApp, and then WhatsApp's own privacy terms apply.</li>
-<li>Something you share into NSBudget from another app is read on your device and is not kept after it fills the entry.</li>
+<li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen. Long numbers are hidden, but short ones or words in a message may remain, so have a look before you send it. It is sent only if you press Send on WhatsApp; then WhatsApp's own privacy terms apply, and section 13 explains what we receive.</li>
+<li>Something you share into NSBudget from another app is read on your device. Shared text is not kept. A shared photo is attached to the new entry, so it stays with your budget and goes into your backups.</li>
 <li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
-<li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere.</li>
-<li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us.</li>
+<li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
+<li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
@@ -45,21 +50,21 @@ PAGES = {
 <ul>
 <li>On a computer you have not marked as trusted, the budget is kept only while the Companion is open, in the computer's memory.</li>
 <li>Attached files stay on your phone. The Companion does not receive them.</li>
-<li>On a computer you mark as trusted, the Companion keeps a locked copy of the budget and any changes still waiting for your phone. The copy is deleted after 7 days without connecting. Waiting changes are kept until your phone saves them or you choose Clear this PC.</li>
+<li>On a computer you mark as trusted, the Companion keeps a locked copy of the budget and any changes still waiting for your phone. The key that opens it is kept in the same browser, so anyone who can use that computer's browser may be able to open it. The copy is deleted after 7 days without connecting. Waiting changes are kept until your phone saves them or you choose Clear this PC.</li>
 <li>Use the Companion only on your own computer.</li>
 </ul>
 
 <h2>5. The pairing helper</h2>
 <p>When you connect a new computer with a QR code or six digits, a small online helper passes connection details between your phone and your computer. These details are the devices' addresses on your Wi-Fi and one-time connection codes. They contain nothing from your budget, and the codes stop working after a few minutes.</p>
 <ul>
-<li>The helper runs on Cloudflare Workers. Our helper does not save or log these details.</li>
+<li>The helper is run by us on Cloudflare Workers; Cloudflare handles these details for us. Our helper does not save or log them.</li>
 <li>To stop misuse, the helper counts requests from each internet address for 10 minutes. These counts are kept only in memory.</li>
 <li>Cloudflare receives each device's internet (IP) address and may keep its own records, under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</li>
 <li>Trusted computers and the "two codes" way of connecting do not use the helper.</li>
 </ul>
 
 <h2>6. The camera</h2>
-<p>The camera is used only to scan a connection code, and only after you press the scan button. The picture is read on your device. Nothing from the camera is saved or sent anywhere.</p>
+<p>NSBudget uses the camera only when you press a button: to scan a connection code, to take a bill photo, or to add a photo to an entry or a document. A connection code picture is read and not kept. Bill and document photos are kept on your device with your budget and go into your backups. Nothing from the camera is sent to us.</p>
 
 <h2>7. Hosting</h2>
 <p>GitHub Pages hosts the files of NSBudget, NSBudget Companion and this website. When you open them, GitHub receives your internet (IP) address and basic browser details, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. GitHub does not receive your entries.</p>
@@ -67,7 +72,8 @@ PAGES = {
 <h2>8. What we do not do</h2>
 <ul>
 <li>No sign-up, account, email or phone number is needed.</li>
-<li>No advertising, analytics, tracking, cookies or third-party scripts.</li>
+<li>No advertising, analytics or tracking, and no cookies (only the browser storage described above).</li>
+<li>No scripts are loaded from other companies' websites. The open-source code NSBudget uses is served from our own site.</li>
 <li>We do not sell, share or look at your budget, because we never have it.</li>
 </ul>
 
@@ -75,13 +81,17 @@ PAGES = {
 <p>Your budget is under your control on your own device. You can change, export or delete it at any time in the app. Because we do not hold your budget, we cannot see, correct or delete it for you. Under India's Digital Personal Data Protection Act, 2023 and other laws, you may contact us with any question about your information.</p>
 
 <h2>10. Children</h2>
-<p>NSBudget is meant for adults. Someone under 18 should use it only with a parent or guardian.</p>
+<p>NSBudget is meant for adults. Someone under 18 should use it only with a parent or guardian. We do not knowingly take messages from children; a parent or guardian should write to us for them.</p>
 
 <h2>11. Changes to this policy</h2>
 <p>If we change how information is handled, we will update this page and the date at the top.</p>
 
-<h2>12. Contact</h2>
+<h2>12. Contact and complaints</h2>
 <p>For questions about this policy, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Please never send us your entries, codes, password, recovery code or backups.</p>
+<p><strong>Grievance contact:</strong> ''' + GRIEVANCE + ''', <a href="mailto:''' + GRIEVANCE_EMAIL + '''">''' + GRIEVANCE_EMAIL + '''</a>. We reply within 30 days.</p>
+
+<h2>13. What we receive when you contact us</h2>
+<p>If you send us the problem log on WhatsApp, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
 <p class="lead">These terms apply to NSBudget, NSBudget Companion and this website, made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. By using them, you agree to these terms. If you do not agree, please do not use them.</p>
@@ -109,16 +119,17 @@ PAGES = {
 <p>The apps are provided "as is" and "as available", without any warranty, as far as the law allows. We do not promise that they will always work, be free of mistakes, or work on every device, browser or network.</p>
 
 <h2>6. Limit of liability</h2>
-<p>As far as the law allows, Nivesh Sahayak is not liable for any loss or damage from using or being unable to use the apps, including lost data, wrong figures or financial decisions. Please also read the <a href="../disclaimer/">disclaimer</a>.</p>
+<p>As far as the law allows, Nivesh Sahayak is not liable for any loss or damage from using or being unable to use the apps, including lost data, wrong figures, financial decisions, or a wrong UPI ID or account number you typed. Please also read the <a href="../disclaimer/">disclaimer</a>.</p>
 
 <h2>7. Names, logos and licences</h2>
-<p>NSBudget, Nivesh Sahayak and their logos belong to Nivesh Sahayak. The apps use open-source libraries under their own licences, listed in the <a href="../app/licences.txt">open-source licences</a>. Names of banks, shops or other companies in the ready-made lists belong to their owners and are used only so you can name your own accounts.</p>
+<p>NSBudget, Nivesh Sahayak and their logos belong to Nivesh Sahayak. The apps use open-source libraries under their own licences, listed in the <a href="../app/licences.txt">open-source licences</a>. The bank, payment app, card and shop logos come from the open FinAssets collection (MIT licence) and Simple Icons (CC0), and the bill-photo reading uses Tesseract's English language file (Apache 2.0); their notices are in the same file.</p>
+<p>Names and logos of banks, payment apps, card networks, shops and other companies belong to their owners. NSBudget shows them only beside the right name, to help you recognise your own accounts. Showing them does not mean that any of these companies made, supports or works with NSBudget. If you own one of these names or logos and want it removed, tell us on the contact page and we will remove it.</p>
 
 <h2>8. Changes</h2>
 <p>We may change these terms. We will update this page and the date at the top. If you keep using the apps after a change, you accept the new terms.</p>
 
 <h2>9. Law</h2>
-<p>These terms are governed by the laws of India.</p>
+<p>These terms are governed by the laws of India. Courts at ''' + COURTS + ''' will have jurisdiction.</p>
 
 <h2>10. Contact</h2>
 <p>For questions about these terms, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>.</p>
@@ -129,22 +140,26 @@ PAGES = {
 <h2>1. Not financial advice</h2>
 <p>NSBudget does not give financial, investment, tax, legal or credit advice. Budgets, goals, reports and figures in the app come only from what you enter. For decisions about money, tax or loans, please talk to a qualified professional.</p>
 
-<h2>2. Figures can be wrong</h2>
+<h2>2. Calculations, limits and tax</h2>
+<p>Interest, maturity amounts, SIP goal dates, gold values, tax-saving limits and TDS reminders in NSBudget are estimates. They are based on the rules as we understood them when the app was made, and on the figures you type. Banks, fund houses and tax rules can differ or change. NSBudget does not recommend, sell or compare any investment, insurance or loan product. Nivesh Sahayak is not acting as an investment adviser or a tax practitioner through NSBudget.</p>
+
+<h2>3. Figures can be wrong</h2>
 <p>Totals, balances, reports, loan figures and bill dates depend on the entries and settings you give. Mistakes in entries, or in the app itself, can make figures wrong. <strong>Always check important figures against your bank statements, bills and receipts.</strong></p>
 
-<h2>3. Imported statements</h2>
+<h2>4. Imported statements</h2>
 <p>When you import a bank statement, NSBudget suggests a category for each line from the words the bank printed. These are only suggestions and can be wrong, and a statement can be read wrongly. Check the lines before you add them.</p>
 
-<h2>4. Not connected to your bank</h2>
-<p>NSBudget does not connect to banks, cards, UPI apps or any financial account. It cannot make or receive payments. Account names in the ready-made lists are only labels for your own records. They do not mean that any bank or company supports or works with NSBudget.</p>
+<h2>5. Not connected to your bank</h2>
+<p>NSBudget does not connect to banks, cards, UPI apps or any financial account. It cannot make or receive payments. Account names in the ready-made lists, and the logos shown beside them, are only labels for your own records. They do not mean that any bank or company supports or works with NSBudget.</p>
+<p><strong>Receive money</strong> only shows a QR code made from the UPI ID you typed. The payment happens in the payer's UPI app and your bank. NSBudget does not handle money, does not see or confirm payments, and is not connected to NPCI, UPI or any UPI app. Check that your UPI ID is right before you share the QR, and always check that the money has arrived in your bank or UPI app.</p>
 
-<h2>5. Updates</h2>
+<h2>6. Updates</h2>
 <p>NSBudget changes over time. A change or a mistake in the app can affect how things are shown, so keep a recent backup.</p>
 
-<h2>6. Keeping your data safe</h2>
+<h2>7. Keeping your data safe</h2>
 <p>Your budget, and any files attached to entries, are saved only on your device. If the device is lost or the app is deleted, they can be lost, unless you have a backup (and, if it is locked, its password or recovery code). We cannot recover it.</p>
 
-<h2>7. Contact</h2>
+<h2>8. Contact</h2>
 <p>If you find a mistake in the app, please tell us on the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>.</p>
 '''),
     'help': ('Help', 'How to use NSBudget: install it, add entries, plan budgets and bills, import bank statements, make backups and use it on a computer.', '''
@@ -210,7 +225,7 @@ PAGES = {
 <ul>
 <li><strong>Trips and events:</strong> give it a name, a budget and dates. While it is on, new spending has a tick <em>Part of …</em>; ticked spending counts towards it, and Home shows how much is left.</li>
 <li><strong>Savings challenges:</strong> choose the amount to add each week and the account. Home shows the week and how much should be saved by now.</li>
-<li><strong>Tax saving:</strong> choose the savings and categories that count for 80C or 80D. NSBudget adds up what went into them since 1 April. This is for the old tax regime only; check with your tax filer.</li>
+<li><strong>Tax saving:</strong> choose the savings and categories that count for section 123 (earlier 80C) or section 126 (earlier 80D) of the Income-tax Act, 2025. NSBudget adds up what went into them since 1 April. This is for the old tax regime only; check with your tax filer.</li>
 <li><strong>Documents and renewals:</strong> insurance, vehicle PUC, passport, licence or a warranty, with its date, how often it renews and a photo. Home reminds you before the date (30 days by default).</li>
 <li><strong>Spending rules:</strong> a category, a shop name or both, and the most to spend in a month, for example "Swiggy, ₹3,000". Home warns you at 80% and when it is over.</li>
 <li><strong>Gold by weight:</strong> add jewellery or coins with their weight and purity (24K, 22K, 18K, 14K). Type today's rate for 1 gram of 24K and press <strong>Value my gold</strong>; 22K is valued at 22/24 of it. Making charges are not counted.</li>
@@ -227,6 +242,7 @@ PAGES = {
 
 <h2 id="gullu">Gullu</h2>
 <p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never on a form, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
+<p>Gullu reacts to what you do: it hops in and waves when you open Home, the coin jingles when money comes in, it gives a thumbs up after a spend, looks worried when a spending rule goes over, wears a party hat on a streak milestone, points at + when you have nothing recorded yet, and moves its mouth while it talks. Now and then it hops a few steps along the bottom and comes back. It rests when nothing happens, and stays still when <strong>Settings › Show animations</strong> is off. Small sounds are off until you turn on <strong>Settings › Gullu's sounds</strong>; they are made on your phone, and nothing is downloaded or sent.</p>
 
 <h2 id="pay">Payment details and Receive money</h2>
 <ol>
@@ -286,7 +302,7 @@ PAGES = {
 
 <h2 id="backup">8. Backups and moving to a new phone</h2>
 <ol>
-<li>Open <strong>Backup</strong> and press <strong>Save a backup</strong>. Keep the file somewhere other than the phone, such as Google Drive or a computer.</li>
+<li>Open <strong>Backup</strong> and press <strong>Save a backup</strong>. Keep the file somewhere other than the phone, such as Google Drive or a computer. If you keep it in online storage, add a backup password first: a backup without a password can be read by anyone who gets the file.</li>
 <li>On a computer or an Android phone, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em> and pick a place such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: the browser does not let it see or change anything outside it. It saves a copy there after each change while it is open (on Android, once a day on your first tap).</li>
 <li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong> and pick the file.</li>
 </ol>
@@ -303,7 +319,7 @@ PAGES = {
 <h2 id="look">10. Look and safety</h2>
 <ul>
 <li>Open <strong>Settings</strong>, then <strong>Look</strong>, to choose a colour theme, a font style, the text size, and light or dark.</li>
-<li>In <strong>Settings</strong>, under <strong>Screen lock (PIN)</strong>, choose <strong>Set a PIN</strong>. Nobody can then open NSBudget on this device without your PIN: not when the app starts, and not after you leave it. Under <em>Lock the app</em> choose when it locks again (at once when you leave it, or after 1, 5 or 15 minutes).</li>
+<li>In <strong>Settings</strong>, under <strong>Screen lock (PIN)</strong>, choose <strong>Set a PIN</strong>. Other people then cannot open NSBudget on this device without your PIN: not when the app starts, and not after you leave it. Under <em>Lock the app</em> choose when it locks again (at once when you leave it, or after 1, 5 or 15 minutes). The PIN does not lock the saved data itself, so also keep a screen lock on your phone.</li>
 <li>When you set the PIN, NSBudget shows a <strong>recovery code</strong> once. Write it down and keep it away from the phone. If you forget the PIN, choose <em>Forgot your PIN?</em> and type the code: the app opens and the PIN is removed, so you can set a new one. <em>New recovery code</em> in Settings makes a new one (the old one stops working).</li>
 <li>The locked screen has a number pad. NSBudget opens as soon as the whole PIN is typed; to press <em>Open</em> yourself instead, turn off <em>Open as soon as the PIN is typed</em> in Settings, under Screen lock (PIN).</li>
 <li>On a phone or computer with a fingerprint reader, face unlock or Windows Hello, tick <em>Unlock with fingerprint or face</em> under Screen lock (PIN). NSBudget then asks for it when you open the app; the PIN still works if it does not.</li>
@@ -317,6 +333,18 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.10, ''' + DATE + '''</h2>
+<ul>
+<li><strong>Gullu comes alive:</strong> it breathes, sways and blinks, squashes when it lands, swings its arms, and its coin wobbles. It hops in and waves, talks while its words type out, jingles its coin when money comes in, gives a thumbs up after a spend, worries when a spending rule goes over, wears a party hat on a streak milestone, points at + for your first entry, and takes a little walk now and then.</li>
+<li><strong>Your currency on Gullu's coin:</strong> the coin shows your budget's own sign, for every currency NSBudget offers (₹, $, €, £, ¥, रू, د.إ, ৳ and the rest). Currencies no longer in use are no longer offered for a new budget.</li>
+<li><strong>First steps:</strong> a new budget shows a short list on Home (your first entry, a budget, something that repeats, a backup). Each step ticks itself when done, and the list goes away when all are done. Hide it any time with the cross.</li>
+<li><strong>Save stays in reach on phones:</strong> while you type in a form, the bottom menu steps aside and the Save button stays just above the keyboard.</li>
+<li><strong>Streak calendar:</strong> the days now sit under their weekdays, and today is outlined.</li>
+<li><strong>New tax names:</strong> Planning › Tax saving shows the section numbers of the Income-tax Act, 2025 (section 123, earlier 80C; section 126, earlier 80D), and the interest reminder names Form 121, which replaced Forms 15G and 15H. Savings account interest no longer counts towards the TDS reminder.</li>
+<li><strong>Clearer legal pages:</strong> the privacy policy, terms and disclaimer now cover the camera, shared photos, payment details and Receive money, the logos, calculations and tax estimates, what we receive when you contact us, and a grievance contact.</li>
+<li><strong>Gullu's sounds:</strong> small sounds made on your phone, off until you turn them on in Settings.</li>
+</ul>
 
 <h2>Version 1.9, 6 December 2026</h2>
 <ul>
@@ -369,7 +397,7 @@ PAGES = {
 
 <h2>Version 1.5, 6 December 2026</h2>
 <ul>
-<li><strong>Screen lock for everyone.</strong> Set a PIN in Settings › Screen lock (PIN), no backup password needed any more. Nobody can open NSBudget without it. You get a recovery code once, for the day you forget the PIN.</li>
+<li><strong>Screen lock for everyone.</strong> Set a PIN in Settings › Screen lock (PIN), no backup password needed any more. It stops other people from opening NSBudget; it does not lock the saved data, so also keep a screen lock on your phone. You get a recovery code once, for the day you forget the PIN.</li>
 </ul>
 
 <h2>Version 1.4, 5 December 2026</h2>
@@ -557,7 +585,7 @@ for slug, (title, desc, body) in PAGES.items():
     with open(os.path.join(OUT, slug, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
     # The Companion keeps its own copy, so both apps can show these pages inside the app. Pictures and fonts come from NSBudget's site.
-    pc = (html.replace('../app/', SITE + '/app/').replace("img-src 'self'; font-src 'self'", f"img-src {SITE}; font-src {SITE}")
+    pc = (html.replace('../app/licences.txt', '../licences.txt').replace('../app/', SITE + '/app/')   # the Companion lists its own libraries.replace("img-src 'self'; font-src 'self'", f"img-src {SITE}; font-src {SITE}")
           .replace('aria-label="NSBudget home"', 'aria-label="NSBudget Companion"').replace('>NSBudget home<', '>NSBudget Companion<'))
     os.makedirs(os.path.join(PC_OUT, slug), exist_ok=True)
     with open(os.path.join(PC_OUT, slug, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:

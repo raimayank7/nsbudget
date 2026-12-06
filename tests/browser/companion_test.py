@@ -194,7 +194,8 @@ def same(phone, pc):
 def unlock(phone, pin):
     phone.pg.wait_for_selector('[name=pin]')
     phone.pg.fill('[name=pin]', pin)
-    phone.pg.click('button:text-is("Open")')
+    phone.pg.wait_for_timeout(400)
+    if phone.pg.query_selector('[data-locked]') and not phone.pg.query_selector('[data-busy]') and phone.pg.input_value('[name=pin]'): phone.pg.click('button:text-is("Open")')   # a typed PIN opens by itself when complete
     phone.pg.wait_for_selector('[data-net]', timeout=20000)
 
 

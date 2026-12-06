@@ -19,7 +19,9 @@ import { greeting, suggestions, TIPS, type Say } from '../core/talk';
 import { listBills, type Overview } from '../core/read';
 import { useBackupNews } from './Backup';
 import { cheer } from './Friendly';
-import { Gullu, type Mood } from './Gullu';
+import { Gullu, type Cue, type Mood } from './Gullu';
+import type { Action } from './gulluLife';
+import { sound } from './gulluSound';
 import { feel } from './motion';
 import { loadStreak } from './Streak';
 
@@ -40,7 +42,10 @@ export function Buddy({ view }: { view: Overview }) {
   const [tell, setTell] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [tip, setTip] = useState(() => Math.floor(Date.parse(today()) / 864e5) % TIPS.length);
-  const [hop, setHop] = useState(0);
+  const [cue, setCue] = useState<Cue | null>(null);
+  const act = (a: Action, dx?: number, dy?: number): void => setCue((c) => ({ a, n: (c?.n ?? 0) + 1, dx, dy }));
+  const row = useRef<HTMLDivElement>(null);
+  const [over, setOver] = useState(false);
   const [streak, setStreak] = useState<Streak | null>(null);
   const news = useBackupNews();
   const list = useRef<Say[]>([]);
@@ -70,6 +75,16 @@ export function Buddy({ view }: { view: Overview }) {
       setStreak(st.s);
       if (!feel('gullu')) return;
       const over = rulesOf(autos, monthEntries, (id) => view.byId.get(id)?.type === 'expense').filter((r) => r.over).map((r) => r.auto.data.name);
+      setOver(over.length > 0);
+      /* nothing recorded yet: point at + to show where to start */
+      if (entries === 0 && place() !== '#/new') window.setTimeout(() => {
+        const plus = document.querySelector('.bottom .plus, .side .new-entry, a[href="#/new"]')?.getBoundingClientRect();
+        const me = box.current?.querySelector('.buddy-button')?.getBoundingClientRect();
+        if (!alive.current || !plus || !me || !plus.width) return;
+        const dx = plus.left + plus.width / 2 - (me.left + me.width / 2), dy = plus.top + plus.height / 2 - (me.top + me.height / 2), r = Math.hypot(dx, dy) || 1;
+        act('point', dx / r, dy / r);
+        setQuip('Tap + to add your first spend!');
+      }, 2600);
       const incomes = await db.entries.where('state').equals('live').filter((e) => e.kind === 'income').limit(3).count();
       list.current = suggestions({
         hour: new Date().getHours(), first: store.get('day') !== day, todayCount, entries,
@@ -84,6 +99,8 @@ export function Buddy({ view }: { view: Overview }) {
       if (feel('streak') && MILESTONES.includes(n) && !store.get('milestones').split('|').includes(mark)) {
         store.set('milestones', [...store.get('milestones').split('|').slice(-30), mark].join('|'));
         cheer('streak:' + mark);
+        sound('cheer');
+        window.setTimeout(() => act('cheer'), 900);
         const m: Say = { key: 'streak', mood: 'cheer', text: `${n} days in a row! You are building a really good habit. Keep it going.`, go: ['#/streak', 'See my streak'] };
         window.setTimeout(() => alive.current && setSay(m), 900);
         return;
@@ -105,7 +122,12 @@ export function Buddy({ view }: { view: Overview }) {
   const [quip, setQuip] = useState('');
   const pending = useRef('');
   useEffect(() => onChange(() => {
-    setHop((n) => n + 1);
+    /* how it reacts depends on what was saved: money in makes the coin jingle, a spend gets a thumbs up */
+    void db.entries.orderBy(':id').last().then((e) => {
+      if (!e || Date.now() - parseInt(e.id.slice(0, 9), 36) > 8000) { act('hop'); return; }   /* IDs start with the time they were made */
+      if (['income', 'salary', 'refund', 'benefit', 'lent-back', 'advance-in'].includes(e.kind)) { act('jingle'); sound('jingle'); }
+      else if (e.kind === 'expense') { act('thumbs'); sound('boop'); } else act('hop');
+    }).catch(() => act('hop'));
     void db.entries.where('[state+date]').equals(['live', today()]).count().then((n) => {
       const lines = n === 1 ? ['Noted! Your first entry today.', 'Got it! First one today.'] : [`Noted! ${n} entries today.`, `Done! That makes ${n} today.`, `Saved. ${n} entries today, nice!`];
       pending.current = lines[Math.floor(Math.random() * lines.length)]!;
@@ -156,6 +178,48 @@ export function Buddy({ view }: { view: Overview }) {
     return () => document.removeEventListener('pointerdown', out);
   }, [say, tell]);
   useEffect(() => { if (tell !== null) input.current?.focus(); }, [tell === null]);
+
+  /* it talks while a bubble types itself out, and for a moment with each short word */
+  const [typed, setTyped] = useState(0);
+  const sayText = say?.text ?? '';
+  useEffect(() => {
+    if (!sayText) return;
+    if ('still' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches) { setTyped(sayText.length); return; }
+    setTyped(0);
+    sound('pop');
+    let n = 0;
+    const t = window.setInterval(() => { n += 2; setTyped(n); if (n >= sayText.length) clearInterval(t); }, 32);
+    return () => clearInterval(t);
+  }, [sayText]);
+  const [quipTalk, setQuipTalk] = useState(false);
+  useEffect(() => {
+    if (!quip) return;
+    setQuipTalk(true);
+    const t = window.setTimeout(() => setQuipTalk(false), Math.min(2200, quip.length * 55));
+    return () => clearTimeout(t);
+  }, [quip]);
+  const talking = (!!sayText && typed < sayText.length) || quipTalk;
+  /* it peeks in and waves the first time Home shows in a visit, and when you come back after a while */
+  useEffect(() => {
+    if (!show) return;
+    if (!sessionStorage.getItem('nsbudget-gullu-peek')) {
+      sessionStorage.setItem('nsbudget-gullu-peek', '1');
+      window.setTimeout(() => act('peek'), 300);
+    }
+    let away = 0;
+    const vis = (): void => {
+      if (document.visibilityState === 'hidden') away = Date.now();
+      else if (away && Date.now() - away > 60_000) act('peek');
+    };
+    document.addEventListener('visibilitychange', vis);
+    return () => document.removeEventListener('visibilitychange', vis);
+  }, [show]);
+  /* a spending rule has gone over: a worried look now and then on Home */
+  useEffect(() => {
+    if (!show || !over) return;
+    const t = window.setTimeout(() => act('worry'), 4200);
+    return () => clearTimeout(t);
+  }, [show, over]);
 
   const answer = async (q: Question): Promise<Say> => {
     const live = view.accounts.filter((a) => a.state === 'live');
@@ -213,7 +277,8 @@ export function Buddy({ view }: { view: Overview }) {
     if (longPress.current) { longPress.current = false; return; }
     const now = Date.now();
     taps.current = [...taps.current.filter((t) => now - t < 1200), now];
-    if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; setQuip(['Hehe! That tickles.', 'Hee hee! Stop it!', 'Ha ha! I am awake, I promise.'][Math.floor(Math.random() * 3)]!); return; }
+    if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; act('dance'); sound('giggle'); setQuip(['Hehe! That tickles.', 'Hee hee! Stop it!', 'Ha ha! I am awake, I promise.'][Math.floor(Math.random() * 3)]!); return; }
+    sound('boop');
     if (say || tell !== null) return close();
     const fresh = list.current[0];
     if (fresh) { setSay(fresh); list.current = list.current.slice(1); return; }
@@ -236,7 +301,7 @@ export function Buddy({ view }: { view: Overview }) {
         </form>
       ) : say ? (
         <div className="bubble" role="status" data-bubble={say.key}>
-          <p>{say.text}</p>
+          <p><span aria-hidden="true">{say.text.slice(0, typed)}</span><span aria-hidden="true" className="to-type">{say.text.slice(typed)}</span><span className="sr">{say.text}</span></p>
           {say.go || say.ask ? <div className="row tight">{(say.ask ?? [say.go!]).map(([to, text]) => to
             ? <a key={text} className="button main" href={to} onClick={close}>{text}</a>
             : <button key={text} type="button" onClick={close}>{text}</button>)}</div> : null}
@@ -248,11 +313,11 @@ export function Buddy({ view }: { view: Overview }) {
         </div>
       ) : null}
       {quip && !say && tell === null ? <p className="quip" data-quip aria-hidden="true">{quip}</p> : null}
-      <div className="buddy-row">
+      <div className="buddy-row" ref={row}>
         <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? 'Close Gullu' : 'Gullu: tips, questions and Tell me'} onClick={tap}
           onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
-          <Gullu key={mood} mood={mood} size={62} poke={hop} lively look={look} />
+          <Gullu key={mood} mood={mood} size={62} lively look={look} cue={cue} talking={talking} walker={row} hat={say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current))} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>

@@ -34,10 +34,12 @@ export function StreakPage() {
         <p><small>Rest days left this month</small><strong>{s.restLeft}</strong><small>of {REST_DAYS}</small></p>
       </div>
       <section aria-labelledby="st-c"><h2 id="st-c">The last five weeks</h2>
-        <ol className="streak-days" aria-label="Each day: recorded, rest day or missed">{s.days.map((x) => (
-          <li key={x.date} className={'sd-' + x.state} title={`${showDate(x.date)}: ${x.state === 'done' ? 'recorded' : x.state === 'rest' ? 'rest day' : x.state === 'today' ? 'today' : 'not recorded'}`}>
+        {/* lined up under the weekdays (Monday first), today always outlined (6 Dec 2026, from the phone walk-through) */}
+        <p className="streak-week" aria-hidden="true">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}</p>
+        <ol className="streak-days" aria-label="Each day: recorded, rest day or missed">{s.days.length ? Array.from({ length: (new Date(s.days[0]!.date + 'T00:00').getDay() + 6) % 7 }, (_, i) => <li key={'pad' + i} className="sd-pad" aria-hidden="true" />) : null}{s.days.map((x) => (
+          <li key={x.date} aria-current={x.date === today() ? 'date' : undefined} className={'sd-' + x.state + (x.date === today() ? ' sd-now' : '')} title={`${showDate(x.date)}: ${x.state === 'done' ? 'recorded' : x.state === 'rest' ? 'rest day' : x.state === 'today' ? 'today' : 'not recorded'}`}>
             <span className="sr">{showDate(x.date)}: {x.state === 'done' ? 'recorded' : x.state === 'rest' ? 'rest day' : x.state === 'today' ? 'today, not yet' : 'not recorded'}</span><b aria-hidden="true">{+x.date.slice(8)}</b></li>))}</ol>
-        <p className="help streak-key"><span className="sd-done">Recorded</span><span className="sd-rest">Rest day</span><span className="sd-missed">Not recorded</span></p>
+        <p className="help streak-key"><span className="sd-done">Recorded</span><span className="sd-rest">Rest day</span><span className="sd-missed">Not recorded</span><span className="sd-now">Today</span></p>
       </section>
       <section aria-labelledby="st-b"><h2 id="st-b">Badges</h2>
         <ul className="badges">{badges.map((b) => { const Icon = ICONS[b.id as keyof typeof ICONS] ?? Sparkles; return (
