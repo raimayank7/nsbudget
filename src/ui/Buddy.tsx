@@ -7,7 +7,7 @@
      three times a day, never says the same thing twice in a day, and can be turned off in Settings › Show Gullu.
    Everything is worked out on the device; speech goes through the phone's own speech recognition. */
 import { Flame, Mic, Send, X } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { readQuestion, type Question } from '../core/ask';
 import { rulesOf } from '../core/auto';
 import { db, onChange } from '../core/db';
@@ -182,7 +182,8 @@ export function Buddy({ view }: { view: Overview }) {
   /* it talks while a bubble types itself out, and for a moment with each short word */
   const [typed, setTyped] = useState(0);
   const sayText = say?.text ?? '';
-  useEffect(() => {
+  /* before the browser draws: otherwise a new bubble flashes the whole text once (the count was the last bubble's) */
+  useLayoutEffect(() => {
     if (!sayText) return;
     if ('still' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches) { setTyped(sayText.length); return; }
     setTyped(0);
