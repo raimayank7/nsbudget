@@ -8,6 +8,7 @@ import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace }
 import { hooks } from './core/hooks';
 import { startProblemLog } from './core/problems';
 import { VERSION } from './version';
+import { framedByOtherSite, showBlocked } from '../shared/frame';
 
 startProblemLog(VERSION);
 
@@ -61,8 +62,12 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 startTheme();
-watchInstall();
-void startOffline();
-createRoot(document.getElementById('app')!).render(
-  <Catch>{isInstalled() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}><App /></Suspense> : <Gate />}</Catch>,
-);
+/* never inside another website's page (clickjacking): nothing of the budget opens there */
+if (framedByOtherSite()) showBlocked('NSBudget');
+else {
+  watchInstall();
+  void startOffline();
+  createRoot(document.getElementById('app')!).render(
+    <Catch>{isInstalled() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}><App /></Suspense> : <Gate />}</Catch>,
+  );
+}

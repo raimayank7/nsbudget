@@ -63,9 +63,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const form = await r.formData();
       const keep = await caches.open('share-' + NAME);
-      const text = [form.get('title'), form.get('text'), form.get('url')].filter((x) => typeof x === 'string' && x).join(' ');
-      const photo = form.get('photo');
-      if (photo && typeof photo !== 'string') await keep.put(url('shared-photo'), new Response(photo, { headers: { 'Content-Type': photo.type || 'image/jpeg', 'X-Name': encodeURIComponent(photo.name || 'photo.jpg') } }));
+      /* only what an entry can use: short text, and a picture or PDF up to 15 MB. Nothing is saved; the entry opens to be checked. */
+      const text = [form.get('title'), form.get('text'), form.get('url')].filter((x) => typeof x === 'string' && x).join(' ').slice(0, 2000);
+      const got = form.get('photo');
+      const photo = got && typeof got !== 'string' && /^(image\/|application\/pdf$)/.test(got.type) && got.size <= 15 * 1024 * 1024 ? got : null;
+      if (photo) await keep.put(url('shared-photo'), new Response(photo, { headers: { 'Content-Type': photo.type || 'image/jpeg', 'X-Name': encodeURIComponent(photo.name || 'photo.jpg') } }));
       else if (text) await keep.put(url('shared-text'), new Response(text));
       return Response.redirect(url('./#/new?tab=spend&shared=1'), 303);
     })());

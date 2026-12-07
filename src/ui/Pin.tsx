@@ -8,8 +8,9 @@ import { getKeys } from '../backup/service';
 import { getPin, LOCK_AFTER, newRecovery, newRecoveryCode, pinProblem, removePin, setLockAfter, setPin, setPinManual, tryPin, tryRecovery, waitLeft } from '../core/pin';
 import { toUnlock, UnlockFields } from './Backup';
 import { Busy, Field, Problem, refresh, say, Text, Tick, useData, useJob } from './kit';
+import { feel } from './motion';
 
-const PIN = { type: 'password', inputMode: 'numeric', autoComplete: 'off', maxLength: 12 } as const;
+const PIN = { type: 'password', inputMode: 'numeric', autoComplete: 'off', autoCapitalize: 'off', spellCheck: false, maxLength: 12 } as const;
 const waitText = (ms: number): string => {
   const s = Math.ceil(ms / 1000);
   return `Too many wrong tries. Try again in ${s >= 60 ? `${Math.ceil(s / 60)} min` : `${s} seconds`}.`;
@@ -190,7 +191,8 @@ export function watchLock(lock: () => void, cover: (on: boolean) => void): () =>
     last = Date.now();
   };
   const seen = (): void => {
-    if (after === null) return cover(false);
+    /* without a PIN the app still hides in the app switcher when that setting is on (7 Dec 2026) */
+    if (after === null) return cover(document.visibilityState === 'hidden' && feel('cover'));
     if (document.visibilityState === 'hidden') {
       cover(true);
       if (after === 0) lock();
