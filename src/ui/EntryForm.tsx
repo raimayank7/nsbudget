@@ -18,6 +18,7 @@ import { Amount, back, Busy, Choose, Field, Info, Loading, markNew, Money, Probl
 import { feel, getPref, helperName, isTouch, persona } from './motion';
 import { loadBudgets, type BudgetRow } from './Plans';
 import { nameKey, readMessage } from '../core/sms';
+import { readPayScreen } from '../core/payscreen';
 import { readBill } from '../core/billtext';
 import { hooks } from '../core/hooks';
 import { tripTag } from '../core/plans';
@@ -589,6 +590,10 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
   const fill = (t: string): void => {
     const m = readMessage(t);
     if (!m.amount) { setNote('No amount was found in this message. Paste the whole message from your bank or UPI app.'); return; }
+    use(m, 'the message');
+  };
+  /* a bank message or a payment screenshot, read into the form */
+  const use = (m: ReturnType<typeof readMessage>, from: string): void => {
     const live = view.accounts.filter((a) => a.state === 'live');
     const acct = m.last4 ? live.find((a) => isMoney(a) && (a.name + ' ' + a.note).includes(m.last4)) : undefined;
     const name = brandOf(m.payee)?.name ?? m.payee;
@@ -601,7 +606,7 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
     set(p);
     setOpen(false);
     setText('');
-    setNote(`Filled from the message: ${m.dir === 'in' ? 'money in' : 'money out'} ${showMoney(m.amount, currency)}${name ? ', ' + name : ''}${m.date ? ', ' + showDate(m.date) : ''}${acct ? ', ' + acct.name : m.last4 ? ` (no account ending ${m.last4} found: choose it)` : ''}. Check it and save.`);
+    setNote(`Filled from ${from}: ${m.dir === 'in' ? 'money in' : 'money out'} ${showMoney(m.amount, currency)}${name ? ', ' + name : ''}${m.date ? ', ' + showDate(m.date) : ''}${acct ? ', ' + acct.name : m.last4 ? ` (no account ending ${m.last4} found: choose it)` : ''}. Check it and save.`);
   };
   /* A bill photo (NSBudget only): the text is read on this device, the total, date and shop fill the form, the photo is attached. */
   const [reading, setReading] = useState('');
@@ -615,6 +620,9 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
         setReading('Reading the bill… (the first time takes longer)');
         const ocr = await hooks.ocr!();
         const text = await ocr.readPhoto(row.blob, (p) => setReading(`Reading the bill… ${Math.round(p * 100)}%`));
+        /* a payment screenshot from PhonePe, Google Pay, Paytm or a bank app (7 Dec 2026): read like a bank message */
+        const pay = readPayScreen(text);
+        if (pay?.amount) { use(pay, 'the payment screenshot'); return; }
         const b = readBill(text);
         const p: Partial<Form> = { tab: 'spend', ...(b.amount && { amount: plainMoney(b.amount, currency) }), ...(b.shop && !f.payee && { payee: b.shop }), ...(b.date && { date: b.date }) };
         const known = b.shop ? view.extras.find((x): x is ExtraOf<'payee'> => x.kind === 'payee' && nameKey(x.data.name) === nameKey(b.shop)) : undefined;
@@ -664,7 +672,7 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
         <div className="row">
           {SR ? <button type="button" className="plain-button" data-voice onClick={listen}>Say it</button> : null}
           <button type="button" className="plain-button" data-paste-open onClick={() => setOpen(true)}>Fill from a bank message</button>
-          {hooks.ocr ? <label className="button plain-button" data-bill-photo>Read a bill photo<input type="file" accept="image/*" capture="environment" className="sr" name="billphoto" disabled={!!reading} onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) photo(fl); }} /></label> : null}
+          {hooks.ocr ? <label className="button plain-button" data-bill-photo>Read a bill or payment photo<input type="file" accept="image/*" className="sr" name="billphoto" disabled={!!reading} onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) photo(fl); }} /></label> : null}
         </div>
         {reading ? <p className="soft" role="status" data-reading>{reading}</p> : null}
         {note ? <p className="help" data-paste-note>{note}</p> : null}

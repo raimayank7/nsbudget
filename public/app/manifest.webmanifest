@@ -11,7 +11,8 @@
   "background_color": "#f7f4ec",
   "theme_color": "#05302b",
   "categories": [
-    "finance"
+    "finance",
+    "productivity"
   ],
   "icons": [
     {
@@ -114,5 +115,65 @@
       },
       "launch_type": "single-client"
     }
-  ]
+  ],
+  "screenshots": [
+    {
+      "src": "shots/store/wide-home.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Home: money ready to spend, and safe to spend today"
+    },
+    {
+      "src": "shots/store/wide-entries.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Every entry in one list, with search and filters"
+    },
+    {
+      "src": "shots/store/wide-reports.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Reports: where the money went this month"
+    },
+    {
+      "src": "shots/store/wide-accounts.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Bank, cash and wallet accounts in one place"
+    },
+    {
+      "src": "shots/store/narrow-home.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Home: money ready to spend, and safe to spend today"
+    },
+    {
+      "src": "shots/store/narrow-add.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Add spending in a few taps"
+    },
+    {
+      "src": "shots/store/narrow-reports.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Reports: where the money went this month"
+    },
+    {
+      "src": "shots/store/narrow-entries.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Every entry in one list, with search and filters"
+    }
+  ],
+  "orientation": "any",
+  "prefer_related_applications": false
 }

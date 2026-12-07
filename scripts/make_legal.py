@@ -302,12 +302,13 @@ PAGES = {
 <h2 id="voice">Say it</h2>
 <p>On a new entry, press <strong>Say it</strong> and say the amount, what it was for and the account, for example "200 on tea, cash" or "got salary 52,000 in HDFC". Check the entry and save. Your phone's speech recognition turns the words into text; in Chrome this is done by Google's speech service.</p>
 
-<h2 id="photo">Read a bill photo</h2>
+<h2 id="photo">Read a bill photo or a payment screenshot</h2>
 <ol>
-<li>Open a new entry and press <strong>Read a bill photo</strong>. Take a picture of the bill, or choose one.</li>
+<li>Open a new entry and press <strong>Read a bill or payment photo</strong>. Take a picture of the bill, or choose a photo or screenshot.</li>
 <li>NSBudget reads the total, the shop and the date and fills them in. The photo is attached to the entry. Check, choose the category and save.</li>
 </ol>
 <p>The photo is read on your phone. The first time, NSBudget downloads its reading files (about 7 MB) from its own website and keeps them for next time. A sharp, straight photo in good light reads best; long or crumpled bills may need the amount typed.</p>
+<p><strong>A payment screenshot:</strong> after paying with PhonePe, Google Pay, Paytm or your bank app, take a screenshot and share it to NSBudget (Share › NSBudget), or choose it with the button above. NSBudget reads the amount, who you paid (or who paid you), the date and the reference, and fills the entry; the screenshot is attached. Check and save.</p>
 
 <h2 id="message">Fill an entry from a bank message</h2>
 <ol>
