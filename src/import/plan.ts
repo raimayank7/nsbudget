@@ -12,7 +12,8 @@ import { earn, move, refund, spend, unknownIn, unknownOut, type When } from '../
 import { Payee } from './payee';
 import { Statement } from './statement';
 
-export type Line = { i: number; date: string; desc: string; ref: string; dr: number; cr: number; bal: number | null };
+/* who: the name, when the statement gives it by itself (a PhonePe, Google Pay or Paytm statement); else it is found in desc */
+export type Line = { i: number; date: string; desc: string; ref: string; dr: number; cr: number; bal: number | null; who?: string };
 export type Read = { lines: Line[]; found: boolean };
 export type Saved = { date: string; value: number };
 export type Known = { name: string; account: string };
@@ -84,8 +85,8 @@ export function plan(lines: Line[], c: Context): Plan[] {
     const dir = line.cr > 0 ? 'in' : 'out';
     const amount = paise(line.cr || line.dr);
     const text = `${line.desc} ${line.ref}`;
-    const found = Payee.payee(line.desc) as { name: string; core: string; purpose: string };
-    const brand = brandOf(text) ?? (found.name ? brandOf(found.name) : undefined);
+    const found = (line.who ? { name: line.who, core: Payee.core(line.who), purpose: '' } : Payee.payee(line.desc)) as { name: string; core: string; purpose: string };
+    const brand = (line.who ? undefined : brandOf(text)) ?? (found.name ? brandOf(found.name) : undefined);
     let payee = (brand?.name ?? found.name).slice(0, 80);
     let other = '';
     let why: Plan['why'] = '';

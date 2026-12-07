@@ -7,8 +7,9 @@ import type { ExtraOf } from '../core/extras';
 import { groupOf, SORT, type Account } from '../core/model';
 import { showDate, showMoney } from '../core/money';
 import { entriesBetween, type Overview } from '../core/read';
-import { CannotRead, NeedPassword, rowsOf } from '../import/files';
-import { balanceCheck, entryOf, plan, readRows, teach, type Plan } from '../import/plan';
+import { CannotRead, NeedPassword, statementOf } from '../import/files';
+import { balanceCheck, entryOf, plan, readRows, teach, type Line, type Plan } from '../import/plan';
+import { accounts as upiAccounts, appName, linesOf, type UpiStatement } from '../import/upiapps';
 import { BrandLogo, Mark } from './icons';
 import { ImportSheet } from './ImportSheet';
 import { Busy, count, go, Problem, saved, say, useJob } from './kit';
@@ -22,7 +23,7 @@ export function ImportPage({ view }: { view: Overview }) {
   const pick = (
     <fieldset className="imp-what">
       <legend>What are you importing?</legend>
-      <label><input type="radio" name="impwhat" value="statement" checked={what === 'statement'} onChange={() => setWhat('statement')} /><span><strong>A bank statement</strong><small>CSV, Excel or PDF from your bank. Categories are suggested.</small></span></label>
+      <label><input type="radio" name="impwhat" value="statement" checked={what === 'statement'} onChange={() => setWhat('statement')} /><span><strong>A bank statement</strong><small>Or PhonePe, Google Pay, Paytm. CSV, Excel or PDF from your bank. Categories are suggested.</small></span></label>
       <label><input type="radio" name="impwhat" value="sheet" checked={what === 'sheet'} onChange={() => setWhat('sheet')} /><span><strong>My own sheet or another app</strong><small>Excel or CSV with date, amount, category… or a Money Manager export.</small></span></label>
     </fieldset>
   );
@@ -41,6 +42,9 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState<{ again: boolean } | null>(null);
   const [plans, setPlans] = useState<Plan[] | null>(null);
+  /* a PhonePe, Google Pay or Paytm statement, and which of its accounts to bring in ('' = all) */
+  const [upi, setUpi] = useState<UpiStatement | null>(null);
+  const [via, setVia] = useState('');
   const [check, setCheck] = useState({ checked: 0, ok: 0 });
   const [touched, setTouched] = useState(new Set<number>());
   const [shown, setShown] = useState(PAGE);
@@ -48,11 +52,25 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
   const acct = view.byId.get(account);
   const { currency } = view.settings;
 
+  /* the lines of the statement, checked against what is already in NSBudget */
+  const planFrom = async (r: { found: boolean; lines: Line[] }, from: Account): Promise<void> => {
+    if (!r.found) throw new CannotRead('No statement lines were found in this file. Check that it is a bank statement with dates and amounts. If it is a PDF, try the CSV or Excel version from your bank.');
+    const dates = r.lines.map((l) => l.date).sort();
+    const pad = (d: string, n: number): string => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const near = await entriesBetween(pad(dates[0]!, -4), pad(dates[dates.length - 1]!, 4));
+    const saved = near.flatMap((e) => e.lines.filter((l) => l.account === from.id).map((l) => ({ date: e.date, value: l.value })));
+    const known = view.extras.filter((x): x is ExtraOf<'payee'> => x.kind === 'payee').map((x) => ({ name: x.data.name, account: x.data.account }));
+    setPlans(plan(r.lines, { account: from, accounts: view.accounts, known, saved }));
+    setCheck(balanceCheck(r.lines));
+    setTouched(new Set());
+    setShown(PAGE);
+  };
+
   const read = (f: File, pw?: string): void => void job.run('Reading the statement…', async () => {
     if (!acct) throw new CannotRead('Choose the account this statement is for.');
-    let rows: unknown[][];
+    let got;
     try {
-      rows = await rowsOf(f, pw);
+      got = await statementOf(f, pw);
     } catch (e) {
       if (e instanceof NeedPassword) {
         setPassword({ again: e.again });
@@ -61,17 +79,22 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
       throw e;
     }
     setPassword(null);
-    const r = readRows(rows);
-    if (!r.found) throw new CannotRead('No statement lines were found in this file. Check that it is a bank statement with dates and amounts. If it is a PDF, try the CSV or Excel version from your bank.');
-    const dates = r.lines.map((l) => l.date).sort();
-    const pad = (d: string, n: number): string => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
-    const near = await entriesBetween(pad(dates[0]!, -4), pad(dates[dates.length - 1]!, 4));
-    const saved = near.flatMap((e) => e.lines.filter((l) => l.account === account).map((l) => ({ date: e.date, value: l.value })));
-    const known = view.extras.filter((x): x is ExtraOf<'payee'> => x.kind === 'payee').map((x) => ({ name: x.data.name, account: x.data.account }));
-    setPlans(plan(r.lines, { account: acct, accounts: view.accounts, known, saved }));
-    setCheck(balanceCheck(r.lines));
-    setTouched(new Set());
-    setShown(PAGE);
+    setUpi(got.upi);
+    if (got.upi) {
+      /* an app statement can mix payments from several banks and UPI Circle: start with the account used most */
+      const list = upiAccounts(got.upi);
+      const first = list.length > 1 ? list[0]!.via : '';
+      setVia(first);
+      const lines = linesOf(got.upi, first || undefined);
+      await planFrom({ found: lines.length > 0, lines }, acct);
+    } else await planFrom(readRows(got.rows), acct);
+  });
+
+  const pickVia = (v: string): void => void job.run('Reading the statement…', async () => {
+    if (!upi || !acct) return;
+    setVia(v);
+    const lines = linesOf(upi, v || undefined);
+    await planFrom({ found: lines.length > 0, lines }, acct);
   });
 
   const options = useMemo(() => {
@@ -104,6 +127,7 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
     saved(await apply(batch, commands));
     say(`${count(picked.length, 'entry', 'entries')} added from the statement.`, batch);
     setPlans(null);
+    setUpi(null);
     setFile(null);
     go('/entries?account=' + account);
   });
@@ -129,7 +153,7 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
               setPassword(null);
               if (f) read(f);
             }} /></div>
-          <p className="help">CSV, Excel or PDF, as downloaded from your bank's website or app. A scanned picture of a statement cannot be read.</p>
+          <p className="help">CSV, Excel or PDF, as downloaded from your bank's website or app. A PhonePe, Google Pay or Paytm statement works too: choose the bank account the app pays from. A scanned picture of a statement cannot be read.</p>
           {password && file ? (
             <form className="notice" onSubmit={(e) => {
               e.preventDefault();
@@ -166,7 +190,15 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
   return (
     <>
       <h1 tabIndex={-1}>Check the statement</h1>
-      <p className="lead">{acct?.name}: {count(plans.length, 'line')} from {showDate(plans[0]!.line.date)} to {showDate(plans[plans.length - 1]!.line.date)}. Nothing is added until you choose Add.</p>
+      <p className="lead">{acct?.name}{upi ? ` (${appName(upi.app)} statement)` : ''}: {count(plans.length, 'line')} from {showDate(plans[0]!.line.date)} to {showDate(plans[plans.length - 1]!.line.date)}. Nothing is added until you choose Add.</p>
+      {upi && upiAccounts(upi).length > 1 ? (
+        <div className="field imp-via"><label htmlFor="imp-via">Payments made through</label>
+          <select id="imp-via" name="via" value={via} disabled={!!job.busy} onChange={(e) => pickVia(e.target.value)}>
+            {upiAccounts(upi).map((a) => <option key={a.via} value={a.via}>{a.via || 'Not shown'} ({count(a.count, 'payment')})</option>)}
+            <option value="">All of them ({count(upi.lines.length, 'payment')})</option>
+          </select>
+          <p className="help">This {appName(upi.app)} statement has payments from more than one account. Bring in only the ones from {acct?.name}, so nothing is counted twice. UPI Circle payments are paid from the other person's bank.</p></div>
+      ) : null}
       <div className="imp-sum">
         <p><strong>{count(picked.length, 'line')}</strong> ticked</p>
         <p>In <strong>{showMoney(money('in'), currency)}</strong></p>
@@ -192,7 +224,7 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
       {shown < plans.length ? <p><button type="button" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, plans.length - shown)} more lines</button></p> : null}
       <div className="save-bar">
         <button type="button" className="main" disabled={!!job.busy || !picked.length} onClick={add}>Add {count(picked.length, 'entry', 'entries')}</button>
-        <button type="button" disabled={!!job.busy} onClick={() => setPlans(null)}>Cancel</button>
+        <button type="button" disabled={!!job.busy} onClick={() => { setPlans(null); setUpi(null); }}>Cancel</button>
         <p className="help">All the lines are added as one change. If something looks wrong afterwards, choose Undo, or find the change in History.</p>
       </div>
       <Busy text={job.busy} /><Problem text={job.problem} />

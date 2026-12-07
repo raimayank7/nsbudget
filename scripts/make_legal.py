@@ -46,7 +46,7 @@ PAGES = {
 <p>Files you export yourself, such as spreadsheet (CSV) files, calendar (.ics) files or printouts, are not encrypted. Keep them safe.</p>
 
 <h2>3. Bank statements</h2>
-<p>When you import a bank statement (CSV, Excel or PDF), the file is read on your device only. It is not uploaded to us or anyone else, and NSBudget does not keep the file. Only the entries you choose to add are saved in your budget. A PDF password you type is used only to open the file and is never saved.</p>
+<p>When you import a bank statement, or a PhonePe, Google Pay or Paytm statement (CSV, Excel or PDF), the file is read on your device only. It is not uploaded to us or anyone else, and NSBudget does not keep the file. Only the entries you choose to add are saved in your budget. An app statement can show names, UPI IDs and the names on linked bank accounts; these stay in the file, except the names and notes of the lines you add. A PDF password you type is used only to open the file and is never saved.</p>
 
 <h2>4. NSBudget Companion on a computer</h2>
 <p>The Companion connects your phone and your computer directly on the same Wi-Fi. What they send to each other is encrypted (WebRTC). <strong>Your budget does not travel to us or over the internet.</strong></p>
@@ -162,7 +162,7 @@ PAGES = {
 <p>Totals, balances, reports, loan figures and bill dates depend on the entries and settings you give. Mistakes in entries, or in the app itself, can make figures wrong. <strong>Always check important figures against your bank statements, bills and receipts.</strong></p>
 
 <h2>4. Imported statements</h2>
-<p>When you import a bank statement, NSBudget suggests a category for each line from the words the bank printed. These are only suggestions and can be wrong, and a statement can be read wrongly. Check the lines before you add them.</p>
+<p>When you import a bank or UPI app statement, NSBudget suggests a category for each line from the words the bank or app printed. These are only suggestions and can be wrong, and a statement can be read wrongly. Check the lines before you add them.</p>
 
 <h2>5. Not connected to your bank</h2>
 <p>NSBudget does not connect to banks, cards, UPI apps or any financial account. It cannot make or receive payments. Account names in the ready-made lists, and the logos shown beside them, are only labels for your own records. They do not mean that any bank or company supports or works with NSBudget.</p>
@@ -210,9 +210,9 @@ PAGES = {
 
 <h2 id="import">4. Import a bank statement or your own sheet</h2>
 <ol>
-<li>Download the statement from your bank's website or app as CSV, Excel or PDF.</li>
+<li>Download the statement from your bank's website or app as CSV, Excel or PDF. A PhonePe, Google Pay or Paytm statement works too: download it from the app's history or statement screen.</li>
 <li>In NSBudget, open <strong>More</strong>, then <strong>Import entries</strong>, and choose <strong>A bank statement</strong>.</li>
-<li>Choose the account the statement belongs to, then the file. If the PDF has a password, type it. It is not saved.</li>
+<li>Choose the account the statement belongs to, then the file. If the PDF has a password, type it. It is not saved. For an app statement, choose the bank account the app pays from; if the app paid from more than one account, NSBudget asks which payments to bring in.</li>
 <li>Check the lines. Change a category where needed: other lines of the same shop change too. Lines that may already be in NSBudget are not ticked.</li>
 <li>Choose <strong>Add</strong>. If something looks wrong, choose <strong>Undo</strong>, or find the change in <strong>History</strong>.</li>
 </ol>
@@ -370,6 +370,7 @@ PAGES = {
 <h2>Version 1.12, 7 December 2026</h2>
 <ul>
 <li><strong>From Nivesh Sahayak, and offers:</strong> the More screen shows our other free products and a Support NSBudget link. To keep NSBudget free, there is one labelled sponsor card (on More and after a backup) and a partner tip on Receive money and Bills. They use nothing about you, send nothing anywhere, and Settings › Show offers turns them off.</li>
+<li><strong>PhonePe, Google Pay and Paytm statements:</strong> More › Import entries now reads the statements these apps give you, as Excel, CSV or PDF, with each payment's name taken from the app. If the app paid from more than one bank account (or UPI Circle), choose which payments to bring in, so nothing is counted twice with your bank statement.</li>
 <li><strong>Fingerprint unlock stays open:</strong> after you came back to NSBudget and opened it with your fingerprint or face, it could lock again a few seconds later and ask once more. Now an unlock starts the lock time again, and the phone's fingerprint window no longer counts as leaving the app.</li>
 <li><strong>Switching helpers works at once:</strong> after you choose Nidhi (or Gullu) in Settings, the corner shows them straight away and they greet you with their own name. Both give the same help; only their looks, voice and movements differ.</li>
 </ul>
