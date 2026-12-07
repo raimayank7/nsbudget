@@ -152,6 +152,12 @@ with sync_playwright() as p:
     pg.wait_for_selector('.buddy [data-who="nidhi"]', timeout=8000)
     ok("Nidhi takes Gullu's place on Home, with her own name", pg.get_attribute('.buddy-button', 'aria-label').startswith('Nidhi'), pg.get_attribute('.buddy-button', 'aria-label'))
     ok('no party hat for Nidhi', not pg.query_selector('.buddy .g-hat'))
+    live = "window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1)"
+    ok("Nidhi has her own movements, not Gullu's", pg.evaluate(live + ".svg.dataset.who") == 'nidhi' and pg.evaluate(live + ".svg.querySelector('[data-p]') === null"))
+    pg.evaluate(live + ".act('jingle')")
+    pg.wait_for_timeout(350)
+    ok('money in: a coin drops from her hand towards the kalash', pg.evaluate("[...document.querySelectorAll('.buddy [data-n^=coin]')].some(c => c.getAttribute('opacity') === '1')"))
+    ok('no coin on her head', not pg.query_selector('.buddy [data-who=nidhi] [data-p="coin"]'))
     for _ in range(7):
         pg.click('.buddy-button', force=True)
         pg.wait_for_timeout(60)

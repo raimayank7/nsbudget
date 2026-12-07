@@ -43,11 +43,13 @@ describe('Gullu, the NSBudget character', () => {
 });
 
 describe('Nidhi, the other helper', () => {
-  it('draws every mood with the same moving parts as Gullu, and never a party or Santa hat', async () => {
+  it('draws every mood with her own moving parts, and never a party or Santa hat', async () => {
     const { Nidhi } = await import('../src/ui/Nidhi');
     for (const mood of MOODS) {
       const svg = renderToStaticMarkup(createElement(Nidhi, { mood, hat: true, deco: 'santa' }));
-      for (const part of ['hop', 'body', 'armL', 'armR', 'coin', 'footL', 'footR', 'talk', 'mouth', 'shadow']) expect(svg).toContain(`data-p="${part}"`);
+      /* her own engine's parts (nidhiLife.ts), none of Gullu's; no coin on her head, coins from her hand */
+      for (const part of ['float', 'upper', 'head', 'armL', 'armR', 'lotusHand', 'jhL', 'jhR', 'kalash', 'talk', 'mouth', 'shadow', 'glow', 'coin0', 'restCoins']) expect(svg).toContain(`data-n="${part}"`);
+      expect(svg).not.toContain('data-p=');
       expect(svg).not.toContain('g-hat');
       expect(svg).not.toContain('data-deco="santa"');
       expect(svg).not.toContain('g-z');
