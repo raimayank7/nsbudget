@@ -62,12 +62,13 @@ jobs:
         run: |
           set -o pipefail
           fail=0
-          for t in "app_test.py chrome" "settings_test.py chrome" "report_test.py chrome" "motion_test.py chrome" "plan_test.py chrome" "files_test.py chrome"                    "import_test.py" "sheet_test.py" "paste_test.py" "summary_test.py" "split_test.py" "bio_test.py" "bill_test.py" "pin_test.py chrome"                    "tech_test.py" "auto_test.py" "planning_test.py" "recurring_test.py" "keep_test.py" "tell_test.py" "pay_test.py" "gullu_test.py" "firststeps_test.py" "security_test.py" "gullu2_test.py" "helper_test.py" "offers_test.py" "upi_import_test.py" "subs_payoff_test.py" "update_note_test.py" "safe_test.py chrome $RUNNER_TEMP/big.nsbudget"; do
+          for t in "app_test.py chrome" "settings_test.py chrome" "report_test.py chrome" "motion_test.py chrome" "plan_test.py chrome" "files_test.py chrome"                    "import_test.py" "sheet_test.py" "paste_test.py" "summary_test.py" "split_test.py" "bio_test.py" "bill_test.py" "pin_test.py chrome"                    "tech_test.py" "auto_test.py" "planning_test.py" "recurring_test.py" "keep_test.py" "tell_test.py" "pay_test.py" "gullu_test.py" "firststeps_test.py" "security_test.py" "gullu2_test.py" "helper_test.py" "offers_test.py" "upi_import_test.py" "subs_payoff_test.py" "update_note_test.py" "letter_test.py" "safe_test.py chrome $RUNNER_TEMP/big.nsbudget"; do
             echo "== $t"
             python -X utf8 $t 2>&1 | tail -25 || fail=1
           done
           mkdir -p "$RUNNER_TEMP/shots"
           python -X utf8 screen_test.py "$RUNNER_TEMP/shots" ../../node_modules/axe-core/axe.min.js 2>&1 | tail -25 || fail=1
+          python -X utf8 a11y_test.py ../../node_modules/axe-core/axe.min.js 2>&1 | tail -10 || fail=1
           exit $fail
       # Screen pictures compared with the last good ones, kept in the Actions cache (the first run, or a commit message
       # with [new pictures], makes new good ones). Differences are uploaded so they can be looked at.
