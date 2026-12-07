@@ -36,6 +36,16 @@ class Finger:
         self.drag(b['x'] + b['width'] * at, y, dx, dy)
 
 
+CONTRAST = """sel => { const e = document.querySelector(sel), s = getComputedStyle(e);
+  const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  let bg = rgb(s.backgroundColor), x = e;
+  while (bg.length > 3 && bg[3] === 0 && x.parentElement) { x = x.parentElement; bg = rgb(getComputedStyle(x).backgroundColor); }
+  if (s.backgroundImage && s.backgroundImage !== 'none') return 0;   /* a gradient: the general button look won over the button's own colour */
+  const a = lum(rgb(s.color)), b = lum(bg.slice(0, 3));
+  return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; }"""
+
+
 def new_page(b, site, width=390, height=844, touch=True, script='', **kw):
     c = b.new_context(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch, **kw)
     pg = c.new_page()
@@ -183,11 +193,18 @@ with sync_playwright() as p:
     pg.tap('a[data-entry="%s"] strong' % first)
     pg.wait_for_timeout(350)
     ok('tapping an open row closes it, and does not open the entry', not pg.query_selector('[data-swipe-trash]') and pg.evaluate('location.hash') == '#/entries')
+    pg.emulate_media(color_scheme='dark')   # owner screenshots 7 Dec 2026: in dark mode Trash and Undo were dark on dark
+    pg.wait_for_timeout(300)
     f.on('a[data-entry]', -130)
     pg.wait_for_selector('[data-swipe-trash]')
     pg.wait_for_timeout(300)
+    trash_c = pg.evaluate(CONTRAST, '[data-swipe-trash]')
     pg.tap('[data-swipe-trash]')
     toast(pg, 'Moved to Trash')
+    pg.wait_for_selector('[data-undo]')
+    undo_c = pg.evaluate(CONTRAST, '[data-undo]')
+    ok('dark mode: the Trash button and the Undo button are easy to read (contrast at least 4.5)', trash_c >= 4.5 and undo_c >= 4.5, [trash_c, undo_c])
+    pg.emulate_media(color_scheme='light')
     js(pg, "id => !document.querySelector(`a[data-entry='${id}']`)", first)
     moved = home(pg)[0]
     pg.tap('[data-undo]')

@@ -369,6 +369,12 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.12.2, 7 December 2026</h2>
+<ul>
+<li><strong>A different offer each time:</strong> the sponsor card changes every time you open NSBudget, and never shows the one you saw last time. <strong>Hide offers</strong> now asks once, so a tap by mistake does not hide them.</li>
+<li><strong>Small fixes:</strong> in dark mode, the Trash button behind a swiped entry and the Undo button were hard to read, and the report card grade was invisible; Safe to spend today on Home now reads as one line; months with no spending no longer show a tiny bar in Year in review.</li>
+</ul>
+
 <h2>Version 1.12.1, 7 December 2026</h2>
 <ul>
 <li><strong>A shorter update message:</strong> the note after an update is now one short line, and your helper steps out of the way while a longer message shows, so nothing covers its words.</li>
