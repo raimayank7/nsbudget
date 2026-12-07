@@ -352,6 +352,11 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.11.1, 7 December 2026</h2>
+<ul>
+<li><strong>Switching helpers works at once:</strong> after you choose Nidhi (or Gullu) in Settings, the corner shows them straight away and they greet you with their own name. Both give the same help; only their looks, voice and movements differ.</li>
+</ul>
+
 <h2>Version 1.11, 7 December 2026</h2>
 <ul>
 <li><strong>Meet Nidhi:</strong> choose a second helper in Settings › Your helper. Nidhi is a calm little figure in the style of Goddess Lakshmi, seated on a lotus, with gold coins falling from her hand into a kalash that fills as your savings goals fill. She does everything Gullu does, with a woman's voice when your device has one.</li>

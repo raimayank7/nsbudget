@@ -25,7 +25,8 @@ import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
-import { feel, getPref, helper, helperName } from './motion';
+import { feel, getPref } from './motion';
+import { helper, helperName, onHelper, persona } from './helper';
 import { loadStreak } from './Streak';
 
 const store = {
@@ -41,6 +42,8 @@ const SR = (): (new () => Rec) | undefined => (window as unknown as { SpeechReco
 
 export function Buddy({ view }: { view: Overview }) {
   const here = useSyncExternalStore(onHash, place);
+  /* Gullu or Nidhi: the same knowledge, their own looks and moves; switching in Settings changes the corner at once */
+  const who = useSyncExternalStore(onHelper, helper);
   const [say, setSay] = useState<Say | null>(null);
   const [tell, setTell] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
@@ -115,7 +118,7 @@ export function Buddy({ view }: { view: Overview }) {
       const quarter = Math.floor(pot * 4);
       if (quarter >= 1 && quarter > Number(localStorage.getItem('nsbudget-pot-told') ?? 0)) {
         localStorage.setItem('nsbudget-pot-told', String(quarter));
-        notices.push({ key: 'pot:' + quarter, mood: 'cheer', text: quarter >= 4 ? `My ${helper() === 'nidhi' ? 'kalash' : 'pot'} is full! Your savings goals are all reached. So proud of you!` : `My ${helper() === 'nidhi' ? 'kalash' : 'pot'} is ${quarter * 25}% full: that is your savings goals growing. Keep going!`, go: ['#/goals', 'See goals'] });
+        notices.push({ key: 'pot:' + quarter, mood: 'cheer', text: quarter >= 4 ? `My ${persona().pot} is full! Your savings goals are all reached. So proud of you!` : `My ${persona().pot} is ${quarter * 25}% full: that is your savings goals growing. Keep going!`, go: ['#/goals', 'See goals'] });
       }
       const tw = twins(recent.filter((e) => e.date === day), isExp);
       if (tw) notices.push({ key: 'twin:' + tw.b.id, mood: 'think', text: `I see ${showMoney(tw.amount, currency)}${tw.b.payee ? ' at ' + tw.b.payee : ''} twice today. Added twice by mistake?`, go: [`#/entries?from=${day}&to=${day}`, 'Check today'] });
@@ -127,7 +130,7 @@ export function Buddy({ view }: { view: Overview }) {
       const un = unusual(recent, day, isExp, addDays);
       if (un) notices.push({ key: 'unusual:' + un.account + day, mood: 'worry', text: `${view.byId.get(un.account)?.name ?? 'One category'} is about ${Math.round(un.now / un.usual * 10) / 10} times your usual week (${showMoney(un.now, currency)}, usually about ${showMoney(un.usual, currency)}). Just so you know!`, go: ['#/reports', 'See reports'] });
       list.current = suggestions({
-        notices, name: getPref('gname'), helper: helperName(),
+        notices, name: getPref('gname'), helper: helperName(), hello: persona().hello,
         hour: new Date().getHours(), first: store.get('day') !== day, todayCount, entries,
         late: bills.filter((b) => b.date < day && (b.status === 'open' || b.status === 'part')).length,
         backup: news ? news.text : '', over, incomes,
@@ -157,7 +160,7 @@ export function Buddy({ view }: { view: Overview }) {
         window.setTimeout(() => alive.current && setSay((s) => s ?? next), 1600);
       }
     })().catch(() => undefined);
-  }, [view.extras, news?.text]);
+  }, [view.extras, news?.text, who]);
 
   /* a hop when something is saved, and a short word about it the next time Home shows */
   const [quip, setQuip] = useState('');
@@ -255,15 +258,14 @@ export function Buddy({ view }: { view: Overview }) {
     const hindi = /[ऀ-ॿ]/.test(sayText);
     u.lang = hindi ? 'hi-IN' : 'en-IN';
     /* voices on the device first (localService), so the words stay on the device when it can */
-    /* a woman's voice for Nidhi and a man's for Gullu when the device names its voices that way (Swara, Neerja, Heera...; Prabhat, Madhur, Hemant...) */
-    const her = /swara|neerja|heera|kalpana|lekha|veena|female|woman|zira|aria|jenny|ava|emma/i, him = /prabhat|madhur|hemant|ravi|\bmale|david|guy|brian|andrew|mark/i;
-    const want = helper() === 'nidhi' ? her : him, avoid = helper() === 'nidhi' ? him : her;
+    /* a woman's voice for Nidhi and a man's for Gullu when the device names its voices that way (persona in helper.ts) */
+    const { want, avoid } = persona().voice;
     const score = (x: SpeechSynthesisVoice): number => Number(x.localService) * 2 + (want.test(x.name) ? 1 : 0) - (avoid.test(x.name) ? 1 : 0);
     const all = [...speechSynthesis.getVoices()].sort((a, b) => score(b) - score(a));
     const v = all.find((x) => x.lang.toLowerCase().startsWith(hindi ? 'hi' : 'en-in')) ?? all.find((x) => x.lang.toLowerCase().startsWith(hindi ? 'hi' : 'en'));
     if (v) u.voice = v;
     u.rate = 1.02;
-    u.pitch = helper() === 'nidhi' ? 1.05 : 1.15;
+    u.pitch = persona().pitch;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
     return () => speechSynthesis.cancel();
@@ -399,9 +401,9 @@ export function Buddy({ view }: { view: Overview }) {
     const now = Date.now();
     /* lots of pokes in a row: a sneeze (7 Dec 2026) */
     pokes.current = [...pokes.current.filter((t) => now - t < 4000), now];
-    if (pokes.current.length >= 7 && !say && tell === null && helper() === 'gullu') { pokes.current = []; taps.current = []; act('nod'); act('hop'); sound('pop'); setQuip(['Aaachoo! Too many tickles!', 'Achoo! Okay okay, I am awake!'][Math.floor(Math.random() * 2)]!); return; }
+    if (pokes.current.length >= 7 && !say && tell === null && persona().sneezes) { pokes.current = []; taps.current = []; act('nod'); act('hop'); sound('pop'); setQuip(['Aaachoo! Too many tickles!', 'Achoo! Okay okay, I am awake!'][Math.floor(Math.random() * 2)]!); return; }
     taps.current = [...taps.current.filter((t) => now - t < 1200), now];
-    if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; act('dance'); sound('giggle'); setQuip((helper() === 'nidhi' ? ['Hehe! I am right here with you.', 'Smile! Your money is in good hands.', 'Hehe! Shall we look at your savings?'] : ['Hehe! That tickles.', 'Hee hee! Stop it!', 'Ha ha! I am awake, I promise.'])[Math.floor(Math.random() * 3)]!); return; }
+    if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; act('dance'); sound('giggle'); setQuip(persona().giggles[Math.floor(Math.random() * persona().giggles.length)]!); return; }
     sound('boop');
     if (say || tell !== null) return close();
     const fresh = list.current[0];
@@ -442,7 +444,7 @@ export function Buddy({ view }: { view: Overview }) {
         <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? `Close ${helperName()}` : `${helperName()}: tips, questions and Tell me`} onClick={tap}
           onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
-          <Gullu key={mood} mood={mood} size={62} lively look={look} cue={cue} talking={talking} walker={row} fill={pot} deco={fest?.look} hat={helper() === 'gullu' && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
+          <Gullu key={who + mood} mood={mood} size={62} lively look={look} cue={cue} talking={talking} walker={row} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>
