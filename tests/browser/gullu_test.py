@@ -43,8 +43,11 @@ with sync_playwright() as p:
     ok('the mouth opens and closes while Gullu talks', len(seen) >= 3, sorted(seen))
 
     # a bubble types itself out, and its whole text is there for screen readers at once
-    if not pg.query_selector('[data-bubble]'):
+    # always a fresh bubble: one Gullu opened by itself may already be typed out (slow machines, GitHub)
+    if pg.query_selector('[data-bubble]'):
         pg.click('.buddy-button')
+        pg.wait_for_selector('[data-bubble]', state='detached')
+    pg.click('.buddy-button')
     pg.wait_for_selector('[data-bubble]')
     first = pg.evaluate("document.querySelector('[data-bubble] p span').textContent.length")
     full = pg.evaluate("document.querySelector('[data-bubble] p .sr').textContent.length")
