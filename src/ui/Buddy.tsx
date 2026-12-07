@@ -25,7 +25,7 @@ import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
-import { feel } from './motion';
+import { feel, getPref } from './motion';
 import { loadStreak } from './Streak';
 
 const store = {
@@ -127,7 +127,7 @@ export function Buddy({ view }: { view: Overview }) {
       const un = unusual(recent, day, isExp, addDays);
       if (un) notices.push({ key: 'unusual:' + un.account + day, mood: 'worry', text: `${view.byId.get(un.account)?.name ?? 'One category'} is about ${Math.round(un.now / un.usual * 10) / 10} times your usual week (${showMoney(un.now, currency)}, usually about ${showMoney(un.usual, currency)}). Just so you know!`, go: ['#/reports', 'See reports'] });
       list.current = suggestions({
-        notices,
+        notices, name: getPref('gname'),
         hour: new Date().getHours(), first: store.get('day') !== day, todayCount, entries,
         late: bills.filter((b) => b.date < day && (b.status === 'open' || b.status === 'part')).length,
         backup: news ? news.text : '', over, incomes,
@@ -216,6 +216,7 @@ export function Buddy({ view }: { view: Overview }) {
   }, [show]);
   /* tapped three times quickly: it giggles; held down: Tell me */
   const taps = useRef<number[]>([]);
+  const pokes = useRef<number[]>([]);
   const held = useRef(0);
   const longPress = useRef(false);
   /* a bubble without buttons goes away by itself */
@@ -246,6 +247,22 @@ export function Buddy({ view }: { view: Overview }) {
     let n = 0;
     const t = window.setInterval(() => { n += 2; setTyped(n); if (n >= sayText.length) clearInterval(t); }, 32);
     return () => clearInterval(t);
+  }, [sayText]);
+  /* Gullu reads aloud (Settings, off until turned on): the device's own voice, a Hindi voice for Hindi words if there is one */
+  useEffect(() => {
+    if (!sayText || !feel('gvoice') || !('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(sayText.replace(/[₹]/g, 'rupees '));
+    const hindi = /[ऀ-ॿ]/.test(sayText);
+    u.lang = hindi ? 'hi-IN' : 'en-IN';
+    /* voices on the device first (localService), so the words stay on the device when it can */
+    const all = [...speechSynthesis.getVoices()].sort((a, b) => Number(b.localService) - Number(a.localService));
+    const v = all.find((x) => x.lang.toLowerCase().startsWith(hindi ? 'hi' : 'en-in')) ?? all.find((x) => x.lang.toLowerCase().startsWith(hindi ? 'hi' : 'en'));
+    if (v) u.voice = v;
+    u.rate = 1.02;
+    u.pitch = 1.15;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    return () => speechSynthesis.cancel();
   }, [sayText]);
   const [quipTalk, setQuipTalk] = useState(false);
   useEffect(() => {
@@ -376,6 +393,9 @@ export function Buddy({ view }: { view: Overview }) {
   const tap = (): void => {
     if (longPress.current) { longPress.current = false; return; }
     const now = Date.now();
+    /* lots of pokes in a row: a sneeze (7 Dec 2026) */
+    pokes.current = [...pokes.current.filter((t) => now - t < 4000), now];
+    if (pokes.current.length >= 7 && !say && tell === null) { pokes.current = []; taps.current = []; act('nod'); act('hop'); sound('pop'); setQuip(['Aaachoo! Too many tickles!', 'Achoo! Okay okay, I am awake!'][Math.floor(Math.random() * 2)]!); return; }
     taps.current = [...taps.current.filter((t) => now - t < 1200), now];
     if (taps.current.length >= 3 && !say && tell === null) { taps.current = []; act('dance'); sound('giggle'); setQuip(['Hehe! That tickles.', 'Hee hee! Stop it!', 'Ha ha! I am awake, I promise.'][Math.floor(Math.random() * 3)]!); return; }
     sound('boop');

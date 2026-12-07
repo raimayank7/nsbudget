@@ -739,3 +739,7 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 
 /* Goals: a small pot beside each goal, filled as far as it has come (7 Dec 2026) */
 .goal-fill{display:flex;align-items:center;gap:12px}.goal-fill p{margin:0}.goal-fill small{display:block;color:var(--soft)}.goal-pot{flex:none}
+.habit-guess{margin:.2rem 0 .4rem}.habit-guess button{min-height:44px;border-radius:999px;padding:4px 14px;font-weight:500}
+/* Gullu's report card on the Month summary (7 Dec 2026) */
+.report-card{display:flex;gap:16px;align-items:flex-start}.report-card h2{margin:0}.report-card .rc-grade{font-size:2.6rem;font-weight:900;line-height:1;margin:.3rem 0;color:var(--gold-ink,#7a5a14)}
+@media (max-width:420px){.report-card{flex-direction:column}}

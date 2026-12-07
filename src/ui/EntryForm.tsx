@@ -22,6 +22,7 @@ import { readBill } from '../core/billtext';
 import { hooks } from '../core/hooks';
 import { tripTag } from '../core/plans';
 import { readSpoken } from '../core/voice';
+import { guessHabit } from '../core/habit';
 import { prepare } from '../core/files';
 import { brandOf } from '../data/brands';
 
@@ -91,6 +92,11 @@ function MainFields({ view, f, set, first, tabs, links, pad = 0 }: Parts<Form> &
   const total = f.parts.reduce((n, p) => n + (readMoney(p.amount, currency) ?? 0), 0);
   const day = useContext(EntryDay);
   const left = useData(async () => (links && day ? await loadBudgets(view, periodOf(day)) : null), [view, links, day]);
+  /* Gullu's guess from habits (habit.ts): what you usually spend on at this hour and near this amount; one tap, never by itself */
+  const past = useData(async () => (links ? await db.entries.where('[state+date]').between(['live', addDays(today(), -90)], ['live', today()], true, true).toArray() : []), [links]);
+  const guess = f.tab === 'spend' && !split && !f.parts[0]?.account && past?.length && feel('gullu')
+    ? guessHabit(past, new Date().getHours(), readMoney(f.amount, currency) ?? 0, (id) => view.byId.get(id)?.type === 'expense', (id) => { const a = view.byId.get(id); return !!a && isMoney(a); })
+    : null;
   const setTab = (tab: Tab): void => set(split ? { tab, amount: '', parts: [f.parts[0]!] } : { tab });
   const part = (i: number, p: Partial<Form['parts'][number]>): void => set({ parts: f.parts.map((x, n) => (n === i ? { ...x, ...p } : x)) });
   return (
@@ -108,6 +114,8 @@ function MainFields({ view, f, set, first, tabs, links, pad = 0 }: Parts<Form> &
         {f.parts.map((p, i) => (
           <div key={i} className={split ? 'part' : ''}>
             {split ? <Money label={`Amount ${i + 1}`} name={'amount' + i} currency={currency} value={p.amount} set={(amount) => part(i, { amount })} /> : null}
+            {i === 0 && guess && view.byId.get(guess.category) ? <p className="habit-guess" data-guess={guess.category}><button type="button" className="plain-button" onClick={() => set({ parts: [{ ...f.parts[0]!, account: guess.category }], ...(guess.account && view.byId.get(guess.account) ? { account: guess.account } : {}) })}>
+              <span aria-hidden="true">🐷</span> Gullu's guess: <strong>{view.byId.get(guess.category)!.name}</strong>{guess.account && view.byId.get(guess.account) ? `, ${view.byId.get(guess.account)!.name}` : ''}</button></p> : null}
             <Choose label={split ? `Category ${i + 1}` : 'Category'} name={'category' + i} value={p.account} set={(account) => part(i, { account })} options={spending(p.account)} quick={split ? undefined : usual} add={{ type: 'expense', currency }} />
             {left ? <BudgetLeft rows={[...left.spend, ...(left.all ? [left.all] : [])]} id={p.account} currency={currency} /> : null}
             {split ? <button type="button" className="link" onClick={() => {

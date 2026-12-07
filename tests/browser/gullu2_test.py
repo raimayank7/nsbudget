@@ -110,7 +110,25 @@ with sync_playwright() as p:
     fill = pg.get_attribute('.buddy [data-fill]', 'data-fill')
     ok("Gullu's pot is half full (the goals are half saved)", fill == '50', fill)
 
-    # 6. festival looks, with the setting
+    # 6. Gullu's guess, the report card, the name
+    visit(pg, '/new', '[name=amount]')
+    pg.wait_for_selector('.habit-guess button', timeout=8000)
+    g = pg.inner_text('.habit-guess button')
+    ok("Gullu's guess on a new spend: Shopping from Cash (spent there 6 times around now)", 'Shopping' in g and 'Cash' in g, g)
+    pg.click('.habit-guess button')
+    pg.wait_for_timeout(300)
+    ok('one tap fills the category and account', chosen(pg, 'category0') == 'Shopping' and chosen(pg, 'account') == 'Cash', [chosen(pg, 'category0'), chosen(pg, 'account')])
+    visit(pg, '/summary', '.report-card')
+    rc = pg.inner_text('.report-card')
+    ok('Month summary has the report card with a grade, something that went well and a tip', 'A' in rc and 'saved' in rc.lower() and pg.query_selector('.report-card button') is not None, rc[:200])
+    visit(pg, '/settings', '#g-name')
+    pg.fill('#g-name', 'Asha')
+    pg.reload()
+    pg.wait_for_selector('#g-name')
+    ok('the name for Gullu is kept', pg.input_value('#g-name') == 'Asha')
+    visit(pg, '/', '[data-net]')
+
+    # 7. festival looks, with the setting
     c.clock.set_fixed_time(datetime.datetime(2026, 12, 25, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30))))
     pg.reload()
     pg.wait_for_selector('[data-net]')

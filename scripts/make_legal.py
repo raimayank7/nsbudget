@@ -30,6 +30,7 @@ PAGES = {
 <li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen. Long numbers are hidden, but short ones or words in a message may remain, so have a look before you send it. It is sent only if you press Send on WhatsApp; then WhatsApp's own privacy terms apply, and section 13 explains what we receive.</li>
 <li>Something you share into NSBudget from another app is read on your device. Shared text is not kept. A shared photo is attached to the new entry, so it stays with your budget and goes into your backups.</li>
 <li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
+<li><strong>Gullu reads aloud</strong> (off until you turn it on) uses a voice on your device when it has one. Some browsers also offer online voices (in Chrome, voices named Google); if one of those is used, Gullu's words are sent to that company to be spoken. The name you give Gullu stays on this device and is not in backups.</li>
 <li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
 <li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
@@ -260,7 +261,18 @@ PAGES = {
 <li><strong>An entry:</strong> "spent 450 on groceries from SBI", "got salary 52,000 in HDFC", "moved 5,000 from HDFC to savings". The new entry opens filled in; check it and press Save. Gullu never saves anything by itself.</li>
 <li><strong>A question:</strong> "How much did I spend on food this month?", "How much did I earn last month?", "What is my cash balance?", "What do I owe on my card?", "When is rent due?". Gullu answers from your budget, with a button to see the entries.</li>
 </ul>
+<p>You can also write or say it in Hindi or Hinglish: "chai pe 50", "kal petrol 500 diya", "is mahine khane pe kitna gaya", "mera cash kitna hai". Gullu answers in the same way. For the microphone to listen for Hindi, turn on <strong>Speak to Gullu in Hindi</strong> in Settings. Other questions Gullu knows: "Can I afford 3,000?" and "Where did I spend the most this month?"</p>
 <p>Gullu understands these kinds of sentences, not free conversation. It works it all out on your device. When you speak instead of typing, your phone's speech recognition turns it into text; in Chrome this is done by Google's speech service.</p>
+
+<h2 id="gullu-more">Gullu's guesses, notes and report card</h2>
+<ul>
+<li><strong>Gullu's guess:</strong> on a new spend, a button may show the category and account you usually use at this time of day (seen at least 4 times in the last 90 days). Tap it to use them, or ignore it.</li>
+<li><strong>Notes:</strong> Gullu mentions a spend you seem to have added twice, a bill due within 3 days, a category at more than twice its usual level, or a spend far bigger than your usual ones. Nothing changes by itself.</li>
+<li><strong>Goals:</strong> on the Goals screen, Gullu fills with gold as each goal fills, with about how much a month reaches it by its date.</li>
+<li><strong>Report card:</strong> Month summary shows a grade from what you saved out of what came in (A+ for 30% or more), one thing that went well and one tip. <strong>Share as a picture</strong> makes an image you can send.</li>
+<li><strong>Settings › Gullu:</strong> a name for Gullu to call you (stays on this device), festival looks, reading aloud with your device's voice, and Hindi for the microphone.</li>
+</ul>
+<p>All of this is worked out on your device from your own entries. It is not financial advice.</p>
 
 <h2 id="streak">Streak and badges</h2>
 <p>The small flame beside Gullu counts the days in a row you added something. Missed a day? A <strong>rest day</strong> keeps it going (2 each month), and today never counts as missed until it is over. Entries NSBudget adds by itself do not count. Gullu celebrates at 3, 7, 14, 30, 100 days and more. <strong>More › Streak and badges</strong> shows the last five weeks and the badges: first step, one week, one month, a full month, a hundred days, a goal reached, a challenge done and a whole year. There are no points and no comparing with others; it stays on your device. Hide it in <strong>Settings › Show my streak</strong>.</p>
@@ -337,8 +349,15 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
-<h2>Version 1.10.1, 7 December 2026</h2>
+<h2>Version 1.11, 7 December 2026</h2>
 <ul>
+<li><strong>Talk to Gullu in Hindi or Hinglish:</strong> type or say "chai pe 50", "kal petrol 500 diya" or "is mahine khane pe kitna gaya". Gullu answers the way you ask. Turn on <em>Speak to Gullu in Hindi</em> in Settings for the microphone.</li>
+<li><strong>Gullu notices things:</strong> the same spend twice in a few minutes, a bill due in the next 3 days, a category much higher than usual, or a spend far bigger than your usual ones. Just a friendly word; nothing changes by itself.</li>
+<li><strong>New questions:</strong> "Can I afford 3,000?" and "Where did I spend the most this month?"</li>
+<li><strong>Gullu's guess:</strong> when you add a spend, Gullu suggests the category and account you usually use at this time of day. One tap to use it; nothing is filled in by itself.</li>
+<li><strong>Goals fill Gullu's pot:</strong> each goal shows Gullu filling up with gold as you save, and about how much a month gets you there.</li>
+<li><strong>Monthly report card:</strong> Month summary now has Gullu's grade for the month, one thing that went well and one friendly tip. Share it as a picture.</li>
+<li><strong>Gullu calls you by name</strong> (Settings › Gullu, optional), <strong>festival looks</strong> (a diya at Diwali, colours at Holi, a kite at Sankranti), and he can <strong>read his words aloud</strong> (off until you turn it on).</li>
 <li><strong>Safer from other sites and apps:</strong> NSBudget and the Companion now refuse to open inside another website's page, so nobody can hide them in a frame and trick your taps. The Companion opens inside NSBudget only after NSBudget proves where it comes from, and its messages go only to NSBudget. Photos and text shared from other apps are checked for type and size.</li>
 <li><strong>Hide NSBudget when you switch apps:</strong> a new setting, on unless you turn it off. In the list of open apps NSBudget shows only its logo, even without a PIN.</li>
 <li><strong>Plain words:</strong> screens and Help say entry or screen, not form.</li>
