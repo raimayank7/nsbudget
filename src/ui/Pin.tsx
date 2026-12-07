@@ -64,7 +64,9 @@ export function LockScreen({ open }: { open: (note: string) => void }) {
   function tryBio(): void {
     if (asking.current) return;
     asking.current = true;
-    void bioCheck().then((ok) => { if (ok) open(''); }, () => undefined).finally(() => { asking.current = false; });
+    bioAsking = true;
+    /* while the phone's fingerprint window is open the page can count as hidden: that is not leaving the app */
+    void bioCheck().then((ok) => { if (ok) open(''); }, () => undefined).finally(() => { asking.current = false; bioAsking = false; });
   }
   const stop = !!job.busy || !!wait;
   const tap = (d: string): void => {
@@ -172,7 +174,12 @@ function ShowCode({ code, next }: { code: string; next: () => void }) {
   );
 }
 
-/* Moves the lock time on when the person uses the app, and locks when the time is up. */
+/* True while the phone's fingerprint or face window is open (7 Dec 2026, owner: "it opens with the fingerprint, then locks
+   again at once"): that window can make the page hidden for a moment, which is not leaving the app. */
+let bioAsking = false;
+
+/* Moves the lock time on when the person uses the app, and locks when the time is up. An unlock (PIN or fingerprint) starts
+   the time again: before, only taps did, so a fingerprint unlock after being away kept the old time and locked again at once. */
 export function watchLock(lock: () => void, cover: (on: boolean) => void): () => void {
   let last = Date.now();
   let after: number | null = null;
@@ -194,6 +201,7 @@ export function watchLock(lock: () => void, cover: (on: boolean) => void): () =>
     /* without a PIN the app still hides in the app switcher when that setting is on (7 Dec 2026) */
     if (after === null) return cover(document.visibilityState === 'hidden' && feel('cover'));
     if (document.visibilityState === 'hidden') {
+      if (bioAsking) return;
       cover(true);
       if (after === 0) lock();
       return;
@@ -206,7 +214,10 @@ export function watchLock(lock: () => void, cover: (on: boolean) => void): () =>
   events.forEach((e) => addEventListener(e, used, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', seen);
   addEventListener('nsbudget-pin', read);
+  const unlocked = (): void => { last = Date.now(); };
+  addEventListener('nsbudget-unlocked', unlocked);
   return () => {
+    removeEventListener('nsbudget-unlocked', unlocked);
     clearInterval(timer);
     events.forEach((e) => removeEventListener(e, used, { capture: true }));
     document.removeEventListener('visibilitychange', seen);

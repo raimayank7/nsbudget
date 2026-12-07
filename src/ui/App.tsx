@@ -103,6 +103,8 @@ function BudgetApp() {
   return (
     <>
       {locked ? <LockScreen open={(note) => {
+        /* the lock time starts again from now (a fingerprint unlock has no taps to do it) */
+        dispatchEvent(new Event('nsbudget-unlocked'));
         setOpened(true);
         setLocked(false);
         if (note) say(note);
