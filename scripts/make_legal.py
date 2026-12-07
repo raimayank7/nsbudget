@@ -328,6 +328,17 @@ PAGES = {
 <li><strong>Goals:</strong> open <strong>Goals</strong>, choose <strong>Add goal</strong>, type the amount, and link the savings that count towards it.</li>
 </ul>
 
+<h2 id="letter">Your monthly letter and price changes</h2>
+<p>In the first ten days of each month, Home shows <strong>Your (month) letter is ready</strong>. Tap it to read what your helper wrote about the month before. The letter is also at the top of <strong>Month summary</strong> for any past month. When a repeat charge costs more than last time, Home shows it under <strong>Prices that went up</strong>; press ✕ to hide one.</p>
+
+<h2 id="family-phone">Use the budget on a family member's phone</h2>
+<ol>
+<li>On their phone, open <strong>pc.niveshsahayak.in</strong> in Chrome and choose <strong>Connect to my phone</strong>. Both phones must use the same Wi-Fi.</li>
+<li>On your phone, open <strong>More › Companion</strong> and scan the code on their phone, or type its six digits.</li>
+<li>Choose <strong>View only</strong> or <strong>View and edit</strong>. What they add is saved on your phone.</li>
+</ol>
+<p>Your phone keeps the only budget, so it must have NSBudget open while they use it. Remove their phone at any time in More › Companion.</p>
+
 <h2 id="loans">6. Loans and lending</h2>
 <p><strong>Plan to clear your debts:</strong> on Loans and lending, type each loan's or card's interest rate and the least you pay every month, then how much you can pay in all each month. NSBudget shows when you are free of debt with <strong>Highest interest first</strong> (the least interest) or <strong>Smallest first</strong> (a debt gone sooner), and the order. These numbers stay on this device and add nothing to your budget; the plan is an estimate.</p>
 <p>To share a bill, add the spending as usual and tick <strong>Split with friends</strong>: your share stays spending, and each friend's share is added here as money they owe you. Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
@@ -369,6 +380,16 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.13, 7 December 2026</h2>
+<ul>
+<li><strong>A monthly money letter:</strong> in the first days of each month, Gullu or Nidhi writes a short letter about the month before: what came in and went out, what you saved, where most of it went, and how it compares. Home shows it until you read it; it is also at the top of Month summary.</li>
+<li><strong>Prices that went up:</strong> Home tells you when a repeat charge (such as a streaming plan or a recharge) cost more than last time, and how much more that is in a year.</li>
+<li><strong>Payment screenshots:</strong> share a screenshot from PhonePe, Google Pay, Paytm or your bank app to NSBudget, or pick it with <em>Read a bill or payment photo</em>: the amount, who you paid, the date and the reference are filled in.</li>
+<li><strong>Where you spent it:</strong> tap Home, Office, Travel or Online under More details on an entry; Reports can show spending by tag or place.</li>
+<li><strong>A budget for the family:</strong> a family member's phone can use your budget through the Companion (pc.niveshsahayak.in), with View only or View and edit. Your phone keeps the only budget.</li>
+<li><strong>Easier for everyone:</strong> every screen was checked at the largest text size and for screen readers.</li>
+</ul>
 
 <h2>Version 1.12.2, 7 December 2026</h2>
 <ul>
