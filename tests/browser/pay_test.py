@@ -85,9 +85,17 @@ with sync_playwright() as p:
     ok('three quick taps make Gullu giggle', any(w in pg.inner_text('[data-quip]') for w in ['Hehe', 'Hee hee', 'Ha ha']), pg.inner_text('[data-quip]'))
     pg.wait_for_selector('[data-toast] p', state='detached', timeout=15000)
     pg.wait_for_timeout(500)
-    btn = pg.locator('.buddy-button').bounding_box()
-    pg.mouse.move(btn['x'] + btn['width'] / 2, btn['y'] + btn['height'] / 2)
-    pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up()
+    # Gullu walks a few steps now and then: press where he is right now, and try again if he had just moved
+    for _ in range(4):
+        btn = pg.locator('.buddy-button').bounding_box()
+        pg.mouse.move(btn['x'] + btn['width'] / 2, btn['y'] + btn['height'] / 2)
+        pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up()
+        pg.wait_for_timeout(500)
+        if pg.query_selector('[data-tell]'):
+            break
+        if pg.query_selector('[data-bubble] .close'):
+            pg.click('[data-bubble] .close')
+        pg.wait_for_timeout(1500)
     pg.wait_for_selector('[data-tell]')
     ok('holding Gullu down opens Tell me', pg.is_visible('#tell-box'))
     pg.fill('#tell-box', 'show my QR')
