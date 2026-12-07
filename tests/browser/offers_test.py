@@ -27,6 +27,12 @@ with sync_playwright() as p:
     pg.wait_for_selector('[data-net]')
 
     visit(pg, '/more', '[data-own]')
+    first = pg.get_attribute('.offer', 'data-offer')
+    seen = {first}
+    for _ in range(4):
+        pg.reload(); pg.wait_for_selector('.offer')
+        seen.add(pg.get_attribute('.offer', 'data-offer'))
+    ok('a different offer each time NSBudget opens (never the last one again)', len(seen) >= 3, seen)
     own = pg.eval_on_selector_all('[data-own]', 'a => a.map(x => [x.dataset.own, x.href])')
     ok('More shows our own products: NSBiz, website designs, DeskOrg', [o[0] for o in own] == ['nsbiz', 'designs', 'deskorg'] and all('niveshsahayak.in' in o[1] for o in own), own)
     ok('no GroupChatOn product among them (the two brands stay apart)', not any('groupchaton' in o[1] for o in own))
@@ -54,9 +60,15 @@ with sync_playwright() as p:
     ok('after a backup is saved: the one offer card', pg.locator('.offer').count() == 1)
     ok('the offer pictures came from NSBudget itself: no other website was asked for anything', not outside, outside[:5])
 
-    pg.click('[data-hide-offers]')
+    pg.click('.offer [data-hide-offers]')
+    pg.wait_for_selector('[data-hide-ask]')
+    ok('Hide offers first asks kindly, with keeping them as the main button', 'free for everyone' in pg.inner_text('[data-hide-ask]') and 'Settings › Show offers' in pg.inner_text('[data-hide-ask]') and 'main' in (pg.get_attribute('[data-keep-offers]', 'class') or ''))
+    pg.click('[data-keep-offers]')
+    ok('Keep showing them: the card stays', pg.locator('.offer').count() == 1 and pg.locator('[data-hide-ask]').count() == 0)
+    pg.click('.offer [data-hide-offers]')
+    pg.click('[data-hide-yes]')
     pg.wait_for_timeout(300)
-    ok('Hide offers removes the card at once', pg.locator('.offer').count() == 0)
+    ok('Hide offers removes the card', pg.locator('.offer').count() == 0)
     visit(pg, '/bills', 'main h1')
     ok('and the partner tips', pg.locator('[data-partner-tip]').count() == 0)
     visit(pg, '/more', '[data-own]')
