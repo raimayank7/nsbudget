@@ -242,6 +242,10 @@ function PayFields({ view, f, set, first }: Parts<Pay>) {
   );
 }
 
+/* Where money was spent: the usual places offered as one-tap tags */
+const PLACES = ['Home', 'Office', 'Travel', 'Online'];
+const readTagList = (t: string): string[] => t.split(',').map((x) => x.trim()).filter(Boolean);
+
 /* ---- Date, name, tags and who paid ---- */
 
 export function CommonFields({ view, value, set, noDate, children }: { view: Overview; value: Any; set: (a: Any) => void; noDate?: boolean; children?: ReactNode }) {
@@ -275,6 +279,11 @@ export function CommonFields({ view, value, set, noDate, children }: { view: Ove
           <Text label="Tags (optional)" name="tags" maxLength={340} help="Put commas between tags, such as: Diwali, Trip" list={id + 't'} value={f.tags} set={(tags) => change({ tags })} />
           <Text label="Who paid or received it? (optional)" name="who" maxLength={40} list={id + 'w'} value={f.who} set={(who) => change({ who })} />
         </div>
+        {/* where it was spent (owner 7 Dec 2026, "spend by place"): a tag the person taps, never a location from the phone */}
+        <div className="chips place-chips" role="group" aria-label="Where was it? (adds a tag)">{PLACES.map((x) => {
+          const on = readTagList(f.tags).some((t) => t.toLowerCase() === x.toLowerCase());
+          return <button type="button" key={x} aria-pressed={on} data-place={x} onClick={() => change({ tags: (on ? readTagList(f.tags).filter((t) => t.toLowerCase() !== x.toLowerCase()) : [...readTagList(f.tags), x]).join(', ') })}>{x}</button>;
+        })}</div>
         {(used?.who ?? []).length ? <div className="chips who-chips" role="group" aria-label="Family members">{(used?.who ?? []).slice(0, 8).map((x) => <button type="button" key={x} aria-pressed={f.who === x} onClick={() => change({ who: f.who === x ? '' : x })}>{x}</button>)}</div> : null}
         {children}
       </details>

@@ -58,3 +58,11 @@ describe('reports', () => {
     expect(monthsOf(t, 'food', '2026-12', 2)).toEqual([{ month: '2026-11', n: 0 }, { month: '2026-12', n: 300 }]);
   });
 });
+
+describe('spending by tag or place', () => {
+  it('an entry with two tags counts in both; no tag is its own row; the auto tag is left out', () => {
+    const e = (payee: string, tags: string[], v: number): Entry => ({ ...entry('2026-12-01', payee, [['food', v], ['cash', -v]]), tags, kind: 'expense' }) as Entry;
+    const list = [e('A', ['Office'], 300), e('B', ['Travel', 'Office'], 200), e('C', [], 100), e('D', ['auto'], 50)];
+    expect(breakdown(list, byId, 'expense', 'tag').map((x) => [x.name, x.n])).toEqual([['Office', 500], ['Travel', 200], ['', 150]]);
+  });
+});
