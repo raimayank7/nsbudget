@@ -156,7 +156,7 @@ PAGES = {
 <p>NSBudget does not give financial, investment, tax, legal or credit advice. Budgets, goals, reports and figures in the app come only from what you enter. For decisions about money, tax or loans, please talk to a qualified professional.</p>
 
 <h2>2. Calculations, limits and tax</h2>
-<p>Interest, maturity amounts, SIP goal dates, gold values, tax-saving limits and TDS reminders in NSBudget are estimates. They are based on the rules as we understood them when the app was made, and on the figures you type. Banks, fund houses and tax rules can differ or change. NSBudget does not recommend, sell or compare any investment, insurance or loan product. Nivesh Sahayak is not acting as an investment adviser or a tax practitioner through NSBudget.</p>
+<p>Interest, maturity amounts, SIP goal dates, debt payoff plans, safe to spend today, repeat charges found in your spending, gold values, tax-saving limits and TDS reminders in NSBudget are estimates. They are based on the rules as we understood them when the app was made, and on the figures you type. Banks, fund houses and tax rules can differ or change. NSBudget does not recommend, sell or compare any investment, insurance or loan product. Nivesh Sahayak is not acting as an investment adviser or a tax practitioner through NSBudget.</p>
 
 <h2>3. Figures can be wrong</h2>
 <p>Totals, balances, reports, loan figures and bill dates depend on the entries and settings you give. Mistakes in entries, or in the app itself, can make figures wrong. <strong>Always check important figures against your bank statements, bills and receipts.</strong></p>
@@ -252,6 +252,7 @@ PAGES = {
 <li><strong>Skip next</strong> leaves out one date; <strong>Pause</strong> leaves out every date between two dates, and it starts again by itself after.</li>
 <li><strong>A rise every year:</strong> for salary or school fees, choose the increase and <em>When: Every April</em> (or any month).</li>
 <li><strong>Goal check for a SIP:</strong> type the goal and the return you expect; the list shows about when the fund reaches it. Returns are not certain.</li>
+<li><strong>Subscriptions found in your spending:</strong> Recurring entries lists charges that came back at a steady gap in the last 13 months (streaming, a gym, a recharge, insurance), with what they cost a year and a note when the price went up. <strong>Track it</strong> fills in a recurring entry from the last charge; <strong>Not a subscription</strong> hides one on this device. Nothing is added until you save.</li>
 <li><strong>EPF or NPS from your employer:</strong> your employer's share is added every month. <strong>EPF interest</strong> is added on 31 March on each month's closing balance, at the rate you type.</li>
 </ul>
 
@@ -327,6 +328,7 @@ PAGES = {
 </ul>
 
 <h2 id="loans">6. Loans and lending</h2>
+<p><strong>Plan to clear your debts:</strong> on Loans and lending, type each loan's or card's interest rate and the least you pay every month, then how much you can pay in all each month. NSBudget shows when you are free of debt with <strong>Highest interest first</strong> (the least interest) or <strong>Smallest first</strong> (a debt gone sooner), and the order. These numbers stay on this device and add nothing to your budget; the plan is an estimate.</p>
 <p>To share a bill, add the spending as usual and tick <strong>Split with friends</strong>: your share stays spending, and each friend's share is added here as money they owe you. Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
 
 <h2 id="reports">7. Reports</h2>
@@ -370,6 +372,9 @@ PAGES = {
 <h2>Version 1.12, 7 December 2026</h2>
 <ul>
 <li><strong>From Nivesh Sahayak, and offers:</strong> the More screen shows our other free products and a Support NSBudget link. To keep NSBudget free, there is one labelled sponsor card (on More and after a backup) and a partner tip on Receive money and Bills. They use nothing about you, send nothing anywhere, and Settings › Show offers turns them off.</li>
+<li><strong>Safe to spend today:</strong> under Ready to spend on Home, about how much a day is free until the month ends, after the bills, rent, EMIs and SIPs still due. Tap it to see what is kept back.</li>
+<li><strong>Subscriptions found for you:</strong> Recurring entries now lists charges that repeat in your spending, such as streaming, a gym or a recharge, with their cost a year and any price rise. Track one in a tap, or hide it.</li>
+<li><strong>Plan to clear your debts:</strong> on Loans and lending, see when you are free of debt by paying the highest interest first or the smallest first, and which one to clear first.</li>
 <li><strong>PhonePe, Google Pay and Paytm statements:</strong> More › Import entries now reads the statements these apps give you, as Excel, CSV or PDF, with each payment's name taken from the app. If the app paid from more than one bank account (or UPI Circle), choose which payments to bring in, so nothing is counted twice with your bank statement.</li>
 <li><strong>Fingerprint unlock stays open:</strong> after you came back to NSBudget and opened it with your fingerprint or face, it could lock again a few seconds later and ask once more. Now an unlock starts the lock time again, and the phone's fingerprint window no longer counts as leaving the app.</li>
 <li><strong>Switching helpers works at once:</strong> after you choose Nidhi (or Gullu) in Settings, the corner shows them straight away and they greet you with their own name. Both give the same help; only their looks, voice and movements differ.</li>
