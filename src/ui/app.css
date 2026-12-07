@@ -685,7 +685,7 @@ html[data-still] .bubble{animation:none}@media (prefers-reduced-motion:reduce){.
 /* Gullu, livelier (6 Dec 2026): a short word, eyes towards a tap, ducking while the page scrolls */
 .quip{margin:0;max-width:220px;padding:7px 12px;border-radius:14px 14px 14px 4px;background:var(--ink);color:var(--bg);font-weight:600;font-size:.92rem;box-shadow:0 6px 18px #0003;animation:bubble .3s cubic-bezier(.3,1.4,.5,1) both;transform-origin:16px 100%}
 @media(min-width:960px){.quip{border-radius:14px 14px 4px 14px;transform-origin:calc(100% - 16px) 100%}}
-.buddy.ducked{transform:translateY(46px)}.buddy-row{transition:opacity .2s}.buddy.ducked .buddy-row{opacity:.55}
+.buddy.ducked{transform:translateY(46px)}.buddy.ducked .buddy-row{opacity:.55}
 /* a passing remark is not shown half see-through while Gullu ducks (too faint to read: contrast 3.6) */
 .buddy.ducked .quip{visibility:hidden}
 .gullu .g-look{transition:transform .35s cubic-bezier(.3,.7,.4,1)}.gullu.g-looking:not([data-look]) .g-look{transform:translate(var(--lx),var(--ly))}

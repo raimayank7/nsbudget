@@ -1,6 +1,7 @@
 """Gullu's motion engine (7 Dec 2026): it moves on its own, reacts to saves, talks while a bubble types out, rests when nothing
    happens, keeps still when movement is off, and its sounds are off until turned on. Made-up data only.
    Use: python -X utf8 gullu_test.py"""
+import datetime
 from flow import *
 
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);window.__gullus=[]"
@@ -13,6 +14,8 @@ def body(pg):
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
     c = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='America/New_York')
+    # Gullu sleeps at night (and then his Zs float): the test pins the clock to late morning in that time zone
+    c.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc).replace(hour=15, minute=0, second=0, microsecond=0))
     pg = c.new_page()
     pg.add_init_script(F)
     watch(pg, errors)
@@ -22,7 +25,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(600)
     a = body(pg); pg.wait_for_timeout(400); b2 = body(pg)
     ok('Gullu breathes and sways by itself: its body keeps changing', a and b2 and a != b2, [a, b2])
-    ok('no CSS animations run for it (tests and battery)', pg.evaluate("document.getAnimations().filter(x => x.effect?.target?.closest?.('.buddy')).length") == 0)
+    running = pg.evaluate("document.getAnimations().filter(x => x.effect?.target?.closest?.('.buddy')).map(a => [a.animationName || a.transitionProperty, String(a.effect.target.className.baseVal ?? a.effect.target.className)])")
+    ok('no CSS animations run for it (tests and battery)', running == [], running)
     ok('the white circle behind Gullu is gone', pg.evaluate("getComputedStyle(document.querySelector('.buddy-button')).backgroundImage") == 'none')
 
     pg.wait_for_timeout(2500)   # Gullu speaks up by itself once, which draws it again with that mood
