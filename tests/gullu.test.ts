@@ -41,3 +41,20 @@ describe('Gullu, the NSBudget character', () => {
     expect(OFFERED[0]).toBe('INR');
   });
 });
+
+describe('Nidhi, the other helper', () => {
+  it('draws every mood with the same moving parts as Gullu, and never a party or Santa hat', async () => {
+    const { Nidhi } = await import('../src/ui/Nidhi');
+    for (const mood of MOODS) {
+      const svg = renderToStaticMarkup(createElement(Nidhi, { mood, hat: true, deco: 'santa' }));
+      for (const part of ['hop', 'body', 'armL', 'armR', 'coin', 'footL', 'footR', 'talk', 'mouth', 'shadow']) expect(svg).toContain(`data-p="${part}"`);
+      expect(svg).not.toContain('g-hat');
+      expect(svg).not.toContain('data-deco="santa"');
+      expect(svg).not.toContain('g-z');
+    }
+  });
+  it('her kalash fills with the savings goals', async () => {
+    const { Nidhi } = await import('../src/ui/Nidhi');
+    expect(renderToStaticMarkup(createElement(Nidhi, { fill: 0.5 }))).toContain('data-fill="50"');
+  });
+});
