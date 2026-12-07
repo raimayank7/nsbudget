@@ -31,6 +31,8 @@ export class Life {
   private quietUntil = 0;
   private timers: number[] = [];
   private parts: Record<string, SVGGraphicsElement | null> = {};
+  /* where each part turns; a drawing can set its own with data-pivot="x y" (Nidhi's arms turn at her shoulders) */
+  private piv: Record<string, [number, number]> = { armL: [24, 75], armR: [96, 75], coin: [60, 22], eyes: [60, 59] };
   /* hop height (px up), squash (1 = normal, <1 flat and wide), body tilt (deg), arms (deg), coin, feet, walk */
   private y = 0; private vy = 0;
   private squash = new Spring(1, 1, 320, 12);
@@ -51,7 +53,11 @@ export class Life {
   private nextIdle = 2.5;
 
   constructor(public svg: SVGSVGElement, private o: Opts) {
-    for (const k of ['hop', 'body', 'armL', 'armR', 'coin', 'eyes', 'footL', 'footR', 'talk', 'mouth', 'shadow', 'extra']) this.parts[k] = svg.querySelector(`[data-p="${k}"]`);
+    for (const k of ['hop', 'body', 'armL', 'armR', 'coin', 'eyes', 'footL', 'footR', 'talk', 'mouth', 'shadow', 'extra']) {
+      this.parts[k] = svg.querySelector(`[data-p="${k}"]`);
+      const at = this.parts[k]?.getAttribute('data-pivot')?.split(' ').map(Number);
+      if (at && at.length === 2 && at.every(Number.isFinite)) this.piv[k] = [at[0]!, at[1]!];
+    }
     document.addEventListener('visibilitychange', this.onVisible);
     /* tests set window.__gullus = [] to reach each Gullu and ask for an action */
     (window as unknown as { __gullus?: Life[] }).__gullus?.push(this);
@@ -181,10 +187,10 @@ export class Life {
     const P = this.parts;
     P.hop?.setAttribute('transform', `translate(${shake.toFixed(2)} ${(-(this.y + bob)).toFixed(2)})`);
     P.body?.setAttribute('transform', `rotate(${(this.tilt.x + sway * (moving ? 2 : 1)).toFixed(2)} 60 112) translate(60 112) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-60 -112)`);
-    P.armL?.setAttribute('transform', `rotate(${armL.toFixed(1)} 24 75)`);
-    P.armR?.setAttribute('transform', `rotate(${armR.toFixed(1)} 96 75)`);
-    P.coin?.setAttribute('transform', `translate(0 ${this.coinY.x.toFixed(2)}) rotate(${(this.coin.x * 0.08).toFixed(1)} 60 22)`);
-    P.eyes?.setAttribute('transform', `translate(0 59) scale(1 ${eyeY.toFixed(2)}) translate(0 -59)`);
+    P.armL?.setAttribute('transform', `rotate(${armL.toFixed(1)} ${this.piv.armL!.join(' ')})`);
+    P.armR?.setAttribute('transform', `rotate(${armR.toFixed(1)} ${this.piv.armR!.join(' ')})`);
+    P.coin?.setAttribute('transform', `translate(0 ${this.coinY.x.toFixed(2)}) rotate(${(this.coin.x * 0.08).toFixed(1)} ${this.piv.coin!.join(' ')})`);
+    P.eyes?.setAttribute('transform', `translate(0 ${this.piv.eyes![1]}) scale(1 ${eyeY.toFixed(2)}) translate(0 ${-this.piv.eyes![1]})`);
     P.footL?.setAttribute('transform', `translate(0 ${(-stepL).toFixed(2)})`);
     P.footR?.setAttribute('transform', `translate(0 ${(-stepR).toFixed(2)})`);
     if (P.talk) { P.talk.setAttribute('ry', (0.5 + this.talkOpen * 5.5).toFixed(2)); P.talk.style.opacity = this.talkOpen > 0.02 ? '1' : '0'; }
