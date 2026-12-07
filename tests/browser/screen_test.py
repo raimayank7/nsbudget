@@ -26,6 +26,8 @@ def look(pg, name, w, cs, shot=False):
         ok("layout: %s %d %s" % (name, w, cs), False, r)
     # Boxes scroll under the Save bar, so axe checks the form without it. A separate check tabs through the boxes with the bar in place.
     pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('.save-bar{position:static!important}');window.__old=[...document.adoptedStyleSheets];document.adoptedStyleSheets=[...window.__old,s]})()")
+    # let entrance animations finish first (Gullu's quip fades in: half-way it is see-through and its contrast reads low)
+    pg.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 1500))])")
     a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
     pg.evaluate('document.adoptedStyleSheets = window.__old')
     if a:
