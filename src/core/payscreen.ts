@@ -3,7 +3,7 @@
    new entry fills the same way. Read on this device only. Returns null when the text does not look like a payment screen, so a
    shop bill photo still goes to the bill reader. The photo reader often reads "₹" as "%", "Z", "2" or "X"; amounts are taken from
    a line with a money sign or a line that holds only a number. Amounts in paise. */
-import { dayOf } from '../import/upiapps';
+import { dayOf } from './daytext';
 import type { Message } from './sms';
 
 const SCREEN = /paid to|payment (successful|completed|done)|transaction successful|paid successfully|money (sent|received)|received from|sent to|upi (transaction )?id|upi ref|utr\b|transfer details|debited from|credited to/i;
