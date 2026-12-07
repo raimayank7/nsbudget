@@ -52,6 +52,11 @@ jobs:
       - run: npm install --no-save --ignore-scripts axe-core@4.14.0
       - run: pip install playwright==1.64.1 pypdf==7.0.1 pillow==13.0.0
       - run: NSB_BIG="$RUNNER_TEMP/big.nsbudget" npx vitest run tests/big.test.ts
+      # the security test also opens the Companion (it must open only inside NSBudget): build the public Companion beside this project
+      - name: Build the Companion for the tests
+        run: |
+          git clone --depth 1 https://github.com/raimayank7/nsbudget-companion "$GITHUB_WORKSPACE/../nsbudget-companion-work"
+          cd "$GITHUB_WORKSPACE/../nsbudget-companion-work" && npm ci --ignore-scripts && npm run build
       - name: Browser tests
         working-directory: tests/browser
         run: |
