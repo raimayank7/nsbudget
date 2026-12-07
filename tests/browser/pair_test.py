@@ -2,7 +2,7 @@
    Two real browsers act as the phone and the computer, with the same builds that would be published. Made-up data only.
    Not tested: real phones, separate devices, Wi-Fi, a camera (scan_test.py reads the code from a made-up camera picture),
    or the helper online. Build both projects first. Use: python -X utf8 pair_test.py chrome msedge   (the first browser is the phone)"""
-import json, re, ssl, sys, tempfile, urllib.error, urllib.request
+import os, json, re, ssl, sys, tempfile, urllib.error, urllib.request
 from flow import *
 
 PHONE, PC = sys.argv[1:3]
@@ -45,7 +45,9 @@ def watch_net(c):
 
 
 def open_pc(p, name='pc'):
-    c = p.chromium.launch_persistent_context(profiles.get(name), channel=PC, viewport={'width': 1366, 'height': 850}, args=FAKE + helper.browser_args, permissions=['camera'])
+    # NSB_PAIR_PHONE=1: the Companion on a family member's phone (owner 7 Dec 2026) instead of a computer
+    view = {'width': 390, 'height': 844} if os.environ.get('NSB_PAIR_PHONE') else {'width': 1366, 'height': 850}
+    c = p.chromium.launch_persistent_context(profiles.get(name), channel=PC, viewport=view, args=FAKE + helper.browser_args, permissions=['camera'])
     watch_net(c)
     pg = c.pages[0] if c.pages else c.new_page()
     watch(pg, errors)

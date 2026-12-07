@@ -84,6 +84,15 @@ function Start({ problem }: { problem: string }) {
       <li>On your computer, open NSBudget and choose <strong>Use my phone's budget on this computer</strong>, or open <strong>pc.niveshsahayak.in</strong>. Then choose <strong>Connect to my phone</strong>. Both devices must use the same Wi-Fi.</li>
       <li>Scan the code on the computer, or type its six digits.</li>
     </ol>
+    {/* a family budget across two phones (owner 7 Dec 2026): the other phone uses the Companion too; the budget stays on this phone */}
+    <details className="more family-how" data-family-how><summary>On a family member's phone</summary>
+      <ol className="steps">
+        <li>On their phone, open <strong>pc.niveshsahayak.in</strong> in Chrome and choose <strong>Connect to my phone</strong>. Both phones must use the same Wi-Fi.</li>
+        <li>On this phone, scan the code shown on their phone (the button below), or type its six digits.</li>
+        <li>Choose <strong>View only</strong> if they should only look, or <strong>View and edit</strong> to let them add entries. What they add is saved here, on this phone.</li>
+      </ol>
+      <p className="help">This phone keeps the only budget: it must have NSBudget open while they use it. If it closes, their phone keeps a copy for a while and sends their new entries when the two meet again. Remove their phone here at any time.</p>
+    </details>
     {camera ? <Camera onText={(t) => void service.read(t)} /> : null}
     <button type="button" className={camera ? 'wide' : 'main wide'} onClick={() => setCamera(!camera)}>{camera ? 'Stop camera' : "Scan the computer's code"}</button>
     <p className="or" aria-hidden="true">or</p>
@@ -122,7 +131,7 @@ export function CompanionPage() {
   return (
     <>
       <h1 tabIndex={-1}>Companion</h1>
-      {stage.at === 'start' || stage.at === 'on' ? <p className="lead">Use this budget on a computer. The budget always stays on this device.</p> : null}
+      {stage.at === 'start' || stage.at === 'on' ? <p className="lead">Use this budget on a computer, or on a family member's phone. The budget always stays on this device.</p> : null}
       {onComputer() && stage.at === 'start' ? <div className="notice"><p><strong>Is your budget on your phone?</strong> This computer can show it instead. The budget on this computer stays here, hidden, until you switch back.</p><button type="button" data-pc onClick={() => setPcMode(true)}>Use my phone's budget on this computer</button></div> : null}
 
       <section aria-label="Connection" data-stage={stage.at}>
