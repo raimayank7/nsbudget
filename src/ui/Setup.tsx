@@ -27,7 +27,7 @@ const currencies = (): { code: string; name: string }[] => {
 const POINTS: [LucideIcon, string, string, string][] = [
   [Landmark, 'c5', 'See all your money', 'Spending, savings, investments and loans'],
   [WifiOff, 'c1', 'Works offline', 'No internet needed after installing'],
-  [ShieldCheck, 'c2', 'Stays on this device', 'No account, ads or trackers'],
+  [ShieldCheck, 'c2', 'Stays on this device', 'No account or trackers'],
 ];
 
 type Step = 'start' | 'restore' | 'name' | 'accounts' | 'categories' | 'backup' | 'pin';

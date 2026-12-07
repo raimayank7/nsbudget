@@ -1,4 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
+import { SponsorCard } from './Offers';
 import { hooks } from '../core/hooks';
 import type { News } from './Home';
 import { useState } from 'react';
@@ -193,6 +194,9 @@ export function useBackupNews(): News | null {
 export default function Backup() {
   const d = useData(load, []);
   const [password, setPassword] = useState(false);
+  /* after a backup is saved, the one labelled offer card (Offers.tsx); Settings › Show offers turns it off */
+  const [justSaved, setJustSaved] = useState(false);
+  const offers = true;
   const job = useJob();
   if (!d) return <Loading />;
   const { status } = d;
@@ -215,8 +219,10 @@ export default function Backup() {
           if (!r.given) throw new BackupError(r.text);
           await noteBackup('lastFile', b.seq);
           say(r.text.startsWith('The file was passed') ? r.text : 'The backup file is saved. Keep a copy somewhere other than this device too.');
+          setJustSaved(true);
           refresh();
         })}>Save a backup</button>
+        {justSaved && offers ? <SponsorCard spot={1} /> : null}
         <p className="hint" data-lock-state={d.keys ? 'on' : 'off'}>{d.keys ? 'Your backups are locked with your password.' : 'Your backups are not locked with a password. Anyone who gets the file can open it. You can add a password below.'}</p>
       </section>
 

@@ -17,7 +17,7 @@ KEEP_MESSAGES = '12 months'
 PAGES = {
     'privacy-policy': ('Privacy policy', 'How NSBudget and NSBudget Companion handle your information: your budget stays on your device.', '''
 <p class="lead">NSBudget is a home budget app. NSBudget Companion lets you see and use that budget on a computer. Both are made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. In this policy, "we" means Nivesh Sahayak.</p>
-<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system, no ads and no trackers, and we never receive your entries unless you send them to us yourself.</p></div>
+<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system and no trackers, and we never receive your entries unless you send them to us yourself. NSBudget shows a few clearly labelled offers that use nothing about you (section 8).</p></div>
 
 <h2>1. Your budget stays on your device</h2>
 <p>Everything you enter (accounts, entries, budgets, bills, goals, loans, categories and settings) is saved in your browser's storage on the device where you installed NSBudget. It is not sent to us, and we have no server that holds budgets.</p>
@@ -27,7 +27,7 @@ PAGES = {
 <li>Other websites and apps cannot open NSBudget or the Companion inside their own pages: both refuse to work in another site's frame, and the Companion opens inside NSBudget only after NSBudget proves where it comes from. Links and shared text or photos from other apps can only open a screen or fill in a new entry for you to check; they never save, change, delete, restore or send anything.</li>
 <li>With <em>Hide NSBudget when you switch apps</em> (on unless you turn it off, in Settings), NSBudget shows only its logo while another app is in front and in the list of open apps. Your phone or computer can still take screenshots of the screen while NSBudget is open; a web app cannot stop that.</li>
 <li>Bill photos you read are read on your device. The reading files come from NSBudget's own website, not another company, and the photo is never sent anywhere. A pasted bank message is also read on your device and is not kept.</li>
-<li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen. Long numbers are hidden, but short ones or words in a message may remain, so have a look before you send it. It is sent only if you press Send on WhatsApp; then WhatsApp's own privacy terms apply, and section 13 explains what we receive.</li>
+<li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen. Long numbers are hidden, but short ones or words in a message may remain, so have a look before you send it. It is sent only if you press Send on WhatsApp; then WhatsApp's own privacy terms apply, and section 14 explains what we receive.</li>
 <li>Something you share into NSBudget from another app is read on your device. Shared text is not kept. A shared photo is attached to the new entry, so it stays with your budget and goes into your backups.</li>
 <li><strong>Say it</strong> uses your phone's speech recognition. In Chrome, what you say is sent to Google's speech service to be turned into text; NSBudget then reads only that text on your device. If you do not want this, type the entry instead.</li>
 <li><strong>Read aloud</strong> (off until you turn it on) uses a voice on your device when it has one. Some browsers also offer online voices (in Chrome, voices named Google); if one of those is used, your helper's words are sent to that company to be spoken. The name you give your helper stays on this device and is not in backups.</li>
@@ -72,28 +72,37 @@ PAGES = {
 <h2>7. Hosting</h2>
 <p>GitHub Pages hosts the files of NSBudget, NSBudget Companion and this website. When you open them, GitHub receives your internet (IP) address and basic browser details, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. GitHub does not receive your entries.</p>
 
-<h2>8. What we do not do</h2>
+<h2>8. Offers, and how NSBudget earns</h2>
+<p>NSBudget is free and always will be. To pay for it, it shows a few clearly labelled offers. They work like this:</p>
+<ul>
+<li><strong>From Nivesh Sahayak:</strong> the More screen lists our own products (NSBiz, website designs, DeskOrg) and a Support NSBudget link to our UPI page.</li>
+<li><strong>One sponsor card</strong>, labelled Sponsored, on the More screen and after you save a backup, and a <strong>partner tip</strong> on Receive money and Bills. These are referral links: if you sign up through one, the company may pay us. We only show offers that fit a money app; no loans, lending, credit cards or betting.</li>
+<li><strong>Nothing about you is used or shared.</strong> The offer pictures and words are part of the app, so showing an offer asks no other website for anything. Which offer you see depends only on the date, never on your budget or what you do. When you open an offer, it opens on the company's own website, which is told nothing about where you came from; from then on their own privacy policy applies.</li>
+<li><strong>You can turn them off:</strong> Hide offers on the card, or Settings › Show offers. Our own products and the Support link stay on the More screen.</li>
+</ul>
+
+<h2>9. What we do not do</h2>
 <ul>
 <li>No sign-up, account, email or phone number is needed.</li>
-<li>No advertising, analytics or tracking, and no cookies (only the browser storage described above).</li>
+<li>No advertising networks, analytics or tracking, and no cookies (only the browser storage described above). The labelled offers in section 8 are part of the app and send nothing anywhere.</li>
 <li>No scripts are loaded from other companies' websites. The open-source code NSBudget uses is served from our own site.</li>
 <li>We do not sell, share or look at your budget, because we never have it.</li>
 </ul>
 
-<h2>9. Your rights</h2>
+<h2>10. Your rights</h2>
 <p>Your budget is under your control on your own device. You can change, export or delete it at any time in the app. Because we do not hold your budget, we cannot see, correct or delete it for you. Under India's Digital Personal Data Protection Act, 2023 and other laws, you may contact us with any question about your information.</p>
 
-<h2>10. Children</h2>
+<h2>11. Children</h2>
 <p>NSBudget is meant for adults. Someone under 18 should use it only with a parent or guardian. We do not knowingly take messages from children; a parent or guardian should write to us for them.</p>
 
-<h2>11. Changes to this policy</h2>
+<h2>12. Changes to this policy</h2>
 <p>If we change how information is handled, we will update this page and the date at the top.</p>
 
-<h2>12. Contact and complaints</h2>
+<h2>13. Contact and complaints</h2>
 <p>For questions about this policy, use the <a href="''' + CONTACT + '''">Nivesh Sahayak contact page</a>. Please never send us your entries, codes, password, recovery code or backups.</p>
 <p><strong>Grievance contact:</strong> ''' + GRIEVANCE + ''', <a href="mailto:''' + GRIEVANCE_EMAIL + '''">''' + GRIEVANCE_EMAIL + '''</a>. We reply within 30 days.</p>
 
-<h2>13. What we receive when you contact us</h2>
+<h2>14. What we receive when you contact us</h2>
 <p>If you send us the problem log on WhatsApp, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
@@ -128,10 +137,13 @@ PAGES = {
 <p>NSBudget, Nivesh Sahayak and their logos belong to Nivesh Sahayak. The apps use open-source libraries under their own licences, listed in the <a href="../app/licences.txt">open-source licences</a>. The bank, payment app, card and shop logos come from the open FinAssets collection (MIT licence) and Simple Icons (CC0), and the bill-photo reading uses Tesseract's English language file (Apache 2.0); their notices are in the same file.</p>
 <p>Names and logos of banks, payment apps, card networks, shops and other companies belong to their owners. NSBudget shows them only beside the right name, to help you recognise your own accounts. Showing them does not mean that any of these companies made, supports or works with NSBudget. If you own one of these names or logos and want it removed, tell us on the contact page and we will remove it.</p>
 
-<h2>8. Changes</h2>
+<h2>8. Offers and partner links</h2>
+<p>NSBudget shows our own products and a few labelled offers from other companies (see the privacy policy, section 8). An offer is between you and that company: their terms apply, and we are not responsible for their products, prices or service. We may earn from a referral link. NSBudget is not a financial adviser and an offer is not advice. You can hide offers in Settings.</p>
+
+<h2>9. Changes</h2>
 <p>We may change these terms. We will update this page and the date at the top. If you keep using the apps after a change, you accept the new terms.</p>
 
-<h2>9. Law</h2>
+<h2>10. Law</h2>
 <p>These terms are governed by the laws of India. Courts at ''' + COURTS + ''' will have jurisdiction.</p>
 
 <h2>10. Contact</h2>
@@ -255,6 +267,9 @@ PAGES = {
 </ol>
 <p>NSBudget does not see or check payments. When the money arrives, check it in your bank or UPI app, then press <strong>Got it? Add as income</strong>. Payment details stay on your device and in your backups; lock your backups with a password if you keep account numbers in NSBudget.</p>
 
+<h2 id="offers">Offers and Support NSBudget</h2>
+<p>NSBudget is free. At the bottom of <strong>More</strong> you find our other free products (NSBiz, website designs, DeskOrg) and <strong>Support NSBudget</strong>, where you can say thanks with any amount by UPI. There is also one card labelled <strong>Sponsored</strong> (on More and after you save a backup) and a small <strong>partner tip</strong> on Receive money and Bills. They are referral offers that fit a money app; NSBudget may earn if you sign up. They are part of the app: showing one sends nothing anywhere and uses nothing about you or your budget. To stop seeing them, press <strong>Hide offers</strong>, or turn off <strong>Settings › Show offers</strong>.</p>
+
 <h2 id="nidhi">Nidhi, the other helper</h2>
 <p>In <strong>Settings › Your helper</strong>, choose <strong>Gullu</strong> (the clay gullak) or <strong>Nidhi</strong>. Nidhi is a small figure in the style of Goddess Lakshmi, seated on a lotus with a lotus in her hand. Gold coins fall from her other hand into a kalash, and the kalash fills as your savings goals fill. She gives the same tips, answers the same questions and understands Hindi and Hinglish the same way. She moves in her own calm way: she sways a little on her lotus, her jhumkas swing, she nods and raises her hand in blessing, and a coin drops into the kalash whenever money comes in. Out of respect she keeps calm: no party hats or jokes. Your choice is kept on this device only.</p>
 
@@ -352,8 +367,9 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
-<h2>Version 1.11.1, 7 December 2026</h2>
+<h2>Version 1.12, 7 December 2026</h2>
 <ul>
+<li><strong>From Nivesh Sahayak, and offers:</strong> the More screen shows our other free products and a Support NSBudget link. To keep NSBudget free, there is one labelled sponsor card (on More and after a backup) and a partner tip on Receive money and Bills. They use nothing about you, send nothing anywhere, and Settings › Show offers turns them off.</li>
 <li><strong>Fingerprint unlock stays open:</strong> after you came back to NSBudget and opened it with your fingerprint or face, it could lock again a few seconds later and ask once more. Now an unlock starts the lock time again, and the phone's fingerprint window no longer counts as leaving the app.</li>
 <li><strong>Switching helpers works at once:</strong> after you choose Nidhi (or Gullu) in Settings, the corner shows them straight away and they greet you with their own name. Both give the same help; only their looks, voice and movements differ.</li>
 </ul>

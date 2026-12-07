@@ -30,6 +30,7 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 
 const SITE: Site = {
   name: 'NSBudget',
+  offers: true,
   manage: [['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },

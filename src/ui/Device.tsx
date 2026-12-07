@@ -22,6 +22,7 @@ const FEELS: [Feel, string, string][] = [
   ['festive', 'Festival looks', 'A diya at Diwali, colours at Holi, a kite at Sankranti and more, with a greeting on the day.'],
   ['hindi', 'Speak in Hindi', 'The microphone listens for Hindi ("चाय पर 50 खर्च किए"). Typed Hindi and Hinglish ("chai pe 50") work either way, and your helper answers the way you ask.'],
   ['gsound', "Helper's sounds", 'Small sounds when your helper jumps, giggles or a coin goes in. Made on this device, quiet, and only after you tap.'],
+  ['offers', 'Show offers', 'One labelled sponsor card on More and after a backup, and a partner tip on Receive money and Bills. The offers are part of the app: showing one sends nothing anywhere, and nothing about you or your budget is used to choose it.'],
   ['streak', 'Show my streak', 'A small flame beside your helper counts the days in a row you recorded something, with rest days and badges. Just for you; nothing is shared.'],
 ];
 
@@ -71,7 +72,7 @@ export function DeviceChoices({ view }: { view: Overview }) {
     setLook(what, value);
     setLookState((x) => ({ ...x, [what]: value }));
   };
-  const [feels, setFeels] = useState(() => ({ motion: feel('motion'), vibration: feel('vibration'), keypad: feel('keypad'), swipe: feel('swipe'), zeros: feel('zeros'), gullu: feel('gullu'), streak: feel('streak'), gsound: feel('gsound'), cover: feel('cover'), hindi: feel('hindi'), festive: feel('festive'), gvoice: feel('gvoice') }));
+  const [feels, setFeels] = useState(() => ({ motion: feel('motion'), vibration: feel('vibration'), keypad: feel('keypad'), swipe: feel('swipe'), zeros: feel('zeros'), gullu: feel('gullu'), streak: feel('streak'), gsound: feel('gsound'), cover: feel('cover'), hindi: feel('hindi'), festive: feel('festive'), gvoice: feel('gvoice'), offers: feel('offers') }));
   const [page, setPage] = useState(() => getPref('start'));
   const [account, setAccount] = useState(() => getPref('account'));
   const money = choices(view.accounts, isMoney, '');
