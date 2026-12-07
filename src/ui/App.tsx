@@ -22,6 +22,9 @@ import { later, Loading, Messages, say, useData } from './kit';
 import { LockScreen, watchLock } from './Pin';
 import { SettingsPage } from './Settings';
 import Shell, { type Site } from './Shell';
+import { showOffersHere } from './Offers';
+
+showOffersHere();
 
 const Setup = later(async () => (await import('./Setup')).default);
 const HistoryPage = later(async () => (await import('./Records')).HistoryPage);

@@ -39,8 +39,13 @@ export const SUPPORT = 'https://sponsor.niveshsahayak.in/';
 const dayNo = (): number => Math.floor(Date.now() / 864e5);
 export const sponsorFor = (spot: number, list = SPONSORS, day = dayNo()): Offer => list[(day + spot) % list.length]!;
 
+/* Only NSBudget shows offers: its App.tsx calls showOffersHere(). The Companion shares these screens but has no offers. */
+let here = false;
+export const showOffersHere = (): void => { here = true; };
+export const offersHere = (): boolean => here;
+
 function useOffers(): [boolean, () => void] {
-  const [on, setOn] = useState(() => feel('offers'));
+  const [on, setOn] = useState(() => here && feel('offers'));
   return [on, () => { setFeel('offers', false); setOn(false); }];
 }
 

@@ -1,5 +1,6 @@
 /* Choices kept only on this device. */
 import { MENU_KEYS } from './keytips';
+import { offersHere } from './Offers';
 import { ChevronDown, ChevronUp, LayoutList } from 'lucide-react';
 import { useState } from 'react';
 import type { Overview } from '../core/read';
@@ -114,7 +115,7 @@ export function DeviceChoices({ view }: { view: Overview }) {
         <GulluName />
       </section>
       <section aria-labelledby="s7"><h2 id="s7">Movement and touch</h2>
-        {FEELS.filter(([id]) => id !== 'zeros').map(([id, text, help]) => <Tick key={id} name={'feel-' + id} label={text} help={help} on={feels[id]} set={(yes) => {
+        {FEELS.filter(([id]) => id !== 'zeros' && (id !== 'offers' || offersHere())).map(([id, text, help]) => <Tick key={id} name={'feel-' + id} label={text} help={help} on={feels[id]} set={(yes) => {
           setFeel(id, yes);
           setFeels({ ...feels, [id]: yes });
           if (id === 'vibration') buzz(12);
