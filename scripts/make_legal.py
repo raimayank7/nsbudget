@@ -219,7 +219,7 @@ PAGES = {
 </ol>
 <p>From then on, each time you open NSBudget it adds what has fallen due, tagged <strong>auto</strong>, once only. Home shows a short note with Undo. Each one in the list shows its next date and amount, with <strong>Edit</strong>, <strong>Stop</strong> and <strong>Delete</strong>. A change counts from the next date; entries already added stay as they are. Delete asks whether to keep the entries it added or move them to Trash too. Your bank's own figures can differ by a few rupees: change an entry if needed. When FD or savings interest passes ₹50,000 in the year, NSBudget reminds you that banks usually cut TDS.</p>
 <h3>Top-up SIP</h3>
-<p>For a SIP (or any regular entry), choose <strong>Increase by a percentage</strong> or <strong>by a fixed amount</strong>, how often (every year, 6 months or 3 months) and, if you like, the highest amount. The form shows how it grows, for example ₹5,000, then ₹5,500, ₹6,050. Percentage top-ups are rounded to the rupee, as fund houses do. Set the same top-up as on your SIP mandate: NSBudget records it, it does not change your SIP.</p>
+<p>For a SIP (or any regular entry), choose <strong>Increase by a percentage</strong> or <strong>by a fixed amount</strong>, how often (every year, 6 months or 3 months) and, if you like, the highest amount. You see how it grows, for example ₹5,000, then ₹5,500, ₹6,050. Percentage top-ups are rounded to the rupee, as fund houses do. Set the same top-up as on your SIP mandate: NSBudget records it, it does not change your SIP.</p>
 
 <h2 id="planning">Planning: trips, challenges and tax saving</h2>
 <ul>
@@ -233,7 +233,7 @@ PAGES = {
 
 <h2 id="recurring-more">More about recurring entries</h2>
 <ul>
-<li><strong>Make this recurring:</strong> open any spending, income or transfer and press <strong>Make this recurring</strong>; the form is filled from it, starting next month.</li>
+<li><strong>Make this recurring:</strong> open any spending, income or transfer and press <strong>Make this recurring</strong>; its details are filled in for you, starting next month.</li>
 <li><strong>Skip next</strong> leaves out one date; <strong>Pause</strong> leaves out every date between two dates, and it starts again by itself after.</li>
 <li><strong>A rise every year:</strong> for salary or school fees, choose the increase and <em>When: Every April</em> (or any month).</li>
 <li><strong>Goal check for a SIP:</strong> type the goal and the return you expect; the list shows about when the fund reaches it. Returns are not certain.</li>
@@ -241,7 +241,7 @@ PAGES = {
 </ul>
 
 <h2 id="gullu">Gullu</h2>
-<p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never on a form, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
+<p>Gullu is the little clay gullak in the corner of Home and the main lists. Tap it for a tip or the most useful suggestion; tap again to close. Now and then it speaks up by itself: at most once each time you open NSBudget and three times a day, never while you are typing an entry, and never the same suggestion twice in a day. It works everything out on your device from your own budget; nothing is sent anywhere. To hide it, turn off <strong>Settings › Show Gullu</strong>.</p>
 <p>Gullu reacts to what you do: it hops in and waves when you open Home, the coin jingles when money comes in, it gives a thumbs up after a spend, looks worried when a spending rule goes over, wears a party hat on a streak milestone, points at + when you have nothing recorded yet, and moves its mouth while it talks. Now and then it hops a few steps along the bottom and comes back. It rests when nothing happens, and stays still when <strong>Settings › Show animations</strong> is off. Small sounds are off until you turn on <strong>Settings › Gullu's sounds</strong>; they are made on your phone, and nothing is downloaded or sent.</p>
 
 <h2 id="pay">Payment details and Receive money</h2>
@@ -267,7 +267,7 @@ PAGES = {
 <p>Under <strong>More details</strong> on an entry, choose who spent or received it; the family members you have used appear as buttons. In <strong>Reports</strong>, choose <strong>Family member</strong> to see each person's spending.</p>
 
 <h2 id="voice">Say it</h2>
-<p>On a new entry, press <strong>Say it</strong> and say the amount, what it was for and the account, for example "200 on tea, cash" or "got salary 52,000 in HDFC". Check the form and save. Your phone's speech recognition turns the words into text; in Chrome this is done by Google's speech service.</p>
+<p>On a new entry, press <strong>Say it</strong> and say the amount, what it was for and the account, for example "200 on tea, cash" or "got salary 52,000 in HDFC". Check the entry and save. Your phone's speech recognition turns the words into text; in Chrome this is done by Google's speech service.</p>
 
 <h2 id="photo">Read a bill photo</h2>
 <ol>
@@ -339,7 +339,7 @@ PAGES = {
 <li><strong>Gullu comes alive:</strong> it breathes, sways and blinks, squashes when it lands, swings its arms, and its coin wobbles. It hops in and waves, talks while its words type out, jingles its coin when money comes in, gives a thumbs up after a spend, worries when a spending rule goes over, wears a party hat on a streak milestone, points at + for your first entry, and takes a little walk now and then.</li>
 <li><strong>Your currency on Gullu's coin:</strong> the coin shows your budget's own sign, for every currency NSBudget offers (₹, $, €, £, ¥, रू, د.إ, ৳ and the rest). Currencies no longer in use are no longer offered for a new budget.</li>
 <li><strong>First steps:</strong> a new budget shows a short list on Home (your first entry, a budget, something that repeats, a backup). Each step ticks itself when done, and the list goes away when all are done. Hide it any time with the cross.</li>
-<li><strong>Save stays in reach on phones:</strong> while you type in a form, the bottom menu steps aside and the Save button stays just above the keyboard.</li>
+<li><strong>Save stays in reach on phones:</strong> while you type, the bottom menu steps aside and the Save button stays just above the keyboard.</li>
 <li><strong>Streak calendar:</strong> the days now sit under their weekdays, and today is outlined.</li>
 <li><strong>New tax names:</strong> Planning › Tax saving shows the section numbers of the Income-tax Act, 2025 (section 123, earlier 80C; section 126, earlier 80D), and the interest reminder names Form 121, which replaced Forms 15G and 15H. Savings account interest no longer counts towards the TDS reminder.</li>
 <li><strong>Clearer legal pages:</strong> the privacy policy, terms and disclaimer now cover the camera, shared photos, payment details and Receive money, the logos, calculations and tax estimates, what we receive when you contact us, and a grievance contact.</li>
@@ -352,8 +352,8 @@ PAGES = {
 <li><strong>Receive money:</strong> a UPI QR made from your UPI ID, with an amount and note if you like. Anyone pays you by scanning it with any UPI app. Share the QR as a picture, or long-press the NSBudget icon and choose Receive money.</li>
 <li><strong>A livelier Gullu:</strong> it keeps blinking and looking around while Home is open, looks towards where you tap, says a word after you save, giggles when tapped three times, ducks while you scroll, and opens Tell me when you hold it down. Say "show my QR" to open Receive money.</li>
 <li><strong>Tidier sizes.</strong> Text, titles and buttons are smaller and more compact, like other money apps on a phone and like everyday programs on a computer. Need bigger text? Choose it in <em>Settings › Text size</em>.</li>
-<li><strong>New entries open the form first.</strong> The number pad no longer opens by itself; press the calculator beside the amount to use it. Want the pad first? Turn on <em>Settings › Open the number pad first for a new entry</em>.</li>
-<li><strong>Fixed:</strong> the choices on the Import page were stretched on phones; shop names ending in Pvt Ltd or Limited now match the same shop; gold can be kept only on an investment account, as the form now says.</li>
+<li><strong>New entries open the entry screen first.</strong> The number pad no longer opens by itself; press the calculator beside the amount to use it. Want the pad first? Turn on <em>Settings › Open the number pad first for a new entry</em>.</li>
+<li><strong>Fixed:</strong> the choices on the Import page were stretched on phones; shop names ending in Pvt Ltd or Limited now match the same shop; gold can be kept only on an investment account, as the screen now says.</li>
 </ul>
 
 <h2>Version 1.8, 6 December 2026</h2>
@@ -503,12 +503,12 @@ PAGES = {
 <thead><tr><th>Keys</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td>New entry</td></tr>
-<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the form that is open, such as an entry, account, bill or budget</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save what is open, such as an entry, account, bill or budget</td></tr>
 <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Search entries</td></tr>
 <tr><td><kbd>F1</kbd></td><td>This list of keyboard shortcuts</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>Close an open list or question, or hide the Alt letters</td></tr>
 <tr><td><kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move to the next or the previous box or button</td></tr>
-<tr><td><kbd>Enter</kbd></td><td>Use the selected button, or save a form from its last box</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Use the selected button, or save from the last box</td></tr>
 <tr><td><kbd>Space</kbd></td><td>Tick a box, or choose the selected option</td></tr>
 </tbody>
 </table>
