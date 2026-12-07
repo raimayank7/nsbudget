@@ -627,7 +627,7 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
   const heard = (said: string): void => {
     const live = view.accounts.filter((a) => a.state === 'live');
     const s = readSpoken(said, { out: live.filter((a) => a.type === 'expense'), in: live.filter((a) => a.type === 'income'), money: live.filter(isMoney) });
-    const p: Partial<Form> = { tab: s.dir === 'in' ? 'income' : s.dir === 'move' ? 'move' : 'spend', ...(s.amount && { amount: plainMoney(s.amount, currency) }), ...(s.account && { account: s.account }), ...(s.payee && { payee: s.payee }), ...(s.to && { to: s.to }) };
+    const p: Partial<Form> = { tab: s.dir === 'in' ? 'income' : s.dir === 'move' ? 'move' : 'spend', ...(s.amount && { amount: plainMoney(s.amount, currency) }), ...(s.account && { account: s.account }), ...(s.payee && { payee: s.payee }), ...(s.to && { to: s.to }), ...(s.back && { date: addDays(today(), -1) }) };
     if (s.category && s.dir !== 'move') { if (s.dir === 'in') p.income = s.category; else p.parts = [{ account: s.category, amount: '' }]; }
     set(p);
     setNote(s.amount ? `Heard: "${said}". Check it and save.` : `Heard: "${said}". No amount was heard; type it, or try again, for example "200 on tea, cash".`);
@@ -640,14 +640,14 @@ function PasteMessage({ view, f, set, open: startOpen, attach }: { view: Overvie
   const listen = (): void => {
     if (!SR) return;
     const rec = new SR();
-    rec.lang = 'en-IN';
+    rec.lang = feel('hindi') ? 'hi-IN' : 'en-IN';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = (e) => heard(e.results[0]![0].transcript);
     rec.onerror = () => setNote('Nothing was heard. Check that NSBudget may use the microphone, and try again.');
     rec.onend = () => setReading('');
     setNote('');
-    setReading('Listening… say for example "200 on tea, cash"');
+    setReading(feel('hindi') ? 'सुन रहा हूँ… जैसे बोलो "चाय पर 50, कैश"' : 'Listening… say for example "200 on tea, cash" or "chai pe 50"');
     rec.start();
   };
   if (!open) {

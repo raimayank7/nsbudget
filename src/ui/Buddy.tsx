@@ -7,11 +7,14 @@
      three times a day, never says the same thing twice in a day, and can be turned off in Settings › Show Gullu.
    Everything is worked out on the device; speech goes through the phone's own speech recognition. */
 import { Flame, Mic, Send, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { readQuestion, type Question } from '../core/ask';
+import { PERIOD_WORDS } from '../core/hinglish';
+import { bigOne, dueSoon, twins, unusual } from '../core/notice';
+import { festivalOn } from '../core/festival';
 import { rulesOf } from '../core/auto';
 import { db, onChange } from '../core/db';
-import { addDays, type ExtraOf } from '../core/extras';
+import { addDays, goalStates, type ExtraOf } from '../core/extras';
 import { groupOf } from '../core/model';
 import { showDate, showMoney, today } from '../core/money';
 import { MILESTONES, type Streak } from '../core/streak';
@@ -46,6 +49,8 @@ export function Buddy({ view }: { view: Overview }) {
   const act = (a: Action, dx?: number, dy?: number): void => setCue((c) => ({ a, n: (c?.n ?? 0) + 1, dx, dy }));
   const row = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
+  /* payday: money came in today (salary or income): Gullu is in a cheerful mood all day (7 Dec 2026) */
+  const [payday, setPayday] = useState(false);
   const [streak, setStreak] = useState<Streak | null>(null);
   const news = useBackupNews();
   const list = useRef<Say[]>([]);
@@ -55,6 +60,19 @@ export function Buddy({ view }: { view: Overview }) {
   useEffect(() => () => { alive.current = false; }, []);
   const day = today();
   const { currency } = view.settings;
+  /* today's festival look, if any (Settings: Festival looks) */
+  const fest = feel('festive') ? festivalOn(today()) : null;
+  /* how full Gullu's pot is: how far all live savings goals have come together (7 Dec 2026) */
+  const pot = useMemo(() => {
+    const goals = goalStates(view.extras.filter((x): x is ExtraOf<'goal'> => x.kind === 'goal'), (id) => view.worth.get(id)?.worth ?? view.balances.get(id) ?? 0);
+    const target = goals.reduce((n, g) => n + g.goal.data.target, 0);
+    return target ? goals.reduce((n, g) => n + Math.min(g.saved, g.goal.data.target), 0) / target : 0;
+  }, [view.extras, view.worth, view.balances]);
+  /* the newest budget for the save reaction, which is set up once */
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const currencyRef = useRef(currency);
+  currencyRef.current = currency;
   const show = feel('gullu') && PLACES.includes(here);
   const close = (): void => { setSay(null); setTell(null); };
 
@@ -64,18 +82,20 @@ export function Buddy({ view }: { view: Overview }) {
     void (async () => {
       const autos = view.extras.filter((x): x is ExtraOf<'auto'> => x.kind === 'auto' && x.state === 'live');
       const month = day.slice(0, 8) + '01';
-      const [todayCount, bills, monthEntries, entries, st] = await Promise.all([
+      const [todayCount, bills, monthEntries, entries, st, recent] = await Promise.all([
         db.entries.where('[state+date]').equals(['live', day]).count(),
-        listBills(addDays(day, -60), day),
+        listBills(addDays(day, -60), addDays(day, 3)),
         autos.some((x) => x.data.how === 'limit') ? db.entries.where('[state+date]').between(['live', month], ['live', day], true, true).toArray() : Promise.resolve([]),
         db.entries.where('state').equals('live').count(),
         loadStreak(),
+        db.entries.where('[state+date]').between(['live', addDays(day, -34)], ['live', day], true, true).toArray(),
       ]);
       if (!alive.current) return;
       setStreak(st.s);
       if (!feel('gullu')) return;
       const over = rulesOf(autos, monthEntries, (id) => view.byId.get(id)?.type === 'expense').filter((r) => r.over).map((r) => r.auto.data.name);
       setOver(over.length > 0);
+      setPayday(recent.some((e) => e.date === day && (e.kind === 'salary' || e.kind === 'income')));
       /* nothing recorded yet: point at + to show where to start */
       if (entries === 0 && place() !== '#/new') window.setTimeout(() => {
         const plus = document.querySelector('.bottom .plus, .side .new-entry, a[href="#/new"]')?.getBoundingClientRect();
@@ -86,7 +106,28 @@ export function Buddy({ view }: { view: Overview }) {
         setQuip('Tap + to add your first spend!');
       }, 2600);
       const incomes = await db.entries.where('state').equals('live').filter((e) => e.kind === 'income').limit(3).count();
+      /* what Gullu noticed (notice.ts, 7 Dec 2026): each said once a day at most, as a question, never changing anything */
+      const isExp = (id: string): boolean => view.byId.get(id)?.type === 'expense';
+      const notices: Say[] = [];
+      /* a festival greeting, once on the day */
+      if (fest) notices.unshift({ key: 'fest:' + fest.key, mood: 'cheer', text: feel('hindi') ? fest.hinglish : fest.en });
+      /* the pot passed a quarter mark: said once for each mark */
+      const quarter = Math.floor(pot * 4);
+      if (quarter >= 1 && quarter > Number(localStorage.getItem('nsbudget-pot-told') ?? 0)) {
+        localStorage.setItem('nsbudget-pot-told', String(quarter));
+        notices.push({ key: 'pot:' + quarter, mood: 'cheer', text: quarter >= 4 ? 'My pot is full! Your savings goals are all reached. So proud of you!' : `My pot is ${quarter * 25}% full: that is your savings goals growing. Keep going!`, go: ['#/goals', 'See goals'] });
+      }
+      const tw = twins(recent.filter((e) => e.date === day), isExp);
+      if (tw) notices.push({ key: 'twin:' + tw.b.id, mood: 'think', text: `I see ${showMoney(tw.amount, currency)}${tw.b.payee ? ' at ' + tw.b.payee : ''} twice today. Added twice by mistake?`, go: [`#/entries?from=${day}&to=${day}`, 'Check today'] });
+      const soon = dueSoon(bills, day, addDays);
+      if (soon) {
+        const d = Math.round((Date.parse(soon.date) - Date.parse(day)) / 864e5);
+        notices.push({ key: 'soon:' + soon.repeat.id + soon.date, mood: 'think', text: `${soon.repeat.data.name} is due ${d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${showMoney(soon.amount - soon.paid, currency)}. All set for it?`, go: ['#/bills', 'Open bills'] });
+      }
+      const un = unusual(recent, day, isExp, addDays);
+      if (un) notices.push({ key: 'unusual:' + un.account + day, mood: 'worry', text: `${view.byId.get(un.account)?.name ?? 'One category'} is about ${Math.round(un.now / un.usual * 10) / 10} times your usual week (${showMoney(un.now, currency)}, usually about ${showMoney(un.usual, currency)}). Just so you know!`, go: ['#/reports', 'See reports'] });
       list.current = suggestions({
+        notices,
         hour: new Date().getHours(), first: store.get('day') !== day, todayCount, entries,
         late: bills.filter((b) => b.date < day && (b.status === 'open' || b.status === 'part')).length,
         backup: news ? news.text : '', over, incomes,
@@ -128,16 +169,30 @@ export function Buddy({ view }: { view: Overview }) {
       if (['income', 'salary', 'refund', 'benefit', 'lent-back', 'advance-in'].includes(e.kind)) { act('jingle'); sound('jingle'); }
       else if (e.kind === 'expense') { act('thumbs'); sound('boop'); } else act('hop');
     }).catch(() => act('hop'));
-    void db.entries.where('[state+date]').equals(['live', today()]).count().then((n) => {
+    void (async () => {
+      const n = await db.entries.where('[state+date]').equals(['live', today()]).count();
       const lines = n === 1 ? ['Noted! Your first entry today.', 'Got it! First one today.'] : [`Noted! ${n} entries today.`, `Done! That makes ${n} today.`, `Saved. ${n} entries today, nice!`];
-      pending.current = lines[Math.floor(Math.random() * lines.length)]!;
+      let word = lines[Math.floor(Math.random() * lines.length)]!;
+      /* a spend much bigger than usual for its category: a gentle word instead (notice.ts, 7 Dec 2026) */
+      const last = await db.entries.orderBy(':id').last();
+      if (last && last.kind === 'expense' && Date.now() - parseInt(last.id.slice(0, 9), 36) < 8000) {
+        const v = viewRef.current;
+        const earlier = await db.entries.where('[state+date]').between(['live', addDays(today(), -90)], ['live', today()], true, true).toArray();
+        const big = bigOne(last, earlier, (id) => v.byId.get(id)?.type === 'expense');
+        if (big) word = `That was a big one for ${v.byId.get(big.account)?.name ?? 'it'}! Usually about ${showMoney(big.usual, currencyRef.current)}. Add a note so you remember why?`;
+        /* the same spend as one earlier today: ask right away (a double tap, or the same SMS pasted twice) */
+        const tw = twins(earlier.filter((x) => x.date === last.date), (id) => v.byId.get(id)?.type === 'expense');
+        if (tw && tw.b.id === last.id) word = `Same ${showMoney(tw.amount, currencyRef.current)}${last.payee ? ' at ' + last.payee : ''} as earlier today. Added twice by mistake?`;
+      }
+      pending.current = word;
       if (place() === '' || place() === '#/') { setQuip(pending.current); pending.current = ''; }
-    });
+    })().catch(() => undefined);
   }), []);
   useEffect(() => { if (show && pending.current) { setQuip(pending.current); pending.current = ''; } }, [here]);
   useEffect(() => {
     if (!quip) return;
-    const t = window.setTimeout(() => setQuip(''), 3800);
+    /* long enough to read: a longer remark stays longer */
+    const t = window.setTimeout(() => setQuip(''), Math.max(3800, quip.length * 75));
     return () => clearTimeout(t);
   }, [quip]);
   /* it looks towards where you tap, and ducks down while the page scrolls */
@@ -225,23 +280,67 @@ export function Buddy({ view }: { view: Overview }) {
   const answer = async (q: Question): Promise<Say> => {
     const live = view.accounts.filter((a) => a.state === 'live');
     const name = (id: string): string => view.byId.get(id)?.name ?? '';
+    /* asked in Hindi or Hinglish: Gullu answers the same way, like a friend (tum) (7 Dec 2026) */
+    const L = (en: string, hinglish: string, hi: string): string => (q.lang === 'hi' ? hi : q.lang === 'hinglish' ? hinglish : en);
     if (q.kind === 'balance') {
       const a = view.byId.get(q.account);
-      if (!a) return { key: 'answer', mood: 'think', text: 'Which account? Say its name, for example "HDFC balance" or "what do I owe on my card".' };
+      if (!a) return { key: 'answer', mood: 'think', text: L('Which account? Say its name, for example "HDFC balance" or "what do I owe on my card".', 'Kaunsa account? Naam bolo, jaise "HDFC mein kitna bacha".', 'कौन सा अकाउंट? नाम बोलो, जैसे "HDFC में कितना बचा"।') };
       const n = view.worth.get(a.id)?.worth ?? view.balances.get(a.id) ?? 0;
-      return { key: 'answer', mood: 'happy', text: groupOf(a.type) === 'owe' ? `You owe ${showMoney(Math.max(0, -n), currency)} on ${a.name}.` : `${a.name} has ${showMoney(n, currency)}.`, go: ['#/account/' + a.id, 'Open it'] };
+      const owe = showMoney(Math.max(0, -n), currency), has = showMoney(n, currency);
+      return { key: 'answer', mood: 'happy', text: groupOf(a.type) === 'owe' ? L(`You owe ${owe} on ${a.name}.`, `${a.name} pe ${owe} chukane hain.`, `${a.name} पर ${owe} चुकाने हैं।`)
+        : L(`${a.name} has ${has}.`, `${a.name} mein ${has} hain.`, `${a.name} में ${has} हैं।`), go: ['#/account/' + a.id, 'Open it'] };
+    }
+    if (q.kind === 'afford') {
+      /* ready to spend, minus the bills still due this month, minus what they want to spend (7 Dec 2026) */
+      const monthEnd = addDays(day.slice(0, 8) + '01', 40).slice(0, 8) + '01';
+      const due = (await listBills(day, addDays(monthEnd, -1))).filter((b) => b.status === 'open' || b.status === 'part').reduce((n, b) => n + b.amount - b.paid, 0);
+      const after = view.ready - due - q.amount;
+      const amt = showMoney(q.amount, currency), dueM = showMoney(due, currency);
+      if (after >= 0) {
+        const left = showMoney(after, currency);
+        return { key: 'answer', mood: 'cheer', text: due
+          ? L(`Yes! After ${amt} you would still have ${left} ready, with ${dueM} of bills still due this month already kept aside.`, `Haan! ${amt} ke baad bhi ${left} bachenge, aur is mahine ke ${dueM} ke bill bhi cover hain.`, `हाँ! ${amt} के बाद भी ${left} बचेंगे, और इस महीने के ${dueM} के बिल भी कवर हैं।`)
+          : L(`Yes! After ${amt} you would still have ${left} ready to spend.`, `Haan! ${amt} ke baad bhi ${left} bachenge. Enjoy!`, `हाँ! ${amt} के बाद भी ${left} बचेंगे। मज़े करो!`), go: ['#/', 'See Home'] };
+      }
+      const short = showMoney(-after, currency);
+      return { key: 'answer', mood: 'worry', text: due
+        ? L(`Hmm, careful. ${dueM} of bills are still due this month, so ${amt} would leave you ${short} short. Maybe wait for your next income?`, `Hmm, dhyan se. Is mahine ${dueM} ke bill baaki hain, ${amt} lene se ${short} kam pad jaayenge. Thoda ruk jao?`, `हम्म, ध्यान से। इस महीने ${dueM} के बिल बाकी हैं, ${amt} लेने से ${short} कम पड़ जाएँगे। थोड़ा रुक जाओ?`)
+        : L(`Hmm, careful. ${amt} is ${short} more than you have ready to spend right now.`, `Hmm, dhyan se. ${amt} abhi ke paison se ${short} zyada hai.`, `हम्म, ध्यान से। ${amt} अभी के पैसों से ${short} ज़्यादा है।`), go: ['#/bills', 'See bills'] };
+    }
+    if (q.kind === 'top') {
+      /* the biggest categories in the time asked about */
+      const by = new Map<string, number>();
+      for (const e of await db.entries.where('[state+date]').between(['live', q.period.from], ['live', q.period.to], true, true).toArray())
+        for (const l of e.lines) if (view.byId.get(l.account)?.type === 'expense' && l.value) by.set(l.account, (by.get(l.account) ?? 0) + l.value);
+      const rows = [...by].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const all = rows.reduce((n, [, v]) => n + v, 0);
+      const pw = PERIOD_WORDS[q.period.words];
+      if (!rows.length || all <= 0) return { key: 'answer', mood: 'happy', text: L(`Nothing spent ${q.period.words} yet.`, `${pw?.hinglish ?? q.period.words} abhi tak kuch kharch nahi hua.`, `${pw?.hi ?? q.period.words} अभी तक कुछ खर्च नहीं हुआ।`) };
+      const [first, ...rest] = rows.slice(0, 3).map(([id, v]) => ({ n: name(id), m: showMoney(v, currency), p: Math.round((v / all) * 100) }));
+      const tail = (and: string): string => rest.map((r) => `${r.n} (${r.m})`).join(` ${and} `);
+      return { key: 'answer', mood: 'think', text: L(`Most went to ${first!.n}: ${first!.m}, ${first!.p}% of your spending ${q.period.words}.${rest.length ? ` Then ${tail('and')}.` : ''}`,
+        `Sabse zyada ${first!.n} pe gaya: ${first!.m}, kul kharche ka ${first!.p}%.${rest.length ? ` Phir ${tail('aur')}.` : ''}`,
+        `सबसे ज़्यादा ${first!.n} पर गया: ${first!.m}, कुल खर्च का ${first!.p}%।${rest.length ? ` फिर ${tail('और')}।` : ''}`), go: [`#/reports?by=dates&from=${q.period.from}&to=${q.period.to}`, 'See reports'] };
     }
     if (q.kind === 'due') {
       const bills = (await listBills(day, addDays(day, 60))).filter((b) => (b.status === 'open' || b.status === 'part') && (!q.name || b.repeat.data.name === q.name));
       const b = bills[0];
-      return b ? { key: 'answer', mood: 'happy', text: `${b.repeat.data.name} is due on ${showDate(b.date)}: ${showMoney(b.amount - b.paid, currency)}.`, go: ['#/bills', 'Open bills'] }
-        : { key: 'answer', mood: 'think', text: q.name ? `${q.name} has no date due in the next 60 days.` : 'No bills are due in the next 60 days.' };
+      if (b) {
+        const n = b.repeat.data.name, d = showDate(b.date), m = showMoney(b.amount - b.paid, currency);
+        return { key: 'answer', mood: 'happy', text: L(`${n} is due on ${d}: ${m}.`, `${n} ki date ${d} hai: ${m}.`, `${n} की तारीख़ ${d} है: ${m}।`), go: ['#/bills', 'Open bills'] };
+      }
+      return { key: 'answer', mood: 'think', text: q.name ? L(`${q.name} has no date due in the next 60 days.`, `${q.name} ki agle 60 din mein koi date nahi hai.`, `${q.name} की अगले 60 दिनों में कोई तारीख़ नहीं है।`)
+        : L('No bills are due in the next 60 days.', 'Agle 60 din mein koi bill nahi hai. Mast!', 'अगले 60 दिनों में कोई बिल नहीं है। मस्त!') };
     }
     const type = q.kind === 'spent' ? 'expense' : 'income';
     const sum = (await db.entries.where('[state+date]').between(['live', q.period.from], ['live', q.period.to], true, true).toArray())
       .reduce((n, e) => n + e.lines.reduce((m, l) => m + ((q.account ? l.account === q.account : live.some((a) => a.id === l.account && a.type === type)) ? (type === 'expense' ? l.value : -l.value) : 0), 0), 0);
     const what = q.account ? ` on ${name(q.account)}` : '';
-    return { key: 'answer', mood: 'happy', text: q.kind === 'spent' ? `You spent ${showMoney(sum, currency)}${what} ${q.period.words}.` : `You received ${showMoney(sum, currency)}${q.account ? ' as ' + name(q.account) : ''} ${q.period.words}.`,
+    const m = showMoney(sum, currency), pw = PERIOD_WORDS[q.period.words];
+    const when = (lang: 'hi' | 'hinglish'): string => { const w = pw?.[lang] ?? q.period.words; return w.charAt(0).toUpperCase() + w.slice(1); };
+    const spent = L(`You spent ${m}${what} ${q.period.words}.`, `${when('hinglish')} tumne${q.account ? ` ${name(q.account)} pe` : ''} ${m} kharch kiye.`, `${when('hi')} तुमने${q.account ? ` ${name(q.account)} पर` : ''} ${m} खर्च किए।`);
+    const got = L(`You received ${m}${q.account ? ' as ' + name(q.account) : ''} ${q.period.words}.`, `${when('hinglish')} tumhe ${m} mile${q.account ? ` (${name(q.account)})` : ''}.`, `${when('hi')} तुम्हें ${m} मिले${q.account ? ` (${name(q.account)})` : ''}।`);
+    return { key: 'answer', mood: 'happy', text: q.kind === 'spent' ? spent : got,
       go: [`#/entries?from=${q.period.from}&to=${q.period.to}${q.account ? '&in=' + q.account : ''}`, 'See the entries'] };
   };
   const submit = (text: string): void => {
@@ -263,7 +362,7 @@ export function Buddy({ view }: { view: Overview }) {
     const R = SR();
     if (!R) return;
     const rec = new R();
-    rec.lang = 'en-IN';
+    rec.lang = feel('hindi') ? 'hi-IN' : 'en-IN';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = (e) => { const t = e.results[0]![0].transcript; setTell(t); submit(t); };
@@ -286,7 +385,8 @@ export function Buddy({ view }: { view: Overview }) {
     setSay({ key: 'tip', mood: 'happy', text: TIPS[tip % TIPS.length]! });
     setTip(tip + 1);
   };
-  const mood: Mood = say?.mood ?? (tell !== null ? 'think' : greeting().time === 'night' ? 'sleep' : 'happy');
+  /* his mood follows the money: worried while a spending rule is over, cheerful on payday, asleep at night */
+  const mood: Mood = say?.mood ?? (tell !== null ? 'think' : greeting().time === 'night' ? 'sleep' : over ? 'worry' : payday ? 'cheer' : 'happy');
   return (
     <div className={'buddy' + (ducked && !say && tell === null ? ' ducked' : '')} data-buddy ref={box}>
       {tell !== null ? (
@@ -297,7 +397,7 @@ export function Buddy({ view }: { view: Overview }) {
             {SR() ? <button type="button" className="icon" aria-pressed={listening} onClick={listen}><Mic size={20} aria-hidden="true" /><span className="sr">{listening ? 'Listening' : 'Say it'}</span></button> : null}
             <button className="icon main"><Send size={18} aria-hidden="true" /><span className="sr">Go</span></button>
           </div>
-          <p className="help">For example: "spent 450 on groceries from SBI", "moved 5000 to savings", "how much did I spend on food this month?", "when is rent due?". You check an entry before it is saved.</p>
+          <p className="help">For example: "spent 450 on groceries from SBI", "moved 5000 to savings", "how much did I spend on food this month?", "when is rent due?". Hindi and Hinglish too: "chai pe 50 kharch kiye", "is mahine kitna kharch hua?". You check an entry before it is saved.</p>
           <button type="button" className="icon plain-button close" onClick={close}><X size={16} aria-hidden="true" /><span className="sr">Close</span></button>
         </form>
       ) : say ? (
@@ -318,7 +418,7 @@ export function Buddy({ view }: { view: Overview }) {
         <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? 'Close Gullu' : 'Gullu: tips, questions and Tell me'} onClick={tap}
           onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
-          <Gullu key={mood} mood={mood} size={62} lively look={look} cue={cue} talking={talking} walker={row} hat={say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current))} />
+          <Gullu key={mood} mood={mood} size={62} lively look={look} cue={cue} talking={talking} walker={row} fill={pot} deco={fest?.look} hat={say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current))} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>

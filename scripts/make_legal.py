@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '6 December 2026'
+DATE = '7 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -24,6 +24,8 @@ PAGES = {
 <ul>
 <li>The budget saved on your device is <strong>not encrypted</strong>. Anyone who can open your device and your browser may be able to see it. Use a screen lock on your device.</li>
 <li>The optional screen lock (a PIN) stops other people from opening NSBudget on your device. It does not encrypt the saved budget. The PIN and its recovery code are kept on your device only as scrambled values (a one-way hash), never as typed, and never sent to us.</li>
+<li>Other websites and apps cannot open NSBudget or the Companion inside their own pages: both refuse to work in another site's frame, and the Companion opens inside NSBudget only after NSBudget proves where it comes from. Links and shared text or photos from other apps can only open a screen or fill in a new entry for you to check; they never save, change, delete, restore or send anything.</li>
+<li>With <em>Hide NSBudget when you switch apps</em> (on unless you turn it off, in Settings), NSBudget shows only its logo while another app is in front and in the list of open apps. Your phone or computer can still take screenshots of the screen while NSBudget is open; a web app cannot stop that.</li>
 <li>Bill photos you read are read on your device. The reading files come from NSBudget's own website, not another company, and the photo is never sent anywhere. A pasted bank message is also read on your device and is not kept.</li>
 <li>The problem log in Settings stays on your device. It holds only what went wrong and on which screen. Long numbers are hidden, but short ones or words in a message may remain, so have a look before you send it. It is sent only if you press Send on WhatsApp; then WhatsApp's own privacy terms apply, and section 13 explains what we receive.</li>
 <li>Something you share into NSBudget from another app is read on your device. Shared text is not kept. A shared photo is attached to the new entry, so it stays with your budget and goes into your backups.</li>
@@ -324,6 +326,7 @@ PAGES = {
 <li>The locked screen has a number pad. NSBudget opens as soon as the whole PIN is typed; to press <em>Open</em> yourself instead, turn off <em>Open as soon as the PIN is typed</em> in Settings, under Screen lock (PIN).</li>
 <li>On a phone or computer with a fingerprint reader, face unlock or Windows Hello, tick <em>Unlock with fingerprint or face</em> under Screen lock (PIN). NSBudget then asks for it when you open the app; the PIN still works if it does not.</li>
 <li>After 5 wrong tries the app makes you wait, longer each time. The PIN does not lock the saved data, so also use a screen lock on your phone.</li>
+<li><strong>Hide NSBudget when you switch apps</strong> (Settings, on unless you turn it off): while another app is in front, and in the list of open apps, NSBudget shows only its logo, even without a PIN.</li>
 <li>Choose the eye button on Home to hide amounts when others can see your screen.</li>
 <li>Your <strong>NSBudget ID</strong> is in <strong>Settings</strong>. If you ask us for help, you can share it so we know which budget you mean. Never send us your entries or backups.</li>
 </ul>
@@ -333,6 +336,14 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.10.1, 7 December 2026</h2>
+<ul>
+<li><strong>Safer from other sites and apps:</strong> NSBudget and the Companion now refuse to open inside another website's page, so nobody can hide them in a frame and trick your taps. The Companion opens inside NSBudget only after NSBudget proves where it comes from, and its messages go only to NSBudget. Photos and text shared from other apps are checked for type and size.</li>
+<li><strong>Hide NSBudget when you switch apps:</strong> a new setting, on unless you turn it off. In the list of open apps NSBudget shows only its logo, even without a PIN.</li>
+<li><strong>Plain words:</strong> screens and Help say entry or screen, not form.</li>
+<li><strong>Gullu's words are easier to read:</strong> a speech bubble no longer flashes its whole text before typing it out, and his short remarks stay clear while he ducks.</li>
+</ul>
 
 <h2>Version 1.10, ''' + DATE + '''</h2>
 <ul>

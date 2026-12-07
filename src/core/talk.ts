@@ -28,10 +28,12 @@ export const TIPS: string[] = [
 ];
 
 /* What Gullu would say now, most useful first. Pure, so it can be tested. */
-export function suggestions(d: { hour: number; first: boolean; todayCount: number; late: number; backup: string; over: string[]; recurring: number; incomes: number; budgets: number; entries: number }): Say[] {
+export function suggestions(d: { hour: number; first: boolean; todayCount: number; late: number; backup: string; over: string[]; recurring: number; incomes: number; budgets: number; entries: number; notices?: Say[] }): Say[] {
   const out: Say[] = [];
   const g = greeting(d.hour);
   if (d.late) out.push({ key: 'late', mood: 'worry', text: `${d.late === 1 ? 'A bill date has' : `${d.late} bill dates have`} passed. Shall we mark ${d.late === 1 ? 'it' : 'them'}?`, go: ['#/bills', 'Open bills'] });
+  /* what Gullu noticed (notice.ts): a double entry, a bill due soon, a category far above usual */
+  out.push(...(d.notices ?? []));
   if (d.over.length) out.push({ key: 'over:' + d.over.join(), mood: 'worry', text: `${d.over[0]} is over its limit this month. Maybe go easy on it for a few days?`, go: ['#/planning', 'See the rule'] });
   if (d.backup) out.push({ key: 'backup', mood: 'think', text: `${d.backup} Shall we save a backup now?`, go: ['#/backup', 'Save a backup'] });
   if (d.first && g.time !== 'night' && !d.todayCount && d.entries) out.push({ key: 'today', mood: g.time === 'morning' ? 'wave' : 'happy', text: `${g.text}! Did you spend anything today?`, ask: [['#/new', 'Yes, add it'], ['', 'Not yet']] });
