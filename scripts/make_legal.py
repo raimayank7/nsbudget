@@ -381,6 +381,12 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.14, 8 December 2026</h2>
+<ul>
+<li><strong>All offers in one place:</strong> More › Offers lists every partner offer and our own free products, with a way for businesses to advertise with us and to support NSBudget by UPI.</li>
+<li><strong>A tidier partner tip:</strong> the tip on Receive money and Bills is now easy to read, and Hide offers no longer looks like a raised button in dark mode.</li>
+</ul>
+
 <h2>Version 1.13, 7 December 2026</h2>
 <ul>
 <li><strong>A monthly money letter:</strong> in the first days of each month, Gullu or Nidhi writes a short letter about the month before: what came in and went out, what you saved, where most of it went, and how it compares. Home shows it until you read it; it is also at the top of Month summary.</li>
