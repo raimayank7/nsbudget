@@ -638,6 +638,10 @@ footer{padding:12px 0 36px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 
 LINKS = [('../', 'NSBudget home'), ('../help/', 'Help'), ('../whats-new/', "What's new"), ('../keyboard-shortcuts/', 'Keyboard shortcuts'), ('../privacy-policy/', 'Privacy policy'), ('../terms-of-use/', 'Terms of use'), ('../disclaimer/', 'Disclaimer')]
 
+# Help moved to help.niveshsahayak.in (owner 8 Dec 2026: every project's help and guides on help. / guides.). The page stays here with its
+# text, because NSBudget and the Companion show it inside the app (they read only its <main>); a visitor opening the address goes there.
+MOVED = {'help': 'https://help.niveshsahayak.in/nsbudget/help/'}
+
 for slug, (title, desc, body) in PAGES.items():
     here = ' aria-current="page"'
     nav = ''.join('<a href="%s"%s>%s</a>' % (h, here if h == '../' + slug + '/' else '', t) for h, t in LINKS)
@@ -651,7 +655,7 @@ for slug, (title, desc, body) in PAGES.items():
 <meta name="theme-color" content="#05302b">
 <title>{title} | NSBudget</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{SITE}/{slug}/">
+{MOVED.get(slug) and "<meta http-equiv=\"refresh\" content=\"0;url=" + MOVED[slug] + "\"><meta name=\"robots\" content=\"noindex,follow\">" or ""}<link rel="canonical" href="{MOVED.get(slug) or SITE + "/" + slug + "/"}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSBudget">
 <meta property="og:title" content="{title} | NSBudget">
