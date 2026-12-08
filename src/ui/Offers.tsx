@@ -174,9 +174,7 @@ export function OfferWall() {
       <div className="offer ow-own ow-support">
         <div className="ow-row"><span className="ow-heart" aria-hidden="true"><Heart size={24} /></span>
           <div><p><strong>Help keep NSBudget free</strong></p>
-            <p>NSBudget is made by a small team at Nivesh Sahayak. Every feature, fix and update takes many hours of work, and keeping it running costs us money every month.</p>
-            <p>We will never sell your data or show ads that follow you, so NSBudget earns only from the few offers on this page and from people like you.</p>
-            <p>If it saves you time or money, please support it with any amount by UPI. Even ₹10 helps us keep it free for everyone, and keep making it better.</p></div></div>
+            <p>A small team builds it, with no data selling and no ads that follow you. Even ₹10 by UPI keeps it free for everyone.</p></div></div>
         <a className="button" href={SUPPORT} target="_blank" rel="noopener noreferrer" data-support>Support by UPI <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
       </div>
     </div>
