@@ -107,8 +107,9 @@ export function GulluPot({ mood = 'happy', size = 96, label, poke = 0, lively = 
         {/* the coin in the slot */}
         <g className="g-coin" data-p="coin"><circle cx="60" cy="15" r="7.5" fill="#e7c56d" stroke="#c4952f" strokeWidth="2" />{coinSign()}</g>
         {/* left arm, and the right arm that waves or cheers */}
-        <path className="g-arm-l" data-p="armL" d="M24 78q-13 0-19-11" stroke="#a24d25" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <path className="g-arm-r" data-p="armR" d={mood === 'think' ? 'M97 78q-4 12-22 6' : mood === 'cheer' || mood === 'wave' ? 'M96 76q13 0 19-11' : 'M96 78q13 0 19-11'} stroke="#a24d25" strokeWidth="7" strokeLinecap="round" fill="none" />
+        {/* arms with small round hands (owner 8 Dec 2026: the plain sticks looked like pot handles) */}
+        <g className="g-arm-l" data-p="armL"><path d="M24 78q-13 0-19-11" stroke="#a24d25" strokeWidth="7" strokeLinecap="round" fill="none" /><circle cx="5" cy="66" r="5.6" fill="#c8703f" stroke="#a24d25" strokeWidth="1.6" /></g>
+        <g className="g-arm-r" data-p="armR"><path d={mood === 'think' ? 'M97 78q-4 12-22 6' : mood === 'cheer' || mood === 'wave' ? 'M96 76q13 0 19-11' : 'M96 78q13 0 19-11'} stroke="#a24d25" strokeWidth="7" strokeLinecap="round" fill="none" />{mood === 'think' ? <circle cx="74" cy="83" r="5.6" fill="#c8703f" stroke="#a24d25" strokeWidth="1.6" /> : <circle cx="115" cy={mood === 'cheer' || mood === 'wave' ? 64 : 66} r="5.6" fill="#c8703f" stroke="#a24d25" strokeWidth="1.6" />}</g>
         {/* face */}
         <circle cx="38" cy="70" r="5.5" fill="#f08a7e" opacity=".55" /><circle cx="82" cy="70" r="5.5" fill="#f08a7e" opacity=".55" />
         {eyes}{brows}

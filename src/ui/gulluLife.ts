@@ -130,10 +130,10 @@ export class Life {
         this.squash.to = 1.07; this.tilt.kick(40); this.armL.to = -25; this.armR.to = 25; this.coin.kick(500);
         this.at(450, () => { this.tilt.kick(-60); }); this.at(1500, () => { this.squash.to = 1; this.armL.to = 0; this.armR.to = 0; }); break;
       case 'yawn':
-        this.oMouth = 1.6; this.oSize = 1; this.eyeS.to = 0.55; this.armL.to = 55; this.armR.to = -55; this.squash.to = 1.06;
+        this.oMouth = 1.6; this.oSize = 1; this.eyeS.to = 0.55; this.armL.to = 35; this.armR.to = -35; this.squash.to = 1.06;
         this.at(1600, () => { this.eyeS.to = 1; this.armL.to = 0; this.armR.to = 0; this.squash.to = 1; }); break;
       case 'stretch':
-        this.armL.to = 70; this.armR.to = -70; this.squash.to = 1.08; this.tilt.to = 4;
+        this.armL.to = 42; this.armR.to = -42; this.squash.to = 1.08; this.tilt.to = 4;
         this.at(900, () => { this.tilt.to = -4; }); this.at(1700, () => { this.armL.to = 0; this.armR.to = 0; this.squash.to = 1; this.tilt.to = 0; }); break;
       case 'look':
         this.eyeX.to = -2.6; this.at(900, () => { this.eyeX.to = 2.6; }); this.at(1900, () => { this.eyeX.to = 0; }); break;
