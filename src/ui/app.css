@@ -802,3 +802,7 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .ow-own { border-style: solid; }
 .ow-own .ow-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
 .ow-list .ow-own img.own-pic { width: 48px; height: 48px; max-height: none; border-radius: 12px; margin: 2px 0 0; flex: none; object-fit: cover; }
+.ow-promo { margin: 6px 0 18px; padding: 14px 16px; border-radius: 14px; background: var(--band); }
+.ow-promo h2 { margin: 0 0 4px; }
+.ow-promo p { margin: 0 0 10px; }
+.ow-promo .button { display: inline-flex; align-items: center; gap: 6px; }

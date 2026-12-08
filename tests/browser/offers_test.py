@@ -50,6 +50,7 @@ with sync_playwright() as p:
     ok('More › Offers lists every partner offer and our own products in one place', len(wall) == 8 and {'phonepe', 'gpay', 'nsbiz', 'deskorg'} <= set(wall), wall)
     rels = pg.eval_on_selector_all('[data-wall] a.button', 'a => a.map(x => x.rel)')
     ok('every offer link there tells the other site nothing', all('noopener' in r and 'noreferrer' in r for r in rels), rels)
+    ok('businesses are told where to advertise (promo.niveshsahayak.in)', pg.get_attribute('[data-promo] a', 'href') == 'https://promo.niveshsahayak.in/')
     ok('no sideways scroll on Offers', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
     visit(pg, '/receive', 'main h1')
     ok('Receive money: a partner tip for a UPI app', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip') in ('phonepe', 'gpay'))

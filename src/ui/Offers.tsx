@@ -34,6 +34,7 @@ export const OWN: Offer[] = [
 ];
 
 export const SUPPORT = 'https://sponsor.niveshsahayak.in/';
+export const PROMO = 'https://promo.niveshsahayak.in/';   /* owner 8 Dec 2026: businesses that want to advertise contact us there */
 
 /* A different offer each time NSBudget opens (owner 7 Dec 2026: "it should be new every time"): picked at random, never the one shown
    last time on this device, and never the same in two places at once. It stays the same while the app is open, so the card does not
@@ -165,6 +166,11 @@ export function OfferWall() {
             <div><p><strong>{o.title}</strong></p><p>{o.line}</p></div></div>
           <a className="button" href={o.href} target="_blank" rel="noopener noreferrer">{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
         </li>))}</ul>
+      <div className="ow-promo" data-promo>
+        <h2>Want your business here?</h2>
+        <p>If you would like to show your offer to NSBudget users, tell us about it. We only take offers that fit a money app: no loans, lending, credit cards or betting.</p>
+        <a className="button" href={PROMO} target="_blank" rel="noopener noreferrer">Advertise with us <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+      </div>
       <p><a href={SUPPORT} target="_blank" rel="noopener noreferrer" data-support><Heart size={16} aria-hidden="true" /> Support NSBudget</a></p>
     </div>
   );
