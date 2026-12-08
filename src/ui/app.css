@@ -769,8 +769,14 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .offer .button { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; }
 .offer-small { color: var(--soft); font-size: .8rem; }
 .offer-hide { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--soft); }
-.partner-tip { margin: 16px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--band); }
-.partner-tip a { font-weight: 700; }
+.partner-tip { margin: 16px 0 4px; padding: 6px 14px 12px; border-radius: 12px; background: var(--band); }
+.partner-tip .pt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.partner-tip .offer-label { background: var(--card); }
+.partner-tip .offer-hide { min-height: 40px; padding: 0 2px; }
+.offer-hide { box-shadow: none !important; background: none !important; }   /* the dark-mode button shadow (rule above) made this text button look raised */
+.partner-tip .pt-text { margin: 2px 0 4px; line-height: 1.45; }
+.partner-tip a { font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.partner-tip .offer-small { margin: 0; }
 /* Subscription finder (B3) */
 .subs .auto-list li .text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}.subs .auto-list li .text small{color:var(--soft)}.subs .auto-list li .text small.warn{color:var(--warn-ink,var(--warn))}.subs .row{display:flex;gap:8px;flex-wrap:wrap}
 /* Debt payoff planner (B4) */

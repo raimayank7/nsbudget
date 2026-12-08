@@ -108,10 +108,13 @@ export function PartnerTip({ ids }: { ids: string[] }) {
   const o = sponsorFor('tip', list);
   return (
     <div className="partner-tip" data-partner-tip={o.id}>
-      <span className="offer-label">Partner tip</span> {o.title}.{' '}
-      <a href={o.href} target="_blank" rel={REL}>{o.cta}<span className="sr"> (opens another website)</span></a>
-      <span className="offer-small"> NSBudget may earn from this link.</span>{' '}
-      <button type="button" className="plain-button offer-hide" data-hide-offers aria-expanded={asking} onClick={() => setAsking(true)}>Hide offers</button>
+      {/* owner screenshot 8 Dec 2026: the label, text, link and button ran together in one wrapped line; now three tidy lines */}
+      <div className="pt-top">
+        <span className="offer-label">Partner tip</span>
+        <button type="button" className="plain-button offer-hide" data-hide-offers aria-expanded={asking} onClick={() => setAsking(true)}>Hide offers</button>
+      </div>
+      <p className="pt-text">{o.title}. <a href={o.href} target="_blank" rel={REL}>{o.cta}<ExternalLink size={14} aria-hidden="true" /><span className="sr"> (opens another website)</span></a></p>
+      <p className="offer-small">NSBudget may earn from this link. Nothing about you or your budget is shared.</p>
       {asking ? <HideAsk hide={hide} keep={() => setAsking(false)} /> : null}
     </div>
   );
