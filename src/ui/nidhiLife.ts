@@ -122,6 +122,11 @@ export class NidhiLife {
       }
       case 'peek': this.rise.x = -14; this.rise.v = 0; this.rise.to = 0; this.at(900, () => this.act('wave')); break;
       case 'walk': this.tilt.to = 6; this.at(1600, () => { this.tilt.to = -5; }); this.at(3000, () => { this.tilt.to = 0; }); break;
+      /* Batch 1 (8 Dec 2026): calm versions for Nidhi; no yawning (kept respectful, as with her other moods) */
+      case 'surprise': this.rise.to = 2; this.tilt.to = -5; this.glow.to = 0.5; this.smile = 0.6; this.at(900, () => { this.rise.to = 0; this.tilt.to = 0; this.glow.to = 0; }); break;
+      case 'proud': this.smile = 2.2; this.glow.to = 0.7; this.nodE.v = 30; this.drop(2); this.heartUp(); this.at(1600, () => { this.glow.to = 0; }); break;
+      case 'yawn': case 'stretch': this.nodE.v = 16; this.sway.to = 3; this.at(1200, () => { this.sway.to = 0; }); break;
+      case 'look': this.sway.to = -3; this.at(900, () => { this.sway.to = 3; }); this.at(1900, () => { this.sway.to = 0; }); break;
     }
   }
 

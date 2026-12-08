@@ -10,23 +10,24 @@ import { getPin } from '../core/pin';
 import { holdLock } from '../lock';
 import { Logo } from '../Logo';
 import { CompanionFrame, isPcMode } from './PcMode';
-import { ImportPage } from './Import';
-import { SummaryPage } from './Summary';
 import { AutoPage, useAutoRunner, useVersionNote } from './Auto';
 import { Buddy } from './Buddy';
-import { StreakPage } from './Streak';
-import { ReceivePage } from './Pay';
-import { PlanningPage } from './Planning';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, say, useData } from './kit';
 import { LockScreen, watchLock } from './Pin';
-import { SettingsPage } from './Settings';
 import Shell, { type Site } from './Shell';
 import { showOffersHere, OfferWall } from './Offers';
+import { PlanningPage } from './Planning';
+import { ReceivePage } from './Pay';
+import { StreakPage } from './Streak';
 
 showOffersHere();
 
 const Setup = later(async () => (await import('./Setup')).default);
+/* Batch 1 speed (owner 8 Dec 2026): screens people open now and then load when first needed, so a cheap phone opens NSBudget faster */
+const ImportPage = later(async () => (await import('./Import')).ImportPage);
+const SummaryPage = later(async () => (await import('./Summary')).SummaryPage);
+const SettingsPage = later(async () => (await import('./Settings')).SettingsPage);
 const HistoryPage = later(async () => (await import('./Records')).HistoryPage);
 /* Loaded only when someone opens it, so nothing else in NSBudget can start a connection. */
 const CompanionPage = later(async () => (await import('../companion/CompanionPage')).CompanionPage, false);
