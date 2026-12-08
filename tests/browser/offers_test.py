@@ -45,6 +45,12 @@ with sync_playwright() as p:
     ok('the card says the link may earn, and that nothing about the person is shared', 'Nothing about you or your budget is shared' in card.inner_text())
     if SHOTS: pg.screenshot(path=SHOTS + '/offers-more.png', full_page=True)
 
+    visit(pg, '/offers', 'main h1')
+    wall = pg.eval_on_selector_all('[data-wall]', 'a => a.map(x => x.dataset.wall)')
+    ok('More › Offers lists every partner offer and our own products in one place', len(wall) == 8 and {'phonepe', 'gpay', 'nsbiz', 'deskorg'} <= set(wall), wall)
+    rels = pg.eval_on_selector_all('[data-wall] a.button', 'a => a.map(x => x.rel)')
+    ok('every offer link there tells the other site nothing', all('noopener' in r and 'noreferrer' in r for r in rels), rels)
+    ok('no sideways scroll on Offers', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
     visit(pg, '/receive', 'main h1')
     ok('Receive money: a partner tip for a UPI app', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip') in ('phonepe', 'gpay'))
     visit(pg, '/bills', 'main h1')

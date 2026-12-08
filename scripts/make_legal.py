@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '7 December 2026'
+DATE = '8 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -76,7 +76,7 @@ PAGES = {
 <p>NSBudget is free and always will be. To pay for it, it shows a few clearly labelled offers. They work like this:</p>
 <ul>
 <li><strong>From Nivesh Sahayak:</strong> the More screen lists our own products (NSBiz, website designs, DeskOrg) and a Support NSBudget link to our UPI page.</li>
-<li><strong>One sponsor card</strong>, labelled Sponsored, on the More screen and after you save a backup, and a <strong>partner tip</strong> on Receive money and Bills. These are referral links: if you sign up through one, the company may pay us. We only show offers that fit a money app; no loans, lending, credit cards or betting.</li>
+<li><strong>One sponsor card</strong>, labelled Sponsored, on the More screen and after you save a backup, a <strong>partner tip</strong> on Receive money and Bills, and the <strong>Offers</strong> page (More › Offers) that lists them all in one place. These are referral links: if you sign up through one, the company may pay us. We only show offers that fit a money app; no loans, lending, credit cards or betting.</li>
 <li><strong>Nothing about you is used or shared.</strong> The offer pictures and words are part of the app, so showing an offer asks no other website for anything. Which offer you see is chosen by chance each time NSBudget opens, never from your budget or what you do. When you open an offer, it opens on the company's own website, which is told nothing about where you came from; from then on their own privacy policy applies.</li>
 <li><strong>You can turn them off:</strong> Hide offers on the card (it asks once, in case you pressed it by mistake), or Settings › Show offers. Our own products and the Support link stay on the More screen.</li>
 </ul>
@@ -269,7 +269,7 @@ PAGES = {
 <p>NSBudget does not see or check payments. When the money arrives, check it in your bank or UPI app, then press <strong>Got it? Add as income</strong>. Payment details stay on your device and in your backups; lock your backups with a password if you keep account numbers in NSBudget.</p>
 
 <h2 id="offers">Offers and Support NSBudget</h2>
-<p>NSBudget is free. At the bottom of <strong>More</strong> you find our other free products (NSBiz, website designs, DeskOrg) and <strong>Support NSBudget</strong>, where you can say thanks with any amount by UPI. There is also one card labelled <strong>Sponsored</strong> (on More and after you save a backup) and a small <strong>partner tip</strong> on Receive money and Bills. They are referral offers that fit a money app; NSBudget may earn if you sign up. They are part of the app: showing one sends nothing anywhere and uses nothing about you or your budget. To stop seeing them, press <strong>Hide offers</strong>, or turn off <strong>Settings › Show offers</strong>.</p>
+<p>NSBudget is free. At the bottom of <strong>More</strong> you find our other free products (NSBiz, website designs, DeskOrg) and <strong>Support NSBudget</strong>, where you can say thanks with any amount by UPI. There is also one card labelled <strong>Sponsored</strong> (on More and after you save a backup) and a small <strong>partner tip</strong> on Receive money and Bills. <strong>More › Offers</strong> lists every offer in one place; it shows them even when offers are turned off, because you opened it. They are referral offers that fit a money app; NSBudget may earn if you sign up. They are part of the app: showing one sends nothing anywhere and uses nothing about you or your budget. To stop seeing them, press <strong>Hide offers</strong>, or turn off <strong>Settings › Show offers</strong>.</p>
 
 <h2 id="nidhi">Nidhi, the other helper</h2>
 <p>In <strong>Settings › Your helper</strong>, choose <strong>Gullu</strong> (the clay gullak) or <strong>Nidhi</strong>. Nidhi is a small figure in the style of Goddess Lakshmi, seated on a lotus with a lotus in her hand. Gold coins fall from her other hand into a kalash, and the kalash fills as your savings goals fill. She gives the same tips, answers the same questions and understands Hindi and Hinglish the same way. She moves in her own calm way: she sways a little on her lotus, her jhumkas swing, she nods and raises her hand in blessing, and a coin drops into the kalash whenever money comes in. Out of respect she keeps calm: no party hats or jokes. Your choice is kept on this device only.</p>

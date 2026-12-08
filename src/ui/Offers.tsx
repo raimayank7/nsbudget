@@ -136,3 +136,36 @@ export function FromUs() {
     </section>
   );
 }
+
+/* 5. The offers page (owner 8 Dec 2026: "offer walls within NSBudget where users can see our sponsor offers in one place"): every
+   partner offer and our own products on one page under More › Offers. The person opens it on purpose, so it shows the offers even
+   when Settings › Show offers is off (it only says so). Same rules as everywhere: pictures inside the app, links that tell the other
+   site nothing, chosen for nobody. */
+export function OfferWall() {
+  const off = !feel('offers');
+  return (
+    <div className="offer-wall">
+      <h1 tabIndex={-1}>Offers</h1>
+      <p className="lead">Offers from our partners, in one place. They help keep NSBudget free for everyone. Nothing about you or your budget is used to show them, and nothing is shared when you open one.</p>
+      {off ? <p className="offer-small" data-offers-off>You have hidden offers elsewhere in NSBudget (Settings › Show offers). This page shows them because you opened it.</p> : null}
+      <h2 id="ow-p">Partner offers</h2>
+      <ul className="ow-list" aria-labelledby="ow-p">{SPONSORS.map((o) => (
+        <li key={o.id} className="offer" data-wall={o.id}>
+          <div className="offer-head"><span className="offer-label">Sponsored</span></div>
+          <img src={PIC(o.img)} alt="" loading="lazy" />
+          <p><strong>{o.title}</strong></p>
+          <p>{o.line}</p>
+          <a className="button" href={o.href} target="_blank" rel={REL}>{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+          <p className="offer-small">{o.small ? o.small + ' · ' : ''}NSBudget may earn from this link.</p>
+        </li>))}</ul>
+      <h2 id="ow-u">From Nivesh Sahayak</h2>
+      <ul className="ow-list" aria-labelledby="ow-u">{OWN.map((o) => (
+        <li key={o.id} className="offer ow-own" data-wall={o.id}>
+          <div className="ow-row"><img className="own-pic" src={PIC(o.img)} alt="" width="48" height="48" loading="lazy" />
+            <div><p><strong>{o.title}</strong></p><p>{o.line}</p></div></div>
+          <a className="button" href={o.href} target="_blank" rel="noopener noreferrer">{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+        </li>))}</ul>
+      <p><a href={SUPPORT} target="_blank" rel="noopener noreferrer" data-support><Heart size={16} aria-hidden="true" /> Support NSBudget</a></p>
+    </div>
+  );
+}
