@@ -173,8 +173,8 @@ export function OfferWall() {
       </div>
       <div className="offer ow-own ow-support">
         <div className="ow-row"><span className="ow-heart" aria-hidden="true"><Heart size={24} /></span>
-          <div><p><strong>Support NSBudget</strong></p><p>NSBudget is free and always will be. If it helps you, say thanks with any amount by UPI.</p></div></div>
-        <a className="button" href={SUPPORT} target="_blank" rel="noopener noreferrer" data-support>Say thanks <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+          <div><p><strong>Support NSBudget</strong></p><p>NSBudget is free and always will be. If it helps you, you can support it with any amount by UPI.</p></div></div>
+        <a className="button" href={SUPPORT} target="_blank" rel="noopener noreferrer" data-support>Support by UPI <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
       </div>
     </div>
   );
