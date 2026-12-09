@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click(B('Replace this budget'))
     js(pg, "document.querySelector('[data-toast]').textContent.includes('was restored')", timeout=180000)
     for path, sel in [('/', '[data-net]'), ('/reports', 'section:has(#r-net) [data-bar]'), ('/summary', '[data-summary] .sum-big'), ('/summary?year=2026', '[data-year] .sum-table'),
-                      ('/planning', '[data-tax]'), ('/automatic', '[data-auto-add]'), ('/entries', '[data-entry]')]:
+                      ('/planning', '[data-tax]'), ('/automatic', '[data-auto-add]'), ('/entries', '[data-entry]'), ('/ahead', '[data-money-ahead] .chart'), ('/reports', '[data-heat-day]'), ('/debts', 'main h1'), ('/taxyear', '.ty-table')]:
         pg.evaluate("location.hash = '#/more'")
         pg.wait_for_selector('main h1', timeout=60000)
         pg.wait_for_timeout(500)
