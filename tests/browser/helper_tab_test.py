@@ -60,6 +60,10 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape')
     pg.fill('[name=helpersay]', '200 on tea, cash')
     pg.press('[name=helpersay]', 'Enter')
+    # since 9 Dec 2026 the helper shows a card in the chat to save it there; "Open the full entry" still opens it filled in
+    pg.wait_for_selector('[data-chat-line=helper] [data-act=entry]')
+    ok('an entry is offered as a card in the chat', '200' in pg.locator('[data-chat-line=helper]').last.inner_text())
+    pg.locator('[data-act=entry] a:has-text("Open the full entry")').last.click()
     pg.wait_for_url('**#/new**')
     pg.wait_for_selector('[name=amount]')
     filled = js(pg, "(document.querySelector('[name=amount]')?.value || '').startsWith('200')", timeout=8000)
