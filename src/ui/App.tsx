@@ -21,6 +21,9 @@ import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage } from './Streak';
 import { writeRemindList } from './remind';
+import { HelperFace } from './HelperFace';
+import { helperName, onHelper, picked } from './helper';
+import type { LucideIcon } from 'lucide-react';
 
 showOffersHere();
 
@@ -30,6 +33,7 @@ const ImportPage = later(async () => (await import('./Import')).ImportPage);
 const SummaryPage = later(async () => (await import('./Summary')).SummaryPage);
 const SettingsPage = later(async () => (await import('./Settings')).SettingsPage);
 const HistoryPage = later(async () => (await import('./Records')).HistoryPage);
+const HelperPage = later(async () => (await import('./HelperPage')).HelperPage);
 const AheadPage = later(async () => (await import('./AheadPage')).AheadPage);
 const ShoppingPage = later(async () => (await import('./Shopping')).ShoppingPage);
 const TaxYearPage = later(async () => (await import('./TaxYear')).TaxYearPage);
@@ -43,6 +47,7 @@ const SITE: Site = {
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
+    helper: { title: 'Helper', draw: (view) => <HelperPage view={view} /> },
     shopping: { title: 'Shopping list', draw: (view) => <ShoppingPage view={view} /> },
     taxyear: { title: 'Tax year summary', draw: (view) => <TaxYearPage view={view} /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
@@ -56,6 +61,7 @@ const SITE: Site = {
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
+  tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: HelperFace as unknown as LucideIcon, watch: onHelper },
   useNews: useBackupNews,
   Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); return <Buddy view={view} />; },
   canDelete: true,

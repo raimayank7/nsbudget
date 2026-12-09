@@ -36,7 +36,7 @@ PAGES = {
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
-<li>A few choices for one device only, such as dark mode, hidden amounts, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
+<li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
 <li>If you delete the app, clear the browser's site data or lose the device, the budget on it is gone. Only your own backups can bring it back.</li>
@@ -299,6 +299,9 @@ PAGES = {
 <h2 id="streak">Streak and badges</h2>
 <p>The small flame beside Gullu counts the days in a row you added something. Missed a day? A <strong>rest day</strong> keeps it going (2 each month), and today never counts as missed until it is over. Entries NSBudget adds by itself do not count. Gullu celebrates at 3, 7, 14, 30, 100 days and more. <strong>More › Streak and badges</strong> shows the last five weeks and the badges: first step, one week, one month, a full month, a hundred days, a goal reached, a challenge done and a whole year. There are no points and no comparing with others; it stays on your device. Hide it in <strong>Settings › Show my streak</strong>.</p>
 
+<h2 id="helper-tab">Your helper's own tab</h2>
+<p>Tap <strong>Gullu</strong> (or <strong>Nidhi</strong>) in the bottom bar, or in the side menu on a computer. Tap a question such as "How much did I spend this month?", or type or say an entry such as "200 on tea, cash": an entry opens filled in for you to check and save. What your helper tells you on Home is also kept here, so you can read it again. The chat stays on this device; <strong>Clear the chat</strong> removes it.</p>
+
 <h2 id="wardrobe">Outfits and places</h2>
 <p>Keep recording day after day to unlock outfits for Gullu and Nidhi and places behind them. Your best run counts, so nothing is taken away after a missed day. Open <strong>More › Streak and badges</strong> and choose them under <strong>Wardrobe</strong>.</p>
 
@@ -407,6 +410,7 @@ PAGES = {
 
 <h2>Version 1.16, 9 December 2026</h2>
 <ul>
+<li><strong>Your helper has its own tab:</strong> a Helper tab sits in the bottom bar, between Accounts and More. The first time, it asks you to choose Gullu or Nidhi; then it shows your helper's face and name. In Settings, the chosen helper is now clearly marked. Open it to chat: tap a question, type or say what you spent, and read again what your helper told you. Bank account details typed there are no longer taken for an amount.</li>
 <li><strong>Look ahead:</strong> a new page (More › Look ahead) shows the next 30, 60 or 90 days: bills, EMIs, SIPs and salary on their days, and the first day your money could go below zero. Home shows the next 60 days in one line.</li>
 <li><strong>Worth a second look:</strong> NSBudget lists a spend added twice, a spend far above usual, a category running high this week and new repeat charges, so you can check them.</li>
 <li><strong>Emergency fund and what if:</strong> see how many months your money would last if income stopped, and try how spending a little less or earning a little more brings your goals closer.</li>

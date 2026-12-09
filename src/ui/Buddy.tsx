@@ -24,6 +24,7 @@ import { listBills, type Overview } from '../core/read';
 import { useBackupNews } from './Backup';
 import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
+import { addLine, ASK } from './helperlog';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
 import { feel, getPref } from './motion';
@@ -425,9 +426,36 @@ export function Buddy({ view }: { view: Overview }) {
     return { key: 'answer', mood: 'happy', text: q.kind === 'spent' ? spent : got,
       go: [`#/entries?from=${q.period.from}&to=${q.period.to}${q.account ? '&in=' + q.account : ''}`, 'See the entries'] };
   };
+  /* from the Helper page (owner 9 Dec 2026): the same answers, written into the helper's chat instead of the corner bubble */
+  const fromPage = async (t: string): Promise<void> => {
+    addLine({ who: 'me', text: t });
+    const live = view.accounts.filter((a) => a.state === 'live');
+    const own = live.filter((a) => groupOf(a.type) === 'own' || groupOf(a.type) === 'owe');
+    const bills = view.extras.filter((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.state === 'live').map((x) => x.data.name);
+    const q = readQuestion(t, { out: live.filter((a) => a.type === 'expense'), in: live.filter((a) => a.type === 'income'), money: own, bills }, day);
+    if (q) { const s = await answer(q); addLine({ who: 'helper', text: s.text, go: s.go }); act(s.mood === 'cheer' ? 'hop' : 'nod'); return; }
+    if (/\b(qr|receive money|get paid|payment qr)\b/i.test(t) && !/\d/.test(t)) { addLine({ who: 'helper', text: 'Here is your QR for anyone to pay you.', go: ['#/receive', 'Receive money'] }); return; }
+    /* account details in a message are not an entry: the long number would be read as an amount (owner 9 Dec 2026) */
+    if (/\b(ifsc|a\/c|account (no|number)|vpa|upi id)\b/i.test(t) && /\d{9,}/.test(t)) {
+      addLine({ who: 'helper', text: 'Those look like bank account details, not something you spent or received. To keep your own account\'s details, open the account and choose Payment details.', go: ['#/accounts', 'Open accounts'] });
+      return;
+    }
+    addLine({ who: 'helper', text: 'I filled in a new entry from that. Check it and save.', go: ['#/new?say=' + encodeURIComponent(t), 'Open the entry'] });
+    location.hash = '#/new?say=' + encodeURIComponent(t);
+  };
+  const pageAsk = useRef(fromPage);
+  pageAsk.current = fromPage;
+  useEffect(() => {
+    const on = (e: Event): void => { void pageAsk.current(String((e as CustomEvent<string>).detail ?? '').trim()).catch(() => undefined); };
+    addEventListener(ASK, on);
+    return () => removeEventListener(ASK, on);
+  }, []);
+  /* what the corner helper says goes into the chat too, so it can be read again later */
+  useEffect(() => { if (say?.text && say.key !== 'tip') addLine({ who: 'helper', text: say.text, go: say.go }); }, [say]);
   const submit = (text: string): void => {
     const t = text.trim();
     if (!t) return;
+    if (/\b(ifsc|a\/c|account (no|number)|vpa|upi id)\b/i.test(t) && /\d{9,}/.test(t)) { setTell(null); setSay({ key: 'answer', mood: 'think', text: 'Those look like bank account details, not something you spent or received. To keep your own account\'s details, open the account and choose Payment details.', go: ['#/accounts', 'Open accounts'] }); return; }
     const live = view.accounts.filter((a) => a.state === 'live');
     const own = live.filter((a) => groupOf(a.type) === 'own' || groupOf(a.type) === 'owe');
     const bills = view.extras.filter((x): x is ExtraOf<'repeat'> => x.kind === 'repeat' && x.state === 'live').map((x) => x.data.name);

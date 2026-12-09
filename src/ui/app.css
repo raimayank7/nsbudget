@@ -754,8 +754,10 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .helper-pick label > span { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px; border: 2px solid var(--line, #d8dedb); border-radius: 14px; min-height: 76px; }
 .helper-pick .helper-face { grid-row: span 2; display: flex; }
 .helper-pick small { color: var(--soft); }
-.helper-pick input:checked + span { border-color: var(--deep, #0e7c6f); background: color-mix(in srgb, var(--deep, #0e7c6f) 8%, transparent); }
-.helper-pick input:focus-visible + span { outline: 3px solid var(--deep, #0e7c6f); outline-offset: 2px; }
+.helper-pick input:checked + span { border-color: var(--ac); background: var(--ac-soft); box-shadow: 0 0 0 1px var(--ac); }
+.helper-pick label > span { border-color: var(--thin); }
+.helper-pick .chosen { font-style: normal; font-size: .85rem; font-weight: 700; color: var(--ac); margin-left: 8px; white-space: nowrap; }
+.helper-pick input:focus-visible + span { outline: 3px solid var(--ac); outline-offset: 2px; }
 
 /* Offers (Offers.tsx, 7 Dec 2026): our own products, one labelled sponsor card, partner tips. Calm, clearly labelled, never in the way. */
 .from-us { margin-top: 18px; }
@@ -914,3 +916,31 @@ meter{width:100%;height:14px}
 
 /* Branch from IFSC (9 Dec 2026) */
 .ifsc-found{display:flex;flex-direction:column;gap:2px;margin:-6px 0 12px;padding:8px 12px;border-radius:var(--r);background:var(--ac-soft,var(--card));border:1px solid var(--thin);font-size:.95rem}.ifsc-found small{color:var(--soft)}
+
+/* The helper's own page and tab (owner 9 Dec 2026) */
+.tab-face{display:block;object-fit:contain;margin:-3px 0 -1px;position:relative}
+.bottom a[aria-current] .tab-face{filter:drop-shadow(0 0 4px var(--ac-soft))}
+.helper-page{display:flex;flex-direction:column;gap:12px;max-width:720px}
+.helper-hero{display:flex;align-items:flex-end;gap:14px}.helper-hero h1{margin:0}.helper-hero p{margin:4px 0 0}
+.chat{border:1px solid var(--thin);border-radius:16px;background:var(--card);padding:12px;max-height:min(52vh,520px);overflow-y:auto}
+.chat-list{display:flex;flex-direction:column;gap:10px}
+.chat-line{max-width:86%;padding:9px 13px;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.chat-line p{margin:0;overflow-wrap:anywhere}.chat-line small{font-size:.75rem;color:var(--soft)}
+.chat-line.helper{align-self:flex-start;background:var(--band);border-bottom-left-radius:4px}
+.chat-line.me{align-self:flex-end;background:var(--ac-soft);border-bottom-right-radius:4px;text-align:right}
+.chat-line .button{align-self:flex-start;min-height:38px;padding:6px 12px;font-size:.9rem}
+.chat-empty{margin:4px 0}
+.quick-asks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.quick-asks .chip{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem}
+.chat-box{display:flex;gap:8px;align-items:center;position:sticky;bottom:calc(var(--bar) + 8px);background:var(--bg);padding:6px 0;z-index:2}
+.chat-box input{flex:1;min-width:0}
+.helper-links{flex-wrap:wrap}
+@media(min-width:960px){.chat-box{bottom:8px}}
+.quick-asks{flex-wrap:nowrap;scrollbar-width:none}.quick-asks::-webkit-scrollbar{display:none}
+.quick-asks .chip{background:var(--card);border:1px solid var(--thin);white-space:nowrap}
+/* a chat page: the + button would sit on the Send button */
+body:has(.on-helper) .bottom .plus{display:none}
+/* first time: choose your helper */
+.choose-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.choose-card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 14px!important;min-height:0!important;border-radius:18px!important;white-space:normal}
+.choose-card strong{font-size:1.2rem}.choose-card small{color:var(--soft);font-weight:500}
+.choose-card .choose-go{margin-top:6px;padding:8px 16px;border-radius:999px;background:var(--ac);color:var(--on);font-weight:700}
