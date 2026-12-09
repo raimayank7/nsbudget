@@ -61,12 +61,13 @@ PAGES = {
 </ul>
 
 <h2>5. The pairing helper</h2>
-<p>When you connect a new computer with a QR code or six digits, a small online helper passes connection details between your phone and your computer. These details are the devices' addresses on your Wi-Fi and one-time connection codes. They contain nothing from your budget, and the codes stop working after a few minutes.</p>
+<p>When you connect a new computer with a QR code or six digits, or reconnect a trusted computer with one scan, a small online helper passes connection details between your phone and your computer. These details are the devices' addresses on your Wi-Fi and one-time connection codes. They contain nothing from your budget, and the codes stop working after a few minutes.</p>
 <ul>
 <li>The helper is run by us on Cloudflare Workers; Cloudflare handles these details for us. Our helper does not save or log them.</li>
 <li>To stop misuse, the helper counts requests from each internet address for 10 minutes. These counts are kept only in memory.</li>
 <li>Cloudflare receives each device's internet (IP) address and may keep its own records, under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</li>
-<li>Trusted computers and the "two codes" way of connecting do not use the helper.</li>
+<li>When a trusted computer reconnects with one scan, your phone sends its addresses on your Wi-Fi through the helper, locked with a key that only your two devices have, so the helper cannot read them. This lets the computer reach your phone, which most computers' firewalls allow, instead of waiting for your phone to reach in, which they usually block. If the helper cannot be reached, the two devices still try to connect directly.</li>
+<li>The "two codes" way of connecting does not use the helper.</li>
 </ul>
 
 <h2>6. The camera</h2>
@@ -407,6 +408,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.16.1, 9 December 2026</h2>
+<ul>
+<li><strong>Reconnecting a trusted computer with one scan works again:</strong> it often failed because the computer's firewall stopped the phone reaching in. Now the phone also passes its address to the computer through the pairing helper, locked so the helper cannot read it, and the computer reaches out to the phone. Update both NSBudget and the Companion.</li>
+<li><strong>Recurring entries in the Companion:</strong> see, add, change and stop recurring entries on the computer; your phone adds the entries that are due.</li>
+<li><strong>Fixed:</strong> two quick ticks on the shopping list could lose one on a slow phone.</li>
+</ul>
 
 <h2>Version 1.16, 9 December 2026</h2>
 <ul>
