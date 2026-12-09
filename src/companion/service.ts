@@ -232,7 +232,7 @@ export async function allow(): Promise<void> {
       const box = await closeBox(keys, encodeCode({ kind: 'answer', ufrag: me.ufrag, pwd: me.pwd, fingerprint: me.fingerprint, candidates: me.candidates }));
       /* the computer may still be opening its room at the helper: try again for up to 20 seconds */
       for (let i = 0; i < 10; i++) {
-        if (link.pc.connectionState === 'connected' || link.pc.connectionState === 'closed') return;
+        if (['connected', 'closed'].includes(link.pc.connectionState as string)) return;
         try { return await sendScan(keys.room, box); } catch (e) {
           if (!(e instanceof HelperError) || (e.why !== 'gone' && e.why !== 'offline')) return;
           await new Promise((ok) => setTimeout(ok, 2000));
