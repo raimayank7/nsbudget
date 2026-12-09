@@ -46,6 +46,8 @@ with sync_playwright() as p:
     ok('three items are on the list', pg.locator('[data-shop-item]').count() == 3)
     pg.check('[data-shop-item="Milk"] input'); pg.check('[data-shop-item="Rice 5 kg"] input')
     ok('bought total is 460', pg.get_attribute('[data-shop-got]', 'data-shop-got') == '46000')
+    # wait until both ticks are saved on the device before reloading (GitHub's computers are slower)
+    pg.wait_for_timeout(1500)
     pg.reload(); pg.wait_for_selector('[data-shop-item]')
     ok('the list and ticks are kept', pg.locator('[data-shop-item] input:checked').count() == 2)
     if SHOTS: pg.screenshot(path=SHOTS + '/shopping.png', full_page=True)
