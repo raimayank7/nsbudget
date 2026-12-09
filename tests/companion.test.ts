@@ -34,34 +34,42 @@ describe('a Companion', () => {
     expect((await overview())!.spending).toBe(700);
   });
 
-  it('can never delete forever, change settings or send anything unexpected', async () => {
+  it('never sends anything unexpected; deleting forever and settings pass the budget rules (owner 9 Dec 2026)', async () => {
     await apply(newId(), [{ do: 'entry.add', id: 'e1', fields: pay(500) }]);
-    const s = (await db.settings.get('settings'))!;
     const e = (await db.entries.get('e1'))!;
     await apply(newId(), [{ do: 'entry.trash', id: 'e1', rev: e.rev }]);
     const before = JSON.stringify(await Promise.all(BUDGET_TABLES.map((t) => t.toArray())));
-    const trashed = (await db.entries.get('e1'))!;
     for (const c of [
-      { do: 'entry.purge', id: 'e1', rev: trashed.rev }, { do: 'settings.edit', id: 'settings', rev: s.rev, fields: { name: 'X', currency: 'INR' } }, { do: 'history.add', id: 'x', fields: {} },
+      { do: 'history.add', id: 'x', fields: {} }, { do: 'settings.edit', id: 'other', rev: 'a', fields: { name: 'X', currency: 'INR' } }, { do: 'settings.edit', id: 'settings', fields: { name: 'X', currency: 'INR' } },
+      { do: 'entry.purge', id: 'e1' }, { do: 'entry.purge', id: 'e1', rev: 'a', fields: {} },
       { do: 'entry.add', id: 'x' }, { do: 'entry.add', id: 'x', fields: pay(1), rev: 'a' }, { do: 'entry.trash', id: 'e1' }, { do: ['entry.add'], id: 'x', fields: pay(1) }, { do: 'entry.add\n', id: 'x', fields: pay(1) }, {},
     ]) {
       expect(isCompanionCommand(c as Thing)).toBe(false);
       expect(await ask([c])).toMatchObject({ ok: false, why: 'rule' });
     }
     /* Allowed kinds still go through the budget's own rules. */
-    for (const c of [{ do: 'entry.add', id: 'x', fields: null }, { do: 'account.trash', id: 'sys-sort', rev: 'x' }, { do: 'account.edit', id: 'cash', rev: '0'.repeat(16), fields: account('Hacked', 'cash') }, { do: 'entry.add', id: 'x', fields: { ...pay(1), lines: [] } }]) {
+    for (const c of [{ do: 'entry.add', id: 'x', fields: null }, { do: 'account.trash', id: 'sys-sort', rev: 'x' }, { do: 'account.edit', id: 'cash', rev: '0'.repeat(16), fields: account('Hacked', 'cash') }, { do: 'entry.add', id: 'x', fields: { ...pay(1), lines: [] } },
+      { do: 'entry.purge', id: 'e1', rev: '0'.repeat(16) }, { do: 'settings.edit', id: 'settings', rev: '0'.repeat(16), fields: { name: 'X', currency: 'INR' } }]) {
       expect((await ask([c])).ok).toBe(false);
     }
     expect(JSON.stringify(await Promise.all(BUDGET_TABLES.map((t) => t.toArray())))).toBe(before);
+    /* With the right version they are made, like on the phone. */
+    const trashed = (await db.entries.get('e1'))!;
+    expect(await ask([{ do: 'entry.purge', id: 'e1', rev: trashed.rev }])).toMatchObject({ ok: true });
+    expect(await db.entries.get('e1')).toBeUndefined();
+    const s = (await db.settings.get('settings'))!;
+    expect(await ask([{ do: 'settings.edit', id: 'settings', rev: s.rev, fields: { name: 'From the PC', currency: s.currency, monthStart: 25 } }])).toMatchObject({ ok: true });
+    expect((await db.settings.get('settings'))!).toMatchObject({ name: 'From the PC', monthStart: 25 });
   });
 
-  it('cannot undo a settings change or the setup of the budget', async () => {
+  it('can undo a settings change, but never the setup of the budget', async () => {
     const s = (await db.settings.get('settings'))!;
     const id = newId();
     await apply(id, [{ do: 'settings.edit', id: 'settings', rev: s.rev, fields: { name: 'New', currency: 'INR' } }]);
-    expect(await actions.save({ saveId: newId(), undo: id })).toMatchObject({ ok: false, why: 'rule' });
     expect(await actions.save({ saveId: newId(), undo: 'setup' })).toMatchObject({ ok: false });
     expect((await db.settings.get('settings'))!.name).toBe('New');
+    expect(await actions.save({ saveId: newId(), undo: id })).toMatchObject({ ok: true });
+    expect((await db.settings.get('settings'))!.name).toBe(s.name);
   });
 
   it('gets every item once, in small pages, and nothing private', async () => {

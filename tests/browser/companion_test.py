@@ -1,7 +1,8 @@
 """NSBudget and the Companion together, in two real browsers on this PC. One browser acts as the phone. Made-up data only.
    This does not test real phones, separate devices, Wi-Fi or camera scanning.
    Build both projects first. Use: python -X utf8 companion_test.py chrome msedge <big backup file>   (the first browser is the phone)"""
-import sys, tempfile
+import base64, os, sys, tempfile
+from PIL import Image
 import datetime
 from flow import *
 
@@ -234,7 +235,7 @@ with sync_playwright() as p:
         ok('the phone can show other screens while it stays connected', 'Connected to' in phone.pg.inner_text('.linked-bar') and 'Connected' in pc.bar())
 
         # --- every main screen
-        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account', '/recurring']
+        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account', '/recurring', '/import', '/backup']
         blank = []
         for to in stops:
             visit(pc.pg, to)
@@ -242,11 +243,11 @@ with sync_playwright() as p:
                 blank.append(to)
         ok('%d main screens open on the PC' % len(stops), not blank and not errors, (blank, errors[:3]))
         gone = []
-        for to in ('/backup', '/history', '/companion'):
+        for to in ('/history', '/companion'):
             visit(pc.pg, to)
             gone.append('Page not found' in pc.pg.inner_text('main'))
         visit(pc.pg, '/settings')
-        ok('Backup, History and the budget settings are only on the phone', all(gone) and not pc.pg.query_selector('[name=monthstart]') and not pc.pg.query_selector('[name=budgetname]'))
+        ok("History and the phone's Companion page are only on the phone; the budget settings are on the PC too (9 Dec 2026)", all(gone) and bool(pc.pg.query_selector('[name=monthstart]')) and bool(pc.pg.query_selector('[name=budget]')))
         left = pc.pg.evaluate('indexedDB.databases().then(x => x.map(d => d.name).sort())')
         ok("the budget's tables are never on the PC's disk, and an untrusted PC keeps nothing", 'nsbudget' not in left and pc.kept() == [0, 0, 0], left)
 
@@ -288,6 +289,72 @@ with sync_playwright() as p:
         ok('a new category from the phone appears on the PC', bool(js(pc.pg, "document.querySelector('main').innerText.includes('New shop category')", timeout=8000)))
         good, d = same(phone, pc)
         ok('both still show the same totals', good, d)
+
+        # --- what the PC gained on 9 Dec 2026 (owner): settings, delete forever, statement import, bill photos, backup on the PC
+        visit(pc.pg, '/settings', '[name=budget]')
+        pc.pg.fill('[name=budget]', 'Shared home')
+        pc.pg.click(B('Save name'))
+        ok("the budget's name changed on the PC is saved on the phone", bool(wait_until(lambda: phone.pg.evaluate(DB, ['nsbudget', 'settings', 'getAll'])[0]['name'] == 'Shared home')))
+        add(pc.pg, '70', 'C-purge')
+        cid = wait_until(lambda: phone.note('C-purge'))[0]['id']
+        rows(pc.pg, 'C-purge').first.click()
+        pc.pg.click('button:has-text("Move to Trash") >> visible=true')
+        wait_until(lambda: not phone.note('C-purge'))
+        visit(pc.pg, '/trash', 'main h1')
+        pc.pg.click('[data-trash="%s"] button:text-is("Delete")' % cid)
+        pc.pg.click('[data-trash="%s"] .ask button:text-is("Delete forever")' % cid)
+        ok('an entry deleted forever on the PC is gone from the phone', bool(wait_until(lambda: not any(e.get('note') == 'C-purge' for e in phone.entries()))))
+
+        account(phone.pg, 'HDFC Bank savings', 'bank', '50000')
+        lines, bal = ['Date,Narration,Chq./Ref.No.,Value Dt,Withdrawal Amt.,Deposit Amt.,Closing Balance'], 500000.0
+        for i in range(450):
+            bal -= 10 + i
+            lines.append('%02d/11/26,UPI-SHOP NUMBER %d-shop%d@okaxis-UTIB0000001-4123456%05d-Things,00004123456%05d,%02d/11/26,%d.00,,%.2f' % (1 + i % 28, i, i, i, i, 1 + i % 28, 10 + i, bal))
+        big = os.path.join(tempfile.mkdtemp(), 'statement.csv')
+        open(big, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+        before = len(phone.entries())
+        visit(pc.pg, '/import', 'main h1')
+        pc.pg.wait_for_selector('#imp-acct option:has-text("HDFC Bank savings")', state='attached')
+        pc.pg.select_option('#imp-acct', label='HDFC Bank savings')
+        pc.pg.set_input_files('#imp-file', big)
+        pc.pg.wait_for_selector('.imp-list li')
+        pc.pg.click('button:has-text("Add 450 entries")')
+        toast(pc.pg, 'parts')
+        ok('a 450-line statement imported on the PC is saved in parts, and every line reaches the phone', bool(wait_until(lambda: len(phone.entries()) == before + 450, 90)), len(phone.entries()) - before)
+
+        png = os.path.join(tempfile.mkdtemp(), 'bill.png')
+        Image.new('RGB', (60, 40), (200, 60, 40)).save(png)
+        rows(pc.pg, 'P-three').first.click()
+        pc.pg.wait_for_selector('[data-attach] input[type=file]', state='attached')
+        pc.pg.set_input_files('[data-attach] input[type=file]', png)
+        pc.pg.wait_for_selector('[data-attach] [data-file]')
+        press_save(pc.pg)
+        files = lambda: phone.pg.evaluate(DB, ['nsbudget', 'files', 'getAll'])
+        p3 = phone.note('P-three')[0]['id']
+        ok('a bill photo attached on the PC is saved on the phone with its entry', bool(wait_until(lambda: any(f['entry'] == p3 for f in files()), 30)))
+        rows(phone.pg, 'P-three').first.click()
+        phone.pg.wait_for_selector('[data-attach] [data-file]')
+        phone.pg.set_input_files('[data-attach] input[type=file]', png)
+        phone.pg.wait_for_selector('[data-attach] [data-file] >> nth=1')
+        press_save(phone.pg)
+        wait_until(lambda: sum(f['entry'] == p3 for f in files()) == 2)
+        rows(pc.pg, 'P-three').first.click()
+        ok('the PC shows both files, read from the phone', bool(js(pc.pg, "document.querySelectorAll('[data-attach] [data-file]').length === 2 && [...document.querySelectorAll('[data-attach] img')].every(i => i.complete && i.naturalWidth > 0)", timeout=30000)))
+        visit(pc.pg, '/entries', '[data-entry]')
+
+        visit(pc.pg, '/backup', 'main h1')
+        with pc.pg.expect_download(timeout=60000) as dl:
+            pc.pg.click('[data-pc-backup]')
+        raw = open(dl.value.path(), 'rb').read()
+        pc.pg.wait_for_selector('[data-backup-note]')
+        ok('a backup saved on the PC is an NSBudget backup file with the attached files', raw.startswith(b'NSBUDGET1\n') and len(raw) > 2000 and '2 attached files' in pc.pg.inner_text('[data-backup-note]'), (raw[:10], len(raw), pc.pg.inner_text('[data-backup-note]')))
+        visit(phone.pg, '/backup', 'main h1')
+        phone.pg.set_input_files('[name=backup]', dl.value.path())
+        phone.pg.click('button:text-is("Open and check")')
+        phone.pg.wait_for_selector('[data-found]', timeout=60000)
+        ok('the phone opens the backup made on the PC and it passes every check', 'Shared home' in phone.pg.inner_text('[data-found]') and 'All checks passed' in phone.pg.inner_text('[data-found]'), phone.pg.inner_text('[data-found]')[:200])
+        phone.pg.click('button:text-is("Close without restoring")')
+        visit(phone.pg, '/entries', '[data-entry]')
 
         # --- the same entry changed on both
         change(pc.pg, 'P-two', '250', 'P-two pc')
@@ -434,7 +501,7 @@ with sync_playwright() as p:
             this.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.t === 'refused') { seen.push(m.why); if (seen.length === 2) done(seen); } });
             o.call(this, JSON.stringify({ t: 'save', save: { saveId: 'forced-2', commands: [{ do: 'settings.edit', id: 'settings', rev: '0000000000000000', fields: { name: 'HACKED', currency: 'INR' } }] } }));
             o.call(this, JSON.stringify({ t: 'save', save: { saveId: 'forced-3', commands: [{ do: 'account.purge', id: 'x', rev: '0000000000000000' }] } })); }; setTimeout(() => done(seen), 6000); })""")
-        ok('even with View and edit, the phone refuses settings changes and deleting forever', forced == ['rule', 'rule'], forced)
+        ok('the phone checks settings changes and deleting forever from the PC with its own rules', forced == ['changed', 'missing'] and phone.pg.evaluate(DB, ['nsbudget', 'settings', 'getAll'])[0]['name'] != 'HACKED', forced)
 
         # --- a wrong message closes the connection
         pc.pg.evaluate("""(() => { const o = RTCDataChannel.prototype.send; RTCDataChannel.prototype.send = function (d) { RTCDataChannel.prototype.send = o; o.call(this, '{"t":"restore","everything":true}'); }; return 1; })()""")

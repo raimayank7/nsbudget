@@ -2,7 +2,7 @@
    The file is read on this device only (src/import). Shops and people chosen here are remembered for next month's statement. */
 import { FileUp } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { apply, newId, type Command } from '../core/db';
+import { newId, type Command } from '../core/db';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, SORT, type Account } from '../core/model';
 import { showDate, showMoney } from '../core/money';
@@ -12,7 +12,8 @@ import { balanceCheck, entryOf, plan, readRows, teach, type Line, type Plan } fr
 import { accounts as upiAccounts, appName, linesOf, type UpiStatement } from '../import/upiapps';
 import { BrandLogo, Mark } from './icons';
 import { ImportSheet } from './ImportSheet';
-import { Busy, count, go, Problem, saved, say, useJob } from './kit';
+import { Busy, count, go, Problem, say, useJob } from './kit';
+import { applyInParts, partsNote } from '../core/parts';
 
 const PAGE = 100;
 const STATEMENT_TYPES: Account['type'][] = ['bank', 'card', 'wallet', 'savings', 'loan'];
@@ -123,9 +124,8 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
       learnt.set(name.toLowerCase(), p.other);
       commands.push({ do: 'extra.add', id: newId(), fields: { kind: 'payee', data: { name, from: '', account: p.other } } });
     }
-    const batch = newId();
-    saved(await apply(batch, commands));
-    say(`${count(picked.length, 'entry', 'entries')} added from the statement.`, batch);
+    const { batch, parts } = await applyInParts(commands);
+    say(`${count(picked.length, 'entry', 'entries')} added from the statement.${partsNote(parts)}`, batch);
     setPlans(null);
     setUpi(null);
     setFile(null);

@@ -2,13 +2,14 @@
    such as Money Manager. Three checks before anything is added: which column is which, what each name becomes, and every line.
    All lines are added as one change that Undo takes back. The file is read on this device only. */
 import { useMemo, useState, type ReactNode } from 'react';
-import { apply, newId, type Command } from '../core/db';
+import { newId, type Command } from '../core/db';
 import { groupOf, SORT, type Account, type AccountType } from '../core/model';
 import { showDate, showMoney } from '../core/money';
 import { entriesBetween, type Overview } from '../core/read';
 import { CannotRead, sheetsOf } from '../import/files';
 import { Sheet, type Columns, type Field, type NameChoice, type SheetLine } from '../import/sheet';
-import { Busy, count, go, Problem, saved, say, useJob } from './kit';
+import { Busy, count, go, Problem, say, useJob } from './kit';
+import { applyInParts, partsNote } from '../core/parts';
 
 const PAGE = 100;
 const OWN_TYPES: [AccountType, string][] = [['bank', 'Bank account'], ['cash', 'Cash'], ['wallet', 'Wallet (UPI, Paytm)'], ['card', 'Credit card'], ['savings', 'Savings'], ['investment', 'Investment'], ['loan', 'Loan']];
@@ -135,9 +136,8 @@ export function ImportSheet({ view, before }: { view: Overview; before?: ReactNo
     }
     const n = commands.filter((c) => c.do === 'entry.add').length;
     if (!n) throw new CannotRead('None of the ticked lines could be added. Check the accounts chosen for them.');
-    const batch = newId();
-    saved(await apply(batch, commands));
-    say(`${count(n, 'entry', 'entries')} added from the sheet` + (made.accounts || made.cats ? ` (${[made.accounts ? count(made.accounts, 'new account') : '', made.cats ? count(made.cats, 'new category', 'new categories') : ''].filter(Boolean).join(', ')})` : '') + '.', batch);
+    const { batch, parts } = await applyInParts(commands);
+    say(`${count(n, 'entry', 'entries')} added from the sheet` + (made.accounts || made.cats ? ` (${[made.accounts ? count(made.accounts, 'new account') : '', made.cats ? count(made.cats, 'new category', 'new categories') : ''].filter(Boolean).join(', ')})` : '') + '.' + partsNote(parts), batch);
     setSheets(null);
     go('/entries');
   });

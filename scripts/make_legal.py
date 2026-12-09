@@ -55,7 +55,8 @@ PAGES = {
 <p>The Companion connects your phone and your computer directly on the same Wi-Fi. What they send to each other is encrypted (WebRTC). <strong>Your budget does not travel to us or over the internet.</strong></p>
 <ul>
 <li>On a computer you have not marked as trusted, the budget is kept only while the Companion is open, in the computer's memory.</li>
-<li>Attached files stay on your phone. The Companion does not receive them.</li>
+<li>Attached bill photos and PDFs stay on your phone. While it is connected, the Companion asks your phone for a file to show it, and sends a file you attach on the computer to your phone. It keeps the files it showed only while it is open, never on the computer's disk.</li>
+<li>If you choose <em>Save a backup on this computer</em>, the Companion saves a backup file (.nsbudget) of the budget on your phone, with its attached files, in the computer's downloads. Without a password, anyone who has that file can read it. With a password, it is locked like a backup made on the phone.</li>
 <li>On a computer you mark as trusted, the Companion keeps a locked copy of the budget and any changes still waiting for your phone. The key that opens it is kept in the same browser, so anyone who can use that computer's browser may be able to open it. The copy is deleted after 7 days without connecting. Waiting changes are kept until your phone saves them or you choose Clear this PC.</li>
 <li>Use the Companion only on your own computer.</li>
 </ul>
@@ -389,6 +390,15 @@ PAGES = {
 <li>On the phone, open <strong>More</strong>, then <strong>Companion</strong>, and choose <strong>Scan the computer's code</strong>, or type the six digits.</li>
 </ol>
 <p>To disconnect, choose <strong>Disconnect</strong> on the bar at the top of any screen on the phone, or on the <strong>Connection</strong> page on the computer. The phone and the computer must be on the same Wi-Fi. The budget stays on the phone. On a computer you can also use <a href="../keyboard-shortcuts/">keyboard shortcuts</a>.</p>
+<p>With <em>View and edit</em>, the computer can do nearly everything the phone does, and every change is saved on the phone:</p>
+<ul>
+<li><strong>Import entries</strong> from a bank statement, a UPI app statement or your own Excel or CSV file (More › Import entries). A big file is saved on the phone in parts; Undo then takes back the last part.</li>
+<li><strong>Bill photos and PDFs:</strong> see the files attached to an entry, and attach new ones. The phone keeps them.</li>
+<li><strong>Settings:</strong> the budget's name and the first day of its month and week.</li>
+<li><strong>Delete forever</strong> from Trash, and <strong>Empty Trash</strong>.</li>
+<li><strong>Backup:</strong> save a backup of the phone's budget as a file on the computer (More › Backup). Restore it on a phone in Backup. It does not hold the history of changes.</li>
+</ul>
+<p>Only the phone can restore a backup, set the PIN, read a bill photo's text and keep the history of changes.</p>
 
 <h2 id="look">10. Look and safety</h2>
 <ul>
@@ -408,6 +418,11 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.17, 9 December 2026</h2>
+<ul>
+<li><strong>Do more on the computer:</strong> NSBudget Companion can now import bank statements and Excel files, show and attach bill photos and PDFs, change the budget's settings, delete forever from Trash, and save a backup of your phone's budget on the computer. Every change is still saved on your phone.</li>
+</ul>
 
 <h2>Version 1.16.1, 9 December 2026</h2>
 <ul>
