@@ -27,6 +27,11 @@ import { Gullu, type Cue, type Mood } from './Gullu';
 import { addLine, ASK } from './helperlog';
 import { markTold, newProblems, shouldMention } from '../core/problems';
 import { aboutApp, helpAnswer } from '../core/helpknow';
+import { planOf } from '../core/helperdo';
+import { readSpoken } from '../core/voice';
+import { plainMoney } from '../core/money';
+import { question } from './helperact';
+import type { Form } from './entry';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
 import { feel, getPref } from './motion';
@@ -447,6 +452,9 @@ export function Buddy({ view }: { view: Overview }) {
       addLine({ who: 'helper', text: 'Those look like bank account details, not something you spent or received. To keep your own account\'s details, open the account and choose Payment details.', go: ['#/accounts', 'Open accounts'] });
       return;
     }
+    /* something to DO with accounts or categories (owner 9 Dec 2026: "helpers should do it too"): a card to confirm */
+    const plan = planOf(t, view.accounts);
+    if (plan) { addLine({ who: 'helper', text: question(plan, view), act: plan, state: 'wait' }); act('nod'); return; }
     /* a question about using NSBudget or the Companion (owner 9 Dec 2026): answered from NSBudget's own Help, on this device */
     if (aboutApp(t) || !/\d/.test(t)) {
       const h = helpAnswer(t);
@@ -455,6 +463,16 @@ export function Buddy({ view }: { view: Overview }) {
         addLine({ who: 'helper', text: 'I am not sure about that one. Try asking in other words, such as "How do I make a backup?", or tell me an entry like "200 on tea, cash". Help has every part of NSBudget.', go: ['#/legal/help', 'Open Help'] });
         return;
       }
+    }
+    /* spending, income or a transfer: recorded right here after one tap; anything not said is chosen on the card */
+    const s = readSpoken(t, { out: live.filter((a) => a.type === 'expense'), in: live.filter((a) => a.type === 'income'), money: own });
+    if (s.amount) {
+      const form: Partial<Form> = { tab: s.dir === 'in' ? 'income' : s.dir === 'move' ? 'move' : 'spend', amount: plainMoney(s.amount, currency), account: s.account, payee: s.payee, to: s.to, ...(s.back && { date: addDays(today(), -1) }) };
+      if (s.dir === 'in') form.income = s.category; else if (s.dir === 'out') form.parts = [{ account: s.category, amount: '' }];
+      const entry = { kind: 'entry' as const, form, said: t };
+      addLine({ who: 'helper', text: question(entry, view), act: entry, state: 'wait' });
+      act('nod');
+      return;
     }
     addLine({ who: 'helper', text: 'I filled in a new entry from that. Check it and save.', go: ['#/new?say=' + encodeURIComponent(t), 'Open the entry'] });
     location.hash = '#/new?say=' + encodeURIComponent(t);
