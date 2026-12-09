@@ -14,6 +14,7 @@
    Transforms are SVG attributes, so the page's animation list stays empty (tests count it). Parts are data-n="..." in Nidhi.tsx. */
 import type { Action } from './gulluLife';
 
+import { Poser, restPose } from './artPose';
 const calm = (): boolean => 'still' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* a soft spring: her moves ease in and out with almost no overshoot */
@@ -61,11 +62,14 @@ export class NidhiLife {
   private queue = 0;
   private nextDrop = 2.2;
   private nextIdle = 3;
+  private poser: Poser;
 
   constructor(public svg: SVGSVGElement, private o: Opts) {
     for (const el of svg.querySelectorAll<SVGGraphicsElement>('[data-n]')) this.p[el.dataset.n!] = el;
     this.coins = [0, 1, 2].map((i) => ({ t: -1, el: this.p['coin' + i] ?? null, spin: 0, x: 0 }));
     this.hearts = [0, 1].map((i) => ({ t: -1, el: this.p['heart' + i] ?? null, spin: 0, x: 0 }));
+    this.poser = new Poser(svg, restPose(o.mood));
+    this.poser.rest();
     document.addEventListener('visibilitychange', this.onVisible);
     /* tests set window.__gullus = [] to reach every helper on the page and ask for an action */
     (window as unknown as { __gullus?: NidhiLife[] }).__gullus?.push(this);
@@ -98,6 +102,7 @@ export class NidhiLife {
   act(a: Action, dx = 0, dy = 0): void {
     if (calm()) return;
     this.wake(9);
+    this.poser.play(a, performance.now());
     switch (a) {
       case 'hop': this.rise.to = 2.6; this.smile = 1.2; this.at(500, () => { this.rise.to = 0; }); this.drop(1); break;
       case 'nod': this.nodE.v = 34; break;
@@ -226,6 +231,7 @@ export class NidhiLife {
     if (P.talk) { P.talk.setAttribute('ry', (0.6 + this.talkOpen * 1.6).toFixed(2)); P.talk.style.opacity = talk ? '1' : '0'; }
     if (P.grin) P.grin.setAttribute('opacity', grin ? '1' : '0');
     if (P.mouth) P.mouth.style.opacity = talk || grin ? '0' : '1';
+    this.poser.frame(now, dt, this.blink > 0, this.talkOpen);
     if (P.shadow) P.shadow.setAttribute('opacity', (0.14 - (float + this.rise.x) * 0.01).toFixed(3));
     if (P.extra) P.extra.setAttribute('transform', `translate(0 ${(Math.sin(this.t * 1.6) * 2.5).toFixed(2)})`);
 
@@ -247,5 +253,6 @@ export class NidhiLife {
     this.p.grin?.setAttribute('opacity', '0');
     if (this.p.talk) this.p.talk.style.opacity = '0';
     if (this.p.mouth) this.p.mouth.style.opacity = '1';
+    this.poser.rest();
   }
 }

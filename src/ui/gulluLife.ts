@@ -9,6 +9,7 @@
 export type Action = 'hop' | 'wave' | 'cheer' | 'worry' | 'thumbs' | 'point' | 'jingle' | 'dance' | 'nod' | 'peek' | 'walk'
   /* Batch 1 (owner 8 Dec 2026: "livelier"): surprised at a big amount, proud of a saving, a yawn and stretch at night, looking around */
   | 'surprise' | 'proud' | 'yawn' | 'stretch' | 'look';
+import { Poser, restPose } from './artPose';
 const calm = (): boolean => 'still' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* a spring that follows its target, with a little overshoot */
@@ -55,9 +56,12 @@ export class Life {
   private eyeX = new Spring(0, 0, 90, 10);    /* where the eyes look, sideways */
   private oMouth = 0;                         /* a round open mouth (surprise, yawn), seconds left */
   private oSize = 0;
+  private poser: Poser;
 
   constructor(public svg: SVGSVGElement, private o: Opts) {
     for (const k of ['hop', 'body', 'armL', 'armR', 'coin', 'eyes', 'footL', 'footR', 'talk', 'mouth', 'shadow', 'extra']) this.parts[k] = svg.querySelector(`[data-p="${k}"]`);
+    this.poser = new Poser(svg, restPose(o.mood));
+    this.poser.rest();
     document.addEventListener('visibilitychange', this.onVisible);
     /* tests set window.__gullus = [] to reach each Gullu and ask for an action */
     (window as unknown as { __gullus?: Life[] }).__gullus?.push(this);
@@ -93,6 +97,7 @@ export class Life {
   act(a: Action, dx = 0, dy = 0): void {
     if (calm()) return;
     this.wake(a === 'walk' ? 14 : 8);
+    this.poser.play(a, performance.now());
     switch (a) {
       case 'hop': this.jump(); break;
       case 'nod': this.tilt.kick(-60); this.squash.kick(-1.2); break;
@@ -213,6 +218,7 @@ export class Life {
     const open = Math.max(this.talkOpen, this.oMouth > 0 ? this.oSize * Math.min(1, this.oMouth * 3) : 0);
     if (P.talk) { P.talk.setAttribute('ry', (0.5 + open * 5.5).toFixed(2)); P.talk.style.opacity = open > 0.02 ? '1' : '0'; }
     if (P.mouth) P.mouth.style.opacity = open > 0.02 ? '0' : '1';
+    this.poser.frame(now, dt, this.blink > 0, open);
     if (P.shadow) { const k = Math.max(0.55, 1 - this.y / 90); P.shadow.setAttribute('transform', `translate(60 113) scale(${k.toFixed(2)} 1) translate(-60 -113)`); }
     if (P.extra && (m === 'sleep' || m === 'think')) P.extra.setAttribute('transform', `translate(0 ${(Math.sin(this.t * 1.6) * 3).toFixed(2)})`);
     if (this.o.walker) this.o.walker.style.transform = Math.abs(this.walkX.x) > 0.3 ? `translateX(${this.walkX.x.toFixed(1)}px)` : '';
@@ -231,6 +237,7 @@ export class Life {
     for (const k of ['hop', 'body', 'armL', 'armR', 'coin', 'eyes', 'footL', 'footR', 'shadow', 'extra']) this.parts[k]?.removeAttribute('transform');
     if (this.parts.talk) this.parts.talk.style.opacity = '0';
     if (this.parts.mouth) this.parts.mouth.style.opacity = '1';
+    this.poser.rest();
     if (this.o.walker) this.o.walker.style.transform = '';
   }
 }
