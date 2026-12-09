@@ -33,7 +33,9 @@ PAGES = {
 <li><strong>Read aloud</strong> (off until you turn it on) uses a voice on your device when it has one. Some browsers also offer online voices (in Chrome, voices named Google); if one of those is used, your helper's words are sent to that company to be spoken. The name you give your helper stays on this device and is not in backups.</li>
 <li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
-<li>A few choices for one device only, such as dark mode or hidden amounts, are kept in that browser's storage.</li>
+<li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
+<li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
+<li>A few choices for one device only, such as dark mode, hidden amounts, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
 <li>If you delete the app, clear the browser's site data or lose the device, the budget on it is gone. Only your own backups can bring it back.</li>
@@ -179,7 +181,7 @@ PAGES = {
 '''),
     'help': ('Help', 'How to use NSBudget: install it, add entries, plan budgets and bills, import bank statements, make backups and use it on a computer.', '''
 <p class="lead">Short answers to everyday questions. Each part has the steps and the names of the buttons you will see.</p>
-<nav class="toc" aria-label="On this page"><a href="#install">Install</a> <a href="#entries">Entries</a> <a href="#accounts">Accounts and categories</a> <a href="#import">Bank statements</a> <a href="#budgets">Budgets, bills and goals</a> <a href="#loans">Loans and lending</a> <a href="#reports">Reports</a> <a href="#backup">Backups and a new phone</a> <a href="#computer">On a computer</a> <a href="#look">Look and safety</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#install">Install</a> <a href="#entries">Entries</a> <a href="#accounts">Accounts and categories</a> <a href="#import">Bank statements</a> <a href="#budgets">Budgets, bills and goals</a> <a href="#ahead">Look ahead</a> <a href="#search">Plain-word search</a> <a href="#reminders">Bill reminders</a> <a href="#loans">Loans and lending</a> <a href="#reports">Reports</a> <a href="#backup">Backups and a new phone</a> <a href="#computer">On a computer</a> <a href="#look">Look and safety</a></nav>
 
 <h2 id="install">1. Install NSBudget</h2>
 <ol>
@@ -296,6 +298,25 @@ PAGES = {
 <h2 id="streak">Streak and badges</h2>
 <p>The small flame beside Gullu counts the days in a row you added something. Missed a day? A <strong>rest day</strong> keeps it going (2 each month), and today never counts as missed until it is over. Entries NSBudget adds by itself do not count. Gullu celebrates at 3, 7, 14, 30, 100 days and more. <strong>More › Streak and badges</strong> shows the last five weeks and the badges: first step, one week, one month, a full month, a hundred days, a goal reached, a challenge done and a whole year. There are no points and no comparing with others; it stays on your device. Hide it in <strong>Settings › Show my streak</strong>.</p>
 
+<h2 id="wardrobe">Outfits and places</h2>
+<p>Keep recording day after day to unlock outfits for Gullu and Nidhi and places behind them. Your best run counts, so nothing is taken away after a missed day. Open <strong>More › Streak and badges</strong> and choose them under <strong>Wardrobe</strong>.</p>
+
+<h2 id="ahead">Look ahead</h2>
+<p>Open <strong>More › Look ahead</strong>. <strong>Money ahead</strong> shows the next 30, 60 or 90 days: bills, EMIs, SIPs, salary and recurring entries on their days, and how your ready money would move. If it could go below zero, the first such day is shown in red, so you can move money in or move a payment. Spending that is not set up anywhere (food, travel) is not in it.</p>
+<p><strong>Worth a second look</strong> lists a spend added twice, a spend far above usual, a category running high this week and new repeat charges. Open the entry to check it; the cross hides one that is fine. <strong>Emergency fund</strong> shows how many months your ready money would cover your usual spending (aim: 6). <strong>What if</strong> shows how spending less or earning more each month brings a goal closer.</p>
+
+<h2 id="search">Search in plain words</h2>
+<p>In <strong>Entries</strong>, type for example "food last month", "petrol over 500", "swiggy this week" or "income in November". NSBudget turns the dates, amounts and category into filters and shows what it understood; choose <strong>Search the words as typed</strong> for an ordinary search.</p>
+
+<h2 id="shopping">Shopping list and envelopes</h2>
+<p>Open <strong>More › Shopping list</strong>, add what you need with a rough price, and tick each item in the shop. <strong>Add bought items as a spend</strong> opens one spending entry with the total to check and save. The list stays on this device. On <strong>Budgets</strong>, choose <strong>Envelopes</strong> to see each spending budget as an envelope of money with what is left in it.</p>
+
+<h2 id="taxyear">Tax year summary</h2>
+<p>From <strong>Planning › Tax saving</strong>, open <strong>Tax year summary</strong>: income by kind, tax already paid (categories such as Income tax, Advance tax or TDS), and the old-regime deductions you chose, for one financial year. Type two figures from Form 16 to check them against your entries. Print it or save it as PDF for whoever files your return. It is information, not tax advice.</p>
+
+<h2 id="reminders">Bill reminders</h2>
+<p>In <strong>Settings › Bill reminders</strong>, choose <strong>Turn reminders on</strong> and allow notifications. On the day a bill, EMI or SIP is due, your phone shows a reminder, even when NSBudget is closed. This works in the NSBudget app installed with Chrome on Android; Chrome may allow it only after you have used the app for a few days. Open NSBudget now and then so the list stays up to date.</p>
+
 <h2 id="family">Family view</h2>
 <p>Under <strong>More details</strong> on an entry, choose who spent or received it; the family members you have used appear as buttons. In <strong>Reports</strong>, choose <strong>Family member</strong> to see each person's spending.</p>
 
@@ -343,6 +364,8 @@ PAGES = {
 <p><strong>Plan to clear your debts:</strong> on Loans and lending, type each loan's or card's interest rate and the least you pay every month, then how much you can pay in all each month. NSBudget shows when you are free of debt with <strong>Highest interest first</strong> (the least interest) or <strong>Smallest first</strong> (a debt gone sooner), and the order. These numbers stay on this device and add nothing to your budget; the plan is an estimate.</p>
 <p>To share a bill, add the spending as usual and tick <strong>Split with friends</strong>: your share stays spending, and each friend's share is added here as money they owe you. Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
 
+<p><strong>Settle up with friends:</strong> Loans and lending adds up, for each person, their shares of split bills less what you owe them. <strong>Ask on WhatsApp</strong> opens WhatsApp with a polite message and, if you saved your UPI ID on a bank account, a payment link; you send it yourself.</p>
+
 <h2 id="reports">7. Reports</h2>
 <p>Open <strong>Reports</strong> to see spending and income by week, month, year or any dates, by category, shop or account. Tap a total to see the entries behind it. Charts have <strong>Show the numbers</strong> under them, for a table of the same figures.</p>
 
@@ -380,6 +403,22 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.16, 9 December 2026</h2>
+<ul>
+<li><strong>Look ahead:</strong> a new page (More › Look ahead) shows the next 30, 60 or 90 days: bills, EMIs, SIPs and salary on their days, and the first day your money could go below zero. Home shows the next 60 days in one line.</li>
+<li><strong>Worth a second look:</strong> NSBudget lists a spend added twice, a spend far above usual, a category running high this week and new repeat charges, so you can check them.</li>
+<li><strong>Emergency fund and what if:</strong> see how many months your money would last if income stopped, and try how spending a little less or earning a little more brings your goals closer.</li>
+<li><strong>Search in plain words:</strong> type "food last month over 500" or "swiggy this week" in Entries.</li>
+<li><strong>Settle up with friends:</strong> Loans and lending adds up split bills for each person, with a message and UPI link to send on WhatsApp.</li>
+<li><strong>Envelopes and a shopping list:</strong> see spending budgets as envelopes of money, and keep a shopping list that turns what you bought into one spend.</li>
+<li><strong>Tax year summary:</strong> income, tax already paid and deductions for one financial year, with a check against Form 16 and a printable page. Information only, not tax advice.</li>
+<li><strong>Bill reminders</strong> on the day a payment is due, even when NSBudget is closed (installed app on Android; turn on in Settings).</li>
+<li><strong>Year at a glance</strong> on Reports: each day of the last year, darker for more spending.</li>
+<li><strong>Outfits and places:</strong> keep recording day after day to unlock outfits for Gullu and Nidhi and places behind them, on the Streak page.</li>
+<li><strong>Bigger helpers</strong> that are easier to notice; their lips now move with the words when they read aloud.</li>
+<li><strong>Tidier Receive money</strong> screen, and the Month summary grade is readable in dark mode.</li>
+</ul>
 
 <h2>Version 1.15, 9 December 2026</h2>
 <ul>
