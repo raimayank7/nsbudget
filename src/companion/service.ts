@@ -229,7 +229,15 @@ export async function allow(): Promise<void> {
       const me = await myDetails(link);
       if (link.pc.connectionState === 'connected' || !me.candidates.length) return;
       const keys = await trustedKeys(d.secret, code);
-      await sendScan(keys.room, await closeBox(keys, encodeCode({ kind: 'answer', ufrag: me.ufrag, pwd: me.pwd, fingerprint: me.fingerprint, candidates: me.candidates })));
+      const box = await closeBox(keys, encodeCode({ kind: 'answer', ufrag: me.ufrag, pwd: me.pwd, fingerprint: me.fingerprint, candidates: me.candidates }));
+      /* the computer may still be opening its room at the helper: try again for up to 20 seconds */
+      for (let i = 0; i < 10; i++) {
+        if (link.pc.connectionState === 'connected' || link.pc.connectionState === 'closed') return;
+        try { return await sendScan(keys.room, box); } catch (e) {
+          if (!(e instanceof HelperError) || (e.why !== 'gone' && e.why !== 'offline')) return;
+          await new Promise((ok) => setTimeout(ok, 2000));
+        }
+      }
     })().catch(() => undefined);
   } catch (e) {
     if (mine === turn) start(e instanceof BadCode ? e.message : 'This browser does not allow one scan. In the Companion, choose Connect as a new device.');
