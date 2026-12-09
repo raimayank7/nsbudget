@@ -81,8 +81,8 @@ with sync_playwright() as p:
         pc.pg.set_input_files('#imp-file', path)
         pc.pg.wait_for_selector('.imp-list li', timeout=60000)
         pc.pg.click('button:has-text("Add 600 entries")')
-        pc.pg.wait_for_selector('[data-toast]', timeout=60000)
-        t = pc.pg.inner_text('[data-toast]')
+        wait_until(lambda: '600' in (pc.pg.inner_text('[data-toast]') if pc.pg.query_selector('[data-toast]') else ''), 120)
+        t = pc.pg.inner_text('[data-toast]') if pc.pg.query_selector('[data-toast]') else ''
         ok('600 statement lines are added from the computer, in parts', '600 entries added' in t and 'parts' in t, t)
         ok('all 600 reach the phone', bool(wait_until(lambda: live(phone, 'entries', ('tag', 'bank statement')) == 600, 180)), live(phone, 'entries', ('tag', 'bank statement')))
         good, dd = same(phone, pc)
