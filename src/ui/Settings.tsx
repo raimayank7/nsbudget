@@ -1,4 +1,4 @@
-import { clearProblems, problems, problemText } from '../core/problems';
+import { askAboutProblems, clearProblems, emailLink, problems, problemText, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
 import { useState, useSyncExternalStore } from 'react';
 import { VERSION } from '../version';
 import { LegalLinks } from './Legal';
@@ -8,7 +8,7 @@ import { showDate, today } from '../core/money';
 import { LAST_START, periodOf, periodRange } from '../core/period';
 import type { Overview } from '../core/read';
 import { DeviceChoices } from './Device';
-import { Busy, count, Field, Problem, refresh, saved, say, Text, useData, useJob } from './kit';
+import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, useJob } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
 import { canRemind, remindOn, turnRemind } from './remind';
@@ -142,17 +142,20 @@ function BudgetId({ budgetId }: { budgetId: string }) {
 /* Problems on this device (owner 6 Dec 2026): errors kept only here; the person can send them to Nivesh Sahayak. No budget in it. */
 function ProblemLog() {
   const [list, setList] = useState(problems);
+  const [ask, setAsk] = useState(askAboutProblems);
   return (
     <section aria-labelledby="s11"><h2 id="s11">Problems on this device</h2>
       {list.length ? <>
         <p>{count(list.length, 'problem')} noted, newest {showDate(list.at(-1)!.at.slice(0, 10))}. The log holds only what went wrong and where, never your entries or amounts.</p>
         <details><summary>Show the log</summary><pre className="problem-log" data-problem-log>{problemText(list)}</pre></details>
         <div className="row">
-          <a className="button main" href={'https://wa.me/918054009300?text=' + encodeURIComponent(problemText(list.slice(-15)))} target="_blank" rel="noopener">Send on WhatsApp</a>
+          <a className="button main" href={whatsappLink(reportText(list))} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+          <a className="button main" data-problem-email href={emailLink(reportText(list))}>Send by email</a>
           <button type="button" onClick={() => void navigator.clipboard?.writeText(problemText(list)).then(() => say('The log is copied.'))}>Copy</button>
           <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); }}>Clear</button>
         </div>
       </> : <p className="soft" data-problem-log-empty>No problems noted on this device.</p>}
+      <Tick name="askproblems" label="Let my helper tell me when something goes wrong" help="At most once a day, and only for new problems. You choose whether to send the details." on={ask} set={(on) => { setAskAboutProblems(on); setAsk(on); }} />
     </section>
   );
 }

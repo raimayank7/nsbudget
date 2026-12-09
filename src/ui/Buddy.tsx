@@ -25,6 +25,7 @@ import { useBackupNews } from './Backup';
 import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
 import { addLine, ASK } from './helperlog';
+import { markTold, newProblems, shouldMention } from '../core/problems';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
 import { feel, getPref } from './motion';
@@ -128,6 +129,11 @@ export function Buddy({ view }: { view: Overview }) {
       if (soon) {
         const d = Math.round((Date.parse(soon.date) - Date.parse(day)) / 864e5);
         notices.push({ key: 'soon:' + soon.repeat.id + soon.date, mood: 'think', text: `${soon.repeat.data.name} is due ${d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${showMoney(soon.amount - soon.paid, currency)}. All set for it?`, go: ['#/bills', 'Open bills'] });
+      }
+      /* a new problem noted on this device (owner 9 Dec 2026): at most once a day; the person decides whether to send it */
+      if (shouldMention()) {
+        const n = newProblems().length;
+        notices.unshift({ key: 'problem:' + day, mood: 'worry', text: `Something went wrong in NSBudget${n > 1 ? ` ${n} times` : ''} on this device. Would you like to send the details to the developer on WhatsApp or by email, so it can be fixed? No entries or amounts are sent.`, go: ['#/report-problem', 'Send the details'] });
       }
       const un = unusual(recent, day, isExp, addDays);
       if (un) notices.push({ key: 'unusual:' + un.account + day, mood: 'worry', text: `${view.byId.get(un.account)?.name ?? 'One category'} is about ${Math.round(un.now / un.usual * 10) / 10} times your usual week (${showMoney(un.now, currency)}, usually about ${showMoney(un.usual, currency)}). Just so you know!`, go: ['#/reports', 'See reports'] });
@@ -451,7 +457,7 @@ export function Buddy({ view }: { view: Overview }) {
     return () => removeEventListener(ASK, on);
   }, []);
   /* what the corner helper says goes into the chat too, so it can be read again later */
-  useEffect(() => { if (say?.text && say.key !== 'tip') addLine({ who: 'helper', text: say.text, go: say.go }); }, [say]);
+  useEffect(() => { if (say?.text && say.key !== 'tip') addLine({ who: 'helper', text: say.text, go: say.go }); if (say?.key.startsWith('problem:')) markTold(); }, [say]);
   const submit = (text: string): void => {
     const t = text.trim();
     if (!t) return;

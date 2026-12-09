@@ -944,3 +944,8 @@ body:has(.on-helper) .bottom .plus{display:none}
 .choose-card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 14px!important;min-height:0!important;border-radius:18px!important;white-space:normal}
 .choose-card strong{font-size:1.2rem}.choose-card small{color:var(--soft);font-weight:500}
 .choose-card .choose-go{margin-top:6px;padding:8px 16px;border-radius:999px;background:var(--ac);color:var(--on);font-weight:700}
+
+/* Send a problem (9 Dec 2026) */
+.report-page{max-width:720px}.report-send{flex-wrap:wrap}.report-page .problem-log{max-height:260px;overflow:auto}
+.helper-problem{margin:0;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);border:1px solid var(--thin)}
+.report-page .problem-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}

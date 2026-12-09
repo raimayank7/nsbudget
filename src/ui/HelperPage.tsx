@@ -12,6 +12,7 @@ import { HELPERS } from './Device';
 import { GulluPot } from './Gullu';
 import { Nidhi } from './Nidhi';
 import { ask, clearLog, onLog, readLog } from './helperlog';
+import { askAboutProblems, newProblems } from '../core/problems';
 
 const QUICK = ['How much did I spend this month?', 'Where did my money go this month?', 'What is due next?', 'How much did I save this month?', 'Can I afford 2000?'];
 type Rec = { lang: string; interimResults: boolean; start(): void; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; onerror: () => void };
@@ -46,6 +47,7 @@ export function HelperPage(_p: { view: Overview }) {
         <Gullu mood="wave" size={150} lively />
         <div><h1 tabIndex={-1}>{name}</h1><p className="soft">{greeting().text}! Tell me what you spent or got, or ask me about your money.</p></div>
       </div>
+      {askAboutProblems() && newProblems().length ? <p className="helper-problem" data-helper-problem>Something went wrong in NSBudget on this device. <a href="#/report-problem">Send the details to the developer</a> on WhatsApp or by email, so it can be fixed.</p> : null}
       <section aria-label={`Chat with ${name}`} className="chat" data-chat>
         {!log.length ? <p className="soft chat-empty">Nothing here yet. Try a question below, or type "200 on tea, cash" to add an entry.</p> : null}
         <ol className="plain chat-list">{log.map((l, i) => (

@@ -34,6 +34,7 @@ const SummaryPage = later(async () => (await import('./Summary')).SummaryPage);
 const SettingsPage = later(async () => (await import('./Settings')).SettingsPage);
 const HistoryPage = later(async () => (await import('./Records')).HistoryPage);
 const HelperPage = later(async () => (await import('./HelperPage')).HelperPage);
+const ReportProblemPage = later(async () => (await import('./ReportProblem')).ReportProblemPage);
 const AheadPage = later(async () => (await import('./AheadPage')).AheadPage);
 const ShoppingPage = later(async () => (await import('./Shopping')).ShoppingPage);
 const TaxYearPage = later(async () => (await import('./TaxYear')).TaxYearPage);
@@ -48,6 +49,7 @@ const SITE: Site = {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
     helper: { title: 'Helper', draw: (view) => <HelperPage view={view} /> },
+    'report-problem': { title: 'Send a problem', draw: () => <ReportProblemPage /> },
     shopping: { title: 'Shopping list', draw: (view) => <ShoppingPage view={view} /> },
     taxyear: { title: 'Tax year summary', draw: (view) => <TaxYearPage view={view} /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
