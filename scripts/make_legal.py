@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '8 December 2026'
+DATE = '9 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -380,6 +380,14 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.15, 9 December 2026</h2>
+<ul>
+<li><strong>Gullu and Nidhi, all new:</strong> both helpers have a fresh look, with twelve poses each. They wave, cheer, look surprised at a big spend, feel proud when you save, yawn late at night and talk while they speak to you.</li>
+<li><strong>A more helpful helper:</strong> on payday they suggest putting some into savings first, welcome you back after a few days away, warn you when a limit is nearly used, and point to Month summary in the last days of the month. On Sundays they tell you what the week cost.</li>
+<li><strong>New questions to ask:</strong> "How much did I save this month?", "How much do I usually spend on food?" and a month by name, such as "petrol in March".</li>
+<li><strong>Opens faster:</strong> Import, Month summary, Settings and the QR maker now load only when you open them.</li>
+</ul>
 
 <h2>Version 1.14, 8 December 2026</h2>
 <ul>
