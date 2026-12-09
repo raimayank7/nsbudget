@@ -32,7 +32,7 @@ describe('Gullu, the NSBudget character', () => {
     /* the sign drawn as a small picture (data: address); the helper's own art pictures are separate files */
     expect(coin('AED')).toContain('data:image/svg');
     expect(coin('INR')).not.toContain('data:image/svg');
-    expect(coin('INR')).toContain('art-coin');
+    expect(coin('INR')).toContain('data-coinpose');   /* the sign sits on each picture's own coin */
     expect(coin('NPR')).toContain(encodeURIComponent('रू'));
     setCoinCurrency('INR');
   });
