@@ -158,6 +158,8 @@ export class Life {
     /* a small thing to do now and then, chosen by mood */
     const m = this.o.mood;
     if (m === 'sleep') { if (Math.random() < 0.3) this.act('yawn'); return; }
+    /* now and then a gentle moment of life: the head moves a little, the eyes look round, a soft smile */
+    if ((m === 'happy' || m === 'wave') && Math.random() < 0.35 && this.poser.alive(performance.now())) return;
     const late = new Date().getHours() >= 22 || new Date().getHours() < 5;
     const pool: Action[] = m === 'worry' ? ['worry', 'nod', 'look'] : m === 'think' ? ['nod', 'look', 'look'] : this.o.lively
       ? ['hop', 'nod', 'wave', 'jingle', 'dance', 'walk', 'walk', 'nod', 'hop', 'look', 'look', 'stretch', ...(late ? ['yawn', 'yawn'] as Action[] : [])] : ['nod', 'hop', 'look'];

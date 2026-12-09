@@ -32,6 +32,10 @@ export class Poser {
   /* the eyes-only and mouth-only layers over the resting picture, and how visible each is */
   private patches = new Map<string, SVGGraphicsElement>();
   private seen = new Map<string, number>();
+  /* the 'alive' clip: from when to when it shows, and how many times it has been started */
+  private clipFrom = 0;
+  private clipTo = 0;
+  private starts = 0;
   private cur = '';
   private prev = '';
   private mix = 1;
@@ -58,6 +62,18 @@ export class Poser {
     return this.has(this.base) ? this.base : 'happy';
   }
 
+  /* a gentle moment of life (a LivePortrait clip of the head), only over the resting picture; false if there is none */
+  alive(now: number): boolean {
+    const el = this.svg.querySelector<SVGImageElement>('[data-clip]');
+    if (!el || this.cur !== 'happy' || now < this.until) return false;
+    /* start the clip from its first frame: a new address (same file, kept by the browser) restarts the animation */
+    const base = (el.getAttribute('href') ?? '').split('#')[0];
+    el.setAttribute('href', `${base}#${++this.starts}`);
+    this.clipFrom = now + 120;
+    this.clipTo = now + 120 + Number(el.dataset.clip || 3000);
+    return true;
+  }
+
   /* an action asks for its picture for a moment */
   play(action: string, now: number): void {
     const x = ACTS[action];
@@ -74,8 +90,12 @@ export class Poser {
     /* over the resting picture, blinking and talking are only the eyes or the mouth (no whole-picture swap, so the body never jumps) */
     const layers = this.has('happy') && (this.patches.size || this.svg.querySelector('[data-patch]')) ? (this.patches.size ? this.patches : (this.scan(), this.patches)) : null;
     const resting = this.pick(want) === 'happy';
+    /* talking or another pose ends the clip; while it shows, its own face does the blinking */
+    if (open > 0.3 || !resting) this.clipTo = Math.min(this.clipTo, now);
+    const clip = now >= this.clipFrom && now < this.clipTo;
+    this.fadeClip(clip ? 1 : 0, dt);
     if (layers) {
-      this.fade('blink', resting && blink ? 1 : 0, dt, 0.05);
+      this.fade('blink', resting && blink && !clip ? 1 : 0, dt, 0.05);
       this.fade('talk', resting && open > 0.3 ? 1 : 0, dt, 0.06);
     } else if (want === 'happy' || want === 'wave') {
       if (open > 0.3) want = 'talk';
@@ -91,6 +111,16 @@ export class Poser {
     /* a pose change (wave, cheer...) cross-fades over about a quarter of a second, while the motion engine moves the figure */
     this.mix = quick ? 1 : Math.min(1, this.mix + dt / 0.24);
     this.show();
+  }
+
+  private shown = 0;
+  private fadeClip(to: number, dt: number): void {
+    const el = this.svg.querySelector<SVGImageElement>('[data-clip]');
+    if (!el) return;
+    const v = to > this.shown ? Math.min(to, this.shown + dt / 0.18) : Math.max(to, this.shown - dt / 0.25);
+    if (v === this.shown) return;
+    this.shown = v;
+    el.style.opacity = v > 0.999 ? '1' : v < 0.001 ? '0' : v.toFixed(2);
   }
 
   private fade(p: string, to: number, dt: number, s: number): void {

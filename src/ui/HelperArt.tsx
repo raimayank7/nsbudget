@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import FACE from '../data/facepatch.json';
 import ARMS from '../data/armparts.json';
+import CLIPS from '../data/clips.json';
 
 type Arm = [number, number, number, number, number, number];
 import { POSES, artUrl, firstPose, type Who } from './artPose';
@@ -32,6 +33,8 @@ export function HelperArt({ who, mood, outfit = '' }: { who: Who; mood: string; 
   const name = outfit ? `${outfit}-` : '';
   /* blinking and talking change only the eyes or the mouth (owner 9 Dec 2026: "looks like picture switching", then "dark circles"):
      small face pictures made by scripts/face_patches.py lie over the resting picture and fade in and out */
+  /* a gentle 'alive' moment now and then (LivePortrait clip of the head, owner 9 Dec 2026): loaded with the other poses */
+  const clip = (CLIPS as unknown as Record<string, number[]>)[outfit ? `${who}-${outfit}` : who];
   const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
   return (
     <g className="helper-art" data-outfit={outfit || undefined} /* Nidhi is slender and seated on a lotus, so she is drawn a little larger to look the same size as round Gullu (owner 9 Dec 2026) */ transform={who === 'nidhi' ? 'translate(60 117) scale(1.1) translate(-60 -117)' : 'translate(60 117) scale(1.12) translate(-60 -117)'}>
@@ -48,6 +51,7 @@ export function HelperArt({ who, mood, outfit = '' }: { who: Who; mood: string; 
           onLoad={p === start ? (e) => { const s = e.currentTarget.ownerSVGElement; if (s) s.dataset.art = '1'; } : undefined}
           onError={p === start ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : (e) => { /* a pose without a picture: the helper uses its happy picture instead */ delete e.currentTarget.dataset.pose; e.currentTarget.style.opacity = '0'; }} />
       )))}
+      {clip && all ? <image data-clip={clip[4]} href={`./helpers/clips/${who}-${name}alive.webp`} x={clip[0]} y={clip[1]} width={clip[2]} height={clip[3]} preserveAspectRatio="none" opacity={0} /> : null}
       {patches.map(([p, x, y, w, h]) => <image key={'face-' + name + p} data-patch={p} href={`./helpers/mask/${who}-${name}${p}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" opacity={0} />)}
     </g>
   );
