@@ -6,7 +6,7 @@ F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('sta
 OUT = sys.argv[1]
 WHO = sys.argv[2] if len(sys.argv) > 2 else 'gullu'
 PLACES = len(sys.argv) > 3 and sys.argv[3] == 'places'
-OUTFITS = {'gullu': ['kurta', 'cricket', 'wedding', 'winter', 'traveller'], 'nidhi': ['blue', 'green', 'festive', 'winter']}[WHO]
+OUTFITS = {'gullu': ['kurta', 'cricket', 'wedding', 'winter', 'traveller'], 'nidhi': ['blue', 'green', 'festive', 'winter', 'golden']}[WHO]
 if PLACES:
     OUTFITS = ['place-' + x for x in ['kerala', 'himalaya', 'desert', 'marinedrive', 'tea', 'ladakh']]
 DAYS = 50 if PLACES else 30
