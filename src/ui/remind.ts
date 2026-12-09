@@ -5,7 +5,7 @@
 import { flowsOf } from '../core/cashflow';
 import { addDays } from '../core/extras';
 import { hidden, showMoney, today } from '../core/money';
-import { getPin } from '../core/pin';
+import { getDevice } from '../core/db';
 import { listBills, type Overview } from '../core/read';
 import { getPref, setPref } from './motion';
 
@@ -40,7 +40,8 @@ export async function writeRemindList(view: Overview): Promise<void> {
   const day = today();
   const to = addDays(day, 13);
   const flows = flowsOf(await listBills(day, to), view.extras, day, to, addDays(day, -1)).filter((f) => f.amount < 0);
-  const plain = hidden() || !!(await getPin().catch(() => null));
+  /* the PIN row is read directly, so this file also builds in the Companion, which has no PIN of its own */
+  const plain = hidden() || !!(await getDevice('pin').catch(() => null));
   const { currency } = view.settings;
   const items = flows.map((f) => ({ key: `${f.date}:${f.what}:${f.amount}`, date: f.date, title: f.what, text: `${f.what}: ${showMoney(-f.amount, currency)}` }));
   const keep = await caches.open(LIST);
