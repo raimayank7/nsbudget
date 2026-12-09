@@ -1030,3 +1030,11 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
 /* phones and tablets: only the chat (owner screenshot 9 Dec 2026: "Ask Nidhi isn't required on phone, it is ruining the UX");
    the questions, this month and the corner sit beside the chat only on a computer */
 @media(max-width:1179px){.helper-page .helper-side{display:none}}
+/* phones and tablets (owner screenshot 9 Dec 2026: "extra space"): the Helper tab has no + button or corner helper, so it needs
+   no room below the chat; the chat card reaches down to the bottom bar instead */
+@media(max-width:1179px){
+  main:has(.helper-page){padding-bottom:calc(var(--bar) + 10px + env(safe-area-inset-bottom))!important}
+  .helper-page{min-height:calc(100dvh - var(--bar) - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .helper-page .helper-cols,.helper-page .helper-main,.helper-page .chat-card{flex:1}
+  .helper-page .chat-card{display:flex;flex-direction:column}.helper-page .chat-card .chat{flex:1}
+}
