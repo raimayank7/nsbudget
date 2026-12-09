@@ -5,6 +5,7 @@ import { RuleCards } from './Keep';
 import { SafeLine } from './SafeLine';
 import { LetterCard, PriceWatch } from './Letter';
 import { AutoReminders } from './Auto';
+import { AheadCard } from './Ahead';
 import { Fragment, type ReactNode } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, Eye, EyeOff, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { addDays, type ExtraOf } from '../core/extras';
@@ -54,7 +55,7 @@ export default function Home({ view, hide, useNews }: { view: Overview; hide: (o
   const owes = late || view.toSort || news;
   const parts: Record<HomePart, ReactNode> = {
     spent: latest?.entries.length ? <SpendingNow view={view} /> : null,
-    soon: <><LetterCard view={view} /><PriceWatch view={view} /><AutoReminders view={view} /><RuleCards view={view} /><PlanCards view={view} />{soon.length ? (
+    soon: <><AheadCard view={view} /><LetterCard view={view} /><PriceWatch view={view} /><AutoReminders view={view} /><RuleCards view={view} /><PlanCards view={view} />{soon.length ? (
               <section aria-labelledby="h-soon"><div className="head"><h2 id="h-soon">Coming up</h2><a href="#/bills">See all</a></div>
                 <ul className="plain due-list">{soon.map((b) => <li key={b.repeat.id + b.date} className="between" data-soon={b.date}><DateTile date={b.date} /><span className="text">{b.repeat.data.name}<small>{whenText(b.date, day)}</small></span><Amount n={Math.max(0, b.amount - b.paid)} currency={currency} /></li>)}</ul>
               </section>

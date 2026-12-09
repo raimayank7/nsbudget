@@ -840,3 +840,21 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .recv-actions>:last-child{grid-column:1/-1}
 @media(min-width:720px){.recv-actions{grid-template-columns:repeat(3,auto);justify-content:start}.recv-actions>:last-child{grid-column:auto}.pay-actions{grid-template-columns:repeat(2,auto);justify-content:start}}
 @media(max-width:380px){.pay-actions>*,.recv-actions>*{padding-left:6px;padding-right:6px;font-size:.88rem}}
+
+/* Look ahead (9 Dec 2026): money ahead, odd charges, emergency fund, what if */
+.ahead-page>section{margin-top:18px}
+.ahead-card .ahead-line{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.ahead-card .ahead-line svg{flex:none;margin-top:3px}
+.ahead-card.short{border-left:4px solid var(--warn)}.ahead-card.short .ahead-line svg{color:var(--warn)}
+.ahead-card .ahead-line a{display:inline-flex;gap:8px;align-items:center}
+.warn-line,.ok-line{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);margin:8px 0}
+.warn-line{background:var(--warn-soft);color:var(--ink)}.warn-line svg{color:var(--warn);flex:none;margin-top:2px}
+.ok-line{background:var(--card);border:1px solid var(--thin)}
+.ahead-days>li{padding:8px 0;border-bottom:1px solid var(--thin)}.ahead-days>li>ul{margin:4px 0 0 12px;font-size:.95rem}
+.ahead-days>li.below>.between strong{color:var(--warn)}
+.amount.in{color:var(--c-in)}
+.odd-list>li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--thin)}
+.odd-list .text{display:flex;flex-direction:column;gap:2px}.odd-list .text small{color:var(--soft)}.odd-list .row.tight{margin-top:4px}
+.fund-big{font-size:1.1rem;margin:4px 0}.fund-big strong{font-size:2rem;font-family:var(--head,inherit)}
+meter{width:100%;height:14px}
+.ahead-page .two{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.whatif-out{padding:10px 14px;border-radius:var(--r);background:var(--ac-soft,var(--card));border:1px solid var(--thin)}.whatif-out p{margin:4px 0}
