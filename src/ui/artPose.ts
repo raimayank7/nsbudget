@@ -18,6 +18,8 @@ const ACTS: Record<string, [string, number]> = {
   proud: ['proud', 1600], yawn: ['yawn', 1700], stretch: ['cheer', 1500], dance: ['cheer', 1800], jingle: ['bless', 1500],
   point: ['wave', 1500], peek: ['wave', 1400], look: ['think', 1800],
 };
+/* actions that only move the arms */
+const ARM_ACTS = new Set(['wave', 'thumbs', 'point', 'peek', 'stretch', 'dance']);
 /* a pose this character has no picture for */
 const ALIAS: Record<string, string> = { thumbs: 'bless', bless: 'thumbs' };
 
@@ -60,6 +62,8 @@ export class Poser {
   play(action: string, now: number): void {
     const x = ACTS[action];
     if (!x) return;
+    /* with arms cut out of the resting picture, the arm itself moves for these: no other picture */
+    if (ARM_ACTS.has(action) && this.svg.querySelector('[data-arms]')) return;
     this.act = x[0]; this.until = now + x[1];
   }
 
