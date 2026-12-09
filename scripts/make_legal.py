@@ -421,6 +421,7 @@ PAGES = {
 <li><strong>Gullu and Nidhi come alive:</strong> now and then both helpers gently turn their heads, look around and smile.</li>
 <li><strong>One-scan reconnect:</strong> the phone now waits a moment if the computer is still getting ready, instead of giving up.</li>
 <li><strong>Fixed:</strong> the Delete forever button in Trash was hard to read in dark mode.</li>
+<li><strong>Fixed:</strong> the currency sign is back on Gullu's coin.</li>
 </ul>
 
 <h2>Version 1.16.1, 9 December 2026</h2>
