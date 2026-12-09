@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -21,6 +21,7 @@ import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage } from './Streak';
 import { AheadPage } from './Ahead';
+import { ShoppingPage } from './Shopping';
 
 showOffersHere();
 
@@ -36,10 +37,11 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 const SITE: Site = {
   name: 'NSBudget',
   offers: true,
-  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/shopping', 'Shopping list', ShoppingCart], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
+    shopping: { title: 'Shopping list', draw: (view) => <ShoppingPage view={view} /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
     recurring: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     automatic: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },

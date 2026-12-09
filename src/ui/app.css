@@ -861,3 +861,21 @@ meter{width:100%;height:14px}
 
 /* Search in plain words (9 Dec 2026) */
 .plain-read{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;padding:6px 12px;border-radius:var(--r);background:var(--ac-soft,var(--card));font-size:.92rem}.plain-read button.link{padding:4px}
+
+/* Settle up (9 Dec 2026) */
+.settle-list>li{padding:10px 0;border-bottom:1px solid var(--thin)}.settle-list .row.tight{margin-top:8px}.settle-list .in{color:var(--c-in)}.settle-list .out{color:var(--c-out)}
+
+/* Envelopes (9 Dec 2026) */
+.envelopes{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.envelope a{position:relative;display:flex;flex-direction:column;gap:4px;padding:26px 14px 14px;border-radius:12px;border:1px solid var(--thin);background:var(--card);text-decoration:none;color:var(--ink);overflow:hidden;min-height:136px}
+.envelope .env-flap{position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(to bottom right,transparent 49.5%,var(--thin) 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.5%,var(--thin) 50%,transparent 51%) right/50% 100% no-repeat}
+.envelope .env-name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;min-width:0;overflow-wrap:anywhere}.envelope .env-name .mark{flex:none}
+.envelope .env-left{font-size:1.35rem;font-weight:700;margin-top:auto}.envelope .env-note{font-size:.82rem;color:var(--soft)}
+.envelope .env-fill{height:6px;border-radius:3px;background:var(--thin);overflow:hidden}.envelope .env-fill i{display:block;height:100%;background:var(--c-in)}
+.envelope.near .env-fill i{background:var(--warn)}.envelope.over a{border-color:var(--warn)}.envelope.over .env-left{color:var(--warn)}
+
+/* Shopping list (9 Dec 2026) */
+.shop-add{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}.shop-add>button{margin-bottom:14px}
+.shop-list>li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--thin)}
+.shop-list label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.shop-list input{width:22px;height:22px;flex:none}
+.shop-list li.got label span{text-decoration:line-through;color:var(--soft)}
