@@ -2,6 +2,7 @@
    This does not test real phones, separate devices, Wi-Fi or camera scanning.
    Build both projects first. Use: python -X utf8 companion_test.py chrome msedge <big backup file>   (the first browser is the phone)"""
 import sys, tempfile
+import datetime
 from flow import *
 
 PHONE, PC, BIG = sys.argv[1:4]
@@ -233,7 +234,7 @@ with sync_playwright() as p:
         ok('the phone can show other screens while it stays connected', 'Connected to' in phone.pg.inner_text('.linked-bar') and 'Connected' in pc.bar())
 
         # --- every main screen
-        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account']
+        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account', '/recurring']
         blank = []
         for to in stops:
             visit(pc.pg, to)
@@ -260,6 +261,23 @@ with sync_playwright() as p:
         toast(pc.pg, 'Saved on your phone')
         pc.pg.click('[data-undo]')
         ok('Move to Trash and Undo on the PC work on the phone too', gone and wait_until(lambda: phone.note('C-one')))
+
+        # --- recurring entries on the PC (9 Dec 2026)
+        visit(pc.pg, '/settings')
+        ok('the menu lists Recurring entries', pc.pg.locator('a[href="#/recurring"]').count() >= 1)
+        visit(pc.pg, '/recurring', 'main h1')
+        pc.pg.click('[data-auto-add]')
+        pc.pg.select_option('#au-pick', label='Regular payment or income')
+        pc.pg.fill('#au-name', 'PC rent')
+        pc.pg.select_option('#au-account', index=1)
+        pc.pg.select_option('#au-other', index=1)
+        pc.pg.fill('#au-amount', '1500')
+        pc.pg.fill('#au-day', '1')
+        pc.pg.fill('#au-start', datetime.date.today().replace(day=1).isoformat())
+        pc.pg.click('.auto-form button:text-is("Save")')
+        toast(pc.pg, 'Saved on your phone')
+        ok('a recurring entry added on the PC is saved on the phone, and the phone adds what is due', bool(wait_until(lambda: phone.pg.evaluate("""() => new Promise(done => { const q = indexedDB.open('nsbudget'); q.onsuccess = () => {
+          const g = q.result.transaction('entries').objectStore('entries').getAll(); g.onsuccess = () => { q.result.close(); done(g.result.some(e => e.state === 'live' && (e.due || '').length && JSON.stringify(e).includes('PC rent'))); }; }; })"""))))
         change(phone.pg, 'P-one', '111', 'P-one changed')
         press_save(phone.pg)
         visit(pc.pg, '/entries', '[name=search]')
