@@ -7,6 +7,7 @@
 type Encode = typeof import('qr').default;
 let encodeQR: Encode | null = null;
 const loadQR = async (): Promise<Encode> => (encodeQR ??= (await import('qr')).default);
+import { PlainError } from '../core/model';
 import { Check, Copy, Eye, EyeOff, Pencil, QrCode as QrIcon, Share2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { apply, newId } from '../core/db';
@@ -69,13 +70,16 @@ export function PayCard({ view, account }: { view: Overview; account: Account })
   );
 }
 
+/* the usual slips (owner's problem log 9 Dec 2026): spaces or dashes inside, small letters, and the letter O typed for the zero */
+export const fixIfsc = (t: string): string => { const c = t.replace(/[\s-]/g, '').toUpperCase(); return c.length === 11 && c[4] === 'O' ? c.slice(0, 4) + '0' + c.slice(5) : c; };
+
 type Draft = { holder: string; bank: string; number: string; ifsc: string; upi: string; branch: string };
 function PayForm({ account, item, done }: { account: Account; item?: ExtraOf<'payinfo'>; done: () => void }) {
   const [f, setF] = useState<Draft>(() => item ? { ...item.data } : { holder: '', bank: account.name, number: '', ifsc: '', upi: '', branch: '' });
   const job = useJob();
   /* the branch of a full IFSC, looked up as soon as it is typed (owner 9 Dec 2026); empty Bank and Branch boxes are filled in */
   const [found, setFound] = useState<{ code: string; b: Branch | null | 'offline' } | null>(null);
-  const code = f.ifsc.trim().toUpperCase();
+  const code = fixIfsc(f.ifsc);
   useEffect(() => {
     if (!isIfsc(code) || found?.code === code) return;
     let live = true;
@@ -94,11 +98,11 @@ function PayForm({ account, item, done }: { account: Account; item?: ExtraOf<'pa
       value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />{help ? <p className="help">{help}</p> : null}</div>
   );
   const save = (): void => void job.run('Saving…', async () => {
-    const data: PayInfo = { account: account.id, holder: f.holder.trim(), bank: f.bank.trim(), number: f.number.replace(/\s/g, ''), ifsc: f.ifsc.trim().toUpperCase(), upi: f.upi.trim(), branch: f.branch.trim() };
-    if (data.number && !/^\d{6,18}$/.test(data.number)) throw new Error('The account number should be 6 to 18 digits.');
-    if (data.ifsc && !isIfsc(data.ifsc)) throw new Error('An IFSC has 11 characters: 4 letters, a zero, then 6 letters or digits, such as SBIN0001234.');
-    if (data.upi && !isUpi(data.upi)) throw new Error('A UPI ID looks like name@bank, such as asha.rai@oksbi or 9876543210@paytm.');
-    if (!data.holder && !data.number && !data.upi) throw new Error('Type at least the name, the account number or the UPI ID.');
+    const data: PayInfo = { account: account.id, holder: f.holder.trim(), bank: f.bank.trim(), number: f.number.replace(/\s/g, ''), ifsc: fixIfsc(f.ifsc), upi: f.upi.trim(), branch: f.branch.trim() };
+    if (data.number && !/^\d{6,18}$/.test(data.number)) throw new PlainError('The account number should be 6 to 18 digits.');
+    if (data.ifsc && !isIfsc(data.ifsc)) throw new PlainError('An IFSC has 11 characters: 4 letters, a zero, then 6 letters or digits, such as SBIN0001234.');
+    if (data.upi && !isUpi(data.upi)) throw new PlainError('A UPI ID looks like name@bank, such as asha.rai@oksbi or 9876543210@paytm.');
+    if (!data.holder && !data.number && !data.upi) throw new PlainError('Type at least the name, the account number or the UPI ID.');
     saved(await apply(newId(), [item ? { do: 'extra.edit', id: item.id, rev: item.rev, fields: { kind: 'payinfo', data } } : { do: 'extra.add', id: newId(), fields: { kind: 'payinfo', data } }]));
     say('Payment details saved.');
     refresh();
