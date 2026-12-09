@@ -228,7 +228,7 @@ export async function allow(): Promise<void> {
     void (async () => {
       const me = await myDetails(link);
       if (link.pc.connectionState === 'connected' || !me.candidates.length) return;
-      const keys = await trustedKeys(d.secret, encodeCode(code));
+      const keys = await trustedKeys(d.secret, code);
       await sendScan(keys.room, await closeBox(keys, encodeCode({ kind: 'answer', ufrag: me.ufrag, pwd: me.pwd, fingerprint: me.fingerprint, candidates: me.candidates })));
     })().catch(() => undefined);
   } catch (e) {
