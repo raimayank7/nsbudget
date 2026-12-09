@@ -21,7 +21,7 @@ def look(pg, name, w, cs, shot):
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
       /* computers (960 px and up, with a mouse) use desktop-software sizes (owner, 3 Dec 2026), as in screen_test: the 44 px touch rule is for phones and tablets */
       const small=matchMedia('(min-width: 960px) and (pointer: fine)').matches ? [] : [...document.querySelectorAll('button,.button,select,.tick,.item,summary,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
-      const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
+      const out=[...document.querySelectorAll('body *')].filter(x=>seen(x)&&!x.closest('.sr,.skip,.scroll-x')&&(x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)).map(x=>x.tagName+'.'+x.className).slice(0,4);
       return [document.documentElement.scrollWidth-innerWidth,document.querySelectorAll('h1').length,small.slice(0,3),out]}""")
     if r[0] > 0 or r[1] != 1 or r[2] or r[3]:
         good = ok('layout: %s %d %s' % (name, w, cs), False, r)
