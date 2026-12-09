@@ -199,7 +199,7 @@ function ActCard({ line, view }: { line: Line; view: Overview }) {
       <div className="row">
         <button type="button" className={act.kind === 'trash' ? 'danger' : 'main'} disabled={busy || missing(act).length > 0} onClick={() => void go()} data-act-yes>{label}</button>
         <button type="button" disabled={busy} onClick={() => setLine(line.at, { state: 'no' })} data-act-no-button>Not now</button>
-        {act.kind === 'entry' ? <a className="chat-go" href={'#/new?say=' + encodeURIComponent(act.said)}>Change more in the form</a> : null}
+        {act.kind === 'entry' ? <a className="chat-go" href={'#/new?say=' + encodeURIComponent(act.said)}>Open the full entry</a> : null}
       </div>
     </div>
   );

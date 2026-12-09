@@ -511,7 +511,7 @@ PAGES = {
 <li><strong>Gullu calls you by name</strong> (Settings › Your helper, optional), <strong>festival looks</strong> (a diya at Diwali, colours at Holi, a kite at Sankranti), and he can <strong>read his words aloud</strong> (off until you turn it on).</li>
 <li><strong>Safer from other sites and apps:</strong> NSBudget and the Companion now refuse to open inside another website's page, so nobody can hide them in a frame and trick your taps. The Companion opens inside NSBudget only after NSBudget proves where it comes from, and its messages go only to NSBudget. Photos and text shared from other apps are checked for type and size.</li>
 <li><strong>Hide NSBudget when you switch apps:</strong> a new setting, on unless you turn it off. In the list of open apps NSBudget shows only its logo, even without a PIN.</li>
-<li><strong>Plain words:</strong> screens and Help say entry or screen, not form.</li>
+<li><strong>Plain words:</strong> screens and Help now say "entry" or "screen" everywhere.</li>
 <li><strong>Gullu's words are easier to read:</strong> a speech bubble no longer flashes its whole text before typing it out, and his short remarks stay clear while he ducks.</li>
 </ul>
 
