@@ -55,6 +55,13 @@ with sync_playwright() as p:
     ok('what if is shown', pg.locator('[data-whatif]').count() == 1)
     if SHOTS: pg.screenshot(path=SHOTS + '/ahead.png', full_page=True)
     ok('nothing sideways at phone width', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
+    # year at a glance on Reports
+    visit(pg, '/reports', 'main h1')
+    pg.wait_for_selector('[data-heat]')
+    ok('the year heat map has a square for each of 365 days', pg.locator('[data-heat-day]').count() == 365)
+    pg.click(f'[data-heat-day="{datetime.date.today().isoformat()}"]')
+    ok("tapping today shows today's spending", '900' in pg.inner_text('.heat-read'), pg.inner_text('.heat-read'))
+    if SHOTS: pg.locator('[data-heat]').screenshot(path=SHOTS + '/heat.png')
     # search in plain words
     visit(pg, '/entries', '[name=search]')
     pg.fill('[name=search]', 'groceries over 400 this month')

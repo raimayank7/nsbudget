@@ -293,10 +293,18 @@ export function Buddy({ view }: { view: Overview }) {
     if (v) u.voice = v;
     u.rate = 1.02;
     u.pitch = persona().pitch;
+    /* lips in time with the voice (work list A3, 9 Dec 2026): each spoken word keeps the mouth moving for a moment, so the mouth
+       stops in the pauses and when the voice ends, not when the typing on screen ends */
+    let quiet = 0;
+    const word = (): void => { setVoiceTalk(true); clearTimeout(quiet); quiet = window.setTimeout(() => setVoiceTalk(false), 420); };
+    u.onstart = word;
+    u.onboundary = (e) => { if (e.name !== 'sentence') word(); };
+    u.onend = u.onerror = () => { clearTimeout(quiet); setVoiceTalk(false); };
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-    return () => speechSynthesis.cancel();
+    return () => { clearTimeout(quiet); setVoiceTalk(false); speechSynthesis.cancel(); };
   }, [sayText]);
+  const [voiceTalk, setVoiceTalk] = useState(false);
   const [quipTalk, setQuipTalk] = useState(false);
   useEffect(() => {
     if (!quip) return;
@@ -304,7 +312,7 @@ export function Buddy({ view }: { view: Overview }) {
     const t = window.setTimeout(() => setQuipTalk(false), Math.min(2200, quip.length * 55));
     return () => clearTimeout(t);
   }, [quip]);
-  const talking = (!!sayText && typed < sayText.length) || quipTalk;
+  const talking = (!!sayText && typed < sayText.length && !(feel('gvoice') && 'speechSynthesis' in window)) || quipTalk || voiceTalk;
   /* it peeks in and waves the first time Home shows in a visit, and when you come back after a while */
   useEffect(() => {
     if (!show) return;

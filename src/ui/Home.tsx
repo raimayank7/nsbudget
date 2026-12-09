@@ -6,7 +6,7 @@ import { SafeLine } from './SafeLine';
 import { LetterCard, PriceWatch } from './Letter';
 import { AutoReminders } from './Auto';
 import { AheadCard } from './Ahead';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, Eye, EyeOff, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { addDays, type ExtraOf } from '../core/extras';
 import { hidden, showDate, showMoney, today } from '../core/money';
@@ -17,7 +17,8 @@ import { DateTile, whenText } from './Bills';
 import { Rows } from './Entries';
 import { Mark } from './icons';
 import { Amount, count, Loading, useData, useKept, useWide } from './kit';
-import { change, homeOrder, type HomePart, takeMove, useSwipe } from './motion';
+import { change, feel, homeOrder, still, type HomePart, takeMove, useSwipe } from './motion';
+import { festivalOn } from '../core/festival';
 import { barText, loadBudgets, loadGoals, MonthBar, useMonthStep } from './Plans';
 import { SpendingNow } from './Reports';
 
@@ -107,9 +108,9 @@ export default function Home({ view, hide, useNews }: { view: Overview; hide: (o
       <div className="home-logo"><Logo height={44} animate /></div>
       <div className="home-head"><h1 tabIndex={-1}>{view.settings.name}</h1><p>{showDate(day)}</p>
         <button type="button" className="plain-button hide-button" data-hide aria-pressed={hidden()} onClick={() => hide(!hidden())}>{hidden() ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}<span>Hide amounts</span></button></div>
-      <section className="hero" aria-labelledby="h-ready">
+      <section className="hero" aria-labelledby="h-ready" data-fest={feel('festive') ? festivalOn(day)?.look : undefined}>
         <h2 id="h-ready">Ready to spend</h2>
-        <p className="huge" data-ready={view.ready}><Amount n={view.ready} currency={currency} /></p>
+        <p className="huge" data-ready={view.ready}><RollUp n={view.ready} currency={currency} /></p>
         <SafeLine view={view} />
         {limit ? (
           <a className="limit" href="#/budgets"><span>{limit.left < 0 ? `${showMoney(-limit.left, currency)} over this month's limit` : `${showMoney(limit.left, currency)} left of this month's ${showMoney(limit.total, currency)} limit`}</span>
@@ -147,4 +148,25 @@ export default function Home({ view, hide, useNews }: { view: Overview; hide: (o
 function Cheers({ keys }: { keys: string[] }) {
   useCheer(keys);
   return null;
+}
+
+/* The big number rolls up to its amount when Home opens (work list A2, 9 Dec 2026); later changes roll from the old amount.
+   Not with movement turned off or reduced, and never while amounts are hidden. Screen readers get the final amount only. */
+function RollUp({ n, currency }: { n: number; currency: string }) {
+  const [shown, setShown] = useState(() => (still() || hidden() ? n : 0));
+  const from = useRef(shown);
+  useEffect(() => {
+    if (still() || hidden() || from.current === n) { from.current = n; setShown(n); return; }
+    const a = from.current, t0 = performance.now(), len = 650;
+    let raf = 0;
+    const step = (t: number): void => {
+      const k = Math.min(1, (t - t0) / len);
+      const v = Math.round(a + (n - a) * (1 - Math.pow(1 - k, 3)));
+      setShown(k < 1 ? v : n);
+      if (k < 1) raf = requestAnimationFrame(step); else from.current = n;
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = n; };
+  }, [n]);
+  return <><span aria-hidden="true"><Amount n={shown} currency={currency} /></span><span className="sr"><Amount n={n} currency={currency} /></span></>;
 }

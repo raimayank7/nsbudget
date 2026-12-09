@@ -2,7 +2,7 @@
 import sys
 from flow import *
 FAKE_APP = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);"
-R=['/','/entries','/accounts','/reports','/calendar','/budgets','/bills','/goals','/debts','/categories','/names','/import','/backup','/companion','/history','/trash','/settings','/new','/more']
+R=['/summary','/ahead','/shopping','/taxyear','/planning','/receive','/streak','/recurring','/offers','/','/entries','/accounts','/reports','/calendar','/budgets','/bills','/goals','/debts','/categories','/names','/import','/backup','/companion','/history','/trash','/settings','/new','/more']
 SCAN=r"""()=>{
 const P=s=>{const m=s.match(/[\d.]+/g);return m?m.map(Number):null};
 const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
@@ -14,13 +14,13 @@ while(t=w.nextNode()){if(!t.textContent.trim())continue;const e=t.parentElement;
 return [...new Set(out)].slice(0,10)}"""
 with sync_playwright() as p:
     site=Site(APP);b=p.chromium.launch(channel='chrome')
-    for sch in ['dark','light']:
+    for sch in (['dark'] if len(sys.argv) > 1 else ['dark','light']):
         for W in [1536,390]:
             c=b.new_context(viewport={'width':W,'height':860},color_scheme=sch);pg=c.new_page();pg.add_init_script(FAKE_APP)
             pg.goto(site.url('/app/'));pg.click('[data-quick]');pg.wait_for_selector('[data-net]')
             entry(pg, 'spend', '250', 'tea', category0='Groceries', account='Cash')
             entry(pg, 'income', '50000', income='Salary', account='Bank account')
-            for r in R:
+            for r in (R[:1] if len(sys.argv) > 1 else R):
                 try: visit(pg,r,'main')
                 except Exception: print(sch,W,r,'OPEN FAIL');continue
                 pg.wait_for_timeout(250)

@@ -885,3 +885,30 @@ meter{width:100%;height:14px}
 .two-fields{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .ty-check li{padding:6px 0}
 @media print{.taxyear-page .noprint,.taxyear-page #ty-16,.taxyear-page section[aria-labelledby=ty-16]{display:none!important}}
+
+/* Year at a glance (9 Dec 2026): one hue, light to dark */
+.heat-scroll{overflow-x:auto;padding-bottom:4px}
+.heat{--cell:13px;display:grid;grid-auto-flow:column;grid-auto-columns:var(--cell);gap:3px;width:max-content}
+.heat>*{width:var(--cell);height:var(--cell);border-radius:3px;padding:0;border:0;min-height:0;min-width:0;box-shadow:none}
+.heat button{cursor:pointer}.heat button.on{outline:2px solid var(--ink);outline-offset:1px}
+.heat>button,.heat>i{box-shadow:none!important;border:0!important;transform:none!important}
+:is(.heat,.heat-key) .h0{background:var(--thin)!important}:is(.heat,.heat-key) .h1{background:color-mix(in oklab,var(--c-out) 25%,var(--card))!important}:is(.heat,.heat-key) .h2{background:color-mix(in oklab,var(--c-out) 45%,var(--card))!important}
+:is(.heat,.heat-key) .h3{background:color-mix(in oklab,var(--c-out) 65%,var(--card))!important}:is(.heat,.heat-key) .h4{background:color-mix(in oklab,var(--c-out) 85%,var(--card))!important}:is(.heat,.heat-key) .h5{background:var(--c-out)!important}
+.heat>i{background:transparent!important}
+.heat-key{display:flex;align-items:center;gap:4px;font-size:.82rem;color:var(--soft);margin:6px 0}.heat-key i{width:11px;height:11px;border-radius:2px}
+.heat-read{min-height:28px;margin:4px 0 8px}
+@media (pointer:coarse){.heat{--cell:15px}}
+
+/* Festival colours on Home (work list E15, 9 Dec 2026): a thin band of the festival's colours on top of the money card on the
+   festival days in festival.ts; off with Settings › Festival looks */
+.hero[data-fest]{position:relative;overflow:hidden}
+.hero[data-fest]::before{content:"";position:absolute;left:0;right:0;top:0;height:5px}
+.hero[data-fest=diya]::before{background:linear-gradient(90deg,#f6a21a,#ffd36b,#e8590c,#ffd36b,#f6a21a)}
+.hero[data-fest=colours]::before{background:linear-gradient(90deg,#e64980,#fab005,#40c057,#228be6,#7950f2)}
+.hero[data-fest=kite]::before{background:linear-gradient(90deg,#4dabf7,#ffd43b,#ff6b6b,#4dabf7)}
+.hero[data-fest=santa]::before{background:repeating-linear-gradient(90deg,#c92a2a 0 18px,#f8f9fa 18px 26px,#2b8a3e 26px 44px)}
+.hero[data-fest=tricolour]::before{background:linear-gradient(90deg,#ff9933 33.3%,#ffffff 33.3% 66.6%,#138808 66.6%)}
+.hero[data-fest=newyear]::before{background:linear-gradient(90deg,#b8860b,#ffe066,#b8860b)}
+
+/* the grade stays readable in dark mode (contrast check 9 Dec 2026: it was dark brown on dark green) */
+:root[data-theme=dark] .report-card .rc-grade{color:var(--gold-text)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .report-card .rc-grade{color:var(--gold-text)}}
