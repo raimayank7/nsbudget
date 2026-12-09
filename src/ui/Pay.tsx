@@ -58,7 +58,7 @@ export function PayCard({ view, account }: { view: Overview; account: Account })
           <button type="button" className="icon plain-button" onClick={() => copy('Account number', d.number)}><Copy size={16} aria-hidden="true" /><span className="sr">Copy the account number</span></button></dd></div> : null}
         {row('IFSC', d.ifsc)}{row('Branch', d.branch)}{row('UPI ID', d.upi)}
       </dl>
-      <div className="row tight">
+      <div className="row tight pay-actions">
         <button type="button" className="main" data-pay-share onClick={() => void shareText(payText(d, account.name), `Payment details: ${account.name}`).then(setNote)}><Share2 size={18} aria-hidden="true" /> Share details</button>
         {d.upi ? <button type="button" aria-expanded={qr} data-pay-receive onClick={() => setQr(!qr)}><QrIcon size={18} aria-hidden="true" /> Receive money</button> : null}
       </div>
@@ -173,7 +173,7 @@ export function ReceiveBox({ view, only, pick = false }: { view: Overview; only:
           </figure>
         ) : null}
       </div>
-      <div className="row tight">
+      <div className="row tight recv-actions">
         <button type="button" className="main" data-receive-share onClick={() => void qrPicture(link, [name, p!.upi, ...(paise ? ['Amount ' + showMoney(paise, currency)] : []), ...(note ? [note] : [])]).then((b) => giveFile(`Pay ${name}.png`, b, 'image/png')).then((r) => setMsg(r.given ? '' : r.text))}><Share2 size={18} aria-hidden="true" /> Share the QR</button>
         <button type="button" onClick={() => void navigator.clipboard.writeText(p!.upi).then(() => setMsg('UPI ID copied.'), () => setMsg('Could not copy here.'))}><Copy size={18} aria-hidden="true" /> Copy UPI ID</button>
         <a className="button" data-receive-got href={`#/new?tab=income&account=${account}${paise ? `&say=${encodeURIComponent(`received ${(paise / 100).toFixed(2)} in ${a?.name ?? ''}`)}` : ''}`}><Check size={18} aria-hidden="true" /> Got it? Add as income</a>

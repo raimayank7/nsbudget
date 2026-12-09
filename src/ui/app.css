@@ -829,3 +829,14 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .ward-item[aria-disabled="true"]{cursor:default}
 .ward-item[aria-disabled="true"] img{filter:grayscale(1);opacity:.45}
 .cheer-gullu.with-place{display:flex;align-items:flex-end;justify-content:center;width:260px;height:190px;border-radius:22px;background:center/cover;box-shadow:0 10px 30px rgb(0 0 0/.25);overflow:hidden}
+
+/* Receive money tidied (owner screenshot 9 Dec 2026): one frame round the QR, buttons in even columns */
+.qr-card{padding:14px 14px 12px;box-shadow:0 6px 18px #0002}
+.qr-card .qr{border:0;border-radius:0;margin:0 auto}
+.receive-box{display:grid;gap:12px}.receive-box>.row.tight,.receive-box>p{margin:0}
+.pay-actions,.recv-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-actions>*,.recv-actions>*{width:100%;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:10px;padding-right:10px;gap:6px}
+.pay-actions>:only-child{grid-column:1/-1}
+.recv-actions>:last-child{grid-column:1/-1}
+@media(min-width:720px){.recv-actions{grid-template-columns:repeat(3,auto);justify-content:start}.recv-actions>:last-child{grid-column:auto}.pay-actions{grid-template-columns:repeat(2,auto);justify-content:start}}
+@media(max-width:380px){.pay-actions>*,.recv-actions>*{padding-left:6px;padding-right:6px;font-size:.88rem}}

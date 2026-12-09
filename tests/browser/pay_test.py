@@ -11,7 +11,7 @@ errors = []
 site = Site(APP)
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, permissions=['clipboard-read', 'clipboard-write'])
+    ctx = b.new_context(viewport={'width': int(__import__('os').environ.get('NSB_W', '390')), 'height': 844}, color_scheme=__import__('os').environ.get('NSB_SCHEME', 'light'), permissions=['clipboard-read', 'clipboard-write'])
     pg = ctx.new_page()
     pg.add_init_script(F)
     pg.add_init_script(SHARE)
@@ -60,6 +60,8 @@ with sync_playwright() as p:
     pg.fill('#rc-note', 'Rent Dec')
     pg.wait_for_selector('[data-receive-amount]')
     link = qr_read.read(pg)
+    if SHOTS: pg.locator('[data-receive]').screenshot(path=SHOTS + '/receive-box.png')
+    ok('payment buttons stay on one line', pg.evaluate("[...document.querySelectorAll('.recv-actions>*,.pay-actions>*')].every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().height<60)"))
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query)
     ok('the QR is a UPI payment link with the UPI ID, name, amount and note', link.startswith('upi://pay?') and q.get('pa') == ['asha.rai@oksbi'] and q.get('pn') == ['Asha Rai'] and q.get('am') == ['450.50'] and q.get('tn') == ['Rent Dec'], link)
     visit(pg, '/receive', 'main h1')
