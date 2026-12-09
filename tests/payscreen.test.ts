@@ -15,6 +15,16 @@ describe('reading a payment screenshot', () => {
     const t = `Money Received\n₹ 2,000\nReceived from Asha Verma\n5 Dec 2026, 09:15 AM\nUPI Ref No: 412345678903\nICICI Bank - 16`;
     expect(readPayScreen(t)).toMatchObject({ dir: 'in', amount: 200000, payee: 'Asha Verma', date: '2026-12-05', ref: '412345678903', last4: '16' });
   });
+  it('Google Pay, money received: "From" on top, ₹ read as °, bank digits after the bank name (owner 9 Dec 2026, made-up copy)', () => {
+    const t = ['From Ravi Kumar', '+91 eoeee 01234', '°20', '© Completed', '18 Nov 2026, 6:22pm', '(Gi) state Bank of india 4321', 'UPI transaction ID', '612345678901',
+      'To: ASHA RANI', '+*+e1234@okicici on Google Pay', 'From: RAVI KUMAR (Kotak Mahindra', 'Bank)', '++**04-1@okaxis on Google Pay', 'Google transaction ID', 'CICAgXyZ1abc'].join('\n');
+    expect(readPayScreen(t)).toEqual({ dir: 'in', amount: 2000, payee: 'Ravi Kumar', date: '2026-11-18', last4: '4321', ref: '612345678901' });
+  });
+  it('Google Pay, money paid: "To" on top', () => {
+    const t = ['To Asha Rani', '~150', 'Completed', '18 Nov 2026, 6:22pm', 'UPI transaction ID', '612345678901', 'To: ASHA RANI', 'From: RAVI KUMAR'].join('\n');
+    const r = readPayScreen(t)!;
+    expect([r.dir, r.amount, r.payee]).toEqual(['out', 15000, 'Asha Rani']);
+  });
   it('a shop bill is not a payment screen (goes to the bill reader)', () => {
     expect(readPayScreen(`SUPER BAZAAR\nInvoice No 123\nMilk 1 54.00\nBread 1 40.00\nTOTAL 94.00\nThank you`)).toBeNull();
   });
