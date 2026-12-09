@@ -984,5 +984,6 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
 @media(min-width:1180px){
   .helper-cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,400px);gap:16px;align-items:start}
   .helper-side{position:sticky;top:12px}
-  .chat-card .chat{min-height:220px;max-height:calc(100dvh - var(--bar) - 420px);overflow-y:auto;padding-right:4px}
+  /* the chat always reaches down to the status bar, however tall the screen (owner screenshot 9 Dec 2026: empty space below) */
+  .chat-card .chat{height:calc(100dvh - var(--bar) - 434px);min-height:220px;overflow-y:auto;padding-right:4px}
 }
