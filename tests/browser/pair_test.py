@@ -57,6 +57,23 @@ def open_pc(p, name='pc'):
     return c, pg
 
 
+def no_addresses(code):
+    """The one-scan code without the computer's addresses, as if a firewall stopped the phone reaching in."""
+    import base64
+    body = base64.urlsafe_b64decode(code[5:] + '=' * (-len(code[5:]) % 4))[:-2]
+    i = 1
+    i += 1 + body[i]
+    i += 1 + body[i]
+    i += 8
+    body = body[:i] + bytes([0])
+    c = 0xffff
+    for x in body:
+        c ^= x << 8
+        for _ in range(8):
+            c = ((c << 1) ^ 0x1021) & 0xffff if c & 0x8000 else (c << 1) & 0xffff
+    return 'NSB1.' + base64.urlsafe_b64encode(body + bytes([c >> 8, c & 255])).decode().rstrip('=')
+
+
 def digits_of(pg):
     return pg.wait_for_selector('[data-digits]', timeout=30000).get_attribute('data-digits')
 
@@ -203,7 +220,23 @@ with sync_playwright() as p:
         phone.fill('[name=pin]', '2580')
         phone.click('[data-stage] button:text-is("Connect")')
         pc_on(pc)
-        ok('a trusted computer made with six digits reconnects with one scan and does not use the helper', len(outside) == n, outside[n:])
+        used = [u for u in outside[n:] if 'nsbudget-pair' in u]
+        ok('a trusted computer made with six digits reconnects with one scan; the helper gets only a room and a locked box', used and all(('/open' in u or '/scan' in u) for u in used) and len(used) == len(outside[n:]), outside[n:])
+        leave(phone)
+
+        # --- one scan when the phone cannot reach in to the computer (a firewall): the computer's address is taken out of the
+        #     code, so only the computer reaching out to the phone can connect (owner 9 Dec 2026)
+        connection(pc)
+        pc.wait_for_selector(B('Connect with one scan'))
+        pc.click(B('Connect with one scan'))
+        code = pc.wait_for_selector('[data-code=out]').input_value()
+        start(phone)
+        paste(phone, no_addresses(code))
+        phone.wait_for_selector('[data-stage=ask]')
+        phone.fill('[name=pin]', '2580')
+        phone.click('[data-stage] button:text-is("Connect")')
+        pc_on(pc)
+        ok('one scan connects even when the phone cannot reach in to the computer', 'Connected to' in phone.inner_text('[data-stage]'))
         leave(phone)
 
         # --- wrong numbers
