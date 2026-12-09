@@ -409,6 +409,14 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.16.2, 9 December 2026</h2>
+<ul>
+<li><strong>Payment screenshots in dark mode:</strong> Google Pay and other screenshots with light text on a dark background now read correctly, including the large amount, and "From" at the top is recorded as money received.</li>
+<li><strong>Gullu and Nidhi:</strong> both helpers are now the same size, and a little bigger everywhere.</li>
+<li><strong>One-scan reconnect:</strong> the phone now waits a moment if the computer is still getting ready, instead of giving up.</li>
+<li><strong>Fixed:</strong> the Delete forever button in Trash was hard to read in dark mode.</li>
+</ul>
+
 <h2>Version 1.16.1, 9 December 2026</h2>
 <ul>
 <li><strong>Reconnecting a trusted computer with one scan works again:</strong> it often failed because the computer's firewall stopped the phone reaching in. Now the phone also passes its address to the computer through the pairing helper, locked so the helper cannot read it, and the computer reaches out to the phone. Update both NSBudget and the Companion.</li>

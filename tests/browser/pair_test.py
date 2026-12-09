@@ -4,6 +4,7 @@
    or the helper online. Build both projects first. Use: python -X utf8 pair_test.py chrome msedge   (the first browser is the phone)"""
 import os, json, re, ssl, sys, tempfile, urllib.error, urllib.request
 from flow import *
+from pair_test_codes import no_addresses
 
 PHONE, PC = sys.argv[1:3]
 errors, profiles, outside, sent = [], Profiles(), [], []
@@ -55,23 +56,6 @@ def open_pc(p, name='pc'):
     pg.goto(pc_site.url('/'))
     pg.evaluate("navigator.mediaDevices.getUserMedia({video:true}).then(s=>{window.camStream=s;return 1})")
     return c, pg
-
-
-def no_addresses(code):
-    """The one-scan code without the computer's addresses, as if a firewall stopped the phone reaching in."""
-    import base64
-    body = base64.urlsafe_b64decode(code[5:] + '=' * (-len(code[5:]) % 4))[:-2]
-    i = 1
-    i += 1 + body[i]
-    i += 1 + body[i]
-    i += 8
-    body = body[:i] + bytes([0])
-    c = 0xffff
-    for x in body:
-        c ^= x << 8
-        for _ in range(8):
-            c = ((c << 1) ^ 0x1021) & 0xffff if c & 0x8000 else (c << 1) & 0xffff
-    return 'NSB1.' + base64.urlsafe_b64encode(body + bytes([c >> 8, c & 255])).decode().rstrip('=')
 
 
 def digits_of(pg):

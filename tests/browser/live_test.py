@@ -1,8 +1,9 @@
 """Checks the live apps and the live pairing helper. Made-up data in temporary browser profiles only, with no wrong guesses.
    Both browsers are on one PC, so this does not test real phones, separate devices or Wi-Fi.
    Build both projects first, from the versions that are live. Use: python -X utf8 live_test.py"""
-import hashlib, json, re, time, urllib.request
+import os, hashlib, json, re, time, urllib.request
 import qr_read
+from pair_test_codes import no_addresses
 from flow import *
 
 BUDGET, PC = 'https://budget.niveshsahayak.in', 'https://pc.niveshsahayak.in'
@@ -32,7 +33,8 @@ def watch_net(c, own):
     c.on('request', lambda r: outside.add(r.url) or sent.append(r.post_data or '') if r.url.startswith('http') and not r.url.startswith(own) else None)
 
     def page(pg):
-        pg.on('websocket', lambda w: (outside.add(w.url), w.on('framesent', lambda f: sent.append(str(f)))))
+        pg.on('websocket', lambda w: (outside.add(w.url), w.on('framesent', lambda f: sent.append(str(f))), w.on('framereceived', lambda f: os.environ.get('NSB_DEBUG') and print('WS<', str(f)[:120]))))
+        pg.on('response', lambda r: os.environ.get('NSB_DEBUG') and 'nsbudget-pair' in r.url and print('HTTP', r.url, r.status, (r.text() or '')[:120]))
     c.on('page', page)
     for pg in c.pages:
         page(pg)
@@ -133,7 +135,7 @@ with sync_playwright() as p:
         visit(phone, '/entries', '[name=search]')
         ok('live: a change on the computer is saved on the phone', bool(js(phone, "document.querySelector('main').innerText.includes('Saved on the live PC')")))
 
-        # --- trust, then one scan without the helper
+        # --- trust, then one scan (the phone's address goes through the helper, locked)
         visit(phone, '/companion', '[data-stage=on]')
         phone.click(B('Trust this computer'))
         connection(pc)
@@ -150,7 +152,20 @@ with sync_playwright() as p:
         phone.wait_for_selector('[data-stage=ask]')
         phone.click('[data-stage] button:text-is("Connect")')
         pc_on(pc)
-        ok('live: a trusted computer connects with one scan, without the helper', len(sent) == n)
+        used = [u for u in outside if 'nsbudget-pair' in u]
+        ok('live: a trusted computer connects with one scan; the helper gets only a room and a locked box', all(u.endswith(('/open', '/scan')) or u.endswith(('/join', '/answer')) for u in used), used)
+        leave(phone)
+        # one scan when the phone cannot reach in to the computer (as behind a firewall): the computer's address is taken out
+        connection(pc)
+        pc.click(B('Connect with one scan'))
+        one = pc.wait_for_selector('[data-code=out]').input_value()
+        phone.click('summary:has-text("Other ways to connect")')
+        phone.fill('[data-code=in]', no_addresses(one))
+        phone.click(B('Use this code'))
+        phone.wait_for_selector('[data-stage=ask]')
+        phone.click('[data-stage] button:text-is("Connect")')
+        pc_on(pc)
+        ok('live: one scan connects even when the phone cannot reach in to the computer', True)
         leave(phone)
 
         wrong = [u for u in outside if not re.match(r'(https|wss)://' + re.escape(HELPER) + r'/(open|join|answer|scan)$', u)]
