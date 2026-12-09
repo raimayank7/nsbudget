@@ -8,6 +8,9 @@ const list = [acc('a1', 'Cash', 'cash'), acc('a2', 'HDFC Bank', 'bank'), acc('a3
 describe('what the helper is asked to do with accounts', () => {
   it('reads a new account with its type and opening balance', () => {
     expect(planOf('add HDFC bank account with 20000', list)).toEqual({ kind: 'add', name: 'HDFC Bank', type: 'bank', opening: 2000000 });
+    expect(planOf('add a bank account HDFC Bank with 20000', list)).toEqual({ kind: 'add', name: 'HDFC Bank', type: 'bank', opening: 2000000 });
+    expect(planOf('open a savings account SBI PPF', list)).toMatchObject({ kind: 'add', name: 'SBI PPF', type: 'savings' });
+    expect(planOf('add a bank account', list)).toMatchObject({ kind: 'add', name: 'Bank Account', type: 'bank' });
     expect(planOf('please create a savings account called PPF', list)).toEqual({ kind: 'add', name: 'PPF', type: 'savings', opening: 0 });
     expect(planOf('add credit card ICICI Amazon', list)).toMatchObject({ kind: 'add', type: 'card' });
     expect(planOf('open a new account Kotak with balance of 1.5 lakh', list)).toEqual({ kind: 'add', name: 'Kotak', type: 'bank', opening: 15000000 });
