@@ -23,7 +23,7 @@ with sync_playwright() as p:
             pg.goto(site.url('/app/'));pg.click('[data-quick]');pg.wait_for_selector('[data-net]')
             entry(pg, 'spend', '250', 'tea', category0='Groceries', account='Cash')
             entry(pg, 'income', '50000', income='Salary', account='Bank account')
-            for r in (R[:1] if len(sys.argv) > 1 else R):
+            for r in (os.environ['NSB_ROUTES'].split(',') if os.environ.get('NSB_ROUTES') else R[:1] if len(sys.argv) > 1 else R):
                 try: visit(pg,r,'main')
                 except Exception: print(sch2,W,r,'OPEN FAIL');continue
                 pg.wait_for_timeout(250)
@@ -31,7 +31,7 @@ with sync_playwright() as p:
                     try: pg.click('[data-tile]', timeout=3000)
                     except Exception: pass
                 if r=='/calendar':
-                    try: pg.click('.calendar button:not([aria-pressed=true])', timeout=3000)
+                    try: pg.click('.calendar button:not([aria-pressed=true])', timeout=3000); pg.wait_for_timeout(600)   # let the highlight finish moving (9 Dec 2026)
                     except Exception: pass
                 bad=pg.evaluate(SCAN)
                 if bad: print(sch2,W,r,bad)
