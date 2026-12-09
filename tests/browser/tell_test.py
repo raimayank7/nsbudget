@@ -3,6 +3,8 @@ import sys, datetime
 from flow import *
 
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
+# outfits that unlock with the streak are announced by their own test (_wardrobe_check.py); here only the milestone counts
+F += ";localStorage.setItem('nsbudget-gullu-unlocked','gullu-kurta|gullu-cricket|gullu-wedding|gullu-winter|gullu-traveller|nidhi-blue|nidhi-green|nidhi-festive|nidhi-winter|nidhi-golden|place-himalaya|place-desert|place-marinedrive|place-tea|place-ladakh')"
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 errors = []
 site = Site(APP)

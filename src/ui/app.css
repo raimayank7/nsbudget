@@ -639,7 +639,7 @@ html[data-still] .gullu *{animation:none!important}@media (prefers-reduced-motio
 /* Gullu as a floating companion (6 Dec 2026): bottom left above the tab bar on phones (the + button is on the right), bottom right on computers */
 .buddy{position:fixed;z-index:30;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--bar) + 14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 .buddy>*{pointer-events:auto}
-.buddy-button{width:66px;height:66px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center;filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 3px 6px #0003)}.buddy-button:hover,.buddy-button:active{background:none;box-shadow:none;filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 3px 6px #0003)}
+.buddy-button{width:90px;height:90px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center;filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 3px 6px #0003)}.buddy-button:hover,.buddy-button:active{background:none;box-shadow:none;filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 3px 6px #0003)}
 .buddy-button:focus-visible{outline:3px solid var(--c-in);outline-offset:2px}
 .bubble{position:relative;max-width:min(320px,calc(100vw - 32px));padding:12px 34px 12px 14px;border-radius:16px 16px 16px 4px;background:var(--card);color:var(--ink);border:1px solid var(--thin);box-shadow:0 10px 30px #0002;animation:bubble .32s cubic-bezier(.3,1.4,.5,1) both;transform-origin:20px 100%}
 .bubble p{margin:0 0 8px;line-height:1.4}.bubble p:last-child{margin:0}.bubble .row{gap:8px;flex-wrap:wrap}.bubble .button,.bubble button:not(.close){min-height:40px;padding:6px 14px}
@@ -669,7 +669,7 @@ html[data-still] .bubble{animation:none}@media (prefers-reduced-motion:reduce){.
 .badges .badge-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--band);color:var(--soft)}.badges .got .badge-ic{background:linear-gradient(var(--gold-hi),var(--gold));color:var(--gold-ink)}
 .badges small{color:var(--soft)}
 /* Gullu steps aside while a note (toast) is showing in the same corner */
-.buddy{transition:opacity .2s,transform .2s}body:has(.toast [data-toast] p) .buddy:not(:has(.bubble)){transform:translateY(-64px)}
+.buddy{transition:opacity .2s,transform .2s}body:has(.toast [data-toast] p) .buddy:not(:has(.bubble)){transform:translateY(-72px)}
 /* a message of more than one line would still sit under the helper: the helper steps out of sight until it goes (owner screenshot 7 Dec 2026) */
 @media(max-width:959px){body:has(.toast [data-toast] p.long) .buddy:not(:has(.bubble)){opacity:0;visibility:hidden;transform:none}}
 @media(min-width:960px){body:has(.toast [data-toast] p) .buddy:not(:has(.bubble)){transform:none}}
@@ -687,7 +687,7 @@ html[data-still] .bubble{animation:none}@media (prefers-reduced-motion:reduce){.
 /* Gullu, livelier (6 Dec 2026): a short word, eyes towards a tap, ducking while the page scrolls */
 .quip{margin:0;max-width:220px;padding:7px 12px;border-radius:14px 14px 14px 4px;background:var(--ink);color:var(--bg);font-weight:600;font-size:.92rem;box-shadow:0 6px 18px #0003;animation:bubble .3s cubic-bezier(.3,1.4,.5,1) both;transform-origin:16px 100%}
 @media(min-width:960px){.quip{border-radius:14px 14px 4px 14px;transform-origin:calc(100% - 16px) 100%}}
-.buddy.ducked{transform:translateY(46px)}.buddy.ducked .buddy-row{opacity:.55}
+.buddy.ducked{transform:translateY(62px)}.buddy.ducked .buddy-row{opacity:.55}
 /* a passing remark is not shown half see-through while Gullu ducks (too faint to read: contrast 3.6) */
 .buddy.ducked .quip{visibility:hidden}
 .gullu .g-look{transition:transform .35s cubic-bezier(.3,.7,.4,1)}.gullu.g-looking:not([data-look]) .g-look{transform:translate(var(--lx),var(--ly))}
@@ -818,7 +818,7 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .gullu[data-art] .helper-art[data-outfit] ~ .on-lid{display:none}
 .gullu[data-art] .helper-art:is([data-outfit="cricket"],[data-outfit="wedding"],[data-outfit="winter"]) ~ .art-coin{display:none}
 /* the helper's wardrobe on the Streak page (9 Dec 2026) */
-.ward-stage{display:flex;align-items:flex-end;justify-content:center;height:230px;margin:8px 0 6px;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--band),var(--card)) center/cover;border:1px solid var(--thin)}
+.ward-stage{display:flex;align-items:flex-end;justify-content:center;height:270px;margin:8px 0 6px;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--band),var(--card)) center/cover;border:1px solid var(--thin)}
 .ward-stage .gullu{margin-bottom:-6px}
 .ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:6px 0 14px}
 .ward-item{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 8px;border-radius:var(--r);background:var(--card);border:1px solid var(--thin);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
@@ -828,4 +828,4 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .ward-item[aria-checked="true"]{border:2px solid var(--gold);padding:9px 7px}
 .ward-item[aria-disabled="true"]{cursor:default}
 .ward-item[aria-disabled="true"] img{filter:grayscale(1);opacity:.45}
-.cheer-gullu.with-place{display:flex;align-items:flex-end;justify-content:center;width:220px;height:160px;border-radius:22px;background:center/cover;box-shadow:0 10px 30px rgb(0 0 0/.25);overflow:hidden}
+.cheer-gullu.with-place{display:flex;align-items:flex-end;justify-content:center;width:260px;height:190px;border-radius:22px;background:center/cover;box-shadow:0 10px 30px rgb(0 0 0/.25);overflow:hidden}

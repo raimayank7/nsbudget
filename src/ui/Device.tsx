@@ -170,7 +170,7 @@ function HelperPick() {
         setHelper(id);
         setWho(id);
         buzz();
-      }} /><span><span aria-hidden="true" className="helper-face">{id === 'gullu' ? <GulluPot mood="happy" size={56} /> : <Nidhi mood="happy" size={56} />}</span><strong>{name}</strong><small>{about}</small></span></label>)}
+      }} /><span><span aria-hidden="true" className="helper-face">{id === 'gullu' ? <GulluPot mood="happy" size={72} /> : <Nidhi mood="happy" size={72} />}</span><strong>{name}</strong><small>{about}</small></span></label>)}
     </fieldset>
   );
 }
