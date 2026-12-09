@@ -1,8 +1,9 @@
 /* The helper's own page (owner 9 Dec 2026: "a proper space for the helper, beside keeping it on Home"): Gullu or Nidhi big,
    a chat of what they said and what you asked, a box to type or say an entry or a question, questions to tap, and the
    wardrobe and helper settings. Answers come from the same helper as the corner bubble on Home (Buddy.tsx). */
-import { CalendarClock, ChartPie, ChevronRight, EllipsisVertical, HandCoins, Mic, PiggyBank, Send, Settings2, Shirt, Trash2, UserRound, Wallet, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChartPie, CircleDollarSign, ChevronRight, EllipsisVertical, HandCoins, Mic, PiggyBank, Send, Settings2, Shirt, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { placeOf, placeUrl } from './wardrobe';
+import { Amount } from './kit';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { feel } from './motion';
 import { greeting } from '../core/talk';
@@ -20,7 +21,7 @@ type Rec = { lang: string; interimResults: boolean; start(): void; onresult: (e:
 const SR = (): (new () => Rec) | undefined => (window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition;
 const time = (iso: string): string => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-export function HelperPage(_p: { view: Overview }) {
+export function HelperPage({ view }: { view: Overview }) {
   useSyncExternalStore(onHelper, helper);
   const chosen = useSyncExternalStore(onHelper, picked);
   const log = useSyncExternalStore(onLog, readLog);
@@ -108,6 +109,14 @@ export function HelperPage(_p: { view: Overview }) {
           <section className="todo" aria-labelledby="h-ask"><h2 id="h-ask">Ask {name}</h2>
             <ul className="plain quick-asks">{QUICK.map(([q, Icon]) => (
               <li key={q}><button type="button" className="item" onClick={() => send(q)}><span className="badge c1"><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{q}</strong></span><ChevronRight size={18} aria-hidden="true" /></button></li>))}</ul>
+          </section>
+          {/* what the helper knows about this month, at a glance, with the month summary one tap away */}
+          <section className="todo helper-month" aria-labelledby="h-month"><h2 id="h-month">This month</h2>
+            <ul className="plain">
+              <li><a className="item" href="#/summary"><span className="badge c5"><ArrowDownLeft size={20} aria-hidden="true" /></span><span className="text"><strong>Money in</strong></span><span className="amount"><Amount n={view.income} currency={view.settings.currency} /></span></a></li>
+              <li><a className="item" href="#/summary"><span className="badge c7"><ArrowUpRight size={20} aria-hidden="true" /></span><span className="text"><strong>Money out</strong></span><span className="amount"><Amount n={view.spending} currency={view.settings.currency} /></span></a></li>
+              <li><a className="item" href="#/"><span className="badge c1"><CircleDollarSign size={20} aria-hidden="true" /></span><span className="text"><strong>Ready to spend</strong></span><span className="amount"><Amount n={view.ready} currency={view.settings.currency} /></span></a></li>
+            </ul>
           </section>
           <section className="todo helper-more" aria-labelledby="h-more"><h2 id="h-more">{name}'s corner</h2>
             <ul className="plain">
