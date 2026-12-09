@@ -376,7 +376,10 @@ export function Buddy({ view }: { view: Overview }) {
       const short = showMoney(-after, currency);
       return { key: 'answer', mood: 'worry', text: due
         ? L(`Hmm, careful. ${dueM} of bills are still due this month, so ${amt} would leave you ${short} short. Maybe wait for your next income?`, `Hmm, dhyan se. Is mahine ${dueM} ke bill baaki hain, ${amt} lene se ${short} kam pad jaayenge. Thoda ruk jao?`, `हम्म, ध्यान से। इस महीने ${dueM} के बिल बाकी हैं, ${amt} लेने से ${short} कम पड़ जाएँगे। थोड़ा रुक जाओ?`)
-        : L(`Hmm, careful. ${amt} is ${short} more than you have ready to spend right now.`, `Hmm, dhyan se. ${amt} abhi ke paison se ${short} zyada hai.`, `हम्म, ध्यान से। ${amt} अभी के पैसों से ${short} ज़्यादा है।`), go: ['#/bills', 'See bills'] };
+        /* plain words (owner screenshot 9 Dec 2026: "2,000 is 2,000 more than you have ready" read oddly) */
+        : L(view.ready > 0 ? `Hmm, careful. You have ${showMoney(view.ready, currency)} ready to spend right now, so ${amt} would leave you ${short} short.` : `Hmm, careful. You have nothing ready to spend right now, so ${amt} would leave you ${short} short.`,
+          view.ready > 0 ? `Hmm, dhyan se. Abhi ${showMoney(view.ready, currency)} hi kharch karne ko hain, ${amt} lene se ${short} kam pad jaayenge.` : `Hmm, dhyan se. Abhi kharch karne ko kuch nahi bacha, ${amt} lene se ${short} kam pad jaayenge.`,
+          view.ready > 0 ? `हम्म, ध्यान से। अभी ${showMoney(view.ready, currency)} ही खर्च करने को हैं, ${amt} लेने से ${short} कम पड़ जाएँगे।` : `हम्म, ध्यान से। अभी खर्च करने को कुछ नहीं बचा, ${amt} लेने से ${short} कम पड़ जाएँगे।`), go: due ? ['#/bills', 'See bills'] : ['#/', 'See Home'] };
     }
     if (q.kind === 'top') {
       /* the biggest categories in the time asked about */

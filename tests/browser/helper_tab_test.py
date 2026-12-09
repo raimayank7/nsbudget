@@ -27,7 +27,10 @@ with sync_playwright() as p:
     pg.wait_for_selector('[data-helper-page]:not([data-choose-helper])')
     ok('after choosing, the tab shows Gullu with his face', pg.inner_text('.bottom a[href="#/helper"]').strip() == 'Gullu' and pg.evaluate("document.querySelector('.bottom .tab-face')?.naturalWidth > 0"))
     ok('the tab is marked as open', pg.get_attribute('.bottom a[href="#/helper"]', 'aria-current') == 'page')
-    pg.click('.quick-asks button:has-text("How much did I spend this month?")')
+    # on a phone the ready questions are not shown (owner, 9 Dec 2026): the chat alone; the question is typed
+    ok('on a phone only the chat shows, not the questions beside it', not pg.locator('.helper-side').is_visible())
+    pg.fill('[name=helpersay]', 'How much did I spend this month?')
+    pg.press('[name=helpersay]', 'Enter')
     # the answer itself, not the greeting that can arrive first (GitHub's computers are slower)
     pg.wait_for_selector('[data-chat-line=helper]:has-text("You spent")', timeout=20000)
     t = pg.inner_text('[data-chat]')
