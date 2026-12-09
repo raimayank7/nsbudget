@@ -21,7 +21,7 @@ import { MILESTONES, type Streak } from '../core/streak';
 import { newlyOpen } from '../core/wardrobe';
 import { greeting, suggestions, TIPS, type Say } from '../core/talk';
 import { listBills, type Overview } from '../core/read';
-import { useBackupNews } from './Backup';
+import type { News } from './Home';
 import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
 import { addLine, ASK } from './helperlog';
@@ -49,7 +49,8 @@ const place = (): string => location.hash.split('?')[0]!;
 type Rec = { lang: string; interimResults: boolean; maxAlternatives: number; start(): void; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onerror: () => void; onend: () => void };
 const SR = (): (new () => Rec) | undefined => (window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition;
 
-export function Buddy({ view }: { view: Overview }) {
+/* news: a reminder the helper may mention (NSBudget: backups; the Companion: changes waiting for the phone) */
+export function Buddy({ view, news = null }: { view: Overview; news?: News | null }) {
   const here = useSyncExternalStore(onHash, place);
   /* Gullu or Nidhi: the same knowledge, their own looks and moves; switching in Settings changes the corner at once */
   const who = useSyncExternalStore(onHelper, helper);
@@ -64,7 +65,6 @@ export function Buddy({ view }: { view: Overview }) {
   /* payday: money came in today (salary or income): Gullu is in a cheerful mood all day (7 Dec 2026) */
   const [payday, setPayday] = useState(false);
   const [streak, setStreak] = useState<Streak | null>(null);
-  const news = useBackupNews();
   const list = useRef<Say[]>([]);
   const alive = useRef(true);
   const box = useRef<HTMLDivElement>(null);

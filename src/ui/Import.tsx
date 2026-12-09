@@ -2,7 +2,7 @@
    The file is read on this device only (src/import). Shops and people chosen here are remembered for next month's statement. */
 import { FileUp } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { apply, newId, type Command } from '../core/db';
+import { apply, newId, sentElsewhere, type Command } from '../core/db';
 import type { ExtraOf } from '../core/extras';
 import { groupOf, SORT, type Account } from '../core/model';
 import { showDate, showMoney } from '../core/money';
@@ -123,9 +123,16 @@ function StatementImport({ view, pick }: { view: Overview; pick: ReactNode }) {
       learnt.set(name.toLowerCase(), p.other);
       commands.push({ do: 'extra.add', id: newId(), fields: { kind: 'payee', data: { name, from: '', account: p.other } } });
     }
-    const batch = newId();
-    saved(await apply(batch, commands));
-    say(`${count(picked.length, 'entry', 'entries')} added from the statement.`, batch);
+    /* In the Companion every change travels to the phone, which takes at most a few hundred at once: a long statement goes in parts */
+    const PART = 250;
+    let batch = newId();
+    if (sentElsewhere() && commands.length > PART) {
+      for (let i = 0; i < commands.length; i += PART) saved(await apply(batch = newId(), commands.slice(i, i + PART)));
+      say(`${count(picked.length, 'entry', 'entries')} added from the statement, in ${Math.ceil(commands.length / PART)} parts. Each part can be undone in History on your phone.`);
+    } else {
+      saved(await apply(batch, commands));
+      say(`${count(picked.length, 'entry', 'entries')} added from the statement.`, batch);
+    }
     setPlans(null);
     setUpi(null);
     setFile(null);

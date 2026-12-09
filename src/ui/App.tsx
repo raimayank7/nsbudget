@@ -65,7 +65,7 @@ const SITE: Site = {
   },
   tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: HelperFace as unknown as LucideIcon, watch: onHelper },
   useNews: useBackupNews,
-  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); return <Buddy view={view} />; },
+  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); const news = useBackupNews(); return <Buddy view={view} news={news} />; },
   canDelete: true,
   settings: (view) => <SettingsPage view={view} />,
 };
