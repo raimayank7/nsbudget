@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '9 December 2026'
+DATE = '10 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -56,6 +56,8 @@ PAGES = {
 <ul>
 <li>On a computer you have not marked as trusted, the budget is kept only while the Companion is open, in the computer's memory.</li>
 <li>Attached files stay on your phone. The Companion does not receive them.</li>
+<li>A bank statement, Excel sheet or bill photo you open in the Companion is read on that computer only. The entries made from it are sent to your phone like any other change; the file itself is not sent.</li>
+<li>The shopping list and your helper's chat are kept on each device separately.</li>
 <li>On a computer you mark as trusted, the Companion keeps a locked copy of the budget and any changes still waiting for your phone. The key that opens it is kept in the same browser, so anyone who can use that computer's browser may be able to open it. The copy is deleted after 7 days without connecting. Waiting changes are kept until your phone saves them or you choose Clear this PC.</li>
 <li>Use the Companion only on your own computer.</li>
 </ul>
@@ -392,6 +394,7 @@ PAGES = {
 <li>On the phone, open <strong>More</strong>, then <strong>Companion</strong>, and choose <strong>Scan the computer's code</strong>, or type the six digits.</li>
 </ol>
 <p>To disconnect, choose <strong>Disconnect</strong> on the bar at the top of any screen on the phone, or on the <strong>Connection</strong> page on the computer. The phone and the computer must be on the same Wi-Fi. The budget stays on the phone. On a computer you can also use <a href="../keyboard-shortcuts/">keyboard shortcuts</a>.</p>
+<p>Once connected, the Companion has every screen NSBudget has, including your helper, Look ahead, Month summary, Planning, the shopping list, Tax year summary, Receive money, bank statement import and reading bill photos. Only the phone's own parts stay on the phone: backups, the budget's settings, the PIN and History.</p>
 
 <h2 id="look">10. Look and safety</h2>
 <ul>
@@ -411,6 +414,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.16.3, 10 December 2026</h2>
+<ul>
+<li><strong>The Companion does everything NSBudget does:</strong> once connected, the computer has your helper (its tab and the corner on Home), Look ahead, Month summary, Planning, the shopping list, Tax year summary, Streak and badges, Receive money, bank statement import and reading bill photos. A long statement is sent to the phone in parts.</li>
+<li><strong>Your helper's tab on a computer stays still:</strong> only the chat scrolls, and the typing box is always in sight.</li>
+<li><strong>Fixed:</strong> "add a bank account HDFC Bank" made an account named only "Bank".</li>
+</ul>
 
 <h2>Version 1.16.2, 9 December 2026</h2>
 <ul>
