@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Gullu } from './Gullu';
+import { placeOf, placeUrl } from './wardrobe';
 import { feel } from './motion';
 export { greeting } from '../core/talk';
 
@@ -36,6 +37,9 @@ export function cheer(key: string): void {
   /* Gullu jumps up for a moment */
   const pop = document.createElement('div');
   pop.className = 'cheer-gullu';
+  /* the place chosen in the wardrobe behind the helper (9 Dec 2026) */
+  const place = placeOf();
+  if (place) { pop.classList.add('with-place'); pop.style.backgroundImage = `url(${placeUrl(place)})`; }
   pop.setAttribute('aria-hidden', 'true');
   document.body.append(pop);
   createRoot(pop).render(<Gullu mood="cheer" size={120} />);

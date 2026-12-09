@@ -18,6 +18,7 @@ import { addDays, goalStates, type ExtraOf } from '../core/extras';
 import { groupOf } from '../core/model';
 import { showDate, showMoney, today } from '../core/money';
 import { MILESTONES, type Streak } from '../core/streak';
+import { newlyOpen } from '../core/wardrobe';
 import { greeting, suggestions, TIPS, type Say } from '../core/talk';
 import { listBills, type Overview } from '../core/read';
 import { useBackupNews } from './Backup';
@@ -152,6 +153,18 @@ export function Buddy({ view }: { view: Overview }) {
         sound('cheer');
         window.setTimeout(() => act('cheer'), 900);
         const m: Say = { key: 'streak', mood: 'cheer', text: `${n} days in a row! You are building a really good habit. Keep it going.`, go: ['#/streak', 'See my streak'] };
+        window.setTimeout(() => alive.current && setSay(m), 900);
+        return;
+      }
+      /* something new in the wardrobe, earned with the best run (9 Dec 2026): announced once each */
+      const seen = store.get('unlocked').split('|').filter(Boolean);
+      const fresh = feel('streak') ? newlyOpen(st.s.best, seen).filter((x) => !x.who || x.who === helper()) : [];
+      if (fresh.length) {
+        store.set('unlocked', [...seen, ...fresh.map((x) => x.key)].slice(-60).join('|'));
+        sound('cheer');
+        window.setTimeout(() => act('cheer'), 900);
+        const first = fresh[0]!, more = fresh.length - 1;
+        const m: Say = { key: 'unlock', mood: 'cheer', text: `You unlocked ${first.kind === 'place' ? 'a new place' : 'a new outfit'}: ${first.name}${more ? ` and ${more} more` : ''}! Want to try it?`, go: ['#/streak', 'Open the wardrobe'] };
         window.setTimeout(() => alive.current && setSay(m), 900);
         return;
       }

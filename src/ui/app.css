@@ -814,3 +814,18 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .gullu:not([data-art]) .helper-art,.gullu:not([data-art]) .art-coin{display:none}
 .gullu[data-art] .drawn,.gullu[data-art] [data-n="restCoins"],.gullu[data-art] [data-n^="coin"]{display:none}
 .gullu[data-art] .on-lid{transform:translate(0,13px)}
+/* outfits (9 Dec 2026): party and festival hats stay off when the outfit has its own; the coin sign stays off under headwear */
+.gullu[data-art] .helper-art[data-outfit] ~ .on-lid{display:none}
+.gullu[data-art] .helper-art:is([data-outfit="cricket"],[data-outfit="wedding"],[data-outfit="winter"]) ~ .art-coin{display:none}
+/* the helper's wardrobe on the Streak page (9 Dec 2026) */
+.ward-stage{display:flex;align-items:flex-end;justify-content:center;height:230px;margin:8px 0 6px;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--band),var(--card)) center/cover;border:1px solid var(--thin)}
+.ward-stage .gullu{margin-bottom:-6px}
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:6px 0 14px}
+.ward-item{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 8px;border-radius:var(--r);background:var(--card);border:1px solid var(--thin);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.ward-item img{width:72px;height:72px;object-fit:contain}
+.ward-places .ward-item img{width:100%;height:72px;object-fit:cover;border-radius:10px}
+.ward-item small{display:inline-flex;align-items:center;gap:4px;color:var(--soft)}
+.ward-item[aria-checked="true"]{border:2px solid var(--gold);padding:9px 7px}
+.ward-item[aria-disabled="true"]{cursor:default}
+.ward-item[aria-disabled="true"] img{filter:grayscale(1);opacity:.45}
+.cheer-gullu.with-place{display:flex;align-items:flex-end;justify-content:center;width:220px;height:160px;border-radius:22px;background:center/cover;box-shadow:0 10px 30px rgb(0 0 0/.25);overflow:hidden}
