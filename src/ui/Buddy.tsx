@@ -450,7 +450,7 @@ export function Buddy({ view }: { view: Overview }) {
     /* a question about using NSBudget or the Companion (owner 9 Dec 2026): answered from NSBudget's own Help, on this device */
     if (aboutApp(t) || !/\d/.test(t)) {
       const h = helpAnswer(t);
-      if (h) { addLine({ who: 'helper', text: h.text, go: h.go }); act('nod'); return; }
+      if (h) { addLine({ who: 'helper', text: h.text, go: h.go, title: h.title, intro: h.intro, steps: h.steps, tip: h.tip }); act('nod'); return; }
       if (!/\d/.test(t)) {
         addLine({ who: 'helper', text: 'I am not sure about that one. Try asking in other words, such as "How do I make a backup?", or tell me an entry like "200 on tea, cash". Help has every part of NSBudget.', go: ['#/legal/help', 'Open Help'] });
         return;

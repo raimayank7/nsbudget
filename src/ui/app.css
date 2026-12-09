@@ -996,3 +996,28 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
 /* not enough height for three cards on the right: the corner's two links are also in the ⋮ menu */
 @media(min-width:1180px) and (max-height:940px){.helper-side .helper-more{display:none}}
 .helper-side .todo button.item{box-shadow:none!important;margin:0!important}
+/* phones: the corner helper is taller than the + button, so the end of every page scrolls fully clear of him (phone test 9 Dec 2026:
+   he covered "Save your first backup" at the end of Home) */
+@media(max-width:959px){body:has(.buddy .buddy-button) main:not(.setup,.gate,.lock){padding-bottom:calc(var(--bar) + 150px + env(safe-area-inset-bottom))}}
+.plot[data-scrub]{touch-action:pan-y}
+/* the helper's chat like a chat app (owner 9 Dec 2026: "the bubble around chats looks odd"): the helper's face beside its messages,
+   light rounded bubbles, steps as a short numbered list, the time under the bubble */
+.chat-list{gap:14px}
+.chat-line{display:flex;align-items:flex-end;gap:8px;max-width:none;padding:0;background:none!important;border-radius:0}
+.chat-line.helper{align-self:flex-start}.chat-line.me{align-self:flex-end;flex-direction:row-reverse;text-align:left}
+.chat-face{flex:none;width:34px;height:34px;border-radius:50%;background:var(--band);display:grid;place-items:center;overflow:hidden;margin-bottom:18px}
+.chat-face .tab-face{width:30px;height:30px;margin:0}
+.chat-msg{display:flex;flex-direction:column;gap:3px;max-width:min(78vw,640px);min-width:0}
+.chat-line.me .chat-msg{align-items:flex-end}
+.chat-bubble{padding:10px 14px;border-radius:18px;line-height:1.45;overflow-wrap:anywhere}
+.chat-line.helper .chat-bubble{background:var(--band);border-bottom-left-radius:6px}
+.chat-line.me .chat-bubble{background:var(--ac);color:var(--on);border-bottom-right-radius:6px}
+.chat-bubble p{margin:0}.chat-bubble p+p{margin-top:6px}
+.chat-title{display:block;margin:0 0 2px;font-size:.95rem}
+.chat-steps{margin:8px 0 4px;padding-left:22px}.chat-steps li{margin:4px 0;padding-left:2px}
+.chat-tip{color:var(--soft);font-size:.92em}
+.chat-go{display:inline-flex;align-items:center;gap:2px;min-height:40px;margin:4px 0 -6px;font-weight:650;color:var(--ac);text-decoration:none}
+.chat-go:hover{text-decoration:underline}
+.chat-msg>small{font-size:.72rem;color:var(--soft);padding:0 6px}
+.chat-list .chat-line{flex-direction:row;gap:8px}.chat-list .chat-line.me{flex-direction:row-reverse}
+.chat-steps li{margin:2px 0;padding:0 0 0 2px;line-height:1.4}

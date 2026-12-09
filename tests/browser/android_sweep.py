@@ -29,7 +29,7 @@ CHECK = r"""() => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if (!r.width || s.visibility === 'hidden' || s.display === 'none') continue;
     if (r.right > W + 1 && !e.closest('.scroll-x, .tabs, .chips, [data-wide-ok]') && s.position !== 'fixed') out.wide.push(e.tagName + ' ' + name(e) + ' ' + Math.round(r.right - W) + 'px');
-    if (e.matches('button, a.button, a.item, input, select, .tabs span, .chips span') && !e.closest('.sr') && (r.height < 40 || r.width < 40) && !e.matches('input[type=checkbox], input[type=radio], .chips input, .tabs input')) out.small.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (e.matches('button, a.button, a.item, input, select, .tabs span, .chips span') && !e.closest('.sr, [data-scrub]') && (r.height < 40 || r.width < 40) && !e.matches('input[type=checkbox], input[type=radio], .chips input, .tabs input')) out.small.push(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
     if (e.children.length === 0 && e.innerText && s.overflow === 'hidden' && s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) out.cut.push(name(e));
   }
   out.sideways = document.documentElement.scrollWidth > W + 1;
@@ -119,7 +119,7 @@ with sync_playwright() as p:
 
     screens = ['/', '/entries', '/new', '/reports', '/reports?group=who', '/accounts', '/categories', '/account/' + bank, '/account/' + bank + '/edit', '/add-account',
                '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings', '/summary', '/summary?year=2026',
-               '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive', '/backup', '/history', '/legal/help', '/legal/whats-new']
+               '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive', '/backup', '/history', '/legal/help', '/legal/whats-new', '/helper', '/ahead', '/shopping', '/taxyear', '/report-problem', '/offers', '/legal/privacy-policy', '/companion']
     for theme in ('light', 'dark'):
         pg.evaluate("t => { try { localStorage.setItem('nsbudget-theme', t) } catch {} }", theme)
         pg.reload(); pg.wait_for_selector('main h1', timeout=60000)

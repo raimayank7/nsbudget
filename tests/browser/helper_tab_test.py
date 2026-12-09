@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.press('[name=helpersay]', 'Enter')
     pg.wait_for_selector('[data-chat-line=helper]:has-text("private matter")')
     ok("the developer's private matters are not shared", True)
-    pg.locator('[data-chat-line=helper]:has-text("Backups") a:has-text("Read more")').last.click()
+    pg.locator('[data-chat-line=helper]:has-text("Backups") a:has-text("Read the full help")').last.click()
     pg.wait_for_selector('.legal-page #backup')
     pg.wait_for_timeout(600)
     ok('Read more opens Help at that part', pg.evaluate("Math.abs(document.getElementById('backup').getBoundingClientRect().top) < 300"))

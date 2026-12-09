@@ -8,13 +8,15 @@ from flow import *
 PHONE, PC, BIG = sys.argv[1:4]
 errors, profiles, outside = [], Profiles(), []
 phone_site, pc_site = Site(APP), Site(COMPANION)
+# since 1.16.1 a one-scan reconnect also uses the pairing helper: the real helper code, run only on this PC (as in pair_test.py)
+helper, helped = Helper(), []
 DB = """([name, store, what]) => new Promise((done, no) => { const q = indexedDB.open(name); q.onerror = () => no(q.error); q.onsuccess = () => {
   const r = q.result.transaction(store).objectStore(store)[what](); r.onsuccess = () => { q.result.close(); done(r.result); }; }; })"""
 
 
 def safe_only(c):
     """Writes down any request that is not to our two test sites."""
-    c.on('request', lambda r: outside.append(r.url) if r.url.startswith('http') and not r.url.startswith('http://localhost:') else None)
+    c.on('request', lambda r: (helped if HELPER in r.url else outside).append(r.url) if r.url.startswith('http') and not r.url.startswith('http://localhost:') else None)
 
 
 def agree(pg, access='', pin=''):
@@ -34,7 +36,7 @@ class Phone:
             self.code = set_up(self.pg, {'Cash': '1000'}, keys=bool(pin), pin=pin)
 
     def open(self):
-        self.c, self.pg = installed(self.p, profiles, self.name, phone_site.url('/app/'), PHONE, errors, True)
+        self.c, self.pg = installed(self.p, profiles, self.name, phone_site.url('/app/'), PHONE, errors, True, more=helper.browser_args)
         safe_only(self.c)
 
     def entries(self):
@@ -68,7 +70,7 @@ class Phone:
 class Pc:
     def __init__(self, p, name='pc'):
         self.p, self.name, self.warned = p, name, []
-        self.c = p.chromium.launch_persistent_context(profiles.get(name), channel=PC, args=FAKE, permissions=['camera'], viewport={'width': 1366, 'height': 850})
+        self.c = p.chromium.launch_persistent_context(profiles.get(name), channel=PC, args=FAKE + helper.browser_args, permissions=['camera'], viewport={'width': 1366, 'height': 850})
         safe_only(self.c)
         self.pg = self.c.pages[0] if self.c.pages else self.c.new_page()
         watch(self.pg, errors)
@@ -201,6 +203,7 @@ def unlock(phone, pin):
 
 
 print('Acting as the phone:', PHONE, '| PC:', PC, flush=True)
+helper.start()
 with sync_playwright() as p:
     phone = pc = None
     try:
@@ -552,7 +555,7 @@ with sync_playwright() as p:
         ok('Clear this PC warns about the waiting change, then removes everything', 'will also be deleted' in warned and pc.kept() == [0, 0, 0], pc.kept())
         ok("the phone's budget did not change", bool(phone.note('C-after-50000')) and not phone.note('C-last'))
         pc_site.start()
-        ok('neither app contacted any other website', not outside, outside[:3])
+        ok('neither app contacted any other website, and the helper got only one-scan rooms', not outside and all(('/open' in u or '/scan' in u) for u in helped), (outside + helped)[:3])
         ok('no errors in the pages', not errors, errors[:5])
     except Exception as e:
         ok('the test ran to the end', False, str(e)[:700])
@@ -576,5 +579,6 @@ with sync_playwright() as p:
             pc_site.stop()
         except Exception:
             pass
+        helper.stop()
         profiles.clean()
 finish()

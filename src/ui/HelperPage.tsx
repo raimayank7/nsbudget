@@ -3,6 +3,7 @@
    wardrobe and helper settings. Answers come from the same helper as the corner bubble on Home (Buddy.tsx). */
 import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChartPie, CircleDollarSign, ChevronRight, EllipsisVertical, HandCoins, Mic, PiggyBank, Send, Settings2, Shirt, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { placeOf, placeUrl } from './wardrobe';
+import { HelperFace } from './HelperFace';
 import { Amount } from './kit';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { feel } from './motion';
@@ -91,9 +92,19 @@ export function HelperPage({ view }: { view: Overview }) {
               {!log.length ? <p className="soft chat-empty">Nothing here yet. Ask a question, or type "200 on tea, cash" to add an entry.</p> : null}
               <ol className="plain chat-list">{log.map((l, i) => (
                 <li key={i} className={'chat-line ' + l.who} data-chat-line={l.who}>
-                  <p>{l.text}</p>
-                  {l.go ? <a className="button" href={l.go[0]}>{l.go[1]}</a> : null}
-                  <small>{time(l.at)}</small>
+                  {l.who === 'helper' ? <span className="chat-face" aria-hidden="true"><HelperFace size={28} /></span> : null}
+                  <div className="chat-msg">
+                    <div className="chat-bubble">
+                      {l.steps?.length ? (<>
+                        {l.title ? <strong className="chat-title">{l.title}</strong> : null}
+                        <p>{l.intro}</p>
+                        <ol className="chat-steps">{l.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+                        {l.tip ? <p className="chat-tip"><strong>Tip:</strong> {l.tip}</p> : null}
+                      </>) : <p>{l.text}</p>}
+                      {l.go ? <a className="chat-go" href={l.go[0]}>{l.go[1]} <ChevronRight size={16} aria-hidden="true" /></a> : null}
+                    </div>
+                    <small>{time(l.at)}</small>
+                  </div>
                 </li>))}</ol>
               <div ref={end} />
             </div>

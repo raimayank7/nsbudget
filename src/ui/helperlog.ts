@@ -1,6 +1,6 @@
 /* The helper's chat (owner 9 Dec 2026: "a proper space for the helper"): what the helper said and what was asked, newest last,
    kept on this device only (not in backups), last 60. The Helper page shows it; the corner helper on Home adds to it. */
-export type Line = { at: string; who: 'me' | 'helper'; text: string; go?: [string, string] };
+export type Line = { at: string; who: 'me' | 'helper'; text: string; go?: [string, string]; title?: string; intro?: string; steps?: string[]; tip?: string };
 const KEY = 'nsbudget-helper-log';
 const subs = new Set<() => void>();
 let cache: Line[] | null = null;
