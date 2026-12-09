@@ -44,7 +44,7 @@ with sync_playwright() as p:
                 pg.evaluate("document.documentElement.style.fontSize = '%d%%'" % int(scale * 100))
                 pg.wait_for_timeout(200)
             r = pg.evaluate(CHECK)
-            a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa']}).then(r=>r.violations.filter(v=>v.impact==='serious'||v.impact==='critical').map(v=>v.id+':'+v.nodes.length))")
+            a = pg.evaluate(("" if pg.evaluate("!!window.axe") else AXE) + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa']}).then(r=>r.violations.filter(v=>v.impact==='serious'||v.impact==='critical').map(v=>v.id+':'+v.nodes.length))")
             if r['wide'] > 1 or r['h1'] != 1 or r['cut'] or r['nameless'] or a:
                 bad.append((s, r, a))
         ok('%s, largest text%s: every screen fits, has one heading, names every control, no serious axe problem' % (theme, ' + phone text 130%' if scale != 1 else ''), not bad, bad[:6])

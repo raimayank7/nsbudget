@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('NSB_DIST') or os.path.abspath(HERE + '/../../dist')   # NSB_DIST: test another build folder
-COMPANION = os.path.abspath(HERE + '/../../../nsbudget-companion-work/dist')
-FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+COMPANION = os.environ.get('NSB_CDIST') or os.path.abspath(HERE + '/../../../nsbudget-companion-work/dist')   # NSB_CDIST: test another Companion build
+FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] + (['--js-flags=--expose-gc'] if os.environ.get('NSB_GC') else [])   # NSB_GC: memory checks can clean up first
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json'}
 results = []
 

@@ -13,7 +13,7 @@ LONG = 'verylongwordwithoutspaces' * 3
 
 def look(pg, name, w, cs, shot=False):
     pg.wait_for_timeout(250)
-    js(pg, "!document.getAnimations().some(a => a.playState === 'running') && !document.documentElement.dataset.move")
+    js(pg, "!document.getAnimations().some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity) && !document.documentElement.dataset.move")   # looping ones (Gullu's sleepy Zs at night) never end
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
       /* computers (960 px and up, with a mouse) use desktop-software sizes since version 1.1 (owner): the 44 px touch rule is for phones and tablets */
       const small=matchMedia('(min-width: 960px) and (pointer: fine)').matches ? [] : [...document.querySelectorAll('button,.button,select,.tick,.item,.choice,.chips span,summary,.quick a,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
@@ -28,7 +28,7 @@ def look(pg, name, w, cs, shot=False):
     pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('.save-bar{position:static!important}');window.__old=[...document.adoptedStyleSheets];document.adoptedStyleSheets=[...window.__old,s]})()")
     # let entrance animations finish first (Gullu's quip fades in: half-way it is see-through and its contrast reads low)
     pg.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 1500))])")
-    a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
+    a = pg.evaluate(("" if pg.evaluate("!!window.axe") else AXE) + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
     pg.evaluate('document.adoptedStyleSheets = window.__old')
     if a:
         ok('accessibility: %s %d %s' % (name, w, cs), False, a)
@@ -342,7 +342,7 @@ with sync_playwright() as p:
             pg.wait_for_selector('[data-swipe-trash]')
             pg.wait_for_timeout(350)
             # The row is moved to the side on purpose, so only accessibility is checked here.
-            a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag22aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes[0].html.slice(0,140)]))")
+            a = pg.evaluate(("" if pg.evaluate("!!window.axe") else AXE) + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag22aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes[0].html.slice(0,140)]))")
             pg.screenshot(path='%s/swiped-%d-%s.png' % (SHOTS, w, cs))
             pg.tap('[data-swipe-trash]')
             pg.wait_for_selector('[data-undo]')

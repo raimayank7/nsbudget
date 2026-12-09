@@ -1,6 +1,6 @@
 """The Companion's layouts and accessibility (axe), connected to NSBudget. Made-up data only.
    Build both projects first. Use: python -X utf8 companion_screen_test.py <folder for pictures> <path to axe.min.js>"""
-import sys
+import os, sys
 from flow import *
 
 SHOTS, AXE = sys.argv[1], open(sys.argv[2], encoding='utf-8').read()
@@ -14,10 +14,14 @@ good, n = True, 0
 
 
 def look(pg, name, w, cs, shot):
+    if os.environ.get('NSB_ANIMS'):
+        pg.wait_for_timeout(1500)
+        print('MEM', name, w, pg.evaluate("(window.gc && (gc(), gc())), [Math.round(performance.memory.usedJSHeapSize/1e6), document.getElementsByTagName('*').length, document.images.length, document.querySelectorAll('canvas,video').length]"), flush=True)
+        print('ANIMS', name, w, pg.evaluate("document.getAnimations().filter(a => a.playState === 'running').map(a => [a.animationName || a.constructor.name, a.effect?.getTiming().iterations, a.effect?.getTiming().duration, (a.effect?.target?.className?.baseVal ?? a.effect?.target?.className ?? '') + '', document.documentElement.dataset.move || ''])"), flush=True)
     global good, n
     n += 1
     pg.wait_for_timeout(250)
-    js(pg, "!document.getAnimations().some(a => a.playState === 'running') && !document.documentElement.dataset.move")
+    js(pg, "!document.getAnimations().some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity) && !document.documentElement.dataset.move")   # looping ones (Gullu's sleepy Zs at night) never end
     r = pg.evaluate("""()=>{const seen=x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden';
       /* computers (960 px and up, with a mouse) use desktop-software sizes (owner, 3 Dec 2026), as in screen_test: the 44 px touch rule is for phones and tablets */
       const small=matchMedia('(min-width: 960px) and (pointer: fine)').matches ? [] : [...document.querySelectorAll('button,.button,select,.tick,.item,summary,nav a,input:not([type=checkbox]):not([type=radio])')].filter(x=>seen(x)&&x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,90));
@@ -29,7 +33,7 @@ def look(pg, name, w, cs, shot):
     if odd:
         good = ok('words: %s %d %s' % (name, w, cs), False, odd)
     pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('.save-bar{position:static!important}');window.__old=[...document.adoptedStyleSheets];document.adoptedStyleSheets=[...window.__old,s]})()")
-    a = pg.evaluate(AXE + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
+    a = [] if os.environ.get("NSB_NOAXE") else pg.evaluate(("" if pg.evaluate("!!window.axe") else AXE) + "\n;axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].failureSummary.slice(0,160)]))")
     pg.evaluate('document.adoptedStyleSheets = window.__old')
     if a:
         good = ok('accessibility: %s %d %s' % (name, w, cs), False, a)
@@ -141,6 +145,10 @@ with sync_playwright() as p:
             here = where.evaluate('location.hash')
             where.click('button:text-is("Save") >> visible=true')
             js(where, 'h => location.hash !== h', here)
+        if os.environ.get('NSB_DBG'):
+            pc.evaluate("location.hash = '/'"); pc.wait_for_timeout(4000)
+            pc.screenshot(path=os.environ['NSB_DBG'] + '/stuck.png')
+            print('DBG', pc.evaluate("[location.hash, document.querySelector('.page')?.dataset.route, document.documentElement.dataset.move || '', document.querySelector('main')?.innerText.slice(0, 300)]"), flush=True)
         every(pc, {'/': 'home', '/connection': 'connection'}, 'waiting-')
         visit(phone, '/companion', '[data-stage=start]')
         visit(pc, '/connection')
