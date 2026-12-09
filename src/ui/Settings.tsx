@@ -11,6 +11,8 @@ import { DeviceChoices } from './Device';
 import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, useJob } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
+import { WhatsAppMark } from './icons';
+import { Mail } from 'lucide-react';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
 
@@ -149,8 +151,8 @@ function ProblemLog() {
         <p>{count(list.length, 'problem')} noted, newest {showDate(list.at(-1)!.at.slice(0, 10))}. The log holds only what went wrong and where, never your entries or amounts.</p>
         <details><summary>Show the log</summary><pre className="problem-log" data-problem-log>{problemText(list)}</pre></details>
         <div className="row">
-          <a className="button main" href={whatsappLink(reportText(list))} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
-          <a className="button main" data-problem-email href={emailLink(reportText(list))}>Send by email</a>
+          <a className="button main" href={whatsappLink(reportText(list))} target="_blank" rel="noopener noreferrer"><WhatsAppMark /> Send on WhatsApp</a>
+          <a className="button main" data-problem-email href={emailLink(reportText(list))}><Mail size={18} aria-hidden="true" /> Send by email</a>
           <button type="button" onClick={() => void navigator.clipboard?.writeText(problemText(list)).then(() => say('The log is copied.'))}>Copy</button>
           <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); }}>Clear</button>
         </div>

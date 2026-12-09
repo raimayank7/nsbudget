@@ -1,7 +1,8 @@
 /* Send a problem to the developer (owner 9 Dec 2026): the helper points here when NSBudget noted a new problem. The person sees
    exactly what will be sent, and chooses WhatsApp or email; nothing is sent by NSBudget itself. When an update is ready, it asks
    to use the update first, because the problem may already be fixed. */
-import { Copy, Mail, MessageCircle } from 'lucide-react';
+import { Copy, Mail } from 'lucide-react';
+import { WhatsAppMark } from './icons';
 import { useState, useSyncExternalStore } from 'react';
 import { offlineState, onOffline, useUpdate } from '../../shared/offline';
 import { DEV_EMAIL, emailLink, markTold, problems, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
@@ -21,7 +22,7 @@ export function ReportProblemPage() {
       {offline.update ? <div className="notice news" data-report-update><span>An update is ready and may already fix this. Use it first; if the problem comes back, send it then.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
       <pre className="problem-log" data-report-text>{text}</pre>
       <div className="row report-send">
-        <a className="button main" data-report-whatsapp href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" onClick={sent}><MessageCircle size={18} aria-hidden="true" /> Send on WhatsApp</a>
+        <a className="button main" data-report-whatsapp href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" onClick={sent}><WhatsAppMark /> Send on WhatsApp</a>
         <a className="button main" data-report-email href={emailLink(text)} onClick={sent}><Mail size={18} aria-hidden="true" /> Send by email</a>
         <button type="button" onClick={() => void navigator.clipboard?.writeText(text).then(() => say('The details are copied.'), () => say('Could not copy here.'))}><Copy size={18} aria-hidden="true" /> Copy</button>
       </div>

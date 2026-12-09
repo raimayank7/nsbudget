@@ -33,6 +33,7 @@ with sync_playwright() as p:
     ok('WhatsApp goes to the developer with the details', wa.startswith('https://wa.me/918054009300?text=') and 'lines' in urllib.parse.unquote(wa))
     ok('email goes to the developer with a subject and the details', em.startswith('mailto:loveraimfd@gmail.com?subject=NSBudget%20problem%20report') and 'lines' in urllib.parse.unquote(em))
     pg.wait_for_timeout(900)
+    ok('the WhatsApp button shows the WhatsApp logo', pg.evaluate("document.querySelector('[data-report-whatsapp] img.wa-mark')?.naturalWidth > 0"))
     ok('nothing sideways on the page', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
     if SHOTS: pg.screenshot(path=SHOTS + '/problem-page.png', full_page=True)
     pg.evaluate("sessionStorage.clear(); location.hash = '#/'"); pg.reload(); pg.wait_for_selector('[data-net]'); pg.wait_for_timeout(5000)

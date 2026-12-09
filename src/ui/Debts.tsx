@@ -8,7 +8,7 @@ import { readMoney, showDate, showMoney, today } from '../core/money';
 import { listBills, type Overview } from '../core/read';
 import { choices, DEBTS, hasThread, KIND_NAMES, shown, typeName } from './entry';
 import { threadCsv } from './files';
-import { Mark } from './icons';
+import { Mark, WhatsAppMark } from './icons';
 import { PayoffPlanner } from './Payoff';
 import { askText, settleUp, type Side } from '../core/settle';
 import type { PayInfo } from '../core/extras';
@@ -187,7 +187,7 @@ function SettleUp({ view }: { view: Overview }) {
           <li key={p.key} data-person={p.name}>
             <div className="between"><strong>{p.name}</strong><span className={p.net > 0 ? 'in' : 'out'}>{p.net > 0 ? 'owes you ' : 'you owe '}<Amount n={Math.abs(p.net)} currency={currency} /></span></div>
             <div className="row tight">
-              {p.net > 0 ? <a className="button" data-settle-ask href={'https://wa.me/?text=' + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a> : null}
+              {p.net > 0 ? <a className="button" data-settle-ask href={'https://wa.me/?text=' + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"><WhatsAppMark /> Ask on WhatsApp</a> : null}
               {p.net > 0 ? <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => say('Message copied.'), () => say('Could not copy here.'))}>Copy message</button> : null}
               <a className="button" href={'#/debt/' + p.accounts[0]}>Record a payment</a>
             </div>

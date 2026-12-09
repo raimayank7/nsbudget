@@ -949,3 +949,4 @@ body:has(.on-helper) .bottom .plus{display:none}
 .report-page{max-width:720px}.report-send{flex-wrap:wrap}.report-page .problem-log{max-height:260px;overflow:auto}
 .helper-problem{margin:0;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);border:1px solid var(--thin)}
 .report-page .problem-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+.wa-mark{flex:none;display:block}
