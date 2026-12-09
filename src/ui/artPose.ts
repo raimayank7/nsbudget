@@ -40,7 +40,8 @@ export class Poser {
   }
   private has(p: string): boolean {
     /* rescan when a picture is new or was replaced (another outfit) */
-    if (!this.imgs.get(p)?.isConnected) this.scan();
+    const el = this.imgs.get(p);
+    if (!el?.isConnected || el.dataset.pose !== p) this.scan();
     return this.imgs.has(p);
   }
   private pick(p: string): string {

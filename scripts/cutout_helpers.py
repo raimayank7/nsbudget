@@ -53,7 +53,9 @@ def box(img):
 
 # everyday poses are <who>-<pose>.png; an outfit's are <who>-<outfit>-<pose>.png (name = '<who>-<outfit>')
 files = sorted(p for p in glob.glob(os.path.join(src, f'{name}-*.png')) if not p.endswith('-master.png') and '-' not in os.path.basename(p)[len(name) + 1:-4])
-REF = sys.argv[5] if len(sys.argv) > 5 else ''   # an everyday picture already made: outfits are lined up on it
+REF = sys.argv[5] if len(sys.argv) > 5 else ''
+FEET = len(sys.argv) > 6 and sys.argv[6] == 'feet'
+COIN = len(sys.argv) > 6 and sys.argv[6] == 'coin'   # an everyday picture already made: outfits are lined up on it
 cuts = {os.path.basename(p)[len(name) + 1:-4]: cut(p) for p in files}
 # common scale: the body (lower 40% of the figure) should be equally wide in every pose; feet on one line
 ref = None
@@ -70,6 +72,16 @@ for k, img in cuts.items():
     else:
         band = a[int(y1 - (y1 - y0) * 0.25):y1 + 1]          # lower quarter: the lotus
         cols = np.where(band.any(0))[0]
+    if COIN:
+        px = np.asarray(img).astype(int)
+        top = px[y0:int(y0 + (y1 - y0) * 0.30)]
+        gold = (top[:, :, 3] > 200) & (top[:, :, 0] > 220) & (top[:, :, 1] > 190) & (top[:, :, 2] < 80)
+        if img.width == 1024:   # a generated picture: the coin sits in the top middle (keeps a raised bat or a brooch out)
+            gold[:, :380] = False; gold[:, 650:] = False; gold[max(0, 150 - y0):] = False
+        cols = np.where(gold.any(0))[0]
+    elif FEET or not len(cols):
+        band = a[int(y1 - (y1 - y0) * 0.10):y1 + 1]
+        cols = np.where(band.any(0))[0]
     info[k] = (x0, y0, x1, y1, cols.min(), cols.max())
 widths = sorted(v[5] - v[4] for v in info.values())
 bw = widths[len(widths) // 2]
@@ -81,7 +93,19 @@ H = max(heights)
 def measure(img):
     x0, y0, x1, y1 = box(img)
     a = np.asarray(img)[:, :, 3] > 40
-    if name.startswith('gullu'):
+    if COIN:
+        # headwear hides the lid: line up on the gold coin (same size in every picture)
+        px = np.asarray(img).astype(int)
+        top = px[y0:int(y0 + (y1 - y0) * 0.30)]
+        gold = (top[:, :, 3] > 200) & (top[:, :, 0] > 220) & (top[:, :, 1] > 190) & (top[:, :, 2] < 80)
+        if img.width == 1024:   # a generated picture: the coin sits in the top middle (keeps a raised bat or a brooch out)
+            gold[:, :380] = False; gold[:, 650:] = False; gold[max(0, 150 - y0):] = False
+        cols = np.where(gold.any(0))[0]
+    elif FEET:
+        # headwear hides the lid: line up on the feet (the lowest tenth of the figure)
+        band = a[int(y1 - (y1 - y0) * 0.10):y1 + 1]
+        cols = np.where(band.any(0))[0]
+    elif name.startswith('gullu'):
         px = np.asarray(img).astype(int)
         top = px[y0:int(y0 + (y1 - y0) * 0.35)]
         teal = (top[:, :, 3] > 200) & (top[:, :, 1] - top[:, :, 0] > 25) & (top[:, :, 2] - top[:, :, 0] > 25)
@@ -90,11 +114,39 @@ def measure(img):
         band = a[int(y1 - (y1 - y0) * 0.25):y1 + 1]
         cols = np.where(band.any(0))[0]
     return x0, y0, x1, y1, cols.min(), cols.max()
+def coin_geo(img):
+    # coin centre and top, and the lowest point of the feet under it (a bat or bag beside him does not count)
+    px = np.asarray(img).astype(int)
+    al = px[:, :, 3] > 40
+    w = img.width
+    gold = al & (px[:, :, 0] > 220) & (px[:, :, 1] > 190) & (px[:, :, 2] < 80)
+    if w == 1024:
+        gold[:, :380] = False; gold[:, 650:] = False; gold[150:] = False
+    else:
+        gold[int(img.height * 0.35):] = False
+    ys, xs = np.where(gold)
+    cx = (xs.min() + xs.max()) / 2
+    band = al[:, int(cx - w * 0.22):int(cx + w * 0.22)]
+    bottom = np.where(band.any(1))[0].max()
+    return cx, ys.min(), bottom
+if REF and COIN:
+    rc, rt, rb = coin_geo(Image.open(REF).convert('RGBA'))
+    for k, img in cuts.items():
+        cx, top, bottom = coin_geo(img)
+        s = (rb - rt) / (bottom - top)
+        x0, y0, x1, y1 = box(img)
+        crop = img.crop((x0, y0, x1 + 1, y1 + 1))
+        crop = crop.resize((max(1, round(crop.width * s)), max(1, round(crop.height * s))), Image.LANCZOS)
+        can = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+        can.alpha_composite(crop, (round(rc - (cx - x0) * s), round(rt - (top - y0) * s)))
+        can.save(os.path.join(out, f'{name}-{k}.webp'), 'WEBP', quality=82, method=6)
+        print(k, os.path.getsize(os.path.join(out, f'{name}-{k}.webp')))
+    sys.exit(0)
 if REF:
     # same lid (or lotus) width, centre and feet line as the everyday picture
     r = measure(Image.open(REF).convert('RGBA'))
     for k, img in cuts.items():
-        x0, y0, x1, y1, b0, b1 = info[k]
+        x0, y0, x1, y1, b0, b1 = measure(img)
         s = (r[5] - r[4]) / (b1 - b0)
         crop = img.crop((x0, y0, x1 + 1, y1 + 1))
         crop = crop.resize((max(1, round(crop.width * s)), max(1, round(crop.height * s))), Image.LANCZOS)

@@ -31,7 +31,7 @@ export const PLACES: Place[] = [
 export const OUTFIT_POSES = ['happy', 'blink', 'talk', 'wave', 'cheer'];
 
 /* items whose pictures are in the app: 'gullu-kurta', 'nidhi-blue', 'place-kerala' ... */
-export const READY = new Set<string>(['gullu-kurta']);
+export const READY = new Set<string>(['gullu-kurta', 'gullu-cricket', 'gullu-wedding', 'gullu-winter']);
 export const outfitKey = (o: Outfit): string => `${o.who}-${o.id}`;
 export const placeKey = (p: Place): string => `place-${p.id}`;
 
