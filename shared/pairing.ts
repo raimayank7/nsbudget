@@ -57,6 +57,15 @@ export function readAnswer(text: string): PairCode {
   return c;
 }
 
+/* One scan of a trusted computer (owner 9 Dec 2026): the phone also sends its own addresses through the helper, locked with a key
+   from the secret the two devices already share. Without them the phone has to reach in to the computer, and a computer's firewall
+   usually blocks that; with them the computer reaches out first, as with a new device. The helper sees only a room name and a
+   locked box. The code text is part of the key, so each code has its own room. */
+export async function trustedKeys(secret: CryptoKey, code: string): Promise<PairKeys> {
+  const seed = new Uint8Array(await crypto.subtle.sign('HMAC', secret, utf8('nsbudget trusted room v1:' + code)));
+  return pairKeys(seed, code);
+}
+
 /* The computer's details are part of every key. If they were changed, the two devices get different keys. */
 export async function pairKeys(seed: Bytes, offer: string): Promise<PairKeys> {
   const from = await crypto.subtle.importKey('raw', seed, 'HKDF', false, ['deriveBits', 'deriveKey']);

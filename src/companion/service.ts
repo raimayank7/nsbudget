@@ -1,7 +1,7 @@
 /* Keeps the connection open while the person uses other NSBudget screens. */
 import { BadCode, decodeCode, encodeCode, type PairCode } from '../../shared/code';
-import { acceptOffer, acceptTrusted, newCertificate, type Link } from '../../shared/link';
-import { closeBox, decodeScan, HelperError, joinDigits, pairKeys, readOffer, SCAN, sendAnswer, sendScan, type HelperWhy, type ScanCode } from '../../shared/pairing';
+import { acceptOffer, acceptTrusted, myDetails, newCertificate, type Link } from '../../shared/link';
+import { closeBox, decodeScan, HelperError, joinDigits, pairKeys, readOffer, SCAN, sendAnswer, sendScan, trustedKeys, type HelperWhy, type ScanCode } from '../../shared/pairing';
 import type { Access } from '../../shared/protocol';
 import type { Trust } from '../../shared/session';
 import { actions } from './actions';
@@ -222,6 +222,15 @@ export async function allow(): Promise<void> {
     const link = await acceptTrusted(code, d.certificate, d.secret, d.peerFingerprint);
     if (mine !== turn) return link.close();
     run(link, d.access, d);
+    /* Tell the computer this phone's addresses through the helper (locked with the pair's secret), so the computer can reach
+       out to the phone; most computers' firewalls block the phone reaching in. If the helper cannot be reached, the direct way
+       is still tried. */
+    void (async () => {
+      const me = await myDetails(link);
+      if (link.pc.connectionState === 'connected' || !me.candidates.length) return;
+      const keys = await trustedKeys(d.secret, encodeCode(code));
+      await sendScan(keys.room, await closeBox(keys, encodeCode({ kind: 'answer', ufrag: me.ufrag, pwd: me.pwd, fingerprint: me.fingerprint, candidates: me.candidates })));
+    })().catch(() => undefined);
   } catch (e) {
     if (mine === turn) start(e instanceof BadCode ? e.message : 'This browser does not allow one scan. In the Companion, choose Connect as a new device.');
   }
