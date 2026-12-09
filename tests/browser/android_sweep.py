@@ -120,8 +120,13 @@ with sync_playwright() as p:
     screens = ['/', '/entries', '/new', '/reports', '/reports?group=who', '/accounts', '/categories', '/account/' + bank, '/account/' + bank + '/edit', '/add-account',
                '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings', '/summary', '/summary?year=2026',
                '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive', '/backup', '/history', '/legal/help', '/legal/whats-new', '/helper', '/ahead', '/shopping', '/taxyear', '/report-problem', '/offers', '/legal/privacy-policy', '/companion']
-    for theme in ('light', 'dark'):
-        pg.evaluate("t => { try { localStorage.setItem('nsbudget-theme', t) } catch {} }", theme)
+    # NSB_LOOKS="teal/classic/normal,royal/modern/large": every colour theme, font and text size, each in light and dark (9 Dec 2026)
+    looks = [x.split('/') for x in os.environ.get('NSB_LOOKS', 'teal/classic/normal').split(',')]
+    for pal, font, size in looks:
+      tag = '' if (pal, font, size) == ('teal', 'classic', 'normal') else f'{pal}-{font}-{size}-'
+      for mode in ('light', 'dark'):
+        theme = tag + mode
+        pg.evaluate("([m, p, f, z]) => { try { localStorage.setItem('nsbudget-theme', m); localStorage.setItem('nsbudget-palette', p); localStorage.setItem('nsbudget-font', f); localStorage.setItem('nsbudget-size', z) } catch {} }", [mode, pal, font, size])
         pg.reload(); pg.wait_for_selector('main h1', timeout=60000)
         for s in screens:
             pg.evaluate("p => location.hash = p", s)
@@ -136,7 +141,7 @@ with sync_playwright() as p:
             r['h1'] = pg.evaluate("document.querySelector('main h1')?.innerText || ''")
             report[f'{theme} {s.replace(bank, "<bank>")}'] = r
             print(theme, s.replace(bank, '<bank>'), 'sideways' if r['sideways'] else '', len(r['wide']), len(r['small']), len(r['cut']), flush=True)
-    pg.evaluate("() => { try { localStorage.removeItem('nsbudget-theme') } catch {} }")
+    pg.evaluate("() => { try { for (const k of ['theme', 'palette', 'font', 'size']) localStorage.removeItem('nsbudget-' + k) } catch {} }")
     b.close()
 report['errors'] = errors[:30]
 json.dump(report, open(os.path.join(OUT, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
