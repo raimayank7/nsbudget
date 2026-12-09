@@ -11,6 +11,7 @@ import { DeviceChoices } from './Device';
 import { Busy, count, Field, Problem, refresh, saved, say, Text, useData, useJob } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
+import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
 
 async function storage(): Promise<{ safe: boolean; used: string }> {
@@ -89,6 +90,8 @@ export function SettingsPage({ view }: { view: Overview }) {
 
       <section aria-labelledby="s2"><h2 id="s2">Screen lock (PIN)</h2><PinSettings /></section>
 
+      <RemindSetting />
+
       <section aria-labelledby="s3">
         <h2 id="s3">Storage on this device</h2>
         <p>Your budget is kept in this browser's storage. If that data is cleared, the budget is removed, so keep backups in another place. Uninstalling the app may also remove it.</p>
@@ -150,6 +153,21 @@ function ProblemLog() {
           <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); }}>Clear</button>
         </div>
       </> : <p className="soft" data-problem-log-empty>No problems noted on this device.</p>}
+    </section>
+  );
+}
+
+/* Bill reminders while NSBudget is closed (work list E17, 9 Dec 2026). */
+function RemindSetting() {
+  const [on, setOn] = useState(remindOn);
+  const [note, setNote] = useState('');
+  const flip = (want: boolean): void => void turnRemind(want).then((t) => { setOn(remindOn()); setNote(t); });
+  return (
+    <section aria-labelledby="s12" data-remind-setting><h2 id="s12">Bill reminders</h2>
+      <p>Get a notification on the day a bill, EMI or SIP is due, even when NSBudget is closed. {canRemind() ? '' : 'This needs NSBudget installed with Chrome on an Android phone.'}</p>
+      <div className="row"><button type="button" className={on ? '' : 'main'} aria-pressed={on} data-remind-turn onClick={() => flip(!on)}>{on ? 'Turn reminders off' : 'Turn reminders on'}</button></div>
+      {note ? <p className="soft" role="status" data-remind-note>{note}</p> : null}
+      <p className="help">The reminder is made on your phone from your own budget; nothing is sent anywhere. With a PIN or hidden amounts it only says that a payment is due.</p>
     </section>
   );
 }

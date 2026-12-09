@@ -122,7 +122,7 @@ export function PlanningPage({ view }: { view: Overview }) {
         <ul className="auto-list">{items(view, 'tax').map((x) => <li key={x.id}><span><strong>{view.byId.get(x.data.account)?.name}</strong><small>{x.data.section === '80c' ? 'Section 123 (80C)' : 'Section 126 (80D)'} · {showMoney(tax?.by.get(x.data.account) ?? 0, currency)} this year</small></span><button type="button" className="plain-button" onClick={() => remove(x)}>Remove</button></li>)}</ul>
         {form === 'tax' ? <div className="auto-form">{pick('Savings, investment or category', live.filter((a) => ['savings', 'investment', 'expense'].includes(a.type)))}
           <div className="field"><label htmlFor="pl-section">Counts for</label><select id="pl-section" name="plsection" value={v.section} onChange={(e) => setV({ ...v, section: e.target.value as '80c' | '80d' })}><option value="80c">Section 123, earlier 80C</option><option value="80d">Section 126, earlier 80D (health insurance)</option></select></div>{buttons('tax')}</div>
-          : <button type="button" data-add-tax onClick={() => setForm('tax')}>Choose what counts</button>}
+          : <div className="row"><button type="button" data-add-tax onClick={() => setForm('tax')}>Choose what counts</button><a className="button" href="#/taxyear" data-taxyear-link>Tax year summary</a></div>}
       </section>
       <KeepParts view={view} />
       <Busy text={job.busy} /><Problem text={job.problem} />

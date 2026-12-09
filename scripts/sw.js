@@ -90,3 +90,32 @@ self.addEventListener('fetch', (e) => {
     return (await cache.match(file)) || fetch(r);
   })());
 });
+
+/* Bill reminders while NSBudget is closed (work list E17, 9 Dec 2026; installed app on Android only, where the browser offers
+   periodic background sync). The app, while open, leaves a short list of the next days' bills in the cache 'remind-<name>';
+   this worker never opens the budget itself. Each reminder is shown once, on its day. */
+async function remindNow() {
+  const keep = await caches.open('remind-' + NAME);
+  const got = await keep.match(url('remind-list'));
+  if (!got) return;
+  const { items = [], plain = false } = await got.json();
+  const shownRes = await keep.match(url('remind-shown'));
+  const shown = shownRes ? await shownRes.json() : [];
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const due = items.filter((x) => x.date === today && !shown.includes(x.key));
+  if (!due.length) return;
+  const body = plain ? (due.length === 1 ? 'A payment is due today. Open NSBudget to see it.' : due.length + ' payments are due today. Open NSBudget to see them.') : due.map((x) => x.text).join('\n');
+  await self.registration.showNotification(due.length === 1 && !plain ? 'Due today: ' + due[0].title : 'NSBudget: due today', { body, tag: 'nsb-due-' + today, icon: url('icon-192.png'), badge: url('icon-192.png'), data: { to: './#/bills' } });
+  await keep.put(url('remind-shown'), new Response(JSON.stringify([...shown, ...due.map((x) => x.key)].slice(-200))));
+}
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'nsb-bills') e.waitUntil(remindNow().catch(() => undefined)); });
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = all.find((c) => c.url.startsWith(self.registration.scope));
+    if (open) { await open.focus(); open.navigate?.(url(e.notification.data?.to || './')); return; }
+    await self.clients.openWindow(url(e.notification.data?.to || './'));
+  })());
+});
+self.addEventListener('message', (e) => { if (e.data === 'remind-test') e.waitUntil(remindNow().catch(() => undefined)); });

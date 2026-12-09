@@ -22,6 +22,8 @@ import { ReceivePage } from './Pay';
 import { StreakPage } from './Streak';
 import { AheadPage } from './Ahead';
 import { ShoppingPage } from './Shopping';
+import { TaxYearPage } from './TaxYear';
+import { writeRemindList } from './remind';
 
 showOffersHere();
 
@@ -42,6 +44,7 @@ const SITE: Site = {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
     shopping: { title: 'Shopping list', draw: (view) => <ShoppingPage view={view} /> },
+    taxyear: { title: 'Tax year summary', draw: (view) => <TaxYearPage view={view} /> },
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
     recurring: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     automatic: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
@@ -54,7 +57,7 @@ const SITE: Site = {
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
   useNews: useBackupNews,
-  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); return <Buddy view={view} />; },
+  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); return <Buddy view={view} />; },
   canDelete: true,
   settings: (view) => <SettingsPage view={view} />,
 };

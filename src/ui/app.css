@@ -879,3 +879,9 @@ meter{width:100%;height:14px}
 .shop-list>li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--thin)}
 .shop-list label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.shop-list input{width:22px;height:22px;flex:none}
 .shop-list li.got label span{text-decoration:line-through;color:var(--soft)}
+
+/* Tax year summary (9 Dec 2026) */
+.ty-table{width:100%;margin:6px 0}.ty-table th{text-align:left;font-weight:500}.ty-table th small{display:block;color:var(--soft);font-size:.82rem}.ty-table td{text-align:right}.ty-table tfoot th,.ty-table tfoot td{font-weight:700;border-top:2px solid var(--thin)}
+.two-fields{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.ty-check li{padding:6px 0}
+@media print{.taxyear-page .noprint,.taxyear-page #ty-16,.taxyear-page section[aria-labelledby=ty-16]{display:none!important}}
