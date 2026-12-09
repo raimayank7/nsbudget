@@ -20,9 +20,6 @@ import { showOffersHere, OfferWall } from './Offers';
 import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage } from './Streak';
-import { AheadPage } from './Ahead';
-import { ShoppingPage } from './Shopping';
-import { TaxYearPage } from './TaxYear';
 import { writeRemindList } from './remind';
 
 showOffersHere();
@@ -33,6 +30,9 @@ const ImportPage = later(async () => (await import('./Import')).ImportPage);
 const SummaryPage = later(async () => (await import('./Summary')).SummaryPage);
 const SettingsPage = later(async () => (await import('./Settings')).SettingsPage);
 const HistoryPage = later(async () => (await import('./Records')).HistoryPage);
+const AheadPage = later(async () => (await import('./AheadPage')).AheadPage);
+const ShoppingPage = later(async () => (await import('./Shopping')).ShoppingPage);
+const TaxYearPage = later(async () => (await import('./TaxYear')).TaxYearPage);
 /* Loaded only when someone opens it, so nothing else in NSBudget can start a connection. */
 const CompanionPage = later(async () => (await import('../companion/CompanionPage')).CompanionPage, false);
 

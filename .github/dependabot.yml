@@ -1,0 +1,10 @@
+# Work list C3 (9 Dec 2026): GitHub suggests updates of the packages and the actions once a week, as pull requests to check.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
