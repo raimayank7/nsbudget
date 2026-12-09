@@ -26,6 +26,7 @@ import { cheer } from './Friendly';
 import { Gullu, type Cue, type Mood } from './Gullu';
 import { addLine, ASK } from './helperlog';
 import { markTold, newProblems, shouldMention } from '../core/problems';
+import { aboutApp, helpAnswer } from '../core/helpknow';
 import type { Action } from './gulluLife';
 import { sound } from './gulluSound';
 import { feel, getPref } from './motion';
@@ -445,6 +446,15 @@ export function Buddy({ view }: { view: Overview }) {
     if (/\b(ifsc|a\/c|account (no|number)|vpa|upi id)\b/i.test(t) && /\d{9,}/.test(t)) {
       addLine({ who: 'helper', text: 'Those look like bank account details, not something you spent or received. To keep your own account\'s details, open the account and choose Payment details.', go: ['#/accounts', 'Open accounts'] });
       return;
+    }
+    /* a question about using NSBudget or the Companion (owner 9 Dec 2026): answered from NSBudget's own Help, on this device */
+    if (aboutApp(t) || !/\d/.test(t)) {
+      const h = helpAnswer(t);
+      if (h) { addLine({ who: 'helper', text: h.text, go: h.go }); act('nod'); return; }
+      if (!/\d/.test(t)) {
+        addLine({ who: 'helper', text: 'I am not sure about that one. Try asking in other words, such as "How do I make a backup?", or tell me an entry like "200 on tea, cash". Help has every part of NSBudget.', go: ['#/legal/help', 'Open Help'] });
+        return;
+      }
     }
     addLine({ who: 'helper', text: 'I filled in a new entry from that. Check it and save.', go: ['#/new?say=' + encodeURIComponent(t), 'Open the entry'] });
     location.hash = '#/new?say=' + encodeURIComponent(t);

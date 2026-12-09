@@ -301,7 +301,9 @@ PAGES = {
 <p>The small flame beside Gullu counts the days in a row you added something. Missed a day? A <strong>rest day</strong> keeps it going (2 each month), and today never counts as missed until it is over. Entries NSBudget adds by itself do not count. Gullu celebrates at 3, 7, 14, 30, 100 days and more. <strong>More › Streak and badges</strong> shows the last five weeks and the badges: first step, one week, one month, a full month, a hundred days, a goal reached, a challenge done and a whole year. There are no points and no comparing with others; it stays on your device. Hide it in <strong>Settings › Show my streak</strong>.</p>
 
 <h2 id="helper-tab">Your helper's own tab</h2>
-<p>Tap <strong>Gullu</strong> (or <strong>Nidhi</strong>) in the bottom bar, or in the side menu on a computer. Tap a question such as "How much did I spend this month?", or type or say an entry such as "200 on tea, cash": an entry opens filled in for you to check and save. What your helper tells you on Home is also kept here, so you can read it again. The chat stays on this device; <strong>Clear the chat</strong> removes it.</p>
+<p>Tap <strong>Gullu</strong> (or <strong>Nidhi</strong>) in the bottom bar, or in the side menu on a computer. Tap a question such as "How much did I spend this month?", or type or say an entry such as "200 on tea, cash": an entry opens filled in for you to check and save. What your helper tells you on Home is also kept here, so you can read it again.</p>
+<p>Ask your helper how to use NSBudget or the Companion, for example "How do I make a backup?" or "How do I use it on my laptop?". The answer comes from this Help, on your device, with <strong>Read more</strong> to open the full part.</p>
+<p>The <strong>⋮</strong> menu at the top has <strong>Helper settings</strong> (who helps you, the name it calls you, read aloud, sounds, Hindi, festival looks and the streak), <strong>Choose your helper</strong>, <strong>Wardrobe and streak</strong> and <strong>Clear the chat</strong>. The chat stays on this device.</p>
 
 <h2 id="wardrobe">Outfits and places</h2>
 <p>Keep recording day after day to unlock outfits for Gullu and Nidhi and places behind them. Your best run counts, so nothing is taken away after a missed day. Open <strong>More › Streak and badges</strong> and choose them under <strong>Wardrobe</strong>.</p>
@@ -413,6 +415,9 @@ PAGES = {
 <ul>
 <li><strong>Payment screenshots in dark mode:</strong> Google Pay and other screenshots with light text on a dark background now read correctly, including the large amount, and "From" at the top is recorded as money received.</li>
 <li><strong>Gullu and Nidhi:</strong> both helpers are now the same size, and a little bigger everywhere.</li>
+<li><strong>Your helper's tab is tidier:</strong> the chat fills the screen, and settings, choosing your helper, the wardrobe and clearing the chat are in the ⋮ menu at the top.</li>
+<li><strong>Ask your helper about NSBudget:</strong> questions such as "How do I make a backup?" are answered from Help, on your device.</li>
+<li><strong>Livelier helpers:</strong> when Gullu or Nidhi blink or talk, only the eyes or the mouth move now, and changes of pose fade smoothly.</li>
 <li><strong>One-scan reconnect:</strong> the phone now waits a moment if the computer is still getting ready, instead of giving up.</li>
 <li><strong>Fixed:</strong> the Delete forever button in Trash was hard to read in dark mode.</li>
 </ul>
@@ -767,3 +772,24 @@ for slug, (title, desc, body) in PAGES.items():
     with open(os.path.join(PC_OUT, slug, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(pc)
 print('wrote', len(PAGES), 'pages for each app')
+
+# The helper's knowledge (owner 9 Dec 2026: "the helper should answer all NSBudget and Companion questions"): every part of Help and of
+# the privacy policy as plain text, so the helper can answer how-to questions on the device. Written into src/data/helpknow.json.
+import html as _h, json as _j, re as _re
+def _plain(x):
+    x = _re.sub(r'<(li)[^>]*>', '\n• ', x)
+    x = _re.sub(r'</(p|li|ol|ul|tr|table|h3)>', '\n', x)
+    x = _re.sub(r'<[^>]+>', '', x)
+    x = _h.unescape(x)
+    return '\n'.join(_re.sub(r'\s+', ' ', l).strip() for l in x.split('\n') if l.strip())
+_know = []
+for _slug in ('help', 'privacy-policy'):
+    _body = PAGES[_slug][2]
+    for _m in _re.finditer(r'<h2(?: id="([^"]+)")?>(.*?)</h2>(.*?)(?=<h2|\Z)', _body, _re.S):
+        _id, _title, _text = _m.group(1) or '', _plain(_m.group(2)), _plain(_m.group(3))
+        _title = _re.sub(r'^\d+\.\s*', '', _title)
+        if _text:
+            _know.append({'page': _slug, 'id': _id, 'title': _title, 'text': _text[:2400]})
+with open(os.path.join(HERE, '..', 'src', 'data', 'helpknow.json'), 'w', encoding='utf-8', newline='\n') as f:
+    _j.dump(_know, f, ensure_ascii=False, indent=0)
+print('helper knowledge:', len(_know), 'parts')

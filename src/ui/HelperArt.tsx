@@ -4,6 +4,7 @@
    outfit (9 Dec 2026): an outfit earned with the streak has its own five poses (core/wardrobe.ts OUTFIT_POSES); if its first
    picture cannot load, the helper goes back to its everyday look. */
 import { useEffect, useState } from 'react';
+import FACE from '../data/facepatch.json';
 import { POSES, artUrl, firstPose, type Who } from './artPose';
 import { OUTFIT_POSES } from '../core/wardrobe';
 import { setOutfit } from './wardrobe';
@@ -22,6 +23,9 @@ export function HelperArt({ who, mood, outfit = '' }: { who: Who; mood: string; 
   const first = set.includes(want) ? want : 'happy';
   const list = all ? set : [first];
   const name = outfit ? `${outfit}-` : '';
+  /* blinking and talking change only the eyes or the mouth (owner 9 Dec 2026: "looks like picture switching", then "dark circles"):
+     small face pictures made by scripts/face_patches.py lie over the resting picture and fade in and out */
+  const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
   return (
     <g className="helper-art" data-outfit={outfit || undefined} /* Nidhi is slender and seated on a lotus, so she is drawn a little larger to look the same size as round Gullu (owner 9 Dec 2026) */ transform={who === 'nidhi' ? 'translate(60 117) scale(1.1) translate(-60 -117)' : 'translate(60 117) scale(1.12) translate(-60 -117)'}>
       {list.map((p) => (
@@ -29,6 +33,7 @@ export function HelperArt({ who, mood, outfit = '' }: { who: Who; mood: string; 
           onLoad={p === first ? (e) => { const s = e.currentTarget.ownerSVGElement; if (s) s.dataset.art = '1'; } : undefined}
           onError={p === first ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : (e) => { /* a pose without a picture: the helper uses its happy picture instead */ delete e.currentTarget.dataset.pose; e.currentTarget.style.opacity = '0'; }} />
       ))}
+      {patches.map(([p, x, y, w, h]) => <image key={'face-' + name + p} data-patch={p} href={`./helpers/mask/${who}-${name}${p}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" opacity={0} />)}
     </g>
   );
 }

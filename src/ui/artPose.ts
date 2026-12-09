@@ -27,6 +27,9 @@ export const firstPose = (mood: string): string => mood;
 
 export class Poser {
   private imgs = new Map<string, SVGGraphicsElement>();
+  /* the eyes-only and mouth-only layers over the resting picture, and how visible each is */
+  private patches = new Map<string, SVGGraphicsElement>();
+  private seen = new Map<string, number>();
   private cur = '';
   private prev = '';
   private mix = 1;
@@ -37,6 +40,8 @@ export class Poser {
   private scan(): void {
     this.imgs.clear();
     this.svg.querySelectorAll<SVGGraphicsElement>('[data-pose]').forEach((i) => this.imgs.set(i.dataset.pose!, i));
+    this.patches.clear();
+    this.svg.querySelectorAll<SVGGraphicsElement>('[data-patch]').forEach((i) => this.patches.set(i.dataset.patch!, i));
   }
   private has(p: string): boolean {
     /* rescan when a picture is new or was replaced (another outfit) */
@@ -62,7 +67,13 @@ export class Poser {
   frame(now: number, dt: number, blink: boolean, open: number): void {
     if (!this.svg.dataset.art) return;
     let want = now < this.until ? this.act : this.base;
-    if (want === 'happy' || want === 'wave') {
+    /* over the resting picture, blinking and talking are only the eyes or the mouth (no whole-picture swap, so the body never jumps) */
+    const layers = this.has('happy') && (this.patches.size || this.svg.querySelector('[data-patch]')) ? (this.patches.size ? this.patches : (this.scan(), this.patches)) : null;
+    const resting = this.pick(want) === 'happy';
+    if (layers) {
+      this.fade('blink', resting && blink ? 1 : 0, dt, 0.05);
+      this.fade('talk', resting && open > 0.3 ? 1 : 0, dt, 0.06);
+    } else if (want === 'happy' || want === 'wave') {
       if (open > 0.3) want = 'talk';
       else if (blink && want === 'happy') want = 'blink';
     }
@@ -73,8 +84,19 @@ export class Poser {
     }
     /* blinks and syllables swap at once; poses fade in about a tenth of a second */
     const quick = want === 'blink' || want === 'talk' || this.prev === 'blink' || this.prev === 'talk';
-    this.mix = quick ? 1 : Math.min(1, this.mix + dt / 0.11);
+    /* a pose change (wave, cheer...) cross-fades over about a quarter of a second, while the motion engine moves the figure */
+    this.mix = quick ? 1 : Math.min(1, this.mix + dt / 0.24);
     this.show();
+  }
+
+  private fade(p: string, to: number, dt: number, s: number): void {
+    const el = this.patches.get(p);
+    if (!el) return;
+    const now = this.seen.get(p) ?? 0;
+    const v = to > now ? Math.min(to, now + dt / s) : Math.max(to, now - dt / s);
+    if (v === now) return;
+    this.seen.set(p, v);
+    el.style.opacity = v > 0.999 ? '1' : v < 0.001 ? '0' : v.toFixed(2);
   }
 
   /* back to the resting picture when the engine stops */
@@ -82,6 +104,7 @@ export class Poser {
     if (!this.svg.dataset.art) return;
     this.act = ''; this.until = 0;
     this.cur = this.pick(this.base); this.prev = ''; this.mix = 1;
+    for (const [p, el] of this.patches) { el.style.opacity = '0'; this.seen.set(p, 0); }
     this.show();
   }
 
