@@ -219,10 +219,23 @@ export function YearHeat({ view }: { view: Overview }) {
     <section aria-labelledby="r-heat" data-heat>
       <h2 id="r-heat">Spending each day, last 12 months</h2>
       <p role="status" className="heat-read"><strong>{showDate(shown)}</strong> <Amount n={data.get(shown) ?? 0} currency={currency} /></p>
-      <div className="heat-scroll" ref={(el) => { if (el && !el.dataset.end) { el.dataset.end = '1'; el.scrollLeft = el.scrollWidth; } }}><div className="heat" style={{ gridTemplateRows: 'repeat(7, var(--cell))' }}>
-        {cells.map((d, i) => (d ? <button key={d} type="button" className={'h' + level(data.get(d) ?? 0) + (d === shown ? ' on' : '')} aria-label={`${showDate(d)}: ${showMoney(data.get(d) ?? 0, currency)}`} data-heat-day={d}
-          onClick={() => setPick(d)} onPointerEnter={(e) => e.pointerType === 'mouse' && setPick(d)} /> : <i key={'p' + i} aria-hidden="true" />))}
-      </div></div>
+      <div className="heat-scroll scroll-x" ref={(el) => { if (el && !el.dataset.end) { el.dataset.end = '1'; el.scrollLeft = el.scrollWidth; } }}>
+        {/* one control for the whole year (squares are too small to be buttons of their own): tap or point at a square, or use the
+            arrow keys to move a day (up and down a week) */}
+        <div className="heat" role="slider" tabIndex={0} aria-label="Day of the year" aria-valuemin={0} aria-valuemax={364} aria-valuenow={Math.max(0, cells.indexOf(shown) - pad)}
+          aria-valuetext={`${showDate(shown)}: ${showMoney(data.get(shown) ?? 0, currency)}`} style={{ gridTemplateRows: 'repeat(7, var(--cell))' }}
+          onClick={(e) => { const d = (e.target as HTMLElement).dataset.heatDay; if (d) setPick(d); }}
+          onPointerOver={(e) => { const d = (e.target as HTMLElement).dataset.heatDay; if (d && e.pointerType === 'mouse') setPick(d); }}
+          onKeyDown={(e) => {
+            const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1, Home: -999, End: 999 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            const i = Math.min(364, Math.max(0, cells.indexOf(shown) - pad + step));
+            setPick(addDays(start, i));
+          }}>
+          {cells.map((d, i) => (d ? <i key={d} className={'h' + level(data.get(d) ?? 0) + (d === shown ? ' on' : '')} data-heat-day={d} /> : <i key={'p' + i} className="pad" />))}
+        </div>
+      </div>
       <p className="heat-key" aria-hidden="true">Less <i className="h0" /><i className="h1" /><i className="h2" /><i className="h3" /><i className="h4" /><i className="h5" /> More</p>
       <Info title="Show the numbers"><h3>Busiest days</h3><ul className="plain">{busiest.map(([d, n]) => <li key={d} className="between"><span>{showDate(d)}</span><Amount n={n} currency={currency} /></li>)}</ul>
         <h3>Each month</h3><ul className="plain">{[...months].sort().map(([m, n]) => <li key={m} className="between"><span>{monthName(m)}</span><Amount n={n} currency={currency} /></li>)}</ul></Info>

@@ -11,6 +11,7 @@ import { Check, Copy, Eye, EyeOff, Pencil, QrCode as QrIcon, Share2 } from 'luci
 import { useEffect, useMemo, useState } from 'react';
 import { apply, newId } from '../core/db';
 import { isIfsc, isUpi, type ExtraOf, type PayInfo } from '../core/extras';
+import { lookupIfsc, type Branch } from '../core/ifsc';
 import type { Account } from '../core/model';
 import { readMoney, showMoney } from '../core/money';
 import type { Overview } from '../core/read';
@@ -72,6 +73,22 @@ type Draft = { holder: string; bank: string; number: string; ifsc: string; upi: 
 function PayForm({ account, item, done }: { account: Account; item?: ExtraOf<'payinfo'>; done: () => void }) {
   const [f, setF] = useState<Draft>(() => item ? { ...item.data } : { holder: '', bank: account.name, number: '', ifsc: '', upi: '', branch: '' });
   const job = useJob();
+  /* the branch of a full IFSC, looked up as soon as it is typed (owner 9 Dec 2026); empty Bank and Branch boxes are filled in */
+  const [found, setFound] = useState<{ code: string; b: Branch | null | 'offline' } | null>(null);
+  const code = f.ifsc.trim().toUpperCase();
+  useEffect(() => {
+    if (!isIfsc(code) || found?.code === code) return;
+    let live = true;
+    lookupIfsc(code).then((b) => {
+      if (!live) return;
+      setFound({ code, b });
+      if (b) setF((x) => ({ ...x, bank: !x.bank.trim() || x.bank.trim() === account.name ? b.bank : x.bank, branch: x.branch.trim() ? x.branch : [b.branch, b.place].filter(Boolean).join(', ') }));
+    }, () => live && setFound({ code, b: 'offline' }));
+    return () => { live = false; };
+  }, [code]);
+  const branchLine = found && found.code === code ? (found.b === 'offline' ? <p className="help" data-ifsc-found="offline">The branch could not be looked up now (no internet). You can type it yourself.</p>
+    : found.b ? <p className="ifsc-found" data-ifsc-found="yes" role="status"><strong>{found.b.bank}</strong>, {[found.b.branch, found.b.place, found.b.state].filter(Boolean).join(', ')}<small>{[found.b.neft && 'NEFT', found.b.rtgs && 'RTGS', found.b.imps && 'IMPS', found.b.upi && 'UPI'].filter(Boolean).join(' · ')}</small></p>
+    : <p className="problem" data-ifsc-found="no" role="status">No bank branch has this IFSC in the list. Check the code on your cheque book or passbook.</p>) : null;
   const field = (k: keyof Draft, label: string, help?: string, mode?: 'numeric' | 'email') => (
     <div className="field"><label htmlFor={'pay-' + k}>{label}</label><input id={'pay-' + k} name={'pay' + k} inputMode={mode} autoCapitalize={k === 'ifsc' ? 'characters' : 'off'} autoComplete="off" spellCheck={false}
       value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />{help ? <p className="help">{help}</p> : null}</div>
@@ -96,7 +113,7 @@ function PayForm({ account, item, done }: { account: Account; item?: ExtraOf<'pa
   return (
     <section className="pay-card auto-form" aria-labelledby="pay-h" data-pay-form><h2 id="pay-h">Payment details</h2>
       {field('holder', 'Name on the account')}{field('bank', 'Bank')}{field('number', 'Account number', undefined, 'numeric')}
-      {field('ifsc', 'IFSC', 'On your cheque book or passbook, such as SBIN0001234.')}{field('branch', 'Branch (optional)')}
+      {field('ifsc', 'IFSC', 'On your cheque book or passbook, such as SBIN0001234. The bank and branch are filled in from it.')}{branchLine}{field('branch', 'Branch (optional)')}
       {field('upi', 'UPI ID', 'In your UPI app, under your profile, such as asha.rai@oksbi.', 'email')}
       <p className="help">These stay on this phone and in your backups. Lock your backups with a password if you keep account numbers here.</p>
       <div className="row"><button type="button" className="main" onClick={save}>Save</button><button type="button" onClick={done}>Cancel</button>{item ? <button type="button" className="plain-button" onClick={remove}>Remove</button> : null}</div>

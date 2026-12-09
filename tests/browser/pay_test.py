@@ -39,6 +39,25 @@ with sync_playwright() as p:
     pg.click('[data-pay-form] button.main')
     pg.wait_for_selector('[data-pay-form] .problem, [data-pay-form] [role=alert], [data-pay-form] :text("11 characters")')
     ok('a wrong IFSC is explained, nothing is saved', 'IFSC' in pg.inner_text('[data-pay-form]'))
+    # the branch is filled in from the IFSC (made-up list file, so the test does not need the live site)
+    import json as _j
+    asked = []
+    def _ifsc(route):
+        asked.append(route.request.url)
+        name = route.request.url.rsplit('/', 1)[-1]
+        body = {'index.json': {'asof': 'test', 'parts': {'SBIN': 0}, 'banks': [['State Bank of India', 'sbi']], 'states': [['Punjab', 'punjab']]},
+                'SBIN.json': {'0001234': [0, 'Model Town', 'Ludhiana', 0, 'Model Town, Ludhiana', '141002005', '', '', 7]}}.get(name)
+        route.fulfill(status=200 if body else 404, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps(body or {}))
+    pg.route('https://ifsc.shareyourgroup.com/**', _ifsc)
+    pg.fill('#pay-branch', '')
+    pg.fill('#pay-ifsc', 'sbin0001234')
+    pg.wait_for_selector('[data-ifsc-found=yes]')
+    ok('typing the IFSC shows the bank and branch', 'Model Town' in pg.inner_text('[data-ifsc-found]') and 'NEFT' in pg.inner_text('[data-ifsc-found]'), pg.inner_text('[data-ifsc-found]'))
+    ok('the empty Branch box is filled in', pg.input_value('#pay-branch') == 'Model Town, Ludhiana', pg.input_value('#pay-branch'))
+    ok('only the bank file is asked for, never the exact code', asked and all('0001234' not in u for u in asked), asked)
+    pg.fill('#pay-ifsc', 'SBIN0009999')
+    pg.wait_for_selector('[data-ifsc-found=no]')
+    ok('a code with no branch is explained', True)
     pg.fill('#pay-ifsc', 'sbin0001234')
     pg.click('[data-pay-form] button.main')
     try:

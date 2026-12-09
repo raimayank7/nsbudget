@@ -50,7 +50,8 @@ with sync_playwright() as p:
     save(pg, 'Entry saved')
     visit(pg, '/debts', 'main h1')
     t = pg.inner_text('main')
-    ok('Ramesh is one person, now owing ₹1,100', t.count('Ramesh') == 1 and '₹1,100.00' in t, t[:400])
+    ok('Ramesh is one person, now owing ₹1,100', pg.locator('[data-debt="Ramesh"]').count() == 1 and '₹1,100.00' in pg.inner_text('[data-debt="Ramesh"]'), t[:400])
+    ok('Settle up shows Ramesh once, owing you ₹1,100', 'owes you' in pg.inner_text('[data-person="Ramesh"]') and '1,100' in pg.inner_text('[data-person="Ramesh"]'))
     # too much
     visit(pg, '/new', '[name=tab]')
     pg.fill('[name=amount]', '100')

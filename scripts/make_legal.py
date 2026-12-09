@@ -34,6 +34,7 @@ PAGES = {
 <li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
+<li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
 <li>A few choices for one device only, such as dark mode, hidden amounts, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -417,6 +418,7 @@ PAGES = {
 <li><strong>Year at a glance</strong> on Reports: each day of the last year, darker for more spending.</li>
 <li><strong>Outfits and places:</strong> keep recording day after day to unlock outfits for Gullu and Nidhi and places behind them, on the Streak page.</li>
 <li><strong>Bigger helpers</strong> that are easier to notice; their lips now move with the words when they read aloud.</li>
+<li><strong>Bank and branch from the IFSC:</strong> type a full IFSC in an account's payment details and the bank and branch fill in by themselves.</li>
 <li><strong>Tidier Receive money</strong> screen, and the Month summary grade is readable in dark mode.</li>
 </ul>
 
