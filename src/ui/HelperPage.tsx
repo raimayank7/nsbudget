@@ -62,6 +62,19 @@ export function HelperPage({ view }: { view: Overview }) {
     /* measured again once the helper is chosen: before that the page is the 'who should help' screen */
   }, [chosen]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [log.length]);
+  /* the helper talks while a new answer appears (owner 10 Dec 2026: talking clips): about as long as reading it out, 1.2 to 5 seconds */
+  const [talking, setTalking] = useState(false);
+  const seen = useRef(log.length);
+  useEffect(() => {
+    const last = log[log.length - 1];
+    const fresh = log.length > seen.current && last?.who === 'helper';
+    seen.current = log.length;
+    if (!fresh) return;
+    const words = [last.title, last.intro, last.text, ...(last.steps ?? [])].join(' ').length;
+    setTalking(true);
+    const t = window.setTimeout(() => setTalking(false), Math.min(5000, Math.max(1200, words * 45)));
+    return () => window.clearTimeout(t);
+  }, [log]);
   /* the menu closes when tapping elsewhere or pressing Escape */
   useEffect(() => {
     const away = (e: Event): void => { if (menu.current?.open && !menu.current.contains(e.target as Node)) menu.current.open = false; };
@@ -110,7 +123,7 @@ export function HelperPage({ view }: { view: Overview }) {
       <div className="helper-cols">
         <div className="helper-main">
           <div className="ward-stage helper-stage" data-place={pl || undefined} style={pl ? { backgroundImage: `url(${placeUrl(pl)})` } : undefined}>
-            <Gullu mood="wave" size={170} lively video />
+            <Gullu mood="wave" size={170} lively video talking={talking} />
             <p className="stage-say">{greeting().text}! I am {name}. Ask me anything, or tell me what you spent.</p>
           </div>
           <section className="chat-card" aria-labelledby="h-chat" data-chat>
