@@ -387,7 +387,7 @@ with sync_playwright() as p:
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('[data-net]')
         pg.wait_for_timeout(3000)
-        ok('a damaged update is refused and the old version keeps working', not pg.query_selector('[data-update]') and ready(pg) == ver and pg.evaluate('caches.keys()') == ['nsbudget-app-' + ver], pg.evaluate('caches.keys()'))
+        ok('a damaged update is refused and the old version keeps working', not pg.query_selector('[data-update]') and ready(pg) == ver and [k for k in pg.evaluate('caches.keys()') if not k.startswith('video-')] == ['nsbudget-app-' + ver], pg.evaluate('caches.keys()'))   # the helper video cache is kept on purpose
         site.damage = None
         visit(pg, '/new', '[name=tab]')
         pg.fill('[name=note]', 'Half-typed note')
@@ -400,7 +400,7 @@ with sync_playwright() as p:
         with pg.expect_navigation():
             pg.click(B('Use the update'))
         pg.wait_for_selector('[data-net], .page h1')
-        js(pg, "caches.keys().then(k => k.join() === 'nsbudget-app-aaaabbbbcccc')", timeout=20000)
+        js(pg, "caches.keys().then(k => k.filter(x => !x.startsWith('video-')).join() === 'nsbudget-app-aaaabbbbcccc')", timeout=20000)
         now, new = home(pg), ready(pg)
         ok('the update works after choosing it, and the budget stays', now[3] == end[3] + 500 and new == 'aaaabbbbcccc', (now, end, new))
         c.close()
