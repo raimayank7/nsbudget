@@ -151,7 +151,7 @@ export class Poser {
   }
   private fadeVideo(el: SVGGraphicsElement | null, dt: number): void {
     const to = el && this.vidOn ? 1 : 0;
-    const v = to > this.vShown ? Math.min(1, this.vShown + dt / 0.3) : to < this.vShown ? Math.max(0, this.vShown - dt / 0.15) : to;
+    const v = to > this.vShown ? Math.min(1, this.vShown + dt / 0.3) : to < this.vShown ? Math.max(0, this.vShown - dt / 0.3) : to;
     this.vShown = v;
     if (el) { const s = v > 0.999 ? '1' : v < 0.001 ? '0' : v.toFixed(2); if (el.style.opacity !== s) el.style.opacity = s; }
   }
