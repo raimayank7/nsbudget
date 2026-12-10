@@ -21,19 +21,15 @@ describe('Gullu, the NSBudget character', () => {
     for (const c of ['INR', 'AED', 'NPR']) { setCoinCurrency(c); for (const mood of MOODS) expect(renderToStaticMarkup(createElement(Gullu, { mood }))).not.toMatch(/<text/); }
     setCoinCurrency('INR');
   });
-  it('shows the budget currency on its coin', () => {
-    const coin = (code: string): string => { setCoinCurrency(code); const svg = renderToStaticMarkup(createElement(Gullu, { mood: 'happy' })); return svg.slice(svg.indexOf('g-coin')); };
-    expect(coin('INR')).toContain('M56.6 11.4h6.8');
-    expect(coin('USD')).toContain('M62.6 12.2');
-    expect(coin('EUR')).toContain('M63.2 11.6');
-    expect(coin('GBP')).toContain('M62.8 11.8');
-    expect(coin('JPY')).toContain('M56.8 10.6');
+  it('keeps its coin plain, with no currency sign drawn on it (owner 10 Dec 2026)', () => {
+    for (const code of ['INR', 'USD', 'AED', 'NPR']) {
+      setCoinCurrency(code);
+      const svg = renderToStaticMarkup(createElement(Gullu, { mood: 'happy' }));
+      expect(svg).not.toContain('M56.6 11.4h6.8');
+      expect(svg).not.toContain('data:image/svg');
+      expect(svg).not.toContain('data-coinpose');
+    }
     expect(coinSymbol('AED')).not.toBe('');
-    /* the sign drawn as a small picture (data: address); the helper's own art pictures are separate files */
-    expect(coin('AED')).toContain('data:image/svg');
-    expect(coin('INR')).not.toContain('data:image/svg');
-    expect(coin('INR')).toContain('data-coinpose');   /* the sign sits on each picture's own coin */
-    expect(coin('NPR')).toContain(encodeURIComponent('रू'));
     setCoinCurrency('INR');
   });
   it('has a sign for every currency a budget can choose, and offers no currency that is out of use', () => {
