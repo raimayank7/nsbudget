@@ -41,6 +41,19 @@ for f in frames:
             for xx in range(bb[0], bb[2]):
                 r, g, b, al = px[xx, yy]
                 if al and min(r, g, b) > 150 and max(r, g, b) - min(r, g, b) < 40: ap[xx, yy] = 0
+        # magenta key (owner 10 Dec 2026: pink smear by Gullu's feet and bat): Veo paints a soft white glow round the feet and
+        # the bat, which comes out pink-white on magenta. A pixel whose red AND blue are well above its green is key colour
+        # mixed in: fade it out, and take the pink cast off what is left. Orange, blue, white and pink cheeks have red or blue
+        # at or below green, so the helper's own colours are untouched.
+        if key == 'magenta':
+            for yy in range(bb[1], bb[3]):
+                for xx in range(bb[0], bb[2]):
+                    r, g, b, al = px[xx, yy]
+                    if not al: continue
+                    m = min(r, b) - g
+                    if m > 18:
+                        ap[xx, yy] = int(ap[xx, yy] * max(0.0, 1 - (m - 18) / 50))
+                        px[xx, yy] = (r - m, g, b - m, al)
     a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6)), a)
     im.putalpha(a2)
     im.save(f)
