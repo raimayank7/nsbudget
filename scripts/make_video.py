@@ -29,7 +29,7 @@ for f in frames:
     bb = a.getbbox()
     if bb:
         px = im.load(); ap = a.load()
-        for yy in range(bb[3] - int((bb[3] - bb[1]) * 0.16), bb[3]):
+        for yy in range(bb[3] - int((bb[3] - bb[1]) * 0.08), bb[3]):
             for xx in range(bb[0], bb[2]):
                 r, g, b, al = px[xx, yy]
                 if al and min(r, g, b) > 150 and max(r, g, b) - min(r, g, b) < 40: ap[xx, yy] = 0
