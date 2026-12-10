@@ -7,6 +7,10 @@ where it sits on the app's 120 frame, matched to the happy picture, for src/data
 
 python -X utf8 scripts/make_video.py <veo.mp4> <out.webm> <magenta|blue|green> <happy.webp> [coin]
 
+Out name <look>-idle.webm = the resting loop. <look>-talk.webm = a talking loop (forwards then backwards, like the rest);
+<look>-wave.webm = an action played once (no backwards half; its length is saved as 'dur'). Clips from other makers
+(Kling, Hailuo) of any 16:9 size are scaled to 1280x720 first.
+
 With coin (Gullu), it also finds his gold coin in every frame, so the app can keep the currency sign on it while he moves.
 """
 import os, subprocess, sys, tempfile, glob, json
@@ -15,11 +19,14 @@ from PIL import Image, ImageChops, ImageFilter
 KEY = {'magenta': '0xFF00FF', 'blue': '0x0047FF', 'green': '0x00B140'}
 src, out, key, happy = sys.argv[1:5]
 coin = 'coin' in sys.argv[5:]
+base = os.path.basename(out)[:-5]
+look, act = base.rsplit('-', 1)
+once = act == 'wave'
 tmp = tempfile.mkdtemp(prefix='veo-')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
-                f'crop=600:600:340:70,fps=15,scale=320:320:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
+                f'scale=1280:720,crop=600:600:340:70,fps=15,scale=320:320:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
                 os.path.join(tmp, 'a%04d.png')], check=True)
 frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
 for f in frames:
@@ -38,8 +45,9 @@ for f in frames:
     im.save(f)
 # forwards then backwards
 n = len(frames)
-for i, f in enumerate(reversed(frames[1:-1])):
-    Image.open(f).save(os.path.join(tmp, 'a%04d.png' % (n + 1 + i)))
+if not once:
+    for i, f in enumerate(reversed(frames[1:-1])):
+        Image.open(f).save(os.path.join(tmp, 'a%04d.png' % (n + 1 + i)))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '15', '-i', os.path.join(tmp, 'a%04d.png'), '-c:v', 'libvpx-vp9',
                 '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '34', '-row-mt', '1', '-an', out], check=True)
 # place on the 120 frame: match the top and bottom of the figure and its middle to the happy picture
@@ -75,10 +83,15 @@ if coin:
     rr = rr / ((kh / 3.14159) ** 0.5 * hs)
     entry['coin'] = {'k': round(rr, 3), 'at': [round(hx / kh * hs, 2), round(hy / kh * hs, 2)], 'xy': [v for p in sm for v in (round(x + p[0] * s, 2), round(y + p[1] * s, 2))]}
 print(json.dumps(box), os.path.getsize(out), 'bytes', n, 'frames')
-key_name = os.path.basename(out).replace('-idle.webm', '')
 vj = os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'videos.json')
 data = json.load(open(vj, encoding='utf-8')) if os.path.exists(vj) else {}
-data[key_name] = entry
+if act == 'idle':
+    key_name = look
+    data[key_name] = {**entry, **({'acts': data[look]['acts']} if 'acts' in data.get(look, {}) else {})}
+else:
+    key_name = look + ' ' + act
+    if once: entry['dur'] = round(n / 15, 2)
+    data.setdefault(look, {}).setdefault('acts', {})[act] = entry
 with open(vj, 'w', encoding='utf-8') as fh:
     json.dump(data, fh, separators=(',', ':'))
     fh.write(chr(10))

@@ -51,7 +51,9 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
      asked (video), after the first pictures, for a look that has one (data/videos.json: its place on the 120 frame). The motion
      engine (artPose.ts) shows it while the helper rests and goes back to the pictures for talking, waving and other poses. */
   const vkey = outfit ? `${who}-${outfit}` : who;
-  const vrec = (VIDEOS as unknown as Record<string, { box: number[]; v?: string }>)[vkey];
+  const vrec = (VIDEOS as unknown as Record<string, { box: number[]; v?: string; acts?: Record<string, { box: number[]; v?: string }> }>)[vkey];
+  /* talking and waving as clips too (owner 10 Dec 2026: "action clips"): talk loops while she speaks, wave plays once */
+  const acts = Object.entries(vrec?.acts ?? {});
   const vbox = vrec?.box;
   const vid = video && all && vbox && !calm() && alphaVideo();
   const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
@@ -78,6 +80,14 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
             onError={(e) => { const f = e.currentTarget.parentElement; if (f) delete f.dataset.ok; }} />
         </foreignObject>
       ) : null}
+      {vid ? acts.map(([a, r]) => (
+        <foreignObject key={'act-' + a} data-actvideo={a} data-vkey={vkey} x={r.box[0]} y={r.box[1]} width={r.box[2]} height={r.box[3]} style={{ opacity: 0 }}>
+          <video src={`./helpers/video/${who}-${name}${a}.webm?v=${r.v ?? ''}`} muted loop={a !== 'wave'} playsInline preload="auto" aria-hidden="true" tabIndex={-1}
+            style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
+            onLoadedData={(e) => { const f = e.currentTarget.parentElement; if (f) f.dataset.ok = '1'; }}
+            onError={(e) => { const f = e.currentTarget.parentElement; if (f) delete f.dataset.ok; }} />
+        </foreignObject>
+      )) : null}
       {clip && all ? <image data-clip={clip[4]} href={`./helpers/clips/${who}-${name}alive.webp`} x={clip[0]} y={clip[1]} width={clip[2]} height={clip[3]} preserveAspectRatio="none" opacity={0} /> : null}
       {patches.map(([p, x, y, w, h]) => <image key={'face-' + name + p} data-patch={p} href={`./helpers/mask/${who}-${name}${p}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" opacity={0} />)}
       {/* the currency sign on each picture's own coin (scripts/coin_spots.py, owner 9 Dec 2026: "sign is a little off"); the sign is
