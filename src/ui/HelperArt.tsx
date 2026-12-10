@@ -51,7 +51,8 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
      asked (video), after the first pictures, for a look that has one (data/videos.json: its place on the 120 frame). The motion
      engine (artPose.ts) shows it while the helper rests and goes back to the pictures for talking, waving and other poses. */
   const vkey = outfit ? `${who}-${outfit}` : who;
-  const vbox = (VIDEOS as unknown as Record<string, { box: number[] }>)[vkey]?.box;
+  const vrec = (VIDEOS as unknown as Record<string, { box: number[]; v?: string }>)[vkey];
+  const vbox = vrec?.box;
   const vid = video && all && vbox && !calm() && alphaVideo();
   const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
   return (
@@ -71,7 +72,7 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
       )))}
       {vid ? (
         <foreignObject data-video={vkey} x={vbox[0]} y={vbox[1]} width={vbox[2]} height={vbox[3]} style={{ opacity: 0 }}>
-          <video src={`./helpers/video/${who}-${name}idle.webm`} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}
+          <video src={`./helpers/video/${who}-${name}idle.webm?v=${vrec?.v ?? ''}`} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}
             style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
             onPlaying={(e) => { const f = e.currentTarget.parentElement; if (f) f.dataset.ok = '1'; }}
             onError={(e) => { const f = e.currentTarget.parentElement; if (f) delete f.dataset.ok; }} />

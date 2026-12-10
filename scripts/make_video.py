@@ -49,7 +49,8 @@ s = (hb[3] - hb[1]) * hs / (vb[3] - vb[1])
 x = (hb[0] + hb[2]) / 2 * hs - (vb[0] + vb[2]) / 2 * s
 y = hb[1] * hs - vb[1] * s
 box = [round(x, 2), round(y, 2), round(320 * s, 2), round(320 * s, 2)]
-entry = {'box': box}
+import hashlib
+entry = {'box': box, 'v': hashlib.sha256(open(out, 'rb').read()).hexdigest()[:8]}
 if coin:
     # the gold coin sits at the top of the figure: the gold pixels in the top 30% of it, frame by frame (forwards then backwards)
     allf = sorted(glob.glob(os.path.join(tmp, 'a*.png')))

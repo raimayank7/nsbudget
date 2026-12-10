@@ -85,6 +85,17 @@ self.addEventListener('fetch', (e) => {
       if (got.ok) await keep.put(asked, got.clone());
       return got;
     }
+    /* the helpers' resting videos (helpers/video/): not part of the app download (iPhone never plays them); kept the first time one
+       is shown. A video asks for byte ranges: the kept file is sent whole, which browsers accept. */
+    if (asked.includes('/helpers/video/')) {
+      const keep = await caches.open('video-' + NAME);
+      /* the address carries the file's fingerprint (?v=), so a changed video is fetched again */
+      const hit = await keep.match(r.url);
+      if (hit) return hit;
+      const got = await fetch(r.url);
+      if (got.ok) await keep.put(r.url, got.clone());
+      return got;
+    }
     const cache = await caches.open(CACHE);
     const file = r.mode === 'navigate' && asked !== url('licences.txt') ? url(HOME) : asked;
     return (await cache.match(file)) || fetch(r);

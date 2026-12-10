@@ -44,7 +44,7 @@ export function offline(folder: string, name: string): Plugin {
       const walk = (dir: string): void => {
         for (const f of readdirSync(dir).sort()) {
           const path = join(dir, f);
-          if (statSync(path).isDirectory()) { if (relative(out, path) !== 'ocr') walk(path); }
+          if (statSync(path).isDirectory()) { const r = relative(out, path).split('\\').join('/'); if (r !== 'ocr' && !r.endsWith('helpers/video')) walk(path); }
           else if (f !== 'sw.js') files.push([relative(out, path).replace(/\\/g, '/'), createHash('sha256').update(readFileSync(path)).digest('hex')]);
         }
       };
