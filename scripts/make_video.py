@@ -8,8 +8,9 @@ where it sits on the app's 120 frame, matched to the happy picture, for src/data
 python -X utf8 scripts/make_video.py <veo.mp4> <out.webm> <magenta|blue|green> <happy.webp> [coin]
 
 Out name <look>-idle.webm = the resting loop. <look>-talk.webm = a talking loop (forwards then backwards, like the rest);
-<look>-wave.webm = an action played once (no backwards half; its length is saved as 'dur'). Clips from other makers
+<look>-wave.webm / <look>-cheer.webm = an action played once (no backwards half; its length is saved as 'dur'). Clips from other makers
 (Kling, Hailuo) of any 16:9 size are scaled to 1280x720 first.
+<look>-think/-worry/-sleep.webm = a mood loop; pass that mood's picture (e.g. gullu-think.webp) as <happy.webp> so it lines up.
 
 With coin (Gullu), it also finds his gold coin in every frame, so the app can keep the currency sign on it while he moves.
 """
@@ -21,7 +22,7 @@ src, out, key, happy = sys.argv[1:5]
 coin = 'coin' in sys.argv[5:]
 base = os.path.basename(out)[:-5]
 look, act = base.rsplit('-', 1)
-once = act == 'wave'
+once = act in ('wave', 'cheer')   # played once from rest; talk/think/worry/sleep loop (forwards then backwards)
 tmp = tempfile.mkdtemp(prefix='veo-')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
