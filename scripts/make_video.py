@@ -22,7 +22,7 @@ src, out, key, happy = sys.argv[1:5]
 coin = 'coin' in sys.argv[5:]
 base = os.path.basename(out)[:-5]
 look, act = base.rsplit('-', 1)
-once = act in ('wave', 'cheer')   # played once from rest; talk/think/worry/sleep loop (forwards then backwards)
+once = act in ('wave', 'cheer', 'surprise', 'proud', 'thumbs', 'yawn', 'bless')   # played once from rest; talk/think/worry/sleep loop (forwards then backwards)
 tmp = tempfile.mkdtemp(prefix='veo-')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
