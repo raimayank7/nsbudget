@@ -5,7 +5,11 @@
    then, and the talking picture while the helper speaks. Pictures cross-fade quickly. The drawn figure stays underneath for
    when the pictures cannot load. */
 
+import VIDEOS from '../data/videos.json';
+
 export type Who = 'gullu' | 'nidhi';
+/* the resting videos (scripts/make_video.py): place on the 120 frame and, for Gullu, where his coin is in every frame */
+type Vid = { box: number[]; coin?: { k: number; at: number[]; xy: number[] } };
 export const POSES: Record<Who, string[]> = {
   gullu: ['happy', 'blink', 'talk', 'wave', 'cheer', 'think', 'worry', 'surprise', 'proud', 'sleep', 'yawn', 'thumbs'],
   nidhi: ['happy', 'blink', 'talk', 'wave', 'cheer', 'think', 'worry', 'surprise', 'proud', 'sleep', 'yawn', 'bless'],
@@ -109,6 +113,7 @@ export class Poser {
     if (open > 0.05) this.quietFrom = now + 700;
     this.vidOn = !!vid?.dataset.ok && resting && now >= this.quietFrom && !clip;
     this.fadeVideo(vid, dt);
+    this.moveCoin(vid);
     if (layers) {
       this.fade('blink', resting && blink && !clip && !this.vidOn ? 1 : 0, dt, 0.05);
       this.fade('talk', resting && open > 0.3 ? 1 : 0, dt, 0.06);
@@ -134,6 +139,16 @@ export class Poser {
   private vidOn = false;
   private quietFrom = 0;
   private vShown = 0;
+  /* while the video shows, the currency sign rides on the coin in the video (it moves as he sways) */
+  private moveCoin(vid: SVGGraphicsElement | null): void {
+    const w = this.svg.querySelector<SVGGElement>('[data-coinmove]');
+    if (!w) return;
+    const c = vid && this.vidOn ? (VIDEOS as unknown as Record<string, Vid>)[vid.dataset.video ?? '']?.coin : undefined;
+    const v = c ? vid!.querySelector('video') : null;
+    if (!c || !v) { if (w.hasAttribute('transform')) w.removeAttribute('transform'); return; }
+    const n = c.xy.length / 2, i = Math.floor(v.currentTime * 15) % n;
+    w.setAttribute('transform', `translate(${c.xy[i * 2]} ${c.xy[i * 2 + 1]}) scale(${c.k}) translate(${-c.at[0]!} ${-c.at[1]!})`);
+  }
   private fadeVideo(el: SVGGraphicsElement | null, dt: number): void {
     const to = el && this.vidOn ? 1 : 0;
     const v = to > this.vShown ? Math.min(1, this.vShown + dt / 0.3) : to < this.vShown ? Math.max(0, this.vShown - dt / 0.15) : to;
@@ -184,7 +199,9 @@ export class Poser {
       if (el.style.opacity !== s) el.style.opacity = s;
       /* the coin's sign goes with its picture */
       const c = this.coins.get(p);
-      if (c && c.style.opacity !== s) c.style.opacity = s;
+      /* the resting sign stays while the video shows (the picture under it is hidden then) */
+      const cs = p === 'happy' && this.vidOn ? '1' : s;
+      if (c && c.style.opacity !== cs) c.style.opacity = cs;
     }
   }
 }

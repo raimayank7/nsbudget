@@ -1,0 +1,84 @@
+"""Turn a Veo idle video of a helper into the see-through resting video the app plays (owner 10 Dec 2026).
+
+The video was made in Gemini (Create video, Landscape) from the helper's happy picture on a plain key colour, 80% size, as made by
+the prep step (see the Veo videos folder). This script: crops the helper, keys the colour out, trims the outline a little, plays
+it forwards then backwards (so it loops without a jump), writes a VP9 WebM with alpha (320 px, 15 frames a second), and prints
+where it sits on the app's 120 frame, matched to the happy picture, for src/data/videos.json.
+
+python -X utf8 scripts/make_video.py <veo.mp4> <out.webm> <magenta|blue|green> <happy.webp> [coin]
+
+With coin (Gullu), it also finds his gold coin in every frame, so the app can keep the currency sign on it while he moves.
+"""
+import os, subprocess, sys, tempfile, glob, json
+from PIL import Image, ImageChops, ImageFilter
+
+KEY = {'magenta': '0xFF00FF', 'blue': '0x0047FF', 'green': '0x00B140'}
+src, out, key, happy = sys.argv[1:5]
+coin = 'coin' in sys.argv[5:]
+tmp = tempfile.mkdtemp(prefix='veo-')
+spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
+# the helper sits in the middle of the 1280x720 video, 600 px square around it
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
+                f'crop=600:600:340:70,fps=15,scale=320:320:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
+                os.path.join(tmp, 'a%04d.png')], check=True)
+frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
+for f in frames:
+    im = Image.open(f).convert('RGBA')
+    a = im.getchannel('A')
+    # the pale floor shadow of the source picture (an off-white oval under the feet or the leaf) is not part of the helper
+    bb = a.getbbox()
+    if bb:
+        px = im.load(); ap = a.load()
+        for yy in range(bb[3] - int((bb[3] - bb[1]) * 0.16), bb[3]):
+            for xx in range(bb[0], bb[2]):
+                r, g, b, al = px[xx, yy]
+                if al and min(r, g, b) > 150 and max(r, g, b) - min(r, g, b) < 40: ap[xx, yy] = 0
+    a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6)), a)
+    im.putalpha(a2)
+    im.save(f)
+# forwards then backwards
+n = len(frames)
+for i, f in enumerate(reversed(frames[1:-1])):
+    Image.open(f).save(os.path.join(tmp, 'a%04d.png' % (n + 1 + i)))
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '15', '-i', os.path.join(tmp, 'a%04d.png'), '-c:v', 'libvpx-vp9',
+                '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '34', '-row-mt', '1', '-an', out], check=True)
+# place on the 120 frame: match the top and bottom of the figure and its middle to the happy picture
+h = Image.open(happy).convert('RGBA'); hb = h.getchannel('A').getbbox(); hs = 120 / h.width
+vb = Image.open(frames[0]).getchannel('A').getbbox()
+s = (hb[3] - hb[1]) * hs / (vb[3] - vb[1])
+x = (hb[0] + hb[2]) / 2 * hs - (vb[0] + vb[2]) / 2 * s
+y = hb[1] * hs - vb[1] * s
+box = [round(x, 2), round(y, 2), round(320 * s, 2), round(320 * s, 2)]
+entry = {'box': box}
+if coin:
+    # the gold coin sits at the top of the figure: the gold pixels in the top 30% of it, frame by frame (forwards then backwards)
+    allf = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
+    pts, rs = [], []
+    for f in allf:
+        im = Image.open(f).convert('RGBA'); bb = im.getchannel('A').getbbox(); px = im.load(); sx = sy = k = 0
+        for yy in range(bb[1], bb[1] + int((bb[3] - bb[1]) * 0.3)):
+            for xx in range(bb[0], bb[2]):
+                r, g, b, al = px[xx, yy]
+                if al > 200 and r > 200 and g > 170 and b < 110: sx += xx; sy += yy; k += 1
+        pts.append((sx / k, sy / k) if k else pts[-1]); rs.append((k / 3.14159) ** 0.5)
+    # a little smoothing so the sign does not shiver
+    sm = [(sum(p[0] for p in pts[max(0, i - 1):i + 2]) / len(pts[max(0, i - 1):i + 2]), sum(p[1] for p in pts[max(0, i - 1):i + 2]) / len(pts[max(0, i - 1):i + 2])) for i in range(len(pts))]
+    rr = sorted(rs)[len(rs) // 2] * s
+    # 'at' is where the gold is on the happy picture: the app moves the sign by (xy - at)
+    # the same measure on the happy picture, so the sign keeps the size it has there
+    hp = h.load(); hb2 = hb; kh = hx = hy = 0
+    for yy in range(hb2[1], hb2[1] + int((hb2[3] - hb2[1]) * 0.3)):
+        for xx in range(hb2[0], hb2[2]):
+            r, g, b, al = hp[xx, yy]
+            if al > 200 and r > 200 and g > 170 and b < 110: kh += 1; hx += xx; hy += yy
+    rr = rr / ((kh / 3.14159) ** 0.5 * hs)
+    entry['coin'] = {'k': round(rr, 3), 'at': [round(hx / kh * hs, 2), round(hy / kh * hs, 2)], 'xy': [v for p in sm for v in (round(x + p[0] * s, 2), round(y + p[1] * s, 2))]}
+print(json.dumps(box), os.path.getsize(out), 'bytes', n, 'frames')
+key_name = os.path.basename(out).replace('-idle.webm', '')
+vj = os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'videos.json')
+data = json.load(open(vj, encoding='utf-8')) if os.path.exists(vj) else {}
+data[key_name] = entry
+with open(vj, 'w', encoding='utf-8') as fh:
+    json.dump(data, fh, separators=(',', ':'))
+    fh.write(chr(10))
+print('saved', key_name, 'in src/data/videos.json', 'coin size vs picture' if coin else '', entry.get('coin', {}).get('k', ''))

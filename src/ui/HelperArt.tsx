@@ -50,7 +50,8 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
   /* the resting moment as a short Veo video (owner 10 Dec 2026: "smooth" helper on the Helper tab and in the wardrobe): only where
      asked (video), after the first pictures, for a look that has one (data/videos.json: its place on the 120 frame). The motion
      engine (artPose.ts) shows it while the helper rests and goes back to the pictures for talking, waving and other poses. */
-  const vbox = (VIDEOS as unknown as Record<string, number[]>)[outfit ? `${who}-${outfit}` : who];
+  const vkey = outfit ? `${who}-${outfit}` : who;
+  const vbox = (VIDEOS as unknown as Record<string, { box: number[] }>)[vkey]?.box;
   const vid = video && all && vbox && !calm() && alphaVideo();
   const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
   return (
@@ -69,7 +70,7 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
           onError={p === start ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : (e) => { /* a pose without a picture: the helper uses its happy picture instead */ delete e.currentTarget.dataset.pose; e.currentTarget.style.opacity = '0'; }} />
       )))}
       {vid ? (
-        <foreignObject data-video="1" x={vbox[0]} y={vbox[1]} width={vbox[2]} height={vbox[3]} style={{ opacity: 0 }}>
+        <foreignObject data-video={vkey} x={vbox[0]} y={vbox[1]} width={vbox[2]} height={vbox[3]} style={{ opacity: 0 }}>
           <video src={`./helpers/video/${who}-${name}idle.webm`} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}
             style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
             onPlaying={(e) => { const f = e.currentTarget.parentElement; if (f) f.dataset.ok = '1'; }}
@@ -80,8 +81,8 @@ export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who
       {patches.map(([p, x, y, w, h]) => <image key={'face-' + name + p} data-patch={p} href={`./helpers/mask/${who}-${name}${p}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" opacity={0} />)}
       {/* the currency sign on each picture's own coin (scripts/coin_spots.py, owner 9 Dec 2026: "sign is a little off"); the sign is
           drawn for a coin of radius 7.5 centred at (60, 15), so it is moved and sized to the coin found in that picture */}
-      {coin ? list.map((p) => { const c = (COINS as unknown as Record<string, [number, number, number]>)[`${who}-${name}${p}`]; return c ? (
-        <g key={'coin-' + name + p} data-coinpose={p} opacity={p === start ? 1 : 0} transform={`translate(${c[0]} ${c[1]}) scale(${(c[2] / 7.5).toFixed(3)}) translate(-60 -15)`}>{coin}</g>) : null; }) : null}
+      {coin ? <g data-coinmove="1">{list.map((p) => { const c = (COINS as unknown as Record<string, [number, number, number]>)[`${who}-${name}${p}`]; return c ? (
+        <g key={'coin-' + name + p} data-coinpose={p} opacity={p === start ? 1 : 0} transform={`translate(${c[0]} ${c[1]}) scale(${(c[2] / 7.5).toFixed(3)}) translate(-60 -15)`}>{coin}</g>) : null; })}</g> : null}
     </g>
   );
 }
