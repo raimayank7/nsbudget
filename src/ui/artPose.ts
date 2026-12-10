@@ -46,7 +46,8 @@ export class Poser {
 
   private scan(): void {
     this.imgs.clear();
-    this.svg.querySelectorAll<SVGGraphicsElement>('[data-pose]').forEach((i) => this.imgs.set(i.dataset.pose!, i));
+    /* only pictures that have finished loading: switching to one still on its way showed nothing for a moment (owner 10 Dec 2026: flicker) */
+    this.svg.querySelectorAll<SVGGraphicsElement>('[data-pose]').forEach((i) => { if (i.dataset.ok) this.imgs.set(i.dataset.pose!, i); });
     this.coins.clear();
     this.svg.querySelectorAll<SVGGraphicsElement>('[data-coinpose]').forEach((i) => this.coins.set(i.dataset.coinpose!, i));
     this.patches.clear();
@@ -55,14 +56,19 @@ export class Poser {
   private has(p: string): boolean {
     /* rescan when a picture is new or was replaced (another outfit) */
     const el = this.imgs.get(p);
-    if (!el?.isConnected || el.dataset.pose !== p) this.scan();
+    if (!el?.isConnected || el.dataset.pose !== p || !el.dataset.ok) this.scan();
     return this.imgs.has(p);
   }
   private pick(p: string): string {
     if (this.has(p)) return p;
     const a = ALIAS[p];
     if (a && this.has(a)) return a;
-    return this.has(this.base) ? this.base : 'happy';
+    if (this.has(this.base)) return this.base;
+    if (this.has('happy')) return 'happy';
+    /* the wanted pictures have not loaded yet: keep the one that shows now, or any that has loaded (a helper that just appeared
+       waving has only its wave picture for a moment) */
+    if (this.cur && this.has(this.cur)) return this.cur;
+    return this.imgs.keys().next().value ?? (this.cur || p);
   }
 
   /* a gentle moment of life (a LivePortrait clip of the head), only over the resting picture; false if there is none */
@@ -146,8 +152,12 @@ export class Poser {
   }
 
   private show(): void {
+    /* the figure stays solid while it changes pose (owner 10 Dec 2026: flicker): the new picture comes in fully over the first half,
+       the old one leaves over the second half. A plain cross-fade left both half see-through in the middle, so the helper
+       looked faded for a moment. */
+    const inn = Math.min(1, this.mix * 2), out = Math.min(1, (1 - this.mix) * 2);
     for (const [p, el] of this.imgs) {
-      const o = p === this.cur ? this.mix : p === this.prev ? 1 - this.mix : 0;
+      const o = p === this.cur ? inn : p === this.prev ? out : 0;
       const s = o > 0.999 ? '1' : o < 0.001 ? '0' : o.toFixed(2);
       if (el.style.opacity !== s) el.style.opacity = s;
       /* the coin's sign goes with its picture */

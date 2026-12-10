@@ -43,14 +43,14 @@ export function HelperArt({ who, mood, outfit = '', coin }: { who: Who; mood: st
       {list.map((p) => (p === 'happy' && arms ? (
         <g key={name + p} data-pose="happy" data-arms="1" opacity={p === start ? 1 : 0}>
           <image href={`./helpers/parts/${who}-${name}body.webp`} x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid meet"
-            onLoad={p === start ? (e) => { const s = e.currentTarget.ownerSVGElement; if (s) s.dataset.art = '1'; } : undefined}
+            onLoad={(e) => { const g = e.currentTarget.parentElement; if (g) g.dataset.ok = '1'; const s = e.currentTarget.ownerSVGElement; if (s && p === start) s.dataset.art = '1'; }}
             onError={p === start ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : undefined} />
           {(['armL', 'armR'] as const).map((k) => arms[k] ? <g key={k} data-artp={k} data-px={arms[k]![4]} data-py={arms[k]![5]}>
             <image href={`./helpers/parts/${who}-${name}${k}.webp`} x={arms[k]![0]} y={arms[k]![1]} width={arms[k]![2]} height={arms[k]![3]} preserveAspectRatio="none" /></g> : null)}
         </g>
       ) : (
         <image key={name + p} data-pose={p} href={artUrl(who, name + p)} x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid meet" opacity={p === start ? 1 : 0}
-          onLoad={p === start ? (e) => { const s = e.currentTarget.ownerSVGElement; if (s) s.dataset.art = '1'; } : undefined}
+          onLoad={(e) => { e.currentTarget.dataset.ok = '1'; const s = e.currentTarget.ownerSVGElement; if (s && p === start) s.dataset.art = '1'; }}
           onError={p === start ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : (e) => { /* a pose without a picture: the helper uses its happy picture instead */ delete e.currentTarget.dataset.pose; e.currentTarget.style.opacity = '0'; }} />
       )))}
       {clip && all ? <image data-clip={clip[4]} href={`./helpers/clips/${who}-${name}alive.webp`} x={clip[0]} y={clip[1]} width={clip[2]} height={clip[3]} preserveAspectRatio="none" opacity={0} /> : null}
