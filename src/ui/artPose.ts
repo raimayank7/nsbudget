@@ -92,6 +92,8 @@ export class Poser {
   play(action: string, now: number): boolean {
     const x = ACTS[action];
     if (!x) return false;
+    /* nothing interrupts a wave clip while it plays (another pose started half-way showed both at once) */
+    if (now < this.waveUntil) return true;
     /* a wave clip (action clips, owner 10 Dec 2026) plays once over the resting picture instead of the wave picture or the arm */
     if (action === 'wave' && this.cur === 'happy') {
       const w = this.svg.querySelector<SVGGraphicsElement>('[data-actvideo="wave"]');
