@@ -85,22 +85,39 @@ self.addEventListener('fetch', (e) => {
       if (got.ok) await keep.put(asked, got.clone());
       return got;
     }
-    /* the helpers' resting videos (helpers/video/): not part of the app download (iPhone never plays them); kept the first time one
-       is shown. A video asks for byte ranges: the kept file is sent whole, which browsers accept. */
+    /* the helpers' videos (helpers/video/: WebM, and on iPhone and Safari the stacked MP4): not part of the app download; kept the
+       first time one is shown. A video asks for byte ranges: Safari plays only a part answer (206), so the asked part is cut out of
+       the kept file; other browsers accept the whole file too. */
     if (asked.includes('/helpers/video/')) {
       const keep = await caches.open('video-' + NAME);
       /* the address carries the file's fingerprint (?v=), so a changed video is fetched again */
-      const hit = await keep.match(r.url);
-      if (hit) return hit;
-      const got = await fetch(r.url);
-      if (got.ok) await keep.put(r.url, got.clone());
-      return got;
+      let hit = await keep.match(r.url);
+      if (!hit) {
+        const got = await fetch(r.url);
+        if (!got.ok || got.status !== 200) return got;
+        await keep.put(r.url, got.clone());
+        hit = got;
+      }
+      return part(hit, r.headers.get('range'));
     }
     const cache = await caches.open(CACHE);
     const file = r.mode === 'navigate' && asked !== url('licences.txt') ? url(HOME) : asked;
     return (await cache.match(file)) || fetch(r);
   })());
 });
+
+/* the asked byte range of a kept video ("bytes=0-" or "bytes=100-200"), as a 206 answer; the whole file when no range was asked */
+async function part(res, range) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || '');
+  if (!m) return res;
+  const blob = await res.blob();
+  const end = Math.min(m[2] ? +m[2] : blob.size - 1, blob.size - 1);
+  const start = m[1] ? +m[1] : Math.max(0, blob.size - +m[2]);
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${blob.size}` } });
+  return new Response(blob.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': res.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+    'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
 
 /* Bill reminders while NSBudget is closed (work list E17, 9 Dec 2026; installed app on Android only, where the browser offers
    periodic background sync). The app, while open, leaves a short list of the next days' bills in the cache 'remind-<name>';
