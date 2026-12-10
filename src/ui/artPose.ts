@@ -74,7 +74,7 @@ export class Poser {
   /* a gentle moment of life (a LivePortrait clip of the head), only over the resting picture; false if there is none */
   alive(now: number): boolean {
     const el = this.svg.querySelector<SVGImageElement>('[data-clip]');
-    if (!el || this.cur !== 'happy' || now < this.until) return false;
+    if (!el || this.cur !== 'happy' || now < this.until || this.vidOn) return false;
     /* start the clip from its first frame: a new address (same file, kept by the browser) restarts the animation */
     const base = (el.getAttribute('href') ?? '').split('#')[0];
     el.setAttribute('href', `${base}#${++this.starts}`);
@@ -103,8 +103,14 @@ export class Poser {
     if (open > 0.3 || !resting) this.clipTo = Math.min(this.clipTo, now);
     const clip = now >= this.clipFrom && now < this.clipTo;
     this.fadeClip(clip ? 1 : 0, dt);
+    /* the resting video (HelperArt video): shown while the helper rests and is not talking; it has its own blinking */
+    const vid = this.svg.querySelector<SVGGraphicsElement>('[data-video]');
+    /* speech opens and closes the mouth many times a second: the video stays away until she has been quiet for a moment */
+    if (open > 0.05) this.quietFrom = now + 700;
+    this.vidOn = !!vid?.dataset.ok && resting && now >= this.quietFrom && !clip;
+    this.fadeVideo(vid, dt);
     if (layers) {
-      this.fade('blink', resting && blink && !clip ? 1 : 0, dt, 0.05);
+      this.fade('blink', resting && blink && !clip && !this.vidOn ? 1 : 0, dt, 0.05);
       this.fade('talk', resting && open > 0.3 ? 1 : 0, dt, 0.06);
     } else if (want === 'happy' || want === 'wave') {
       if (open > 0.3) want = 'talk';
@@ -123,6 +129,18 @@ export class Poser {
   }
 
   private shown = 0;
+  /* the video comes in over the resting picture, which stays solid underneath until the video is fully in; going back, the picture
+     is there at once and the video fades away over it, so the helper never looks see-through */
+  private vidOn = false;
+  private quietFrom = 0;
+  private vShown = 0;
+  private fadeVideo(el: SVGGraphicsElement | null, dt: number): void {
+    const to = el && this.vidOn ? 1 : 0;
+    const v = to > this.vShown ? Math.min(1, this.vShown + dt / 0.3) : to < this.vShown ? Math.max(0, this.vShown - dt / 0.15) : to;
+    this.vShown = v;
+    if (el) { const s = v > 0.999 ? '1' : v < 0.001 ? '0' : v.toFixed(2); if (el.style.opacity !== s) el.style.opacity = s; }
+  }
+
   private fadeClip(to: number, dt: number): void {
     const el = this.svg.querySelector<SVGImageElement>('[data-clip]');
     if (!el) return;
@@ -148,6 +166,9 @@ export class Poser {
     this.act = ''; this.until = 0;
     this.cur = this.pick(this.base); this.prev = ''; this.mix = 1;
     for (const [p, el] of this.patches) { el.style.opacity = '0'; this.seen.set(p, 0); }
+    this.vidOn = false; this.vShown = 0;
+    const v = this.svg.querySelector<SVGGraphicsElement>('[data-video]');
+    if (v) v.style.opacity = '0';
     this.show();
   }
 
@@ -157,7 +178,8 @@ export class Poser {
        looked faded for a moment. */
     const inn = Math.min(1, this.mix * 2), out = Math.min(1, (1 - this.mix) * 2);
     for (const [p, el] of this.imgs) {
-      const o = p === this.cur ? inn : p === this.prev ? out : 0;
+      let o = p === this.cur ? inn : p === this.prev ? out : 0;
+      if (p === 'happy' && this.vidOn && this.vShown >= 1) o = 0;
       const s = o > 0.999 ? '1' : o < 0.001 ? '0' : o.toFixed(2);
       if (el.style.opacity !== s) el.style.opacity = s;
       /* the coin's sign goes with its picture */

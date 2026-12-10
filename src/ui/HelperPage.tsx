@@ -110,7 +110,7 @@ export function HelperPage({ view }: { view: Overview }) {
       <div className="helper-cols">
         <div className="helper-main">
           <div className="ward-stage helper-stage" data-place={pl || undefined} style={pl ? { backgroundImage: `url(${placeUrl(pl)})` } : undefined}>
-            <Gullu mood="wave" size={170} lively />
+            <Gullu mood="wave" size={170} lively video />
             <p className="stage-say">{greeting().text}! I am {name}. Ask me anything, or tell me what you spent.</p>
           </div>
           <section className="chat-card" aria-labelledby="h-chat" data-chat>

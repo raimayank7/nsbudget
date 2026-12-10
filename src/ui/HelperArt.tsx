@@ -8,6 +8,7 @@ import FACE from '../data/facepatch.json';
 import ARMS from '../data/armparts.json';
 import CLIPS from '../data/clips.json';
 import COINS from '../data/coins.json';
+import VIDEOS from '../data/videos.json';
 import type { ReactNode } from 'react';
 
 type Arm = [number, number, number, number, number, number];
@@ -16,8 +17,17 @@ import { OUTFIT_POSES } from '../core/wardrobe';
 import { setOutfit } from './wardrobe';
 
 const calm = (): boolean => 'still' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* a video with a see-through background (VP9 WebM with alpha): Chrome, Edge, Firefox and Android. iPhone, iPad and Safari cannot
+   show the see-through part, so they keep the pictures; so do phones asking to save data */
+const alphaVideo = (): boolean => {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return false;
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua)) return false;
+  if ((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData) return false;
+  return !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+};
 
-export function HelperArt({ who, mood, outfit = '', coin }: { who: Who; mood: string; outfit?: string; coin?: ReactNode }) {
+export function HelperArt({ who, mood, outfit = '', coin, video = false }: { who: Who; mood: string; outfit?: string; coin?: ReactNode; video?: boolean }) {
   const [all, setAll] = useState(false);
   useEffect(() => {
     if (all || calm()) return;
@@ -37,6 +47,11 @@ export function HelperArt({ who, mood, outfit = '', coin }: { who: Who; mood: st
      small face pictures made by scripts/face_patches.py lie over the resting picture and fade in and out */
   /* a gentle 'alive' moment now and then (LivePortrait clip of the head, owner 9 Dec 2026): loaded with the other poses */
   const clip = (CLIPS as unknown as Record<string, number[]>)[outfit ? `${who}-${outfit}` : who];
+  /* the resting moment as a short Veo video (owner 10 Dec 2026: "smooth" helper on the Helper tab and in the wardrobe): only where
+     asked (video), after the first pictures, for a look that has one (data/videos.json: its place on the 120 frame). The motion
+     engine (artPose.ts) shows it while the helper rests and goes back to the pictures for talking, waving and other poses. */
+  const vbox = (VIDEOS as unknown as Record<string, number[]>)[outfit ? `${who}-${outfit}` : who];
+  const vid = video && all && vbox && !calm() && alphaVideo();
   const patches = ((FACE as unknown as Record<string, [string, number, number, number, number][]>)[outfit ? `${who}-${outfit}` : who] ?? []);
   return (
     <g className="helper-art" data-outfit={outfit || undefined} /* Nidhi is slender and seated on a lotus, so she is drawn a little larger to look the same size as round Gullu (owner 9 Dec 2026) */ transform={who === 'nidhi' ? 'translate(60 117) scale(1.1) translate(-60 -117)' : 'translate(60 117) scale(1.12) translate(-60 -117)'}>
@@ -53,6 +68,14 @@ export function HelperArt({ who, mood, outfit = '', coin }: { who: Who; mood: st
           onLoad={(e) => { e.currentTarget.dataset.ok = '1'; const s = e.currentTarget.ownerSVGElement; if (s && p === start) s.dataset.art = '1'; }}
           onError={p === start ? (e) => { if (outfit) { setOutfit(who, ''); return; } const s = e.currentTarget.ownerSVGElement; if (s) delete s.dataset.art; } : (e) => { /* a pose without a picture: the helper uses its happy picture instead */ delete e.currentTarget.dataset.pose; e.currentTarget.style.opacity = '0'; }} />
       )))}
+      {vid ? (
+        <foreignObject data-video="1" x={vbox[0]} y={vbox[1]} width={vbox[2]} height={vbox[3]} style={{ opacity: 0 }}>
+          <video src={`./helpers/video/${who}-${name}idle.webm`} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}
+            style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
+            onPlaying={(e) => { const f = e.currentTarget.parentElement; if (f) f.dataset.ok = '1'; }}
+            onError={(e) => { const f = e.currentTarget.parentElement; if (f) delete f.dataset.ok; }} />
+        </foreignObject>
+      ) : null}
       {clip && all ? <image data-clip={clip[4]} href={`./helpers/clips/${who}-${name}alive.webp`} x={clip[0]} y={clip[1]} width={clip[2]} height={clip[3]} preserveAspectRatio="none" opacity={0} /> : null}
       {patches.map(([p, x, y, w, h]) => <image key={'face-' + name + p} data-patch={p} href={`./helpers/mask/${who}-${name}${p}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" opacity={0} />)}
       {/* the currency sign on each picture's own coin (scripts/coin_spots.py, owner 9 Dec 2026: "sign is a little off"); the sign is
