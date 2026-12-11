@@ -7,7 +7,8 @@ export default defineConfig({
   base: './',
   plugins: [react(), offline('app', 'nsbudget-app')],
   build: {
-    target: 'es2022',
+    /* old phones too (owner 11 Dec 2026: every browser): Chrome 90 (Android 5+), Firefox 90, Safari 14 (iOS 14) */
+    target: ['chrome90', 'firefox90', 'safari14', 'edge90'],
     assetsDir: 'app/assets',
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },

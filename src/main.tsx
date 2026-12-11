@@ -1,3 +1,4 @@
+import './polyfills';
 import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './ui/app.css';
