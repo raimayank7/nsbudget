@@ -498,6 +498,20 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.16.8, 11 December 2026</h2>
+<ul>
+<li><strong>Easier forms:</strong> spending, income and transfers each have their own colour. Adding an account takes two simple steps, and the entry and budget forms are shorter: the extras are one tap away under <strong>More</strong>, which remembers if you keep it open.</li>
+<li><strong>Settings in groups:</strong> Settings is now a short list of groups, each on its own screen (on a computer the list stays beside the open group). Spend, Income and Transfer left Home: the <strong>+</strong> button does them.</li>
+<li><strong>Opening counts for your streak:</strong> a day you open NSBudget now counts, not only a day you add something. Only the date is remembered, on this device.</li>
+<li><strong>11 new badges:</strong> two weeks, fifty days, a hundred days and half a year in a row, 300 days used, three and twelve full months, 100 and 1,000 entries, three goals and three challenges.</li>
+<li><strong>A wardrobe for two years:</strong> new outfits and places now come every one to four weeks, and after the first year every day you use NSBudget counts, in a row or not. New this time: Gullu's monsoon raincoat, Nidhi's Kerala kasavu saree and Goa beach at sunset. Anything you already unlocked stays yours.</li>
+<li><strong>Every place moves:</strong> the Himalayas, the desert, the seaside at night, the tea gardens and the mountain lake now have gentle moving water, clouds and mist, like Kerala.</li>
+<li><strong>Sharper helpers:</strong> Gullu and Nidhi's videos are twice as sharp, and Nidhi now moves in her own calmer way.</li>
+<li><strong>A help centre with pictures:</strong> Help is now a set of short topics and step-by-step guides with screenshots, with a search box.</li>
+<li><strong>Older phones and browsers:</strong> NSBudget now also works on older Android phones and older versions of Chrome, Firefox, Edge, Samsung Internet, Opera and Safari.</li>
+<li><strong>Companion reconnects by itself:</strong> when the phone's screen was off and the connection dropped, a trusted computer picks it up again on its own when the phone wakes.</li>
+</ul>
+
 <h2>Version 1.16.7, 11 December 2026</h2>
 <ul>
 <li><strong>Smoother on slow connections:</strong> your helper's resting video now comes first, and the other moments load one after another, so the helper moves sooner on a slow mobile line. On a very slow line a moment loads only the first time it is needed; until then a picture shows.</li>
