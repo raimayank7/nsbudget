@@ -1237,7 +1237,7 @@ main:has([name=tab]:checked) [name=amount]{color:var(--kind)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plus-menu .pm-ic{color:#111}}:root[data-theme=dark] .plus-menu .pm-ic{color:#111}
 /* the quick ways to fill an entry: one small row with icons, not three big buttons */
 .paste-msg:not(.open)>.row{display:flex;flex-wrap:wrap;gap:8px}
-.paste-msg:not(.open)>.row>:is(button,.button){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;font-size:.92rem}
+.paste-msg:not(.open)>.row>:is(button,.button){display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;font-size:.92rem}
 /* the account chooser (step 1 of Add account) */
 .add-chooser .list-head{margin:18px 0 6px;font-size:1rem}
 .add-chooser .item small{display:block;color:var(--soft);font-weight:400}
