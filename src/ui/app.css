@@ -1069,3 +1069,10 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
   .helper-page .helper-hero p{font-size:.86rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .helper-stage{height:118px}.helper-stage .gullu{width:100px;height:100px}.stage-say{left:112px;top:8px;font-size:.84rem;padding:8px 10px}
 }
+/* Entries filters on phones: each row of chips fills the width in equal parts, so the two rows line up (owner 11 Dec 2026: looked uneven). */
+@media (max-width:760px){
+  .filter-row{display:grid;gap:8px}
+  .filter-row .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%}
+  .filter-row .chips label{display:flex;min-width:0}
+  .filter-row .chips span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;white-space:nowrap}
+}

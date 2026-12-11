@@ -168,7 +168,9 @@ def confirm(phone, pc):
 def one_scan(phone, pc, wait=0, pin=''):
     phone.companion()
     pc.page()
-    pc.pg.click(B('Connect with one scan'))
+    # after a lost connection the Companion already waits for the phone with a code on screen (owner 11 Dec 2026)
+    if not pc.pg.query_selector('[data-code=out]'):
+        pc.pg.click(B('Connect with one scan'))
     code = code_of(pc.pg)
     if wait:
         pc.pg.wait_for_timeout(wait * 1000)
