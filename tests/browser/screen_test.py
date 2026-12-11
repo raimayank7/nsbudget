@@ -102,7 +102,7 @@ with sync_playwright() as p:
                 see(pg, 'setup-keys', w, cs, pics)
                 pg.check('[name=kept]')
                 pg.click('button:text-is("Finish")')
-                visit(pg, '/settings/lock', '#s2')
+                visit(pg, '/settings/lock', 'section[aria-labelledby="s2"]')
                 pg.click(B('Set a PIN'))
                 see(pg, 'setup-pin', w, cs)
                 pg.fill('[name=newpin]', '2580')

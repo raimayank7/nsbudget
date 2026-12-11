@@ -1131,7 +1131,7 @@ body:has(.page:is(.on-settings,.on-backup,.on-legal,.on-history,.on-trash,.on-im
 .set-list .item small{display:block;color:var(--soft);font-weight:400}
 .set-list .item[aria-current=page]{background:var(--ac-soft)}
 .shell main .settings>.crumb a{text-decoration:none;font-weight:600}
-.settings:not(.set-two):is([data-show=everyday],[data-show=look],[data-show=helper],[data-show=movement],[data-show=lock],[data-show=reminders],[data-show=keys],[data-show=about]) .set-body section>h2:first-child{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.settings:not(.set-two):is([data-show=everyday],[data-show=look],[data-show=helper],[data-show=movement],[data-show=lock],[data-show=reminders],[data-show=keys],[data-show=about]) .set-body section>h2:first-child{display:none}
 .set-two{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start}
 .set-two .set-side{position:sticky;top:12px}
 .set-two .set-body>:first-child,.set-two .set-body section:first-of-type{margin-top:0}
