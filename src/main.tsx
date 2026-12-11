@@ -21,7 +21,7 @@ const App = lazy(() => import('./ui/App'));
 
 const STEPS = {
   ios: ['Open this page in Safari.', 'Tap Share.', 'Tap Add to Home Screen. Keep Open as Web App on if you see it.', 'Tap Add, then open NSBudget from the Home Screen.'],
-  android: ['Open this page in a browser that can install apps: Chrome, Edge, Brave or Samsung Internet (DuckDuckGo cannot).', 'Tap the menu (three dots).', 'Tap Install app, Add to Home screen or Install and create shortcut, then Install.', 'Open NSBudget from your apps.'],
+  android: ['Open this page in a browser that can install apps: Chrome, Edge, Brave, Firefox or Samsung Internet (DuckDuckGo cannot).', 'Tap the menu (three dots).', 'Tap Install app, Add to Home screen or Install and create shortcut (in Firefox: More, then Add app to Home screen), then Install.', 'Open NSBudget from your apps.'],
   desktop: ['Open this page in Chrome, Edge or Brave.', 'Click the install icon at the end of the address bar. You can also look for Install in the browser menu.', 'Click Install, then open NSBudget.'],
   inside: ['This page is open inside another app, which may not let you install it.', 'Open it in Safari on iPhone, or in Chrome, Edge or Brave on Android, then follow the steps there.'],
 };
