@@ -393,7 +393,7 @@ main.gate{max-width:860px}.gate>h1{font-size:clamp(1.8rem,5vw,2.4rem)}
 .gate-steps{display:grid;gap:18px;align-items:start;margin:18px 0}.gate-steps section{margin:0}
 .gate-shot{display:none;width:100%;max-width:230px;height:auto;justify-self:center;border-radius:24px;border:6px solid #021c19;box-shadow:0 12px 30px #05302b40}
 @media(min-width:700px){.gate-steps{grid-template-columns:1fr 230px}.gate-shot{display:block}}
-p.legal{line-height:2.4}
+ul.legal{margin:10px 0}
 /* Buttons with depth: a soft raised card for normal buttons, a polished gold bar for the main action. */
 button,.button{border-radius:12px;border-color:var(--thin);font-weight:650;letter-spacing:.005em;box-shadow:inset 0 1px 0 #ffffffb3,0 1px 2px #3a2c0a14;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s var(--ease),filter .15s}
 button:hover:not(:disabled),.button:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--thin));box-shadow:inset 0 1px 0 #ffffffb3,0 3px 10px #05302b1f}
@@ -1074,12 +1074,16 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
   .helper-page .helper-hero p{font-size:.86rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .helper-stage{height:118px}.helper-stage .gullu{width:100px;height:100px}.stage-say{left:112px;top:8px;font-size:.84rem;padding:8px 10px}
 }
-/* Entries filters on phones: each row of chips fills the width in equal parts, so the two rows line up (owner 11 Dec 2026: looked uneven). */
+/* Choice buttons on phones (Entries filters, Reports "Show by", periods...): rows.ts gives each group --cols, so the
+   buttons sit in equal columns, the last row's buttons share the width and both edges line up (owner 11 Dec 2026). */
 @media (max-width:760px){
+  [data-rows],.chips:has(> label > input[type=radio]),.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%;box-sizing:border-box}
+  [data-rows]>:not(legend){flex:1 1 calc((100% - (var(--cols, 1) - 1) * 6px) / var(--cols, 1) - .5px);min-width:0}
+  [data-rows]>label{display:flex}
+  .chips[data-rows]>label>span{padding-inline:6px;flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+  .seg[data-rows]>button{justify-content:center;text-align:center;white-space:nowrap;padding-inline:6px}
+  [data-rows][data-measure]>:not(legend){flex:0 0 auto;width:max-content}
   .filter-row{display:grid;gap:8px}
-  .filter-row .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%}
-  .filter-row .chips label{display:flex;min-width:0}
-  .filter-row .chips span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;white-space:nowrap}
 }
 /* Help as a help centre: search and topic cards, then one topic at a time (11 Dec 2026) */
 .help-home .lead{margin:0 0 14px;color:var(--soft)}
@@ -1115,3 +1119,50 @@ figure.shot img{display:block;width:100%;height:auto;border-radius:22px;border:6
 .help-body.with-shot{display:flex;flex-direction:column;gap:6px}
 figure.shot.help-hero{max-width:200px;margin:8px auto 6px}
 @media(min-width:900px){.help-body.with-shot{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:22px;align-items:start}figure.shot.help-hero{position:sticky;top:12px;max-width:none;margin:0}}
+/* What the + button asks first: Spending, Income or Transfer as a speed dial (owner 11 Dec 2026).
+   Each choice is its own round button, centred on the same line as the +, its name in a pill to the left. */
+dialog.plus-menu{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;display:none;overflow:hidden}
+dialog.plus-menu[open]{display:block}
+dialog.plus-menu::backdrop{background:#08111aa6;transition:opacity .18s}
+@starting-style{dialog.plus-menu[open]::backdrop{opacity:0}}
+.plus-menu .pm-list{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(var(--bar) + 16px + 58px + 18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.plus-menu .pm-list a{display:flex;align-items:center;justify-content:flex-end;gap:12px;color:inherit;text-decoration:none;opacity:1;translate:0 0;transition:opacity .18s calc(var(--i) * 40ms),translate .22s var(--ease) calc(var(--i) * 40ms)}
+@starting-style{.plus-menu .pm-list a{opacity:0;translate:0 14px}}
+.plus-menu .pm-name{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--thin);font-weight:600;font-size:.98rem;box-shadow:0 3px 10px #0003;white-space:nowrap}
+.plus-menu .pm-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;flex:none;color:#fff;box-shadow:0 4px 14px #0005}
+.plus-menu .pm-spend .pm-ic{background:#c4581f}
+.plus-menu .pm-income .pm-ic{background:#0d8a76}
+.plus-menu .pm-move .pm-ic{background:#3d68c4}
+.plus-menu a:focus-visible .pm-ic,.plus-menu a:hover .pm-ic{outline:3px solid var(--gold-hi);outline-offset:2px}
+dialog.plus-menu button.pm-close{position:absolute;padding:0;min-height:0;right:calc(18px + env(safe-area-inset-right));bottom:calc(var(--bar) + 16px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(var(--gold-hi),var(--gold));color:var(--deep);box-shadow:0 4px 14px #0005;cursor:pointer;rotate:0deg;transition:rotate .22s var(--ease)}
+@starting-style{.plus-menu .pm-close{rotate:-90deg}}
+@media (prefers-reduced-motion:reduce){.plus-menu .pm-list a,.plus-menu .pm-close{transition:none}}
+[data-theme=dark] dialog.plus-menu::backdrop{background:#000000c7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) dialog.plus-menu::backdrop{background:#000000c7}}
+/* ===== Feels like an installed app, not a website (owner 11 Dec 2026: "it's an actual App") ===== */
+/* Long-pressing a button, tab or menu item does not select its words or open the browser's link menu. */
+button,.button,nav,summary,label,.chips,.tabs,.tile,.bottom,.side,.titlebar,.plus-menu,.badge,.head>h1,.head>h2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+/* Typing still works everywhere (iPhones block typing when a parent cannot be selected). */
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+/* iPhones zoom the whole screen into a box whose text is under 16 px; apps never jump like that. Android keeps its size. */
+@supports (-webkit-touch-callout:none){@media (pointer:coarse){input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:max(16px,1em)}}}
+/* Links inside the app look like app actions, not underlined web links. Help and legal reading keeps its underlines. */
+.shell main a:not(.button),.shell main button.link{text-decoration:none}
+.shell main .legal-text a:not(.toc a){text-decoration:underline;text-underline-offset:3px}
+/* A link inside a sentence keeps a thin underline, so it can be told from the words around it (also for weak eyesight). */
+.shell main :is(p,small,dd,figcaption,.help,.soft) a:not(.button){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+/* No text below 12 px on phones and tablets (Android's smallest everyday size): menu labels, category tiles, Home
+   shortcuts, chart and calendar labels, streak days, partner-tip words (11 Dec 2026). The small paise after amounts stay. */
+@media (max-width:959px){
+  .bottom a,button.tile,.actions a,.streak-week,.offer-label,.offer-small,.calendar abbr,.date-tile i{font-size:max(12px,.86rem)}
+  .labels span{font-size:max(11.5px,.82rem)}
+}
+/* Every tap shows it was felt (phones have no hover): text links fade a little, tabs and the + menu choices press in. */
+.shell main a:not(.button):not(.item):not(.tile):active{opacity:.6}
+.tabs a:active,.tabs label:active span{background:var(--ac-soft)}
+.plus-menu a:active .pm-ic{transform:scale(.9);transition:transform .08s}
+.plus-menu a:active .pm-name{background:var(--band)}
+/* The round + only where new entries are made from (Home, lists, accounts, plans), never over setting-up screens,
+   where it covered boxes (11 Dec 2026). */
+body:has(.page:is(.on-settings,.on-backup,.on-legal,.on-history,.on-trash,.on-import,.on-offers,.on-report-problem,.on-companion)) .bottom .plus{display:none}
