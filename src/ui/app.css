@@ -844,6 +844,19 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .ward-item[aria-checked="true"]{border:2px solid var(--gold);padding:9px 7px}
 .ward-item[aria-disabled="true"]{cursor:default}
 .ward-item[aria-disabled="true"] img{filter:grayscale(1);opacity:.45}
+/* Coming soon at the end of the wardrobe (11 Dec 2026): planned outfits, places and bundles, a soft outline instead of a picture */
+.ward-coming{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line)}
+.ward-coming h4{margin:12px 0 2px;font-size:.95rem}
+.ward-coming .help{font-size:14px}
+.ward-coming ul.ward-grid{list-style:none;padding:0}
+.soon-bundles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin:10px 0}
+.soon-bundle{padding:10px 12px 2px;margin:0;border:1px solid var(--thin);border-radius:var(--r);background:color-mix(in oklab,var(--band) 55%,transparent)}
+.soon-bundle h4{margin-top:2px}
+.ward-soon{cursor:default;background:transparent;border-style:dashed;border-color:var(--line);color:var(--soft)}
+.ward-soon strong{color:var(--ink);font-weight:600}
+.ward-soon small{display:block;font-size:14px;line-height:1.35}.ward-soon small svg{display:inline;vertical-align:-2px;margin-right:4px}
+.soon-pic{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;border:2px dashed var(--line);color:var(--line);opacity:.75}
+.soon-pic.soon-place{width:100%;height:72px;border-radius:10px}
 .cheer-helper.with-place{display:flex;align-items:flex-end;justify-content:center;width:260px;height:190px;border-radius:22px;background:center/cover;box-shadow:0 10px 30px rgb(0 0 0/.25);overflow:hidden}
 
 /* Receive money tidied (owner screenshot 9 Dec 2026): one frame round the QR, buttons in even columns */
@@ -1109,7 +1122,7 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
 .help-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--ac-soft);color:var(--ac)}
 .help-go{flex:none;color:var(--soft)}
 .help-found ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.help-found button{display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--thin);border-radius:var(--r);cursor:pointer}
+.help-found button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--thin);border-radius:var(--r);cursor:pointer}
 .help-found small{color:var(--soft);line-height:1.4}
 .help-more{margin-top:26px;padding:4px 16px 10px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card)}
 .help-more h2{margin-top:14px}

@@ -393,6 +393,8 @@ PAGES = {
 
 <h2 id="wardrobe">Outfits and places</h2>
 <p>Keep using NSBudget day after day to unlock outfits for Gullu and Nidhi and places behind them: something new every one to four weeks of days in a row during the first year, and after a year one more about every month of days you use NSBudget in all (in a row or not). Your best run counts, so nothing is taken away after a missed day. Open <strong>More › Streak and badges</strong> and choose them under <strong>Wardrobe</strong>.</p>
+<p><strong>Bundles</strong> are a matching set: an outfit for Gullu, one for Nidhi and a place. They are earned and free, never sold. The <strong>Monsoon</strong> bundle opens while you use NSBudget in the monsoon (June to September), the <strong>Lohri</strong> bundle in Lohri week (10 to 16 January), and <strong>Saver's crown</strong> at a best run of 60 days in a row. A bundle stays yours once it opens. If an outfit in a bundle also has its own number of days, it opens by whichever comes first.</p>
+<p>At the end of the wardrobe, <strong>Coming soon</strong> shows the outfits, places and bundles that are still being drawn, and how each will open. They join the wardrobe by themselves when they are ready.</p>
 
 <h2 id="ahead">Look ahead</h2>
 <p>Open <strong>More › Look ahead</strong>. <strong>Money ahead</strong> shows the next 30, 60 or 90 days: bills, EMIs, SIPs, salary and recurring entries on their days, and how your ready money would move. If it could go below zero, the first such day is shown in red, so you can move money in or move a payment. Spending that is not set up anywhere (food, travel) is not in it.</p>
