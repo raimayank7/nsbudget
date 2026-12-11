@@ -1,6 +1,6 @@
 /* Connects a computer to this budget and manages the computers it trusts. */
 import { onComputer, setPcMode } from '../ui/PcMode';
-import { MonitorSmartphone } from 'lucide-react';
+import { Laptop, Monitor, MonitorSmartphone, ShieldCheck } from 'lucide-react';
 import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Access } from '../../shared/protocol';
 import { Camera, CopyText, PasteCode, QrCode } from '../../shared/qr';
@@ -138,7 +138,7 @@ export function CompanionPage() {
         {stage.at === 'start' ? <Start problem={stage.problem} /> : null}
         {stage.at === 'working' ? <><Busy text={stage.text} />{stopButton}</> : null}
         {stage.at === 'answer' ? <>
-          <h2>Now use this code on the computer</h2>
+          <h2><Monitor className="hi" aria-hidden="true" />Now use this code on the computer</h2>
           <p>Scan it with the computer's camera. No camera? Copy the code and send it <strong>only to yourself</strong>, then paste it on the computer.</p>
           <QrCode text={stage.code} label="Code for the computer to scan" />
           <CopyText text={stage.code} label="Your code" />
@@ -147,7 +147,7 @@ export function CompanionPage() {
         {stage.at === 'ask' ? <Allow key={stage.device.pairId} title={`Connect to ${stage.device.name}?`} go={service.allow}><p>It {accessText(stage.device.access)} this budget.</p></Allow> : null}
         {stage.at === 'new' ? <NewComputer how={stage.computer.how} /> : null}
         {stage.at === 'check' ? <>
-          <h2>Do both screens show this number?</h2>
+          <h2><ShieldCheck className="hi" aria-hidden="true" />Do both screens show this number?</h2>
           <p className="check-code" data-check>{stage.code}</p>
           <p><strong>If the numbers are different, choose Stop.</strong> The computer gets nothing from your budget until you choose They match.</p>
           {stage.confirmed ? <p role="status">If the computer asks, confirm it there too.</p> : null}
@@ -170,7 +170,7 @@ export function CompanionPage() {
       </section>
 
       {stage.at === 'start' || stage.at === 'on' ? <>
-        <section aria-labelledby="trusted"><h2 id="trusted">Trusted computers</h2>
+        <section aria-labelledby="trusted"><h2 id="trusted"><Laptop className="hi" aria-hidden="true" />Trusted computers</h2>
           {devices?.length ? <ul className="plain devices">{devices.map((d) => <Trusted key={d.pairId + d.name + d.access} d={d} connected={d.pairId === s.pairId} />)}</ul> : <p className="soft">You have not trusted any computers yet.</p>}
           {devices && devices.length > 1 ? <Ask button="Remove all" danger question="Remove every trusted computer? To use them again, connect them as new computers. A computer that is not connected now keeps its saved copy until its 7 days end, or until you choose Clear this PC there." yes="Remove all" act={() => void service.removeAll()} /> : null}
         </section>

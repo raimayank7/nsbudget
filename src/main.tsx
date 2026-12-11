@@ -1,3 +1,5 @@
+import './polyfills';
+import { Download } from 'lucide-react';
 import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './ui/app.css';
@@ -38,7 +40,7 @@ function Gate() {
       {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
       {done ? <p role="status">Now open NSBudget from your apps.</p> : null}
       <div className="gate-steps">
-        <section><h2>How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
+        <section><h2><Download className="hi" aria-hidden="true" />How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
         <img className="gate-shot" src="./shots/phone-home.webp" alt="" width="390" height="844" />
       </div>
       {!ready && whichPlace() !== 'ios' ? <details className="gate-tab" data-intab>

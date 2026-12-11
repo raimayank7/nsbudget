@@ -12,7 +12,7 @@ import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, 
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
 import { WhatsAppMark } from './icons';
-import { BellRing, ChevronRight, HardDrive, Hand, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, WalletCards, type LucideIcon } from 'lucide-react';
+import { BellRing, Bug, Calculator, CalendarDays, ChevronRight, Fingerprint, Hand, HardDrive, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, Wallet, WalletCards, type LucideIcon } from 'lucide-react';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
 
@@ -105,7 +105,7 @@ function SettingsParts({ view }: { view: Overview }) {
   return (
     <>
       <section aria-labelledby="s1">
-        <h2 id="s1">Budget</h2>
+        <h2 id="s1"><Wallet className="hi" aria-hidden="true" />Budget</h2>
         <form onSubmit={(e) => {
           e.preventDefault();
           void job.run('Saving…', async () => {
@@ -121,20 +121,20 @@ function SettingsParts({ view }: { view: Overview }) {
         <p className="soft">Main currency: {view.settings.currency}. It cannot change now because this budget already has accounts.</p>
       </section>
 
-      <section aria-labelledby="s10" id="budget-id"><h2 id="s10">Your NSBudget ID</h2><BudgetId budgetId={view.settings.budgetId} /></section>
+      <section aria-labelledby="s10" id="budget-id"><h2 id="s10"><Fingerprint className="hi" aria-hidden="true" />Your NSBudget ID</h2><BudgetId budgetId={view.settings.budgetId} /></section>
 
-      <section aria-labelledby="s8"><h2 id="s8">Months and weeks</h2>
+      <section aria-labelledby="s8"><h2 id="s8"><CalendarDays className="hi" aria-hidden="true" />Months and weeks</h2>
         <StartDays key={view.settings.rev} view={view} />
       </section>
 
       <DeviceChoices view={view} />
 
-      <section aria-labelledby="s2"><h2 id="s2">Screen lock (PIN)</h2><PinSettings /></section>
+      <section aria-labelledby="s2"><h2 id="s2"><Lock className="hi" aria-hidden="true" />Screen lock (PIN)</h2><PinSettings /></section>
 
       <RemindSetting />
 
       <section aria-labelledby="s3">
-        <h2 id="s3">Storage on this device</h2>
+        <h2 id="s3"><HardDrive className="hi" aria-hidden="true" />Storage on this device</h2>
         <p>Your budget is kept in this browser's storage. If that data is cleared, the budget is removed, so keep backups in another place. Uninstalling the app may also remove it.</p>
         {place ? <p data-safe={place.safe}>{place.safe ? 'The browser has agreed not to clear this data by itself.' : 'The browser may clear this data if the device is low on space.'}{place.used ? ` Space used, including the app: about ${place.used}.` : ''}</p> : null}
         {place && !place.safe ? <button type="button" onClick={() => void protectStorage().then((yes) => {
@@ -146,7 +146,7 @@ function SettingsParts({ view }: { view: Overview }) {
       <ProblemLog />
 
       <section aria-labelledby="s4">
-        <h2 id="s4">Check the totals</h2>
+        <h2 id="s4"><Calculator className="hi" aria-hidden="true" />Check the totals</h2>
         <p>NSBudget adds up every entry again and compares the result with its saved totals. It corrects any saved total that is wrong. Your entries do not change.</p>
         <Busy text={check.busy} /><Problem text={check.problem} />
         {result ? <p role="status" data-totals>{result}</p> : null}
@@ -157,7 +157,7 @@ function SettingsParts({ view }: { view: Overview }) {
       </section>
 
       <section aria-labelledby="s5">
-        <h2 id="s5">About NSBudget</h2>
+        <h2 id="s5"><Info className="hi" aria-hidden="true" />About NSBudget</h2>
         <p data-offline={offline.ready ? offline.version : ''}>{offline.problem || (offline.ready ? `Version ${VERSION}. Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
         <p>NSBudget has no trackers or account. It shows a few labelled offers that use nothing about you. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
         <LegalLinks />
@@ -185,7 +185,7 @@ function ProblemLog() {
   const [list, setList] = useState(problems);
   const [ask, setAsk] = useState(askAboutProblems);
   return (
-    <section aria-labelledby="s11"><h2 id="s11">Problems on this device</h2>
+    <section aria-labelledby="s11"><h2 id="s11"><Bug className="hi" aria-hidden="true" />Problems on this device</h2>
       {list.length ? <>
         <p>{count(list.length, 'problem')} noted, newest {showDate(list.at(-1)!.at.slice(0, 10))}. The log holds only what went wrong and where, never your entries or amounts.</p>
         <details><summary>Show the log</summary><pre className="problem-log" data-problem-log>{problemText(list)}</pre></details>
@@ -207,7 +207,7 @@ function RemindSetting() {
   const [note, setNote] = useState('');
   const flip = (want: boolean): void => void turnRemind(want).then((t) => { setOn(remindOn()); setNote(t); });
   return (
-    <section aria-labelledby="s12" data-remind-setting><h2 id="s12">Bill reminders</h2>
+    <section aria-labelledby="s12" data-remind-setting><h2 id="s12"><BellRing className="hi" aria-hidden="true" />Bill reminders</h2>
       <p>Get a notification on the day a bill, EMI or SIP is due, even when NSBudget is closed. {canRemind() ? '' : 'This needs NSBudget installed with Chrome on an Android phone.'}</p>
       <div className="row"><button type="button" className={on ? '' : 'main'} aria-pressed={on} data-remind-turn onClick={() => flip(!on)}>{on ? 'Turn reminders off' : 'Turn reminders on'}</button></div>
       {note ? <p className="soft" role="status" data-remind-note>{note}</p> : null}

@@ -1,5 +1,7 @@
-"""Every screen opens in WebKit, the engine of Safari and of every browser on an iPhone or iPad (11 Dec 2026: Reports,
-   Look ahead, Month summary, Tax year and Streak closed the page there, through the moving screen change). Made-up data only.
+"""Every screen opens in Playwright's WebKit on Windows (11 Dec 2026: Reports, Look ahead, Month summary, Tax year and Streak
+   closed the page there, through the moving screen change). This is WebKit's Windows build only: for Safari, iPhone and iPad
+   only results on a real Mac count (GitHub Actions run 48722331193, macOS 15, WebKit 18.5 and 27.2: no crash, movement kept).
+   Made-up data only.
    Use: python -X utf8 webkit_screens_test.py"""
 import sys
 from flow import *
@@ -38,7 +40,7 @@ with sync_playwright() as p:
             pg.add_init_script(F)
             pg.goto(site.url('/app/'))
             pg.wait_for_selector('[data-net]', timeout=60000)
-    ok('every screen opens in WebKit (Safari, iPhone, iPad) without the page closing', not crashed, crashed)
+    ok('every screen opens in WebKit on Windows without the page closing', not crashed, crashed)
     b.close()
 site.stop()
 finish()

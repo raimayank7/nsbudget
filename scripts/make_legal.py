@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '10 December 2026'
+DATE = '11 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -33,6 +33,8 @@ PAGES = {
 <li><strong>Read aloud</strong> (off until you turn it on) uses a voice on your device when it has one. Some browsers also offer online voices (in Chrome, voices named Google); if one of those is used, your helper's words are sent to that company to be spoken. The name you give your helper stays on this device and is not in backups.</li>
 <li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
+<li>After a few days of use, Home asks once how you like your helper. If you choose <strong>Not really</strong> or <strong>It is okay</strong>, you can write what we should improve. It is sent only if you press <strong>Send</strong>: your words, your answer, the app version, your helper's name and, if you add it, your WhatsApp number or email for a reply. It goes through FormSubmit (formsubmit.co), which emails it to us and may keep a copy for a short time under its own terms. Nothing from your budget is sent. Whether you were asked is kept on this device only.</li>
+<li><strong>Share the video</strong> and <strong>Recommend NSBudget</strong> download a short video of Gullu and Nidhi from our website and open your phone's share menu, for example to post it as your WhatsApp Status; you choose where it goes. The video and message hold nothing about you or your budget.</li>
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
@@ -109,7 +111,7 @@ PAGES = {
 <p><strong>Grievance contact:</strong> ''' + GRIEVANCE + ''', <a href="mailto:''' + GRIEVANCE_EMAIL + '''">''' + GRIEVANCE_EMAIL + '''</a>. We reply within 30 days.</p>
 
 <h2>14. What we receive when you contact us</h2>
-<p>If you send us the problem log on WhatsApp or by email, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
+<p>If you send us the problem log on WhatsApp or by email, tell us what to improve from Home, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
 <p class="lead">These terms apply to NSBudget, NSBudget Companion and this website, made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. By using them, you agree to these terms. If you do not agree, please do not use them.</p>
@@ -186,6 +188,84 @@ PAGES = {
     'help': ('Help', 'How to use NSBudget: install it, add entries, plan budgets and bills, import bank statements, make backups and use it on a computer.', '''
 <p class="lead">Short answers to everyday questions. Each part has the steps and the names of the buttons you will see.</p>
 <nav class="toc" aria-label="On this page"><a href="#install">Install</a> <a href="#entries">Entries</a> <a href="#accounts">Accounts and categories</a> <a href="#import">Bank statements</a> <a href="#budgets">Budgets, bills and goals</a> <a href="#ahead">Look ahead</a> <a href="#search">Plain-word search</a> <a href="#reminders">Bill reminders</a> <a href="#loans">Loans and lending</a> <a href="#reports">Reports</a> <a href="#backup">Backups and a new phone</a> <a href="#computer">On a computer</a> <a href="#look">Look and safety</a></nav>
+
+<h2 id="what-is">What is NSBudget?</h2>
+<p>NSBudget is a free money app for your home budget. You write down what you spend and earn, and NSBudget shows where your money goes, how much is left to spend this month, and what is coming up.</p>
+<ul>
+<li><strong>Everything in one place:</strong> cash, bank accounts, cards, savings, loans and money you lent.</li>
+<li><strong>Plans that help:</strong> monthly budgets, bills with reminders, savings goals and a look at the money ahead.</li>
+<li><strong>A friendly helper:</strong> Gullu or Nidhi gives tips, answers questions and can add an entry when you say "200 on tea, cash".</li>
+<li><strong>Private:</strong> no account, no sign-in, no ads in your budget. Your budget stays on your phone.</li>
+</ul>
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/what-home.webp" alt="The NSBudget Home screen: ready to spend, what you own and owe, and buttons for spend, income, transfer and bills" width="360" height="720" loading="lazy"></figure>
+<p>NSBudget is free for everyone and works on Android phones, iPhones and computers.</p>
+
+<h2 id="how-it-works">How NSBudget works</h2>
+<ol>
+<li><strong>It lives on your phone.</strong> You install it from the website once. After that it opens like any app and works without the internet. Your entries are saved only on this device; nothing is sent to us.</li>
+<li><strong>You add entries.</strong> Each spending, income or transfer goes into an account (such as Cash or HDFC Bank) and a category (such as Groceries). You can type them, say them, read them from a bill photo or bank message, or import a whole bank statement.</li>
+<li><strong>NSBudget does the sums.</strong> Balances, budgets, bills, reports and "safe to spend today" are worked out on your phone from your entries.</li>
+<li><strong>You keep a backup.</strong> Because the budget is only on your phone, save a backup file now and then. With it you can move to a new phone or bring your budget back.</li>
+<li><strong>A computer can help.</strong> NSBudget Companion shows your phone's budget on a laptop over your Wi-Fi, so you can type on a big screen. The budget still stays on the phone.</li>
+</ol>
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/backup-save.webp" alt="The Backup screen with the Save a backup button circled" width="360" height="720" loading="lazy"></figure>
+
+<h2 id="guide-setup">Guide: set up NSBudget in two minutes</h2>
+<ol>
+<li>Open <strong>budget.niveshsahayak.in</strong> in Chrome, Edge or Brave on Android or a computer, or in Safari on an iPhone, and install it. On an iPhone tap Share, then <strong>Add to Home Screen</strong>.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/setup-install.webp" alt="The NSBudget install screen with the steps to install" width="360" height="720" loading="lazy"></figure></li>
+<li>Open NSBudget from its icon on your home screen. Tap <strong>Start now</strong> to begin with the usual accounts (Cash, Bank account) and categories (Groceries, Rent and more). You can change them any time.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/setup-start.webp" alt="The Welcome screen with the Start now button circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Home opens. Add your bank accounts in <strong>Accounts</strong>, with the money in them today, and you are ready.</li>
+</ol>
+
+<h2 id="guide-spend">Guide: add your first spending</h2>
+<ol>
+<li>Tap the round <strong>+</strong> button at the bottom (on a computer, <strong>New entry</strong>).
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/spend-plus.webp" alt="Home with the round plus button circled" width="360" height="720" loading="lazy"></figure></li>
+<li><strong>Spending</strong> is already chosen. Type the amount, tap a category such as <strong>Groceries</strong>, and add a short note if you like.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/spend-form.webp" alt="The New entry screen with 250 typed in the amount box" width="360" height="720" loading="lazy"></figure></li>
+<li>Check <strong>Paid from</strong> (the account the money left) and tap <strong>Save</strong>. <strong>Save and new</strong> saves it and opens a fresh one.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/spend-save.webp" alt="The bottom of the New entry screen with the Save button circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Your entry is now in <strong>Entries</strong>, newest first. Tap it to change it or delete it.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/spend-list.webp" alt="The Entries list with the new Groceries entry circled" width="360" height="720" loading="lazy"></figure></li>
+</ol>
+
+<h2 id="guide-budget">Guide: set a monthly budget</h2>
+<ol>
+<li>Open <strong>Budgets</strong> (in More on a phone) and tap <strong>Add budget</strong>.</li>
+<li>Choose the category, such as <strong>Eating out</strong>, type how much you want to spend in a month, and tap <strong>Save</strong>.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/budget-new.webp" alt="The new budget screen with Eating out, 2000 a month and the Save button circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Budgets shows what is spent and what is left, with a bar that fills as you spend. NSBudget warns you before you go over.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/budget-list.webp" alt="The Budgets list with the Eating out budget circled, showing 1,360 rupees left" width="360" height="720" loading="lazy"></figure></li>
+</ol>
+
+<h2 id="guide-import">Guide: import a bank statement</h2>
+<ol>
+<li>Download your statement from your bank's website or app, as Excel, CSV or PDF.</li>
+<li>In NSBudget open <strong>More › Import entries</strong>, choose <strong>A bank statement</strong>, pick the account it belongs to, and choose the file.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/import-pick.webp" alt="The Import screen with the statement file box circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Check the lines. NSBudget suggests a category for each one; change any you like. Lines it is not sure about go to <strong>To sort later</strong>. Tap <strong>Add</strong> to add them all; <strong>Undo</strong> takes them all out again.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/import-review.webp" alt="The list of statement lines with categories and the Add 4 entries button circled" width="360" height="720" loading="lazy"></figure></li>
+</ol>
+<p>The file is read on your phone. It is not uploaded anywhere.</p>
+
+<h2 id="guide-backup">Guide: make a backup and move to a new phone</h2>
+<ol>
+<li>Open <strong>Backup</strong> (in More) and tap <strong>Save a backup</strong>. A file ending in <strong>.nsbudget</strong> is saved in your Downloads.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/backup-save.webp" alt="The Backup screen with the Save a backup button circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Keep that file safe, for example by sending it to yourself on Google Drive or WhatsApp. Add a password in <strong>Password for backups</strong> if you want it locked.</li>
+<li>On the new phone, install NSBudget, choose <strong>Restore a backup</strong> (or open <strong>Backup › Bring back a backup</strong>), choose the file and tap <strong>Open and check</strong>.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/backup-restore.webp" alt="The Bring back a backup part with the file box and the Open and check button circled" width="360" height="720" loading="lazy"></figure></li>
+</ol>
+
+<h2 id="guide-computer">Guide: use NSBudget on your computer</h2>
+<ol>
+<li>On the computer, open <strong>pc.niveshsahayak.in</strong>. It shows a QR code and six digits.</li>
+<li>On your phone, open <strong>More › Companion</strong> and tap <strong>Scan the computer's code</strong>, or type the six digits. Both must be on the same Wi-Fi.
+<figure class="shot"><img src="https://budget.niveshsahayak.in/app/help-shots/computer-phone.webp" alt="The Companion screen on the phone with the Scan the computer code button circled" width="360" height="720" loading="lazy"></figure></li>
+<li>Check that the codes on both screens match, and you are connected. The computer now shows your budget, and what you type there is saved on your phone.</li>
+</ol>
 
 <h2 id="install">1. Install NSBudget</h2>
 <ol>
@@ -548,7 +628,7 @@ PAGES = {
 <li><strong>Gullu's words are easier to read:</strong> a speech bubble no longer flashes its whole text before typing it out, and his short remarks stay clear while he ducks.</li>
 </ul>
 
-<h2>Version 1.10, ''' + DATE + '''</h2>
+<h2>Version 1.10, 7 December 2026</h2>
 <ul>
 <li><strong>Gullu comes alive:</strong> it breathes, sways and blinks, squashes when it lands, swings its arms, and its coin wobbles. It hops in and waves, talks while its words type out, jingles its coin when money comes in, gives a thumbs up after a spend, worries when a spending rule goes over, wears a party hat on a streak milestone, points at + for your first entry, and takes a little walk now and then.</li>
 <li><strong>Your currency on Gullu's coin:</strong> the coin shows your budget's own sign, for every currency NSBudget offers (₹, $, €, £, ¥, रू, د.إ, ৳ and the rest). Currencies no longer in use are no longer offered for a new budget.</li>
@@ -830,3 +910,9 @@ for _slug in ('help', 'privacy-policy'):
 with open(os.path.join(HERE, '..', 'src', 'data', 'helpknow.json'), 'w', encoding='utf-8', newline='\n') as f:
     _j.dump(_know, f, ensure_ascii=False, indent=0)
 print('helper knowledge:', len(_know), 'parts')
+
+# The Help topics and guides (src/data/helptopics.json, also what the app's help centre uses) go next to the Help page, so
+# help.niveshsahayak.in can build its NSBudget pages in the same order (ns-docs scripts/pull_external.py, 11 Dec 2026).
+import shutil as _sh
+_sh.copyfile(os.path.join(HERE, '..', 'src', 'data', 'helptopics.json'), os.path.join(OUT, 'help', 'topics.json'))
+print('help topics: public/help/topics.json')
