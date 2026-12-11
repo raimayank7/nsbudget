@@ -17,7 +17,7 @@ KEEP_MESSAGES = '12 months'
 PAGES = {
     'privacy-policy': ('Privacy policy', 'How NSBudget and NSBudget Companion handle your information: your budget stays on your device.', '''
 <p class="lead">NSBudget is a home budget app. NSBudget Companion lets you see and use that budget on a computer. Both are made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. In this policy, "we" means Nivesh Sahayak.</p>
-<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system and no trackers, and we never receive your entries unless you send them to us yourself. NSBudget shows a few clearly labelled offers that use nothing about you (section 8).</p></div>
+<div class="key"><p><strong>In short:</strong> your budget is saved only on your own device. We have no account system and no trackers in the app, and we never receive your entries unless you send them to us yourself. NSBudget shows a few clearly labelled offers that use nothing about you (section 8).</p></div>
 
 <h2>1. Your budget stays on your device</h2>
 <p>Everything you enter (accounts, entries, budgets, bills, goals, loans, categories and settings) is saved in your browser's storage on the device where you installed NSBudget. It is not sent to us, and we have no server that holds budgets.</p>
@@ -93,7 +93,8 @@ PAGES = {
 <h2>9. What we do not do</h2>
 <ul>
 <li>No sign-up, account, email or phone number is needed.</li>
-<li>No advertising networks, analytics or tracking, and no cookies (only the browser storage described above). The labelled offers in section 8 are part of the app and send nothing anywhere.</li>
+<li>No advertising networks, analytics or tracking in the app, and no cookies (only the browser storage described above). The labelled offers in section 8 are part of the app and send nothing anywhere.</li>
+<li>Our website pages (this page, the home page, help and guides, but not the app itself at /app/) use Cloudflare Web Analytics to count visits. It sets no cookies and does not identify you; Cloudflare sees the page address, your browser type, country and the time, like any website host. Nothing from your budget is ever part of it.</li>
 <li>No scripts are loaded from other companies' websites. The open-source code NSBudget uses is served from our own site.</li>
 <li>We do not sell, share or look at your budget, because we never have it.</li>
 </ul>
@@ -850,7 +851,7 @@ for slug, (title, desc, body) in PAGES.items():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#05302b">
 <title>{title} | NSBudget</title>
@@ -877,6 +878,7 @@ for slug, (title, desc, body) in PAGES.items():
 <nav class="legal" aria-label="More pages">{nav}</nav>
 </main>
 <footer class="wrap"><p>&copy; 2026 Nivesh Sahayak. All rights reserved.</p><p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a></p></footer>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "489c5d5c177c4e4886cd9419c1867b06"}}'></script>
 </body>
 </html>
 '''
