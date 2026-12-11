@@ -8,24 +8,24 @@ export type Outfit = { id: string; who: Who; name: string; days: number };
 export type Place = { id: string; name: string; days: number };
 
 export const OUTFITS: Outfit[] = [
-  { id: 'kurta', who: 'gullu', name: 'Kurta and jacket', days: 3 },
-  { id: 'cricket', who: 'gullu', name: 'Cricket day', days: 7 },
-  { id: 'wedding', who: 'gullu', name: 'Wedding pagri', days: 14 },
-  { id: 'winter', who: 'gullu', name: 'Winter muffler', days: 21 },
-  { id: 'traveller', who: 'gullu', name: 'Traveller', days: 30 },
-  { id: 'blue', who: 'nidhi', name: 'Royal blue saree', days: 3 },
-  { id: 'green', who: 'nidhi', name: 'Emerald saree', days: 7 },
-  { id: 'festive', who: 'nidhi', name: 'Festive maroon', days: 14 },
-  { id: 'winter', who: 'nidhi', name: 'Kashmiri shawl', days: 21 },
-  { id: 'golden', who: 'nidhi', name: 'Golden lotus', days: 30 },
+  { id: 'kurta', who: 'gullu', name: 'Kurta and jacket', days: 7 },
+  { id: 'cricket', who: 'gullu', name: 'Cricket day', days: 21 },
+  { id: 'wedding', who: 'gullu', name: 'Wedding pagri', days: 45 },
+  { id: 'winter', who: 'gullu', name: 'Winter muffler', days: 75 },
+  { id: 'traveller', who: 'gullu', name: 'Traveller', days: 100 },
+  { id: 'blue', who: 'nidhi', name: 'Royal blue saree', days: 7 },
+  { id: 'green', who: 'nidhi', name: 'Emerald saree', days: 21 },
+  { id: 'festive', who: 'nidhi', name: 'Festive maroon', days: 45 },
+  { id: 'winter', who: 'nidhi', name: 'Kashmiri shawl', days: 75 },
+  { id: 'golden', who: 'nidhi', name: 'Golden lotus', days: 100 },
 ];
 export const PLACES: Place[] = [
   { id: 'kerala', name: 'Kerala backwaters', days: 0 },
-  { id: 'himalaya', name: 'Himalayan valley', days: 5 },
-  { id: 'desert', name: 'Desert dunes', days: 10 },
-  { id: 'marinedrive', name: 'Seaside at night', days: 25 },
-  { id: 'tea', name: 'Tea gardens', days: 40 },
-  { id: 'ladakh', name: 'Mountain lake', days: 50 },
+  { id: 'himalaya', name: 'Himalayan valley', days: 14 },
+  { id: 'desert', name: 'Desert dunes', days: 30 },
+  { id: 'marinedrive', name: 'Seaside at night', days: 60 },
+  { id: 'tea', name: 'Tea gardens', days: 90 },
+  { id: 'ladakh', name: 'Mountain lake', days: 120 },
 ];
 /* the poses each outfit has; actions with no picture in an outfit use its happy picture (the figure still moves) */
 export const OUTFIT_POSES = ['happy', 'blink', 'talk', 'wave', 'cheer'];
@@ -35,6 +35,11 @@ export const READY = new Set<string>(['gullu-kurta', 'gullu-cricket', 'gullu-wed
 export const outfitKey = (o: Outfit): string => `${o.who}-${o.id}`;
 export const placeKey = (p: Place): string => `place-${p.id}`;
 
+/* owner 11 Dec 2026: "the unlock between times should be longer": an outfit or place about every two to four weeks, the gaps
+   growing (7, 14, 21, 30, 45, 60, 75, 90, 100, 120 days). What someone had already earned under the shorter days they keep:
+   ui/wardrobe.ts keepEarned() writes that list once, from these old days. */
+export const OLD_DAYS: Record<string, number> = { 'gullu-kurta': 3, 'gullu-cricket': 7, 'gullu-wedding': 14, 'gullu-winter': 21, 'gullu-traveller': 30, 'nidhi-blue': 3, 'nidhi-green': 7, 'nidhi-festive': 14, 'nidhi-winter': 21, 'nidhi-golden': 30, 'place-kerala': 0, 'place-himalaya': 5, 'place-desert': 10, 'place-marinedrive': 25, 'place-tea': 40, 'place-ladakh': 50 };
+export const earnedBefore = (best: number): string[] => Object.keys(OLD_DAYS).filter((k) => OLD_DAYS[k]! > 0 && best >= OLD_DAYS[k]!);
 export const isOpen = (days: number, best: number): boolean => best >= days;
 export const outfitsFor = (who: Who, ready = READY): Outfit[] => OUTFITS.filter((o) => o.who === who && ready.has(outfitKey(o)));
 export const placesReady = (ready = READY): Place[] => PLACES.filter((p) => ready.has(placeKey(p)));
@@ -48,9 +53,9 @@ export function newlyOpen(best: number, seen: string[], ready = READY): { key: s
 }
 
 /* the next thing to earn, for "3 more days to unlock Cricket day" */
-export function nextUp(best: number, who: Who, ready = READY): { name: string; days: number; left: number } | null {
-  const all = [...outfitsFor(who, ready).map((o) => ({ name: o.name, days: o.days })), ...placesReady(ready).map((p) => ({ name: p.name, days: p.days }))]
-    .filter((x) => !isOpen(x.days, best)).sort((a, b) => a.days - b.days);
+export function nextUp(best: number, who: Who, ready = READY, kept: string[] = []): { name: string; days: number; left: number } | null {
+  const all = [...outfitsFor(who, ready).map((o) => ({ key: outfitKey(o), name: o.name, days: o.days })), ...placesReady(ready).map((p) => ({ key: placeKey(p), name: p.name, days: p.days }))]
+    .filter((x) => !isOpen(x.days, best) && !kept.includes(x.key)).sort((a, b) => a.days - b.days).map(({ name, days }) => ({ name, days }));
   const n = all[0];
   return n ? { ...n, left: n.days - best } : null;
 }
