@@ -1,4 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
+import { ArchiveRestore, FolderSync, KeyRound, Save, Undo2 } from 'lucide-react';
 import { SponsorCard } from './Offers';
 import { hooks } from '../core/hooks';
 import type { News } from './Home';
@@ -207,7 +208,7 @@ export default function Backup() {
       <p className="lead">Your budget is kept only on this device. Save a backup file, so you can bring your budget back if this device is lost, or move it to a new one.</p>
 
       <section aria-labelledby="b1">
-        <h2 id="b1">Save a backup</h2>
+        <h2 id="b1"><Save className="hi" aria-hidden="true" />Save a backup</h2>
         <dl>
           <dt>Last backup</dt><dd data-last-file>{last ? showTime(last) : 'None yet'}</dd>
           <dt>Changes since then</dt><dd data-waiting={d.waiting}>{d.waiting.toLocaleString('en-IN')}</dd>
@@ -228,7 +229,7 @@ export default function Backup() {
 
       {canUseFolder() || d.folder.state !== 'none' ? (
         <section aria-labelledby="b2">
-          <h2 id="b2">Save copies by themselves</h2>
+          <h2 id="b2"><FolderSync className="hi" aria-hidden="true" />Save copies by themselves</h2>
           <p>Choose a place once, such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: it cannot see or change anything else. While the app is open, it saves a copy there a minute after each change: one for each day of the week and one for each month.</p>
           {d.trouble ? <p className="problem" data-folder-problem>{d.trouble}</p> : null}
           {d.folder.state === 'none' ? (
@@ -260,7 +261,7 @@ export default function Backup() {
       ) : null}
 
       <section aria-labelledby="b3">
-        <h2 id="b3">Bring back a backup</h2>
+        <h2 id="b3"><ArchiveRestore className="hi" aria-hidden="true" />Bring back a backup</h2>
         <p>Choose the backup file. NSBudget checks it first, and nothing changes until you choose to use it.</p>
         <Restore done={() => {
           say('The backup was restored.');
@@ -270,7 +271,7 @@ export default function Backup() {
 
       {d.safety ? (
         <section aria-labelledby="b4" data-safety>
-          <h2 id="b4">Undo the last restore</h2>
+          <h2 id="b4"><Undo2 className="hi" aria-hidden="true" />Undo the last restore</h2>
           <p>NSBudget still has the budget that was here before. It is called <strong>{d.safety.name}</strong>, has {count(d.safety.entries, 'entry', 'entries')}, and was kept on {showTime(d.safety.at)}.</p>
           <Ask button="Undo the restore" question="Bring that budget back? The budget you see now will be kept instead, so you can switch back." yes="Bring it back" act={() => void job.run('Bringing it back…', async () => {
             await undoRestore();
@@ -283,7 +284,7 @@ export default function Backup() {
       ) : null}
 
       <section aria-labelledby="b5">
-        <h2 id="b5">Password for backups (optional)</h2>
+        <h2 id="b5"><KeyRound className="hi" aria-hidden="true" />Password for backups (optional)</h2>
         {password ? <KeySetup done={() => {
           setPassword(false);
           say('New backups will be locked with this password. Save a backup now.');

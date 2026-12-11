@@ -1,5 +1,5 @@
 /* Accounts and categories, with opening balances and typed values. */
-import { ChevronRight, EyeOff, Lock, Pencil, Trash2 } from 'lucide-react';
+import { ChevronRight, EyeOff, List, Lock, Pencil, Trash2, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { apply, newId, type Command } from '../core/db';
 import { groupOf, RuleError, type Account, type AccountFields, type AccountType, type Entry, type Value } from '../core/model';
@@ -98,7 +98,7 @@ export function AccountPage({ view, id }: { view: Overview; id: string }) {
       {a.type === 'expense' || a.type === 'income' ? <CategoryTrend key={id} id={id} name={a.name} currency={currency} income={a.type === 'income'} /> : null}
       {a.type === 'investment' ? <Holdings view={view} account={a} /> : null}
       {valued && !w?.items ? <Values view={view} account={a} /> : null}
-      <section className="bare" aria-labelledby="a-entries"><h2 id="a-entries">Entries</h2><EntryList view={view} account={id} passbook /></section>
+      <section className="bare" aria-labelledby="a-entries"><h2 id="a-entries"><List className="hi" aria-hidden="true" />Entries</h2><EntryList view={view} account={id} passbook /></section>
       <div className="after">
         <Problem text={job.problem} />
         <button type="button" className="danger" disabled={!!job.busy} onClick={() => void job.run('', async () => {
@@ -126,7 +126,7 @@ function Values({ view, account }: { view: Overview; account: Account }) {
   };
   return (
     <section aria-labelledby="a-values">
-      <h2 id="a-values">Value</h2>
+      <h2 id="a-values"><TrendingUp className="hi" aria-hidden="true" />Value</h2>
       <form onSubmit={(e) => {
         e.preventDefault();
         void job.run('Saving…', async () => {

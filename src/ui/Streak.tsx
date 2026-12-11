@@ -1,6 +1,6 @@
 /* Streak and badges (owner 6 Dec 2026): the gentle streak of days with entries, rest days, a small calendar and badges.
    Worked out on the device; can be hidden in Settings › Show my streak. */
-import { Award, CalendarCheck, Flame, Footprints, Goal, Lock, Medal, PiggyBank, Sparkles, Trophy } from 'lucide-react';
+import { Award, CalendarCheck, CalendarDays, Flame, Footprints, Goal, Lock, Medal, PiggyBank, Shirt, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { db } from '../core/db';
 import { addDays } from '../core/extras';
@@ -26,7 +26,7 @@ function Wardrobe({ best }: { best: number }) {
   const nx = nextUp(best, who);
   const days = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`;
   return (
-    <section aria-labelledby="st-w" className="wardrobe"><h2 id="st-w">{helperName()}'s wardrobe</h2>
+    <section aria-labelledby="st-w" className="wardrobe"><h2 id="st-w"><Shirt className="hi" aria-hidden="true" />{helperName()}'s wardrobe</h2>
       <div className="ward-stage" data-place={pl || undefined} style={pl ? { backgroundImage: `url(${placeUrl(pl)})` } : undefined}>{pl ? <PlaceBg id={pl} /> : null}<Gullu mood="happy" size={200} lively video /></div>
       <p className="help" data-next>{nx ? `${nx.left} more ${nx.left === 1 ? 'day' : 'days'} in a row to unlock ${nx.name}. Your best run counts, so a missed day never takes anything away.` : 'You have unlocked everything here. Wonderful!'}</p>
       {outfits.length ? <><h3>Outfits</h3>
@@ -70,7 +70,7 @@ export function StreakPage() {
         <p><small>Rest days left this month</small><strong>{s.restLeft}</strong><small>of {REST_DAYS}</small></p>
       </div>
       <Wardrobe best={s.best} />
-      <section aria-labelledby="st-c"><h2 id="st-c">The last five weeks</h2>
+      <section aria-labelledby="st-c"><h2 id="st-c"><CalendarDays className="hi" aria-hidden="true" />The last five weeks</h2>
         {/* lined up under the weekdays (Monday first), today always outlined (6 Dec 2026, from the phone walk-through) */}
         <p className="streak-week" aria-hidden="true">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}</p>
         <ol className="streak-days" aria-label="Each day: recorded, rest day or missed">{s.days.length ? Array.from({ length: (new Date(s.days[0]!.date + 'T00:00').getDay() + 6) % 7 }, (_, i) => <li key={'pad' + i} className="sd-pad" aria-hidden="true" />) : null}{s.days.map((x) => (
@@ -78,7 +78,7 @@ export function StreakPage() {
             <span className="sr">{showDate(x.date)}: {x.state === 'done' ? 'recorded' : x.state === 'rest' ? 'rest day' : x.state === 'today' ? 'today, not yet' : 'not recorded'}</span><b aria-hidden="true">{+x.date.slice(8)}</b></li>))}</ol>
         <p className="help streak-key"><span className="sd-done">Recorded</span><span className="sd-rest">Rest day</span><span className="sd-missed">Not recorded</span><span className="sd-now">Today</span></p>
       </section>
-      <section aria-labelledby="st-b"><h2 id="st-b">Badges</h2>
+      <section aria-labelledby="st-b"><h2 id="st-b"><Award className="hi" aria-hidden="true" />Badges</h2>
         <ul className="badges">{badges.map((b) => { const Icon = ICONS[b.id as keyof typeof ICONS] ?? Sparkles; return (
           <li key={b.id} className={b.got ? 'got' : ''} data-badge={b.id} data-got={b.got}><span className="badge-ic"><Icon size={24} aria-hidden="true" /></span><strong>{b.name}</strong><small>{b.got ? b.text : 'Not yet: ' + b.text.toLowerCase()}</small></li>); })}</ul>
       </section>
