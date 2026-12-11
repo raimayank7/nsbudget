@@ -18,6 +18,24 @@ export const OUTFITS: Outfit[] = [
   { id: 'festive', who: 'nidhi', name: 'Festive maroon', days: 45 },
   { id: 'winter', who: 'nidhi', name: 'Kashmiri shawl', days: 75 },
   { id: 'golden', who: 'nidhi', name: 'Golden lotus', days: 100 },
+  /* owner 11 Dec 2026: "Character outfits is minimum, let's introduce more": one more outfit every 30 days up to a year; they show once
+     their pictures are in public/app/helpers and the key is in READY */
+  { id: 'raincoat', who: 'gullu', name: "Monsoon raincoat", days: 135 },
+  { id: 'holi', who: 'gullu', name: "Holi colours", days: 165 },
+  { id: 'kite', who: 'gullu', name: "Kite day", days: 195 },
+  { id: 'chef', who: 'gullu', name: "Chef's apron", days: 225 },
+  { id: 'farmer', who: 'gullu', name: "Punjabi farmer", days: 255 },
+  { id: 'lala', who: 'gullu', name: "Shopkeeper", days: 285 },
+  { id: 'diwali', who: 'gullu', name: "Diwali kurta", days: 315 },
+  { id: 'graduate', who: 'gullu', name: "Graduation day", days: 345 },
+  { id: 'kasavu', who: 'nidhi', name: 'Kerala kasavu', days: 135 },
+  { id: 'durga', who: 'nidhi', name: 'Durga Puja red and white', days: 165 },
+  { id: 'navratri', who: 'nidhi', name: 'Navratri chaniya choli', days: 195 },
+  { id: 'banarasi', who: 'nidhi', name: 'Banarasi silk', days: 225 },
+  { id: 'ghagra', who: 'nidhi', name: 'Rajasthani ghagra', days: 255 },
+  { id: 'paithani', who: 'nidhi', name: 'Paithani', days: 285 },
+  { id: 'kanjeevaram', who: 'nidhi', name: 'Kanjeevaram', days: 315 },
+  { id: 'bridal', who: 'nidhi', name: 'Bridal lehenga', days: 345 },
 ];
 export const PLACES: Place[] = [
   { id: 'kerala', name: 'Kerala backwaters', days: 0 },
@@ -26,6 +44,11 @@ export const PLACES: Place[] = [
   { id: 'marinedrive', name: 'Seaside at night', days: 60 },
   { id: 'tea', name: 'Tea gardens', days: 90 },
   { id: 'ladakh', name: 'Mountain lake', days: 120 },
+  { id: 'goa', name: 'Goa beach at sunset', days: 150 },
+  { id: 'kutch', name: 'White desert of Kutch', days: 210 },
+  { id: 'meghalaya', name: 'Meghalaya waterfall', days: 270 },
+  { id: 'hampi', name: 'Hampi at dawn', days: 330 },
+  { id: 'mysore', name: 'Mysore palace lights', days: 365 },
 ];
 /* the poses each outfit has; actions with no picture in an outfit use its happy picture (the figure still moves) */
 export const OUTFIT_POSES = ['happy', 'blink', 'talk', 'wave', 'cheer'];

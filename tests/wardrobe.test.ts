@@ -28,15 +28,19 @@ describe('wardrobe', () => {
   it('says what comes next', () => {
     expect(nextUp(4, 'gullu', ALL)).toEqual({ name: 'Kurta and jacket', days: 7, left: 3 });
     expect(nextUp(7, 'gullu', ALL)).toEqual({ name: 'Himalayan valley', days: 14, left: 7 });
-    expect(nextUp(120, 'gullu', ALL)).toBeNull();
+    expect(nextUp(120, 'gullu', ALL)).toEqual({ name: 'Monsoon raincoat', days: 135, left: 15 });
+    expect(nextUp(365, 'gullu', ALL)).toBeNull();
     /* something kept from before is not "next" */
     expect(nextUp(4, 'gullu', ALL, ['gullu-kurta'])).toEqual({ name: 'Himalayan valley', days: 14, left: 10 });
     expect(nextUp(0, 'gullu', new Set())).toBeNull();
   });
   it('the longer days come in steps of about two to four weeks, an outfit and a place in turn', () => {
-    expect(OUTFITS.filter((o) => o.who === 'gullu').map((o) => o.days)).toEqual([7, 21, 45, 75, 100]);
-    expect(OUTFITS.filter((o) => o.who === 'nidhi').map((o) => o.days)).toEqual([7, 21, 45, 75, 100]);
-    expect(PLACES.map((p) => p.days)).toEqual([0, 14, 30, 60, 90, 120]);
+    expect(OUTFITS.filter((o) => o.who === 'gullu').map((o) => o.days)).toEqual([7, 21, 45, 75, 100, 135, 165, 195, 225, 255, 285, 315, 345]);
+    expect(OUTFITS.filter((o) => o.who === 'nidhi').map((o) => o.days)).toEqual([7, 21, 45, 75, 100, 135, 165, 195, 225, 255, 285, 315, 345]);
+    expect(PLACES.map((p) => p.days)).toEqual([0, 14, 30, 60, 90, 120, 150, 210, 270, 330, 365]);
+    /* nothing new shows before its pictures are in the app */
+    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('raincoat');
+    expect(placesReady().map((p) => p.id)).not.toContain('goa');
   });
   it('keeps what was earned under the shorter days (owner 11 Dec 2026)', () => {
     /* a best run of 10 had kurta (3), cricket (7), Himalaya (5) and the desert (10) before */
