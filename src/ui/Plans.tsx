@@ -1,5 +1,5 @@
 /* Budgets and goals. */
-import { ChevronLeft, ChevronRight, Lock, Pencil, Target, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, History, Lock, Mail, Pencil, Target, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { apply, newId, type Command } from '../core/db';
 import { addMonths, carried, goalStates, planFor, planGroup, plannedMoves, type Carry, type ExtraOf, type Goal, type GoalState, type Plan, type PlanGroup } from '../core/extras';
@@ -219,7 +219,7 @@ export function BudgetForm({ view, id, month }: { view: Overview; id: string; mo
       </form>
       {!isNew && mine.length ? (
         <div className="after">
-          <h2>Changes to this budget</h2>
+          <h2><History className="hi" aria-hidden="true" />Changes to this budget</h2>
           <ul className="plain">{mine.map((x) => <li key={x.id}>From {monthName(x.data.from)}: <strong>{x.data.amount ? showMoney(x.data.amount, currency) : 'stopped'}</strong></li>)}</ul>
           <div className="row">
             <Ask button={`Stop from ${monthName(start)}`} question="Stop this budget from this month? Earlier months will not change." yes="Stop it" disabled={!!job.busy} act={() => void job.run('', () => write(0, 'The budget was stopped.'))} />
@@ -395,7 +395,7 @@ function TheGoal({ view, item }: { view: Overview; item: ExtraOf<'goal'> | null 
 function Envelopes({ rows, currency, month }: { rows: BudgetRow[]; currency: string; month: string }) {
   return (
     <section aria-label="Spending envelopes" data-envelopes>
-      <h2>Spending envelopes</h2>
+      <h2><Mail className="hi" aria-hidden="true" />Spending envelopes</h2>
       <ul className="plain envelopes">{rows.map((r) => {
         const part = r.total > 0 ? Math.max(0, Math.min(1, r.left / r.total)) : 0;
         const tone = r.left < 0 ? 'over' : r.warn ? 'near' : 'ok';

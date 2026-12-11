@@ -1076,3 +1076,7 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
   .filter-row .chips label{display:flex;min-width:0}
   .filter-row .chips span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;white-space:nowrap}
 }
+/* Card headings with an icon (11 Dec 2026): one size, colour and line for every card, in every look and both themes */
+h2:has(>.hi){display:flex;align-items:center;gap:.45em}
+h2>.hi{flex:none;width:1.15em;height:1.15em;color:var(--ac);stroke-width:2.1}
+@media print{h2>.hi{color:inherit}}
