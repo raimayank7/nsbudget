@@ -1081,3 +1081,28 @@ dialog.helper-settings{padding:16px 18px 22px;overflow-y:auto}.helper-settings h
   .filter-row .chips label{display:flex;min-width:0}
   .filter-row .chips span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;white-space:nowrap}
 }
+/* Help as a help centre: search and topic cards, then one topic at a time (11 Dec 2026) */
+.help-home .lead{margin:0 0 14px;color:var(--soft)}
+.help-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;margin:0 0 16px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card);color:var(--soft)}
+.help-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.help-search input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);padding:12px 0;outline:none}
+.help-cards{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.help-cards{grid-template-columns:1fr 1fr}}
+.help-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--thin);border-radius:var(--r);cursor:pointer;transition:border-color .15s,transform .15s}
+.help-card:hover{border-color:var(--gold)}.help-card:active{transform:scale(.99)}
+.help-card>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.help-card strong{font-size:1rem}.help-card small{color:var(--soft);font-size:.86rem;line-height:1.35}
+.help-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--ac-soft);color:var(--ac)}
+.help-go{flex:none;color:var(--soft)}
+.help-found ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.help-found button{display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--thin);border-radius:var(--r);cursor:pointer}
+.help-found small{color:var(--soft);line-height:1.4}
+.help-more{margin-top:26px;padding:4px 16px 10px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card)}
+.help-more h2{margin-top:14px}
+.help-topic-title{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:1.45rem}
+.help-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.help-jump a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--thin);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.92rem}
+.help-part{scroll-margin-top:12px}.help-parts .help-part h3{font-size:1.18rem;margin:6px 0 8px;color:var(--ink);scroll-margin-top:12px}
+.help-pager{display:flex;justify-content:space-between;gap:10px;margin:28px 0 6px}
+.help-pg{display:flex;align-items:center;gap:8px;max-width:48%;min-height:56px;padding:8px 14px;font:inherit;color:var(--ink);text-align:left;background:var(--card);border:1px solid var(--thin);border-radius:var(--r);cursor:pointer}
+.help-pg.next{margin-left:auto;text-align:right}.help-pg span{display:flex;flex-direction:column}.help-pg small{color:var(--soft);font-size:.78rem}
