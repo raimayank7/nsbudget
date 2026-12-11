@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart } from 'lucide-react';
+import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart, HeartHandshake } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -17,6 +17,7 @@ import { later, Loading, Messages, say, useData } from './kit';
 import { LockScreen, watchLock } from './Pin';
 import Shell, { type Site } from './Shell';
 import { showOffersHere, OfferWall } from './Offers';
+import { HelperAsk, RecommendPage } from './Feedback';
 import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage } from './Streak';
@@ -44,7 +45,7 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 const SITE: Site = {
   name: 'NSBudget',
   offers: true,
-  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/shopping', 'Shopping list', ShoppingCart], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/shopping', 'Shopping list', ShoppingCart], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/recommend', 'Recommend NSBudget', HeartHandshake], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
@@ -58,6 +59,7 @@ const SITE: Site = {
     streak: { title: 'Streak and badges', draw: () => <StreakPage /> },
     receive: { title: 'Receive money', draw: (view) => <ReceivePage view={view} /> },
     offers: { title: 'Offers', draw: () => <OfferWall /> },
+    recommend: { title: 'Recommend NSBudget', draw: () => <RecommendPage /> },
     summary: { title: 'Month summary', draw: (view) => <SummaryPage view={view} /> },
     import: { title: 'Import entries', draw: (view) => <ImportPage view={view} /> },
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
@@ -65,7 +67,7 @@ const SITE: Site = {
   },
   tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: HelperFace as unknown as LucideIcon, watch: onHelper },
   useNews: useBackupNews,
-  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); const news = useBackupNews(); return <Buddy view={view} news={news} />; },
+  Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); const news = useBackupNews(); return <><Buddy view={view} news={news} /><HelperAsk view={view} /></>; },
   canDelete: true,
   settings: (view) => <SettingsPage view={view} />,
 };
