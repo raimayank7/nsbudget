@@ -3,7 +3,7 @@
    NSBudget lives in /app/, so its pages are one folder up. The Companion keeps its own copies next to it. */
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { HelpCentre, splitParts, type Part } from './HelpCentre';
+import { HelpCentre, shotUrl, splitParts, type Part } from './HelpCentre';
 
 export const LEGAL: Record<string, string> = { help: 'Help', 'whats-new': "What's new", 'keyboard-shortcuts': 'Keyboard shortcuts', 'privacy-policy': 'Privacy policy', 'terms-of-use': 'Terms of use', disclaimer: 'Disclaimer', licences: 'Open-source licences' };
 const base = (): string => (location.pathname.includes('/app/') ? '../' : './');
@@ -45,7 +45,12 @@ export function LegalPage({ id, back }: { id: string; back?: () => void }) {
           a.setAttribute('rel', 'noreferrer');
         }
       }
-      for (const s of main.querySelectorAll('script, style, img')) s.remove();
+      for (const s of main.querySelectorAll('script, style')) s.remove();
+      /* pictures: only Help's own screenshots stay, loaded from this app (NSBudget: ../app/help-shots/, the Companion: its own copy) */
+      for (const im of main.querySelectorAll('img')) {
+        const name = /\/app\/help-shots\/([a-z0-9-]+\.webp)$/.exec(im.getAttribute('src') ?? '')?.[1];
+        if (name) im.setAttribute('src', shotUrl(name)); else im.remove();
+      }
       /* Help is shown as a help centre: topics first, one topic at a time (11 Dec 2026) */
       if (id === 'help') { main.querySelector('nav.toc')?.remove(); main.querySelector('.lead')?.remove(); main.querySelector('.date')?.remove(); return setGot({ parts: splitParts(main) }); }
       setGot({ html: main.innerHTML });
