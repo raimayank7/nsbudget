@@ -12,7 +12,7 @@
     if (!j || typeof j.n !== 'number') return;
     if (counted !== today) { try { localStorage.setItem(KEY, today); } catch (e) { /* fine */ } }
     if (j.n < SHOW_FROM) return;
-    el.textContent = 'Opened ' + j.n.toLocaleString('en-IN') + ' times by people looking after their money.';
+    el.textContent = j.n.toLocaleString('en-IN') + ' visits from people looking after their money.';
     el.hidden = false;
   }).catch(function () { /* the counter is optional */ });
 })();
