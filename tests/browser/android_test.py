@@ -54,6 +54,7 @@ with sync_playwright() as p:
     ok('the number pad put in the amount', '250' in pg.input_value('[name=amount]'), pg.input_value('[name=amount]'))
     pick(pg, 'category0', 'Groceries')
     pick(pg, 'account', 'Cash')
+    details(pg)   # the note is under More details (11 Dec 2026)
     pg.fill('[name=note]', 'Tea on Android')
     save(pg, 'Entry saved')
     visit(pg, '/entries', '[data-entry]')

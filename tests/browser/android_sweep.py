@@ -68,6 +68,7 @@ def add(pg, tab, amount, note, **picks):
     pad_amount(pg, amount)
     for k, v in picks.items():
         pick(pg, k, v)
+    details(pg)   # the note is under More details (11 Dec 2026)
     pg.fill('[name=note]', note)
     pg.evaluate('document.activeElement && document.activeElement.blur()')
     try:
