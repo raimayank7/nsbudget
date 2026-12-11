@@ -46,8 +46,10 @@ describe('wardrobe', () => {
     expect(isOpen(345, 345, 900)).toBe(true);
     expect(isOpen(345, 100, 900)).toBe(false);
     /* nothing new shows before its pictures are in the app */
-    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('raincoat');
-    expect(placesReady().map((p) => p.id)).not.toContain('goa');
+    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('holi');
+    expect(placesReady().map((p) => p.id)).not.toContain('kutch');
+    expect(outfitsFor('gullu').map((o) => o.id)).toContain('raincoat');
+    expect(placesReady().map((p) => p.id)).toContain('goa');
   });
   it('keeps what was earned under the shorter days (owner 11 Dec 2026)', () => {
     /* a best run of 10 had kurta (3), cricket (7), Himalaya (5) and the desert (10) before */
