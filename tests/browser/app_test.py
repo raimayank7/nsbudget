@@ -14,12 +14,12 @@ rows = lambda pg: pg.locator('[data-entry]').count()
 
 
 def ready(pg):
-    visit(pg, '/settings', '[data-offline]')
+    visit(pg, '/settings/all', '[data-offline]')
     return js(pg, "document.querySelector('[data-offline]')?.dataset.offline", timeout=20000)
 
 
 def check_totals(pg):
-    visit(pg, '/settings', '[data-offline]')
+    visit(pg, '/settings/all', '[data-offline]')
     pg.click(B('Check now'))
     return pg.wait_for_selector('[data-totals]').inner_text()
 
@@ -211,8 +211,11 @@ with sync_playwright() as p:
         js(pg, "!document.querySelector('dialog')")
         ok('Escape or a tap outside closes a list and goes back to the same place', a == 'account' and pg.evaluate('document.activeElement.name') == 'account')
         pg.fill('[name=amount]', '77')
+        # Home's quick tiles went (11 Dec 2026): on a phone the + menu asks Spending, Income or Transfer
+        pg.set_viewport_size({'width': 390, 'height': 800})
         visit(pg, '/', '[data-ready]')
-        pg.click('.actions a:has-text("Income")')
+        pg.click('nav.bottom a.plus')
+        pg.click('dialog.plus-menu a.pm-income')
         pg.wait_for_selector('[name=tab]')
         js(pg, "document.querySelector('[name=tab][value=income]').checked")
         a = pg.input_value('[name=amount]') == '77'
@@ -221,10 +224,11 @@ with sync_playwright() as p:
         good = True
         for text, tab in (('Spend', 'spend'), ('Transfer', 'move')):
             visit(pg, '/', '[data-ready]')
-            pg.click('.actions a:has-text("%s")' % text)
+            pg.click('nav.bottom a.plus')
+            pg.click('dialog.plus-menu a.pm-%s' % tab)
             pg.wait_for_selector('[name=tab]')
             good = good and pg.is_checked('[name=tab][value=%s]' % tab)
-        ok('the quick buttons on Home open the right kind of entry, and keep what was typed', a and good)
+        ok('the + menu opens the right kind of entry, and keeps what was typed', a and good)
         pg.set_viewport_size({'width': 360, 'height': 700})
         box = pg.locator('button:text-is("Save")').bounding_box()
         ok('on a phone, Save can always be reached', 0 < box['y'] and box['y'] + box['height'] <= 700 and not pg.locator('.bottom').is_visible(), box)

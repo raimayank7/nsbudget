@@ -81,7 +81,7 @@ export function StreakPage() {
         <ul className="badges">{badges.map((b) => { const Icon = ICONS[b.id as keyof typeof ICONS] ?? Sparkles; return (
           <li key={b.id} className={b.got ? 'got' : ''} data-badge={b.id} data-got={b.got}><span className="badge-ic"><Icon size={24} aria-hidden="true" /></span><strong>{b.name}</strong><small>{b.got ? b.text : 'Not yet: ' + b.text.toLowerCase()}</small></li>); })}</ul>
       </section>
-      <p className="help">No points and no comparing with others: this is just for you, and it stays on this device. Hide it in Settings › Show my streak.</p>
+      <p className="help">No points and no comparing with others: this is just for you, and it stays on this device. Hide it in Settings › Your helper › Show my streak.</p>
     </>
   );
 }

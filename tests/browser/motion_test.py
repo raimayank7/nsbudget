@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(600)
     ok('by default a new entry opens the form first, not the number pad', not pg.query_selector('dialog[open]'))
     pg.click('button:has-text("Cancel")')
-    visit(pg, '/settings', '[name=feel-keypad]')
+    visit(pg, '/settings/all', '[name=feel-keypad]')
     ok('the choice in Settings is off at first', not pg.is_checked('[name=feel-keypad]'))
     pg.check('[name=feel-keypad]')
     visit(pg, '/new', '[name=tab]')
@@ -249,7 +249,7 @@ with sync_playwright() as p:
     visit(pg, '/more', '.tools')
     pg.wait_for_timeout(700)
     pg.evaluate(EMPTY)
-    for to in ('/entries', '/reports', '/accounts', '/more', '/budgets', '/', '/calendar', '/bills', '/goals', '/debts', '/names', '/history', '/trash', '/settings', '/backup', '/'):
+    for to in ('/entries', '/reports', '/accounts', '/more', '/budgets', '/', '/calendar', '/bills', '/goals', '/debts', '/names', '/history', '/trash', '/settings/all', '/backup', '/'):
         visit(pg, to, '.page h1')
         pg.wait_for_timeout(350)
     ok('no empty screen appears between 16 screens', pg.evaluate('window.__empty.length') == 0, pg.evaluate('window.__empty'))
@@ -280,7 +280,7 @@ with sync_playwright() as p:
     ok('a tap works while a screen is still moving', True)
 
     # --- Choices in Settings
-    visit(pg, '/settings', '[name=feel-motion]')
+    visit(pg, '/settings/all', '[name=feel-motion]')
     pg.click('[name=feel-keypad]')
     pg.click('[name=feel-motion]')
     still = pg.evaluate("'still' in document.documentElement.dataset")
@@ -296,7 +296,7 @@ with sync_playwright() as p:
     pg.reload()
     pg.wait_for_selector('.page h1')
     again = pg.evaluate("'still' in document.documentElement.dataset")
-    visit(pg, '/settings', '[name=feel-motion]')
+    visit(pg, '/settings/all', '[name=feel-motion]')
     states = [pg.is_checked('[name=feel-%s]' % n) for n in ('motion', 'vibration', 'keypad')]
     ok('animations and the first keypad can be turned off, and the choices are kept', still and off and run == 0 and again and states == [False, True, False], [still, off, run, again, states])
     c.close()

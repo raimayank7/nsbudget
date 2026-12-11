@@ -10,7 +10,7 @@ with sync_playwright() as p:
         if not nid: return 'none'
         return [(f['familyName'],f['glyphCount']) for f in cdp.send('CSS.getPlatformFontsForNode',{'nodeId':nid})['fonts']]
     for fid in ['classic','modern','friendly','clear','device']:
-        visit(pg,'/settings','[name=font]');pg.locator('label:has([name=font][value=%s])'%fid).click();pg.wait_for_timeout(600)
+        visit(pg,'/settings/all','[name=font]');pg.locator('label:has([name=font][value=%s])'%fid).click();pg.wait_for_timeout(600)
         visit(pg,'/','[data-net]');pg.wait_for_timeout(500)
         print(fid,'hero amount',fonts('.hero .amount'),'| nav',fonts('.side-nav a span'))
         visit(pg,'/calendar','.calendar');pg.wait_for_timeout(400)

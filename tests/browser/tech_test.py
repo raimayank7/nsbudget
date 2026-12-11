@@ -34,7 +34,7 @@ with sync_playwright() as p:
     # problem log
     pg.evaluate("setTimeout(() => { throw new Error('Test problem 123456789') }, 0)")
     pg.wait_for_timeout(300)
-    visit(pg, '/settings', '#s11')
+    visit(pg, '/settings/all', '#s11')
     log = pg.text_content('[data-problem-log]') if pg.locator('[data-problem-log]').count() else ''
     href = pg.get_attribute('a:has-text("Send on WhatsApp")', 'href') or ''
     ok('a problem is kept in the log, long numbers hidden, with a WhatsApp button', 'Test problem' in log and '123456789' not in log and href.startswith('https://wa.me/918054009300?text='), log[-200:])

@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]')
 
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     ok('the section is called Screen lock', 'Screen lock' in pg.inner_text('#s2'))
     ok('a PIN can be set without a backup password', pg.query_selector(B('Set a PIN')) is not None and 'First add a password' not in pg.inner_text('main'))
     code = set_pin(pg, '4826')
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     ok('the right PIN opens the app', not pg.query_selector('[data-locked]'))
 
     # --- leaving the app: locks when it comes back (Lock the app: at once)
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.select_option('[name=after]', '0')
     pg.wait_for_timeout(800)
     ok('Open as soon as the PIN is typed is on by default', pg.is_checked('[name=pinauto]'))

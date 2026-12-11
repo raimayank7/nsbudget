@@ -427,7 +427,7 @@ with sync_playwright() as p:
         ok('Trash says what each item is', 'Goal: Education' in pg.inner_text('main'))
         pg.locator('[data-trash]', has_text='Education').locator('button:text-is("Restore")').click()
         toast(pg, 'Restored')
-        visit(pg, '/settings', B('Check now'))
+        visit(pg, '/settings/all', B('Check now'))
         pg.click(B('Check now'))
         ok('all the totals are right', 'All totals are right' in pg.wait_for_selector('[data-totals]').inner_text(), pg.inner_text('[data-totals]'))
 

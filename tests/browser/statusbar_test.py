@@ -8,7 +8,7 @@ with sync_playwright() as p:
     set_up(pg, {'Cash': '9000'}, keys=False)
     bar = lambda: pg.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => [m.content, m.media])")
     ok('light phone, device theme: light bar', bar() == [['#f7f4ec', '']], bar())
-    visit(pg, '/settings'); pg.click('label:has(input[value=dark])'); pg.wait_for_timeout(400)
+    visit(pg, '/settings/all'); pg.click('label:has(input[value=dark])'); pg.wait_for_timeout(400)
     ok('NSBudget set to Dark on a light phone: dark bar', bar() == [['#0a1513', '']], bar())
     pg.reload(); pg.wait_for_selector('main h1'); pg.wait_for_timeout(300)
     ok('still dark after reopening', bar() == [['#0a1513', '']], bar())

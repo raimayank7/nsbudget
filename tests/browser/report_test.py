@@ -223,7 +223,7 @@ with sync_playwright() as p:
         ok('they can be shown again, and the button keeps the focus', pg.evaluate("document.activeElement.hasAttribute('data-hide')"))
 
         # --- colours
-        visit(pg, '/settings', '[name=theme]')
+        visit(pg, '/settings/all', '[name=theme]')
         bg = lambda: pg.evaluate("getComputedStyle(document.body).backgroundColor")
         pg.check('[name=theme][value=dark]')
         dark = bg()

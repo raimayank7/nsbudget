@@ -7,7 +7,7 @@ import { LetterCard, PriceWatch } from './Letter';
 import { AutoReminders } from './Auto';
 import { AheadCard } from './Ahead';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Receipt, Eye, EyeOff, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Plus, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { addDays, type ExtraOf } from '../core/extras';
 import { hidden, showDate, showMoney, today } from '../core/money';
 import { periodOf } from '../core/period';
@@ -22,9 +22,8 @@ import { festivalOn } from '../core/festival';
 import { barText, loadBudgets, loadGoals, MonthBar, useMonthStep } from './Plans';
 import { SpendingNow } from './Reports';
 
-const ACTIONS: [string, string, LucideIcon, string][] = [
-  ['#/new?tab=spend', 'Spend', ArrowUpRight, 'c3'], ['#/new?tab=income', 'Income', ArrowDownLeft, 'c5'], ['#/new?tab=move', 'Transfer', ArrowLeftRight, 'c1'], ['#/bills', 'Bills', Receipt, 'c7'],
-];
+/* Spend, Income and Transfer were tiles here; the + menu does the same, so they went (owner 11 Dec 2026: no buttons twice).
+   Bills is in More and in the computer's menu, and late bills show under Needs your attention. */
 
 /* to is the page it opens. */
 export type News = { text: string; urgent: boolean; help?: string; to: string };
@@ -122,10 +121,6 @@ export default function Home({ view, hide, useNews }: { view: Overview; hide: (o
           <div><dt>Own minus owe</dt><dd data-net={view.net}><Amount n={view.net} currency={currency} /></dd></div>
         </dl>
       </section>
-
-      <nav className="actions" aria-label="Quick actions">
-        {ACTIONS.map(([to, text, Icon, colour]) => <a key={to} href={to}><span className={'badge ' + colour}><Icon size={23} aria-hidden="true" /></span><span>{text}</span></a>)}
-      </nav>
 
       <FirstSteps view={view} />
 

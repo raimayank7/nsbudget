@@ -2,7 +2,7 @@
 import os, sys
 from flow import *
 FAKE_APP = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);"
-R=['/helper','/report-problem','/legal/help','/summary','/ahead','/shopping','/taxyear','/planning','/receive','/streak','/recurring','/offers','/','/entries','/accounts','/reports','/calendar','/budgets','/bills','/goals','/debts','/categories','/names','/import','/backup','/companion','/history','/trash','/settings','/new','/more']
+R=['/helper','/report-problem','/legal/help','/summary','/ahead','/shopping','/taxyear','/planning','/receive','/streak','/recurring','/offers','/','/entries','/accounts','/reports','/calendar','/budgets','/bills','/goals','/debts','/categories','/names','/import','/backup','/companion','/history','/trash','/settings/all','/new','/more']
 SCAN=r"""()=>{
 const P=s=>{const m=s.match(/[\d.]+/g);return m?m.map(Number):null};
 const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};

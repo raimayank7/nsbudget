@@ -122,7 +122,7 @@ with sync_playwright() as p:
     ok('both new categories are listed under Categories', 'Pet care' in have and 'Tuition fees' in have)
 
     # --- NSBudget ID
-    visit(pg, '/settings', '[data-budget-id]')
+    visit(pg, '/settings/all', '[data-budget-id]')
     js(pg, "/^NSBG-/.test(document.querySelector('[data-budget-id]').textContent)")
     one = pg.inner_text('[data-budget-id]')
     if SHOTS:
@@ -131,7 +131,7 @@ with sync_playwright() as p:
     ok('Settings shows the NSBudget ID', re.fullmatch(r'NSBG-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}', one) is not None, one)
     pg.reload()
     pg.wait_for_selector('.page h1', timeout=30000)
-    visit(pg, '/settings', '[data-budget-id]')
+    visit(pg, '/settings/all', '[data-budget-id]')
     js(pg, "/^NSBG-/.test(document.querySelector('[data-budget-id]').textContent)")
     ok('the ID stays the same after reopening', pg.inner_text('[data-budget-id]') == one)
     c.close()

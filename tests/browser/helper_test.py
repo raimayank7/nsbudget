@@ -29,7 +29,7 @@ def greet(pg):
 
 
 def choose(pg, who):
-    visit(pg, '/settings', '.helper-pick')
+    visit(pg, '/settings/all', '.helper-pick')
     pg.locator('.helper-pick label:has(input[value=%s])' % who).click()
     visit(pg, '/', '[data-net]')
     pg.wait_for_timeout(400)

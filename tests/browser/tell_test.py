@@ -86,7 +86,7 @@ with sync_playwright() as p:
     ok('a tap elsewhere closes the bubble', True)
     visit(pg, '/entries', 'main h1')
     ok('Gullu shows only on Home', pg.locator('[data-buddy]').count() == 0)
-    visit(pg, '/settings', 'main h1')
+    visit(pg, '/settings/all', 'main h1')
     pg.uncheck('[name=feel-streak]')
     visit(pg, '/', '[data-net]')
     ok('Settings can hide the streak', pg.locator('[data-streak-chip]').count() == 0)

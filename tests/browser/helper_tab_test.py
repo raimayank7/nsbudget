@@ -80,7 +80,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width': 1366, 'height': 768})
     pg.wait_for_timeout(400)
     ok('on a computer the side menu has the helper under Home', pg.locator('.side-nav a[href="#/helper"]').count() == 1)
-    visit(pg, '/settings', '.helper-pick')
+    visit(pg, '/settings/all', '.helper-pick')
     ok('Settings marks Gullu as chosen', 'Chosen' in pg.inner_text('.helper-pick label:has([value=gullu])') and 'Chosen' not in pg.inner_text('.helper-pick label:has([value=nidhi])'))
     pg.click('.helper-pick label:has([value=nidhi])')
     pg.wait_for_timeout(300)

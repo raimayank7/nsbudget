@@ -53,7 +53,7 @@ with sync_playwright() as p:
     spend(pg, 1000, first)
     spend(pg, 20, first - datetime.timedelta(days=1))
     before = home(pg)
-    visit(pg, '/settings', '[name=monthstart]')
+    visit(pg, '/settings/all', '[name=monthstart]')
     pg.select_option('[name=monthstart]', str(start))
     preview = pg.inner_text('[data-month-preview]')
     ok('the new dates are shown before saving', day(first) in preview and day(last) in preview, preview)
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     toast(pg, 'Change undone')
     back_ = home(pg)
     ok('undoing it brings the old month back', back_ == before and not pg.query_selector('#h-month [data-dates]'), back_)
-    visit(pg, '/settings', '[name=monthstart]')
+    visit(pg, '/settings/all', '[name=monthstart]')
     ok('Settings shows the old day again', pg.input_value('[name=monthstart]') == '1')
     pg.click('button:has-text("Check now")')
     js(pg, "document.querySelector('[data-totals]')?.textContent.includes('All totals are right')")
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     # --- The first day of the week
     names = []
     for value in ('0', '6', '1'):
-        visit(pg, '/settings', '[name=weekstart]')
+        visit(pg, '/settings/all', '[name=weekstart]')
         pg.select_option('[name=weekstart]', value)
         js(pg, "v => document.querySelector('[name=weekstart]').value === v && !document.querySelector('[name=weekstart]').disabled", value)
         toast(pg, 'First day of the week saved')
@@ -109,7 +109,7 @@ with sync_playwright() as p:
         return got
     got = [starts()]
     for label in ('None, so I choose each time', 'Always Cash', 'The last one I used'):
-        visit(pg, '/settings', '[name=startaccount]')
+        visit(pg, '/settings/all', '[name=startaccount]')
         pg.select_option('[name=startaccount]', label=label)
         got.append(starts())
     ok('a new entry starts with the chosen account', got == ['Bank account', '', 'Cash', 'Bank account'], got)
@@ -134,14 +134,14 @@ with sync_playwright() as p:
     # --- .00
     visit(pg, '/', '[data-net]')
     full = pg.inner_text('[data-net]')
-    visit(pg, '/settings', '[name=feel-zeros]')
+    visit(pg, '/settings/all', '[name=feel-zeros]')
     pg.click('[name=feel-zeros]')
     spend(pg, '12.50', T)
     visit(pg, '/entries', '[data-entry]')
     pg.wait_for_timeout(200)
     text = pg.inner_text('.page')
     ok('.00 can be hidden, but paise always show', '.00' in full and '.00' not in text and '12.50' in text, full)
-    visit(pg, '/settings', '[name=feel-zeros]')
+    visit(pg, '/settings/all', '[name=feel-zeros]')
     pg.click('[name=feel-zeros]')
 
     # --- Home
@@ -172,7 +172,7 @@ with sync_playwright() as p:
     ok('a computer keeps two columns, a damaged choice is safe, and Home can be put back', len(two) == 2 and two[1] == 2 and odd[0] == 'h-last' and 'h-spent' in odd and parts(pg) == old, [two, odd])
 
     # --- The page the app opens on
-    visit(pg, '/settings', '[name=startpage]')
+    visit(pg, '/settings/all', '[name=startpage]')
     pg.select_option('[name=startpage]', '/entries')
     pg.evaluate("history.replaceState(null, '', location.pathname)")
     pg.goto(site.url('/app/'))
@@ -184,7 +184,7 @@ with sync_playwright() as p:
     pg.goto(site.url('/app/#/budgets'))
     js(pg, "document.querySelector('.page')?.dataset.route === '/budgets'")
     ok('the app opens on the chosen page, but Home and links still work', stays == '#/', stays)
-    visit(pg, '/settings', '[name=startpage]')
+    visit(pg, '/settings/all', '[name=startpage]')
     pg.select_option('[name=startpage]', '')
 
     # --- An account left out of the totals
@@ -219,7 +219,7 @@ with sync_playwright() as p:
     pg.goto(site.url('/app/'))
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]')
-    visit(pg, '/settings', '[name=feel-swipe]')
+    visit(pg, '/settings/all', '[name=feel-swipe]')
     pg.click('[name=feel-swipe]')
     visit(pg, '/calendar', '.calendar tbody')
     pg.wait_for_timeout(500)

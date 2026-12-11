@@ -154,7 +154,7 @@ with sync_playwright() as p:
     if SHOTS: pg.screenshot(path=SHOTS + '/planning.png', full_page=True)
     visit(pg, '/accounts', 'main h1')
     ok('a Gold account was made for it', pg.locator('text=Gold').count() >= 1)
-    visit(pg, '/settings', 'main h1')
+    visit(pg, '/settings/all', 'main h1')
     pg.uncheck('[name=feel-gullu]')
     visit(pg, '/', '[data-net]')
     ok('Settings can hide Gullu', pg.locator('[data-buddy]').count() == 0)

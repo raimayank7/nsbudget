@@ -8,11 +8,11 @@ import { showDate, today } from '../core/money';
 import { LAST_START, periodOf, periodRange } from '../core/period';
 import type { Overview } from '../core/read';
 import { DeviceChoices } from './Device';
-import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, useJob } from './kit';
+import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, useJob, useRoute, useWide } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
 import { WhatsAppMark } from './icons';
-import { Mail } from 'lucide-react';
+import { BellRing, ChevronRight, HardDrive, Hand, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, WalletCards, type LucideIcon } from 'lucide-react';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
 
@@ -54,7 +54,48 @@ function StartDays({ view }: { view: Overview }) {
   );
 }
 
+/* Settings as an app shows them (owner 11 Dec 2026): a short list of groups, each opening its own screen
+   (#/settings/look). On a wide computer screen the list stays on the left and the group shows beside it.
+   Every section stays in one place in the code; a group shows only its own sections (matched by their heading id,
+   rules in app.css "Settings groups": keep them in step with PARTS). */
+const PARTS: [string, string, string, LucideIcon, string[]][] = [
+  ['budget', 'Your budget', 'Name, NSBudget ID, first day of the month', WalletCards, ['s1', 's10', 's8']],
+  ['everyday', 'Everyday use', 'Opening page, account for new entries, Home', LayoutList, ['s9']],
+  ['look', 'Look', 'Colours, font, text size, light or dark', Palette, ['s6']],
+  ['helper', 'Your helper', 'Gullu or Nidhi, name, voice, sounds, streak', Smile, ['helper-h']],
+  ['movement', 'Movement and touch', 'Animations, vibration, number pad, swipes, offers', Hand, ['s7']],
+  ['lock', 'Screen lock (PIN)', 'Lock NSBudget with a PIN', Lock, ['s2']],
+  ['reminders', 'Bill reminders', 'Notifications when a bill is due', BellRing, ['s12']],
+  ['data', 'Data on this device', 'Storage, checking totals, problems', HardDrive, ['s3', 's4', 's11']],
+  ['keys', 'Keyboard shortcuts', 'Keys on a computer', Keyboard, ['keys']],
+  ['about', 'About NSBudget', 'Version, privacy, terms, help', Info, ['s5']],
+];
+
 export function SettingsPage({ view }: { view: Overview }) {
+  const route = useRoute();
+  const wide = useWide();
+  const keys = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+  const parts = PARTS.filter(([id]) => id !== 'keys' || keys);
+  /* #/settings/all shows every group on one page. Nothing in the app links to it; the browser tests use it to reach any switch. */
+  if (route.page === 'settings' && route.id === 'all') return <div className="settings"><h1 tabIndex={-1}>Settings</h1><SettingsParts view={view} /></div>;
+  const asked = route.page === 'settings' && parts.some(([id]) => id === route.id) ? route.id : '';
+  const show = asked || (wide ? 'budget' : '');
+  const part = parts.find(([id]) => id === show);
+  const list = (
+    <nav aria-label="Settings groups"><ul className="rows menu set-list">{parts.map(([id, name, hint, Icon]) => (
+      <li key={id}><a className="item" href={'#/settings/' + id} aria-current={id === show ? 'page' : undefined} data-set-part={id}>
+        <span className="badge c8"><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong><small>{hint}</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}</ul></nav>
+  );
+  if (!part) return <div className="settings"><h1 tabIndex={-1}>Settings</h1>{list}</div>;
+  return (
+    <div className={'settings' + (wide ? ' set-two' : '')} data-show={show}>
+      {wide ? <div className="set-side"><h1 tabIndex={-1}>Settings</h1>{list}</div> : <><p className="crumb"><a href="#/settings">Settings</a></p><h1 tabIndex={-1}>{part[1]}</h1></>}
+      <div className="set-body"><SettingsParts view={view} /></div>
+    </div>
+  );
+}
+
+function SettingsParts({ view }: { view: Overview }) {
   const [name, setName] = useState(view.settings.name);
   const place = useData(storage, []);
   const offline = useSyncExternalStore(onOffline, offlineState);
@@ -63,8 +104,6 @@ export function SettingsPage({ view }: { view: Overview }) {
   const [result, setResult] = useState('');
   return (
     <>
-      <h1 tabIndex={-1}>Settings</h1>
-
       <section aria-labelledby="s1">
         <h2 id="s1">Budget</h2>
         <form onSubmit={(e) => {

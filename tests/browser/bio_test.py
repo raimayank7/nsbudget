@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]')
     set_pin(pg, '4826')
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.select_option('[name=after]', '0')
     pg.wait_for_timeout(500)
     ok('Settings offers fingerprint or face unlock where the device has it', pg.locator('[name=pinbio]').count() == 1)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     js(pg, "!document.querySelector('[data-locked]') && document.querySelector('.page h1')", timeout=20000)
     ok('the button asks again, and a recognised fingerprint opens it', True)
     # owner 7 Dec 2026: "it opens with the fingerprint, then locks again at once, and I have to open it again"
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.select_option('[name=after]', '5')
     pg.wait_for_timeout(500)
     pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'});document.dispatchEvent(new Event('visibilitychange'))")
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(12000)   # the lock timer checks every 5 seconds
     ok('and it stays open after the fingerprint: no lock again (it used to lock every 5 seconds)', pg.evaluate('window.__locks') == 0, pg.evaluate('window.__locks'))
     # "lock at once when I leave": the phone's fingerprint window can hide the page for a moment; that is not leaving
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.select_option('[name=after]', '0')
     pg.wait_for_timeout(500)
     pg.evaluate("window.__realGet = navigator.credentials.get.bind(navigator.credentials); navigator.credentials.get = async (o) => { Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'}); document.dispatchEvent(new Event('visibilitychange')); const r = await window.__realGet(o); Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'visible'}); document.dispatchEvent(new Event('visibilitychange')); return r; }; 0")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1000)
     ok('with "lock at once": the fingerprint window hiding the page does not lock it again', pg.query_selector('[data-locked]') is None)
     pg.evaluate("navigator.credentials.get = window.__realGet; 0")
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.uncheck('[name=pinbio]')
     pg.wait_for_timeout(800)
     lock(pg)

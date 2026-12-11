@@ -9,7 +9,7 @@ AXE = open(sys.argv[1], encoding='utf-8').read()
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
 errors, site = [], Site(APP)
 SCREENS = ['/', '/entries', '/new', '/reports', '/reports?group=tag', '/accounts', '/categories', '/add-account', '/lists', '/budgets', '/bills', '/bill/new',
-           '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings', '/summary', '/summary?year=2026', '/recurring', '/planning', '/import',
+           '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings/all', '/summary', '/summary?year=2026', '/recurring', '/planning', '/import',
            '/streak', '/receive', '/offers', '/backup', '/history', '/legal/help']
 CHECK = """() => {
   const seen = x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden' && !(x.closest('details:not([open])') && !x.matches('summary'));
