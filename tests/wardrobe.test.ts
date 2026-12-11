@@ -1,7 +1,7 @@
 /* Outfits and places earned with the streak (9 Dec 2026): the best run counts, free things are never announced, only items
    whose pictures are in the app show. */
 import { describe, expect, it } from 'vitest';
-import { isOpen, newlyOpen, nextUp, outfitsFor, placesReady, OUTFITS, PLACES } from '../src/core/wardrobe';
+import { earnedBefore, isOpen, newlyOpen, nextUp, outfitsFor, placesReady, OUTFITS, PLACES } from '../src/core/wardrobe';
 
 const ALL = new Set([...OUTFITS.map((o) => `${o.who}-${o.id}`), ...PLACES.map((p) => `place-${p.id}`)]);
 
@@ -18,17 +18,32 @@ describe('wardrobe', () => {
     expect(isOpen(0, 0)).toBe(true);
   });
   it('announces each new thing once, never the free place', () => {
-    const a = newlyOpen(7, [], ALL).map((x) => x.key);
+    const a = newlyOpen(14, [], ALL).map((x) => x.key);
     expect(a).toContain('gullu-kurta');
-    expect(a).toContain('gullu-cricket');
     expect(a).toContain('place-himalaya');
+    expect(a).not.toContain('gullu-cricket');
     expect(a).not.toContain('place-kerala');
-    expect(a).not.toContain('gullu-wedding');
-    expect(newlyOpen(7, a, ALL)).toEqual([]);
+    expect(newlyOpen(14, a, ALL)).toEqual([]);
   });
   it('says what comes next', () => {
-    expect(nextUp(4, 'gullu', ALL)).toEqual({ name: 'Himalayan valley', days: 5, left: 1 });
-    expect(nextUp(100, 'gullu', ALL)).toBeNull();
+    expect(nextUp(4, 'gullu', ALL)).toEqual({ name: 'Kurta and jacket', days: 7, left: 3 });
+    expect(nextUp(7, 'gullu', ALL)).toEqual({ name: 'Himalayan valley', days: 14, left: 7 });
+    expect(nextUp(120, 'gullu', ALL)).toBeNull();
+    /* something kept from before is not "next" */
+    expect(nextUp(4, 'gullu', ALL, ['gullu-kurta'])).toEqual({ name: 'Himalayan valley', days: 14, left: 10 });
     expect(nextUp(0, 'gullu', new Set())).toBeNull();
+  });
+  it('the longer days come in steps of about two to four weeks, an outfit and a place in turn', () => {
+    expect(OUTFITS.filter((o) => o.who === 'gullu').map((o) => o.days)).toEqual([7, 21, 45, 75, 100]);
+    expect(OUTFITS.filter((o) => o.who === 'nidhi').map((o) => o.days)).toEqual([7, 21, 45, 75, 100]);
+    expect(PLACES.map((p) => p.days)).toEqual([0, 14, 30, 60, 90, 120]);
+  });
+  it('keeps what was earned under the shorter days (owner 11 Dec 2026)', () => {
+    /* a best run of 10 had kurta (3), cricket (7), Himalaya (5) and the desert (10) before */
+    const kept = earnedBefore(10);
+    expect(kept.sort()).toEqual(['gullu-cricket', 'gullu-kurta', 'nidhi-blue', 'nidhi-green', 'place-desert', 'place-himalaya'].sort());
+    expect(earnedBefore(0)).toEqual([]);
+    /* they are not announced again */
+    expect(newlyOpen(10, kept, ALL).map((x) => x.key)).toEqual(['gullu-kurta', 'nidhi-blue'].filter((k) => !kept.includes(k)));
   });
 });

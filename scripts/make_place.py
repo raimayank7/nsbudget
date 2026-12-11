@@ -66,12 +66,21 @@ def make_clip(src: str, pid: str) -> None:
     cap = cv2.VideoCapture(src)
     ok, first = cap.read()
     if not ok: sys.exit('could not read the clip')
-    m = sparkle(first)
-    if not m.any(): sys.exit('the sparkle was not found, so the zoom is not known: check the clip')
-    ys, xs = np.nonzero(m)
-    k = ((xs.min() + xs.max()) / 2 / SPARK[0] + (ys.min() + ys.max()) / 2 / SPARK[1]) / 2
-    cw, ch = round(1280 / 1.06 * k / 2) * 2, round(720 / 1.06 * k / 2) * 2
-    print(f'zoom {k:.3f}, keeping {cw}x{ch} from the top left')
+    # the zoom: the top-left area of the first frame that matches the app's picture best (11 Dec 2026: the sparkle was not
+    # always found or placed exactly, and Flow clips keep the picture's own size), coarse then fine
+    pic = cv2.imread(str(HELPERS / f'place-{pid}.webp'))
+    if pic is None: sys.exit(f'no app picture public/app/helpers/place-{pid}.webp')
+    ref = cv2.cvtColor(cv2.resize(pic, (320, 180), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    fh, fw = first.shape[:2]
+    def score(k: float) -> float:
+        cw0, ch0 = int(fw / 1.06 * k), int(fh / 1.06 * k)
+        if cw0 > fw or ch0 > fh: return 1e9
+        g = cv2.cvtColor(cv2.resize(first[:ch0, :cw0], (320, 180), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        return float(np.abs(g - ref).mean())
+    k = min(np.arange(0.80, 1.061, 0.01), key=score)
+    k = min(np.arange(k - 0.01, k + 0.0101, 0.001), key=score)
+    cw, ch = round(fw / 1.06 * k / 2) * 2, round(fh / 1.06 * k / 2) * 2
+    print(f'zoom {k:.3f}, keeping {cw}x{ch} from the top left (difference {score(k):.1f})')
     cap.release()
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True, check=True).stdout)
     end = min(dur, 10.0) - 0.05
