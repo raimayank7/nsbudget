@@ -74,7 +74,7 @@ export const PLACES: Place[] = [
 export const OUTFIT_POSES = ['happy', 'blink', 'talk', 'wave', 'cheer'];
 
 /* items whose pictures are in the app: 'gullu-kurta', 'nidhi-blue', 'place-kerala' ... */
-export const READY = new Set<string>(['gullu-kurta', 'gullu-cricket', 'gullu-wedding', 'gullu-winter', 'gullu-traveller', 'nidhi-blue', 'nidhi-green', 'nidhi-festive', 'nidhi-winter', 'nidhi-golden', 'place-kerala', 'place-himalaya', 'place-desert', 'place-marinedrive', 'place-tea', 'place-ladakh', 'gullu-raincoat', 'nidhi-kasavu', 'place-goa']);
+export const READY = new Set<string>(['gullu-kurta', 'gullu-cricket', 'gullu-wedding', 'gullu-winter', 'gullu-traveller', 'nidhi-blue', 'nidhi-green', 'nidhi-festive', 'nidhi-winter', 'nidhi-golden', 'place-kerala', 'place-himalaya', 'place-desert', 'place-marinedrive', 'place-tea', 'place-ladakh', 'gullu-raincoat', 'nidhi-kasavu', 'place-goa', 'gullu-holi', 'gullu-kite', 'gullu-chef', 'gullu-farmer', 'gullu-lala', 'nidhi-durga', 'nidhi-navratri', 'nidhi-banarasi', 'nidhi-ghagra', 'nidhi-paithani', 'place-kutch', 'place-meghalaya']);
 export const outfitKey = (o: Outfit): string => `${o.who}-${o.id}`;
 export const placeKey = (p: Place): string => `place-${p.id}`;
 

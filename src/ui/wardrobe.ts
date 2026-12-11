@@ -24,5 +24,5 @@ export const keptEarned = (): string[] => get('wardrobe-kept').split('|').filter
 export const isEarned = (key: string, days: number, best: number, total = best): boolean => isOpen(days, best, total) || keptEarned().includes(key);
 export const placeUrl = (id: string): string => `./helpers/place-${id}.webp`;
 /* places that also have a gently moving clip (11 Dec 2026, owner: every still picture becomes a video): helpers/video/place-<id>.mp4 */
-export const PLACE_CLIPS = new Set<string>(['kerala', 'himalaya', 'desert', 'marinedrive', 'tea', 'ladakh']);
+export const PLACE_CLIPS = new Set<string>(['kerala', 'himalaya', 'desert', 'marinedrive', 'tea', 'ladakh', 'goa', 'kutch']);
 export const placeClip = (id: string): string => (PLACE_CLIPS.has(id) ? `./helpers/video/place-${id}.mp4` : '');

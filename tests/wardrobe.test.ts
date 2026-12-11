@@ -46,8 +46,8 @@ describe('wardrobe', () => {
     expect(isOpen(345, 345, 900)).toBe(true);
     expect(isOpen(345, 100, 900)).toBe(false);
     /* nothing new shows before its pictures are in the app */
-    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('holi');
-    expect(placesReady().map((p) => p.id)).not.toContain('kutch');
+    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('graduate');
+    expect(placesReady().map((p) => p.id)).not.toContain('hampi');
     expect(outfitsFor('gullu').map((o) => o.id)).toContain('raincoat');
     expect(placesReady().map((p) => p.id)).toContain('goa');
   });
