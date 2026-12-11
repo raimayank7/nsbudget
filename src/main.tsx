@@ -4,7 +4,7 @@ import './ui/app.css';
 import { offlineState, onOffline, startOffline } from '../shared/offline';
 import { Logo } from './Logo';
 import { startTheme } from './theme';
-import { canInstall, install, isInstalled, onInstall, watchInstall, whichPlace } from './install';
+import { canInstall, install, isInstalled, onInstall, tabOnly, watchInstall, whichPlace } from './install';
 import { hooks } from './core/hooks';
 import { startProblemLog } from './core/problems';
 import { VERSION } from './version';
@@ -61,6 +61,18 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
+/* In DuckDuckGo: a note that stays at the top until closed for this visit */
+function TabNote() {
+  const [shut, setShut] = useState(() => sessionStorage.getItem('nsbudget-tabnote') === '1');
+  if (shut) return null;
+  return (
+    <div role="note" data-tabnote style={{ background: '#fff4d6', color: '#5a3b00', padding: '8px 12px', fontSize: '14px', lineHeight: 1.4, display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+      <span style={{ flex: 1 }}>DuckDuckGo cannot install NSBudget, so it runs in this tab. The Fire button, or clearing data when DuckDuckGo closes, deletes your budget too. Save a backup often (More › Backup), or use Chrome, Edge or Brave.</span>
+      <button type="button" className="plain-button" style={{ minHeight: '44px', minWidth: '44px' }} onClick={() => { sessionStorage.setItem('nsbudget-tabnote', '1'); setShut(true); }} aria-label="Close this note">✕</button>
+    </div>
+  );
+}
+
 startTheme();
 /* never inside another website's page (clickjacking): nothing of the budget opens there */
 if (framedByOtherSite()) showBlocked('NSBudget');
@@ -68,6 +80,6 @@ else {
   watchInstall();
   void startOffline();
   createRoot(document.getElementById('app')!).render(
-    <Catch>{isInstalled() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}><App /></Suspense> : <Gate />}</Catch>,
+    <Catch>{isInstalled() || tabOnly() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}>{tabOnly() && !isInstalled() ? <TabNote /> : null}<App /></Suspense> : <Gate />}</Catch>,
   );
 }

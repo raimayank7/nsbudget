@@ -6,6 +6,10 @@ export function isInstalled(): boolean {
   return modes.some((m) => matchMedia(`(display-mode: ${m})`).matches) || (navigator as { standalone?: boolean }).standalone === true;
 }
 
+/* DuckDuckGo cannot install web apps (only a home-screen shortcut that opens a tab), so NSBudget runs in its tab there (owner
+   11 Dec 2026), with a lasting note: DuckDuckGo's Fire button and its clear-on-exit setting delete the budget with the rest. */
+export const tabOnly = (): boolean => /DuckDuckGo\//.test(navigator.userAgent);
+
 let saved: InstallPrompt | null = null;
 const listeners = new Set<() => void>();
 
