@@ -69,7 +69,7 @@ with sync_playwright() as p:
 
     pg.click('.offer [data-hide-offers]')
     pg.wait_for_selector('[data-hide-ask]')
-    ok('Hide offers first asks kindly, with keeping them as the main button', 'free for everyone' in pg.inner_text('[data-hide-ask]') and 'Settings › Show offers' in pg.inner_text('[data-hide-ask]') and 'main' in (pg.get_attribute('[data-keep-offers]', 'class') or ''))
+    ok('Hide offers first asks kindly, with keeping them as the main button', 'free for everyone' in pg.inner_text('[data-hide-ask]') and 'Settings › Movement and touch › Show offers' in pg.inner_text('[data-hide-ask]') and 'main' in (pg.get_attribute('[data-keep-offers]', 'class') or ''))
     pg.click('[data-keep-offers]')
     ok('Keep showing them: the card stays', pg.locator('.offer').count() == 1 and pg.locator('[data-hide-ask]').count() == 0)
     pg.click('.offer [data-hide-offers]')
