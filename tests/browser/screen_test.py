@@ -102,7 +102,7 @@ with sync_playwright() as p:
                 see(pg, 'setup-keys', w, cs, pics)
                 pg.check('[name=kept]')
                 pg.click('button:text-is("Finish")')
-                visit(pg, '/settings', '#s2')
+                visit(pg, '/settings/lock', 'section[aria-labelledby="s2"]')
                 pg.click(B('Set a PIN'))
                 see(pg, 'setup-pin', w, cs)
                 pg.fill('[name=newpin]', '2580')
@@ -280,11 +280,11 @@ with sync_playwright() as p:
                 see(pg, 'filters', w, cs, pics)
                 home(pg)
                 see(pg, 'home-full', w, cs, pics)
-                for x, sel in (('categories', '[data-account]'), ('add-account?type=loan', '[name=type]'), ('trash', '[data-trash]'), ('history', '[data-batch]'), ('backup', '#b1'), ('settings', '[name=budget]'), ('home', '[data-part]'), ('more', '.menu'), ('nothing', '.page h1')):
+                for x, sel in (('categories', '[data-account]'), ('add-account?type=loan', '[name=type]'), ('trash', '[data-trash]'), ('history', '[data-batch]'), ('backup', '#b1'), ('settings', '.set-list'), ('settings/budget', '[name=budget]'), ('settings/helper', '[name=helper]'), ('home', '[data-part]'), ('more', '.menu'), ('nothing', '.page h1')):
                     visit(pg, '/' + x, sel)
                     if x == 'trash':
                         pg.click('button:text-is("Delete")')
-                    see(pg, x.split('?')[0], w, cs, pics)
+                    see(pg, x.split('?')[0].replace('/', '-'), w, cs, pics)
                 pg.reload()
                 pg.wait_for_selector('[data-locked]')
                 see(pg, 'locked', w, cs, pics)
@@ -367,7 +367,7 @@ with sync_playwright() as p:
         set_up(pg, {'Cash': '9999999', 'Bank account': '123456789'}, keys=False)
         pg.evaluate("(()=>{const s=new CSSStyleSheet();s.replaceSync('body{font-size:34px!important}html{font-size:200%!important}');document.adoptedStyleSheets=[s];return 1})()")
         wide = []
-        for x in ('/', '/new', '/new?what=salary', '/entries', '/accounts', '/lists', '/bills', '/bill/new', '/budgets', '/budget/new', '/goals', '/goal/new', '/calendar', '/debts', '/names', '/backup', '/settings', '/history'):
+        for x in ('/', '/new', '/new?what=salary', '/entries', '/accounts', '/lists', '/bills', '/bill/new', '/budgets', '/budget/new', '/goals', '/goal/new', '/calendar', '/debts', '/names', '/backup', '/settings/all', '/settings', '/settings/look', '/settings/helper', '/settings/data', '/history'):
             visit(pg, x)
             pg.wait_for_timeout(300)
             if pg.evaluate('document.documentElement.scrollWidth-innerWidth') > 0:

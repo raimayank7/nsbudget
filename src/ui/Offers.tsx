@@ -72,7 +72,7 @@ function HideAsk({ hide, keep }: { hide: () => void; keep: () => void }) {
   return (
     <div className="ask offer-ask" role="group" aria-label="Hide offers?" data-hide-ask>
       <p><strong>Hide offers?</strong> These few offers help keep NSBudget free for everyone. They stay out of your way, and they never use anything about you or your budget.</p>
-      <p className="offer-small">If you change your mind, turn them on again in Settings › Show offers.</p>
+      <p className="offer-small">If you change your mind, turn them on again in Settings › Movement and touch › Show offers.</p>
       <div className="row">
         <button type="button" className="main" data-keep-offers onClick={keep}>Keep showing them</button>
         <button type="button" data-hide-yes onClick={hide}>Hide offers</button>
@@ -148,7 +148,7 @@ export function OfferWall() {
     <div className="offer-wall">
       <h1 tabIndex={-1}>Offers</h1>
       <p className="lead">Offers from our partners, in one place. They help keep NSBudget free for everyone. Nothing about you or your budget is used to show them, and nothing is shared when you open one.</p>
-      {off ? <p className="offer-small" data-offers-off>You have hidden offers elsewhere in NSBudget (Settings › Show offers). This page shows them because you opened it.</p> : null}
+      {off ? <p className="offer-small" data-offers-off>You have hidden offers elsewhere in NSBudget (Settings › Movement and touch › Show offers). This page shows them because you opened it.</p> : null}
       <h2 id="ow-p"><Gift className="hi" aria-hidden="true" />Partner offers</h2>
       <ul className="ow-list" aria-labelledby="ow-p">{SPONSORS.map((o) => (
         <li key={o.id} className="offer" data-wall={o.id}>

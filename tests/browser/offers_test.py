@@ -69,7 +69,7 @@ with sync_playwright() as p:
 
     pg.click('.offer [data-hide-offers]')
     pg.wait_for_selector('[data-hide-ask]')
-    ok('Hide offers first asks kindly, with keeping them as the main button', 'free for everyone' in pg.inner_text('[data-hide-ask]') and 'Settings › Show offers' in pg.inner_text('[data-hide-ask]') and 'main' in (pg.get_attribute('[data-keep-offers]', 'class') or ''))
+    ok('Hide offers first asks kindly, with keeping them as the main button', 'free for everyone' in pg.inner_text('[data-hide-ask]') and 'Settings › Movement and touch › Show offers' in pg.inner_text('[data-hide-ask]') and 'main' in (pg.get_attribute('[data-keep-offers]', 'class') or ''))
     pg.click('[data-keep-offers]')
     ok('Keep showing them: the card stays', pg.locator('.offer').count() == 1 and pg.locator('[data-hide-ask]').count() == 0)
     pg.click('.offer [data-hide-offers]')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     ok('and the partner tips', pg.locator('[data-partner-tip]').count() == 0)
     visit(pg, '/more', '[data-own]')
     ok('our own products and Support NSBudget stay', pg.locator('[data-own]').count() == 3 and pg.locator('[data-support]').count() == 1 and pg.locator('.offer').count() == 0)
-    visit(pg, '/settings', 'main h1')
+    visit(pg, '/settings/all', 'main h1')
     box = pg.locator('[name=feel-offers]')
     ok('Settings › Show offers is off now, and can be turned on again', box.count() == 1 and not box.is_checked())
     box.check()

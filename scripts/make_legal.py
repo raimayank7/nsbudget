@@ -86,7 +86,7 @@ PAGES = {
 <li><strong>From Nivesh Sahayak:</strong> the More screen lists our own products (NSBiz, website designs, DeskOrg) and a Support NSBudget link to our UPI page.</li>
 <li><strong>One sponsor card</strong>, labelled Sponsored, on the More screen and after you save a backup, a <strong>partner tip</strong> on Receive money and Bills, and the <strong>Offers</strong> page (More › Offers) that lists them all in one place. These are referral links: if you sign up through one, the company may pay us. We only show offers that fit a money app; no loans, lending, credit cards or betting.</li>
 <li><strong>Nothing about you is used or shared.</strong> The offer pictures and words are part of the app, so showing an offer asks no other website for anything. Which offer you see is chosen by chance each time NSBudget opens, never from your budget or what you do. When you open an offer, it opens on the company's own website, which is told nothing about where you came from; from then on their own privacy policy applies.</li>
-<li><strong>You can turn them off:</strong> Hide offers on the card (it asks once, in case you pressed it by mistake), or Settings › Show offers. Our own products and the Support link stay on the More screen.</li>
+<li><strong>You can turn them off:</strong> Hide offers on the card (it asks once, in case you pressed it by mistake), or Settings › Movement and touch › Show offers. Our own products and the Support link stay on the More screen.</li>
 </ul>
 
 <h2>9. What we do not do</h2>
@@ -548,7 +548,7 @@ PAGES = {
 
 <h2>Version 1.16, 9 December 2026</h2>
 <ul>
-<li><strong>Tell the developer about a problem:</strong> when NSBudget notes a real problem on your device, your helper tells you (at most once a day) and offers to send the details on WhatsApp or by email. You see exactly what is sent: never your entries or amounts. Turn it off in Settings › Problems on this device.</li>
+<li><strong>Tell the developer about a problem:</strong> when NSBudget notes a real problem on your device, your helper tells you (at most once a day) and offers to send the details on WhatsApp or by email. You see exactly what is sent: never your entries or amounts. Turn it off in Settings › Data on this device › Problems on this device.</li>
 <li><strong>Your helper has its own tab:</strong> a Helper tab sits in the bottom bar, between Accounts and More. The first time, it asks you to choose Gullu or Nidhi; then it shows your helper's face and name. In Settings, the chosen helper is now clearly marked. Open it to chat: tap a question, type or say what you spent, and read again what your helper told you. Bank account details typed there are no longer taken for an amount.</li>
 <li><strong>Look ahead:</strong> a new page (More › Look ahead) shows the next 30, 60 or 90 days: bills, EMIs, SIPs and salary on their days, and the first day your money could go below zero. Home shows the next 60 days in one line.</li>
 <li><strong>Worth a second look:</strong> NSBudget lists a spend added twice, a spend far above usual, a category running high this week and new repeat charges, so you can check them.</li>

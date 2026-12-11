@@ -76,7 +76,7 @@ with sync_playwright() as p:
     ok('when nothing happens it settles and stops moving', body(pg) == '', body(pg))
 
     # sounds: off by default, a switch in Settings
-    visit(pg, '/settings', '[name=feel-gsound]')
+    visit(pg, '/settings/all', '[name=feel-gsound]')
     ok("Gullu's sounds are off until turned on", not pg.is_checked('[name=feel-gsound]'))
     c.close()
 

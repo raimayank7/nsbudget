@@ -29,7 +29,7 @@ with sync_playwright() as p:
     visit(pg, '/planning', 'main h1')
     ok('Planning links to the tax year summary', pg.locator('[data-taxyear-link]').count() == 1)
     # reminders: the setting, then the service worker shows a reminder on its day
-    visit(pg, '/settings', '[data-remind-setting]')
+    visit(pg, '/settings/all', '[data-remind-setting]')
     ok('Settings has Bill reminders', pg.locator('[data-remind-turn]').count() == 1)
     pg.click('[data-remind-turn]')
     pg.wait_for_selector('[data-remind-note]')

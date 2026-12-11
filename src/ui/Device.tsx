@@ -113,9 +113,13 @@ export function DeviceChoices({ view }: { view: Overview }) {
       <section aria-labelledby="helper-h"><h2 id="helper-h"><Smile className="hi" aria-hidden="true" />Your helper</h2>
         <HelperPick />
         <GulluName />
+        {FEELS.filter(([id]) => HELPER_FEELS.includes(id)).map(([id, text, help]) => <Tick key={id} name={'feel-' + id} label={text} help={help} on={feels[id]} set={(yes) => {
+          setFeel(id, yes);
+          setFeels({ ...feels, [id]: yes });
+        }} />)}
       </section>
       <section aria-labelledby="s7"><h2 id="s7"><Hand className="hi" aria-hidden="true" />Movement and touch</h2>
-        {FEELS.filter(([id]) => id !== 'zeros' && (id !== 'offers' || offersHere())).map(([id, text, help]) => <Tick key={id} name={'feel-' + id} label={text} help={help} on={feels[id]} set={(yes) => {
+        {FEELS.filter(([id]) => id !== 'zeros' && !HELPER_FEELS.includes(id) && (id !== 'offers' || offersHere())).map(([id, text, help]) => <Tick key={id} name={'feel-' + id} label={text} help={help} on={feels[id]} set={(yes) => {
           setFeel(id, yes);
           setFeels({ ...feels, [id]: yes });
           if (id === 'vibration') buzz(12);
@@ -148,6 +152,7 @@ function Shortcuts() {
 }
 
 /* The helper's own choices, also shown from the helper tab's menu (owner 9 Dec 2026: "setting related to the helper can move there") */
+/* also listed under Settings › Your helper (11 Dec 2026); the rest stay under Movement and touch */
 const HELPER_FEELS: Feel[] = ['gullu', 'gvoice', 'hindi', 'gsound', 'festive', 'streak'];
 export function HelperSettings() {
   const [feels, setFeels] = useState(() => Object.fromEntries(HELPER_FEELS.map((id) => [id, feel(id)])) as Record<Feel, boolean>);

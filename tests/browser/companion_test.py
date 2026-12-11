@@ -239,7 +239,7 @@ with sync_playwright() as p:
         ok('the phone can show other screens while it stays connected', 'Connected to' in phone.pg.inner_text('.linked-bar') and 'Connected' in pc.bar())
 
         # --- every main screen
-        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account', '/recurring']
+        stops = ['/', '/entries', '/reports', '/reports?tab=months', '/accounts', '/categories', '/calendar', '/budgets', '/bills', '/goals', '/debts', '/names', '/trash', '/settings/all', '/more', '/lists', '/bill/new', '/budget/new', '/goal/new', '/new', '/connection', '/home', '/add-account', '/recurring']
         blank = []
         for to in stops:
             visit(pc.pg, to)
@@ -250,7 +250,7 @@ with sync_playwright() as p:
         for to in ('/backup', '/history', '/companion'):
             visit(pc.pg, to)
             gone.append('Page not found' in pc.pg.inner_text('main'))
-        visit(pc.pg, '/settings')
+        visit(pc.pg, '/settings/all')
         ok('Backup, History and the budget settings are only on the phone', all(gone) and not pc.pg.query_selector('[name=monthstart]') and not pc.pg.query_selector('[name=budgetname]'))
         left = pc.pg.evaluate('indexedDB.databases().then(x => x.map(d => d.name).sort())')
         ok("the budget's tables are never on the PC's disk, and an untrusted PC keeps nothing", 'nsbudget' not in left and pc.kept() == [0, 0, 0], left)
@@ -268,7 +268,7 @@ with sync_playwright() as p:
         ok('Move to Trash and Undo on the PC work on the phone too', gone and wait_until(lambda: phone.note('C-one')))
 
         # --- recurring entries on the PC (9 Dec 2026)
-        visit(pc.pg, '/settings')
+        visit(pc.pg, '/settings/all')
         ok('the menu lists Recurring entries', pc.pg.locator('a[href="#/recurring"]').count() >= 1)
         visit(pc.pg, '/recurring', 'main h1')
         pc.pg.click('[data-auto-add]')

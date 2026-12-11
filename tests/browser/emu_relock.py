@@ -61,7 +61,7 @@ with sync_playwright() as p:
     if pg.query_selector('[data-quick]'):
         pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]', timeout=60000)
-    pg.evaluate("location.hash = '#/settings'")
+    pg.evaluate("location.hash = '#/settings/all'")
     pg.wait_for_selector('#s2', timeout=20000)
     if pg.locator('button:has-text("Set a PIN")').count():
         pg.click('button:has-text("Set a PIN")')

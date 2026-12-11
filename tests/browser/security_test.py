@@ -88,7 +88,7 @@ with sync_playwright() as p:
     pg.evaluate(hide, 'visible')
     pg.wait_for_selector('[data-cover]', state='detached', timeout=5000)
     ok('it shows again when you come back', True)
-    visit(pg, '/settings', 'main h1')
+    visit(pg, '/settings/all', 'main h1')
     box = pg.locator('label:has-text("Hide NSBudget when you switch apps") input')
     ok('the setting is in Settings and on by default', box.count() == 1 and box.is_checked())
     box.uncheck()

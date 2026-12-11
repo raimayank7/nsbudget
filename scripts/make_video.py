@@ -18,6 +18,9 @@ import os, subprocess, sys, tempfile, glob, json
 from PIL import Image, ImageChops, ImageFilter
 
 KEY = {'magenta': '0xFF00FF', 'blue': '0x0047FF', 'green': '0x00B140'}
+# NSB_VSIZE: picture size of the clip (320 until 11 Dec 2026, now 640 so the big wardrobe view stays sharp on 3x phones).
+# NSB_VNOSAVE=1: only make the file, leave src/data/videos.json alone (used to find which source made a clip).
+SIZE = int(os.environ.get('NSB_VSIZE', '640'))
 src, out, key, happy = sys.argv[1:5]
 coin = 'coin' in sys.argv[5:]
 base = os.path.basename(out)[:-5]
@@ -27,9 +30,13 @@ tmp = tempfile.mkdtemp(prefix='veo-')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
-                f'scale=1280:720,crop=600:600:340:70,fps=15,scale=320:320:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
+                f'scale=1280:720,crop=600:600:340:70,fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
                 os.path.join(tmp, 'a%04d.png')], check=True)
 frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
+# NSB_VFRAMES: keep only the first N frames (the clip's cut; 15 frames a second), for remaking a clip that was cut shorter
+if os.environ.get('NSB_VFRAMES'):
+    for f in frames[int(os.environ['NSB_VFRAMES']):]: os.remove(f)
+    frames = frames[:int(os.environ['NSB_VFRAMES'])]
 for f in frames:
     im = Image.open(f).convert('RGBA')
     a = im.getchannel('A')
@@ -54,7 +61,8 @@ for f in frames:
                     if m > 18:
                         ap[xx, yy] = int(ap[xx, yy] * max(0.0, 1 - (m - 18) / 50))
                         px[xx, yy] = (r - m, g, b - m, al)
-    a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6)), a)
+    k = max(3, round(5 * SIZE / 320) | 1)   # the outline trim, the same width in the picture at any size
+    a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.GaussianBlur(0.6 * SIZE / 320)), a)
     im.putalpha(a2)
     im.save(f)
 # forwards then backwards
@@ -70,7 +78,7 @@ vb = Image.open(frames[0]).getchannel('A').getbbox()
 s = (hb[3] - hb[1]) * hs / (vb[3] - vb[1])
 x = (hb[0] + hb[2]) / 2 * hs - (vb[0] + vb[2]) / 2 * s
 y = hb[1] * hs - vb[1] * s
-box = [round(x, 2), round(y, 2), round(320 * s, 2), round(320 * s, 2)]
+box = [round(x, 2), round(y, 2), round(SIZE * s, 2), round(SIZE * s, 2)]
 import hashlib
 entry = {'box': box, 'v': hashlib.sha256(open(out, 'rb').read()).hexdigest()[:8]}
 if coin:
@@ -97,6 +105,8 @@ if coin:
     rr = rr / ((kh / 3.14159) ** 0.5 * hs)
     entry['coin'] = {'k': round(rr, 3), 'at': [round(hx / kh * hs, 2), round(hy / kh * hs, 2)], 'xy': [v for p in sm for v in (round(x + p[0] * s, 2), round(y + p[1] * s, 2))]}
 print(json.dumps(box), os.path.getsize(out), 'bytes', n, 'frames')
+if os.environ.get('NSB_VNOSAVE'):
+    print(json.dumps(entry)); sys.exit(0)
 vj = os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'videos.json')
 data = json.load(open(vj, encoding='utf-8')) if os.path.exists(vj) else {}
 if act == 'idle':

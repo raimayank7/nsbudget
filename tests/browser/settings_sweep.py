@@ -57,9 +57,9 @@ def look(pg, tag, screens):
         errors.clear()
 
 def settings(pg):
-    visit(pg, '/settings', '#s1')
+    visit(pg, '/settings/all', '#s1')
 
-def radio(pg, name, value, where='/settings'):
+def radio(pg, name, value, where='/settings/all'):
     visit(pg, where, '[name=%s]' % name)
     sel = '[name=%s][value="%s"]' % (name, value)
     if not pg.is_checked(sel):
@@ -68,16 +68,16 @@ def radio(pg, name, value, where='/settings'):
     if not pg.is_checked(sel): note('choice ' + name, value + ' was not chosen')
 
 def tick(pg, name, on):
-    visit(pg, '/settings', '[name=%s]' % name)
+    visit(pg, '/settings/all', '[name=%s]' % name)
     if pg.is_checked('[name=%s]' % name) != on:
         pg.click('[name=%s]' % name)
     pg.wait_for_timeout(300)
     if pg.is_checked('[name=%s]' % name) != on:
         note('tick ' + name, 'the tick did not change')
 
-ALL = ['/', '/entries', '/new', '/reports', '/accounts', '/categories', '/budgets', '/bills', '/calendar', '/goals', '/debts', '/more', '/settings', '/home',
+ALL = ['/', '/entries', '/new', '/reports', '/accounts', '/categories', '/budgets', '/bills', '/calendar', '/goals', '/debts', '/more', '/settings/all', '/home',
        '/recurring', '/planning', '/summary', '/streak', '/receive', '/backup', '/history', '/trash', '/import', '/lists', '/names']
-FEW = ['/', '/entries', '/new', '/reports', '/accounts', '/settings', '/receive']
+FEW = ['/', '/entries', '/new', '/reports', '/accounts', '/settings/all', '/receive']
 
 with sync_playwright() as p:
     if MODE == 'phone':
@@ -170,7 +170,7 @@ with sync_playwright() as p:
     tick(pg, 'feel-streak', True)
     # ---- everyday use: start page and account for a new entry
     for value, ready in [('/entries', '[data-entry], main h1'), ('/calendar', '.calendar'), ('/accounts', 'main h1'), ('/reports', 'main h1'), ('/new', '[name=amount]'), ('', '[data-net]')]:
-        visit(pg, '/settings', '[name=startpage]')
+        visit(pg, '/settings/all', '[name=startpage]')
         pg.select_option('[name=startpage]', value)
         pg.wait_for_timeout(300)
         pg.evaluate("location.hash = ''"); pg.reload()
@@ -180,22 +180,22 @@ with sync_playwright() as p:
         except Exception:
             note('start ' + (value or 'home'), 'did not open there')
         if pg.query_selector('button:has-text("Cancel")') and value == '/new': pg.click('button:has-text("Cancel")')
-    visit(pg, '/settings', '[name=startaccount]')
+    visit(pg, '/settings/all', '[name=startaccount]')
     pg.select_option('[name=startaccount]', label='Always HDFC Bank')
     visit(pg, '/new?tab=spend', '[name=amount]')
     if 'HDFC' not in pg.inner_text('main'): note('start account', 'a new entry does not start on HDFC Bank')
     pg.click('button:has-text("Cancel")')
     # ---- months and weeks
-    visit(pg, '/settings', '[name=monthstart]')
+    visit(pg, '/settings/all', '[name=monthstart]')
     pg.select_option('[name=monthstart]', '25'); pg.click('[data-save-start]')
     pg.wait_for_timeout(1500)
     look(pg, 'month starts 25', ['/', '/reports', '/calendar', '/summary', '/budgets', '/entries'])
-    visit(pg, '/settings', '[name=monthstart]')
+    visit(pg, '/settings/all', '[name=monthstart]')
     pg.select_option('[name=monthstart]', '1'); pg.click('[data-save-start]'); pg.wait_for_timeout(1500)
-    visit(pg, '/settings', '[name=weekstart]')
+    visit(pg, '/settings/all', '[name=weekstart]')
     pg.select_option('[name=weekstart]', '0'); pg.wait_for_timeout(1200)
     look(pg, 'week starts Sunday', ['/calendar', '/reports?by=week'])
-    visit(pg, '/settings', '[name=weekstart]'); pg.select_option('[name=weekstart]', '1'); pg.wait_for_timeout(1200)
+    visit(pg, '/settings/all', '[name=weekstart]'); pg.select_option('[name=weekstart]', '1'); pg.wait_for_timeout(1200)
     # ---- Home: every part hidden, then all back
     visit(pg, '/home', '[data-part]')
     for part in ['spent', 'soon', 'near', 'goals', 'month', 'latest']:
@@ -217,20 +217,20 @@ with sync_playwright() as p:
         if shown: note('hidden amounts', s + ' still shows amounts', shown[:5])
     visit(pg, '/', '[data-hide]'); pg.click('[data-hide]')
     # ---- budget name
-    visit(pg, '/settings', '[name=budget]')
+    visit(pg, '/settings/all', '[name=budget]')
     pg.fill('[name=budget]', 'Family budget'); pg.click('button:has-text("Save name")'); pg.wait_for_timeout(800)
     visit(pg, '/', '[data-net]')
     if 'Family budget' not in pg.inner_text('main'): note('budget name', 'Home does not show the new name')
-    visit(pg, '/settings', '[name=budget]'); pg.fill('[name=budget]', 'Home budget'); pg.click('button:has-text("Save name")'); pg.wait_for_timeout(600)
+    visit(pg, '/settings/all', '[name=budget]'); pg.fill('[name=budget]', 'Home budget'); pg.click('button:has-text("Save name")'); pg.wait_for_timeout(600)
     # ---- storage, check totals, ID copy, problem log
-    visit(pg, '/settings', '#s3')
+    visit(pg, '/settings/all', '#s3')
     btn = pg.query_selector('#s3 ~ button, section:has(#s3) button')
     if btn: btn.click(); pg.wait_for_timeout(800)
-    visit(pg, '/settings', '#s4')
+    visit(pg, '/settings/all', '#s4')
     pg.click('section:has(#s4) button'); pg.wait_for_timeout(3000)
     t = pg.inner_text('section:has(#s4)')
     if not re.search(r'correct|right|match|fine|checked', t, re.I): note('check totals', 'no clear result', t[:200])
-    look(pg, 'after the checks', ['/settings'])
+    look(pg, 'after the checks', ['/settings/all'])
     # ---- screen lock: set a PIN, lock, open, remove
     try:
         set_pin(pg, '2468')
@@ -238,7 +238,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('[name=pin]', timeout=30000)
         pg.fill('[name=pin]', '2468')
         pg.wait_for_selector('[data-net], main h1', timeout=30000)
-        visit(pg, '/settings', '#s2')
+        visit(pg, '/settings/all', '#s2')
         pg.click('button:has-text("Remove PIN")'); pg.wait_for_timeout(600)
         box = pg.query_selector('section:has(#s2) input[type=password], section:has(#s2) input[inputmode=numeric]')
         if box: box.fill('2468')

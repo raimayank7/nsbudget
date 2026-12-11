@@ -9,7 +9,7 @@ errors, profiles = [], Profiles()
 helper = Helper()
 phone_site, pc_site = Site(APP), Site(COMPANION)
 NAMES = {'/': 'home', '/entries': 'entries', '/reports': 'reports', '/accounts': 'accounts', '/calendar': 'calendar', '/budgets': 'budgets', '/bills': 'bills', '/goals': 'goals', '/debts': 'debts',
-         '/names': 'names', '/lists': 'lists', '/trash': 'trash', '/settings': 'settings', '/more': 'more', '/new': 'new', '/connection': 'connection', '/add-account': 'add-account', '/bill/new': 'bill'}
+         '/names': 'names', '/lists': 'lists', '/trash': 'trash', '/settings/all': 'settings', '/more': 'more', '/new': 'new', '/connection': 'connection', '/add-account': 'add-account', '/bill/new': 'bill'}
 good, n = True, 0
 
 

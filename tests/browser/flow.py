@@ -40,7 +40,7 @@ def set_up(pg, balances=None, keys=True, pin=''):
 
 
 def set_pin(pg, pin, after=None):
-    visit(pg, '/settings', '#s2')
+    visit(pg, '/settings/all', '#s2')
     pg.click(B('Set a PIN'))
     pg.fill('[name=newpin]', pin)
     pg.fill('[name=newpin2]', pin)

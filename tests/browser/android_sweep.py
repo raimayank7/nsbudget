@@ -118,7 +118,7 @@ with sync_playwright() as p:
     print('data ready', flush=True)
 
     screens = ['/', '/entries', '/new', '/reports', '/reports?group=who', '/accounts', '/categories', '/account/' + bank, '/account/' + bank + '/edit', '/add-account',
-               '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings', '/summary', '/summary?year=2026',
+               '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings/all', '/summary', '/summary?year=2026',
                '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive', '/backup', '/history', '/legal/help', '/legal/whats-new', '/helper', '/ahead', '/shopping', '/taxyear', '/report-problem', '/offers', '/legal/privacy-policy', '/companion']
     # NSB_LOOKS="teal/classic/normal,royal/modern/large": every colour theme, font and text size, each in light and dark (9 Dec 2026)
     looks = [x.split('/') for x in os.environ.get('NSB_LOOKS', 'teal/classic/normal').split(',')]

@@ -64,7 +64,7 @@ with sync_playwright() as p:
         step(pg, 'backup')
         pg.click(B('Later'))
         pg.wait_for_selector('[data-net]')
-        visit(pg, '/settings', '#s2')
+        visit(pg, '/settings/all', '#s2')
         ok('a PIN can be set without a backup password (screen lock for everyone, 5 Dec 2026)', pg.query_selector(B('Set a PIN')) is not None)
         visit(pg, '/backup', '[data-save-backup]')
         pg.click('[data-add-password]')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
         key = work + '/test.nsbkey'
         code = make_keys(pg, key_to=key)
         ok('the recovery code must be saved before finishing', re.fullmatch(r'(\w{4}-){8}\w{4}', code))
-        visit(pg, '/settings', '#s2')
+        visit(pg, '/settings/all', '#s2')
         pg.click(B('Set a PIN'))
         for pin, again, want in (('1234', '1234', 'easy to guess'), ('12', '12', '4 to 12'), ('2580', '2581', 'different')):
             pg.fill('[name=newpin]', pin)
@@ -158,7 +158,7 @@ with sync_playwright() as p:
         js(pg, "!document.querySelector('[data-locked]')")
         pg.click('button:text-is("Cancel")')
         pg.wait_for_selector('[name=tab]', state='detached')
-        visit(pg, '/settings', '[name=after]')
+        visit(pg, '/settings/all', '[name=after]')
         pg.select_option('[name=after]', '0')
         pg.wait_for_timeout(400)
         hide(pg, True)
@@ -198,7 +198,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('[data-net]', timeout=20000)
         toast(pg, 'PIN was removed')
         ok('the recovery code opens the app and removes a forgotten PIN, and a wrong code does not', a and home(pg)[0] == 75000)
-        visit(pg, '/settings', 'text=Set a PIN')
+        visit(pg, '/settings/all', 'text=Set a PIN')
         pg.click(B('Set a PIN'))
         pg.fill('[name=newpin]', '4826')
         pg.fill('[name=newpin2]', '4826')
@@ -331,7 +331,7 @@ with sync_playwright() as p:
         timed('adding an entry works', lambda: entry(pg, 'spend', '9', 'New one', category0='Category 1', account='Cash'), 4)
         now = home(pg)
         ok('its totals are right', now[0] == big[0] - 900, now)
-        visit(pg, '/settings', B('Check now'))
+        visit(pg, '/settings/all', B('Check now'))
         timed('checking every total works', lambda: (pg.click(B('Check now')), pg.wait_for_selector('[data-totals]:has-text("All totals are right")', timeout=30000)), 12)
         timed('the history opens', lambda: visit(pg, '/history', '[data-batch]'), 3)
         big2 = work + '/big2.nsbudget'
@@ -362,7 +362,7 @@ with sync_playwright() as p:
             c, pg = installed(p, profiles, 'keyfile', site.url('/app/'), CH, errors)
             pg.wait_for_selector('[data-income]', timeout=30000)
             now = home(pg)
-            visit(pg, '/settings', B('Check now'))
+            visit(pg, '/settings/all', B('Check now'))
             pg.click(B('Check now'))
             right = 'All totals are right' in pg.wait_for_selector('[data-totals]', timeout=30000).inner_text()
             if now == old_state and right:

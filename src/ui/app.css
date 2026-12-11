@@ -1166,6 +1166,25 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 /* The round + only where new entries are made from (Home, lists, accounts, plans), never over setting-up screens,
    where it covered boxes (11 Dec 2026). */
 body:has(.page:is(.on-settings,.on-backup,.on-legal,.on-history,.on-trash,.on-import,.on-offers,.on-report-problem,.on-companion)) .bottom .plus{display:none}
+/* Settings as groups (11 Dec 2026). Phone: the list, then one group per screen. Wide computer: list on the left, group beside it. */
+.set-list .item small{display:block;color:var(--soft);font-weight:400}
+.set-list .item[aria-current=page]{background:var(--ac-soft)}
+.shell main .settings>.crumb a{text-decoration:none;font-weight:600}
+.settings:not(.set-two):is([data-show=everyday],[data-show=look],[data-show=helper],[data-show=movement],[data-show=lock],[data-show=reminders],[data-show=keys],[data-show=about]) .set-body section>h2:first-child{display:none}
+.set-two{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start}
+.set-two .set-side{position:sticky;top:12px}
+.set-two .set-body>:first-child,.set-two .set-body section:first-of-type{margin-top:0}
+/* Settings groups: each group shows only its own sections (same lists as PARTS in Settings.tsx). */
+.settings[data-show=budget] section[aria-labelledby]:not([aria-labelledby="s1"],[aria-labelledby="s10"],[aria-labelledby="s8"]){display:none}
+.settings[data-show=everyday] section[aria-labelledby]:not([aria-labelledby="s9"]){display:none}
+.settings[data-show=look] section[aria-labelledby]:not([aria-labelledby="s6"]){display:none}
+.settings[data-show=helper] section[aria-labelledby]:not([aria-labelledby="helper-h"]){display:none}
+.settings[data-show=movement] section[aria-labelledby]:not([aria-labelledby="s7"]){display:none}
+.settings[data-show=lock] section[aria-labelledby]:not([aria-labelledby="s2"]){display:none}
+.settings[data-show=reminders] section[aria-labelledby]:not([aria-labelledby="s12"]){display:none}
+.settings[data-show=data] section[aria-labelledby]:not([aria-labelledby="s3"],[aria-labelledby="s4"],[aria-labelledby="s11"]){display:none}
+.settings[data-show=keys] section[aria-labelledby]:not([aria-labelledby="keys"]){display:none}
+.settings[data-show=about] section[aria-labelledby]:not([aria-labelledby="s5"]){display:none}
 /* Card headings with an icon (11 Dec 2026): one size, colour and line for every card, in every look and both themes */
 h2:has(>.hi){display:flex;align-items:center;gap:.45em}
 h2>.hi{flex:none;width:1.15em;height:1.15em;color:var(--ac);stroke-width:2.1}

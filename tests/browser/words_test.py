@@ -7,7 +7,7 @@ F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('sta
 site = Site(APP)
 hits = []
 SCREENS = ['/', '/entries', '/new', '/reports', '/accounts', '/categories', '/add-account', '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals',
-           '/debts', '/names', '/trash', '/more', '/settings', '/summary', '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive',
+           '/debts', '/names', '/trash', '/more', '/settings/all', '/summary', '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive',
            '/backup', '/history', '/helper', '/ahead', '/shopping', '/taxyear', '/report-problem', '/offers', '/companion', '/legal/help', '/legal/whats-new',
            '/legal/privacy-policy', '/legal/terms-of-use', '/legal/disclaimer', '/legal/keyboard-shortcuts']
 TEXT = """document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[title],[placeholder]')]
