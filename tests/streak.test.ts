@@ -24,6 +24,13 @@ describe('the gentle streak', () => {
     const d = run('2026-10-01', 40);
     expect(monthsTracked(d, '2026-12-06')).toBe(1);
     const b = badgesOf(streakOf(d, '2026-11-09'), 1, ['goal:x']);
-    expect(b.filter((x) => x.got).map((x) => x.id)).toEqual(['first', 'week', 'month', 'tracked', 'goal']);
+    expect(b.filter((x) => x.got).map((x) => x.id)).toEqual(['first', 'week', 'fortnight', 'month', 'tracked', 'goal']);
+  });
+  it('more badges: longer runs, days used, entries, three goals (owner 11 Dec 2026)', () => {
+    const run = (n: number) => Array.from({ length: n }, (_, i) => { const d = new Date(2026, 0, 1 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+    const days = run(120), s = streakOf(days, days[days.length - 1]!);
+    const got = badgesOf(s, 3, ['goal:a', 'goal:b', 'goal:c'], 150).filter((x) => x.got).map((x) => x.id);
+    for (const id of ['fortnight', 'fifty', 'century', 'hundred', 'quarter', 'entries100', 'goals3']) expect(got).toContain(id);
+    for (const id of ['halfyear', 'year', 'regular', 'fullyear', 'entries1000', 'challenge']) expect(got).not.toContain(id);
   });
 });

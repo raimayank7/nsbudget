@@ -1,5 +1,6 @@
 /* The menu and all the screens used by NSBudget and the Companion. */
 import { FromUs, SponsorCard } from './Offers';
+import { noteOpen } from './opens';
 import { hooks } from '../core/hooks';
 import { VERSION } from '../version';
 import { LegalPage, LEGAL } from './Legal';
@@ -183,6 +184,15 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
   const kind = beside(route, isWide);
   const view = useData(() => overview(), []);
   setCoinCurrency(view?.settings.currency);   /* Gullu's coin shows the budget's currency */
+  /* opening NSBudget counts for the streak (owner 11 Dec 2026); the date only, kept on this device */
+  const hasBudget = !!view?.settings;
+  useEffect(() => {
+    if (!hasBudget) return;
+    noteOpen();
+    const back = (): void => { if (document.visibilityState === 'visible') noteOpen(); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [hasBudget]);
   const offline = useSyncExternalStore(onOffline, offlineState);
   /* On an account or debt page the + and New entry buttons start the entry in that account
      (owner 11 Dec 2026: the page's own Add entry button only repeated the + button). */
