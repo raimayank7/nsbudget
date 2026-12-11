@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '10 December 2026'
+DATE = '11 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -33,6 +33,8 @@ PAGES = {
 <li><strong>Read aloud</strong> (off until you turn it on) uses a voice on your device when it has one. Some browsers also offer online voices (in Chrome, voices named Google); if one of those is used, your helper's words are sent to that company to be spoken. The name you give your helper stays on this device and is not in backups.</li>
 <li>Recurring entries, planning, spending rules and gold values are worked out on your device from your own entries. Photos of documents, and the payment details you add to accounts (account number, IFSC, UPI ID), stay on your device and go into your backups like everything else; the UPI QR is made on your device. Nothing is sent anywhere, unless you press Share, which sends them to the app and person you choose.</li>
 <li>Unlock with fingerprint or face uses your device's own lock through the browser. Your fingerprint or face never reaches NSBudget: the device only answers that it recognised you, and NSBudget checks that answer on the device. Nothing is sent to us. On some devices, the phone or computer may save this unlock key in its own password manager; that key holds no fingerprint or face, and nothing from your budget.</li>
+<li>After a few days of use, Home asks once how you like your helper. If you choose <strong>Not really</strong> or <strong>It is okay</strong>, you can write what we should improve. It is sent only if you press <strong>Send</strong>: your words, your answer, the app version, your helper's name and, if you add it, your WhatsApp number or email for a reply. It goes through FormSubmit (formsubmit.co), which emails it to us and may keep a copy for a short time under its own terms. Nothing from your budget is sent. Whether you were asked is kept on this device only.</li>
+<li><strong>Share the video</strong> and <strong>Recommend NSBudget</strong> download a short video of Gullu and Nidhi from our website and open your phone's share menu, for example to post it as your WhatsApp Status; you choose where it goes. The video and message hold nothing about you or your budget.</li>
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
@@ -109,7 +111,7 @@ PAGES = {
 <p><strong>Grievance contact:</strong> ''' + GRIEVANCE + ''', <a href="mailto:''' + GRIEVANCE_EMAIL + '''">''' + GRIEVANCE_EMAIL + '''</a>. We reply within 30 days.</p>
 
 <h2>14. What we receive when you contact us</h2>
-<p>If you send us the problem log on WhatsApp or by email, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
+<p>If you send us the problem log on WhatsApp or by email, tell us what to improve from Home, or write to us on the contact page, we receive what you send and your WhatsApp number, name or email. We use it only to answer you and to fix the problem. We keep it for up to ''' + KEEP_MESSAGES + ''', then delete it. You can ask us to delete your messages at any time. Do not include your entries, backups, passwords or codes.</p>
 '''),
     'terms-of-use': ('Terms of use', 'The terms for using NSBudget and NSBudget Companion, free apps by Nivesh Sahayak.', '''
 <p class="lead">These terms apply to NSBudget, NSBudget Companion and this website, made by <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a>. By using them, you agree to these terms. If you do not agree, please do not use them.</p>
@@ -626,7 +628,7 @@ PAGES = {
 <li><strong>Gullu's words are easier to read:</strong> a speech bubble no longer flashes its whole text before typing it out, and his short remarks stay clear while he ducks.</li>
 </ul>
 
-<h2>Version 1.10, ''' + DATE + '''</h2>
+<h2>Version 1.10, 7 December 2026</h2>
 <ul>
 <li><strong>Gullu comes alive:</strong> it breathes, sways and blinks, squashes when it lands, swings its arms, and its coin wobbles. It hops in and waves, talks while its words type out, jingles its coin when money comes in, gives a thumbs up after a spend, worries when a spending rule goes over, wears a party hat on a streak milestone, points at + for your first entry, and takes a little walk now and then.</li>
 <li><strong>Your currency on Gullu's coin:</strong> the coin shows your budget's own sign, for every currency NSBudget offers (₹, $, €, £, ¥, रू, د.إ, ৳ and the rest). Currencies no longer in use are no longer offered for a new budget.</li>
