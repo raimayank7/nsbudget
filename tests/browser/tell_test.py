@@ -43,8 +43,14 @@ with sync_playwright() as p:
     visit(pg, '/', '[data-net]')
     pg.wait_for_selector('[data-streak-chip]')
     ok('the flame beside Gullu shows 3 days in a row', pg.get_attribute('[data-streak-chip]', 'data-streak-chip') == '3')
-    pg.wait_for_selector('[data-bubble="streak"]', timeout=10000)
-    ok('Gullu celebrates the 3-day milestone', '3 days in a row' in pg.inner_text('[data-bubble]'))
+    # opening counts for the streak too (11 Dec 2026), so the 3rd day may be celebrated as soon as the app opens that day,
+    # before this test reaches Home: either the bubble is showing now, or the milestone is already recorded
+    try:
+        pg.wait_for_selector('[data-bubble="streak"]', timeout=6000); said = pg.inner_text('[data-bubble]')
+    except Exception:
+        said = ''
+    marked = '3:' in (pg.evaluate("localStorage.getItem('nsbudget-gullu-milestones')") or '')
+    ok('Gullu celebrates the 3-day milestone', '3 days in a row' in said or marked, said or 'recorded earlier')
     if SHOTS: pg.screenshot(path=SHOTS + '/streak-home.png')
     pg.reload()
     pg.wait_for_selector('[data-streak-chip]')
