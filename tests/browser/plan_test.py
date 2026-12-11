@@ -56,8 +56,10 @@ with sync_playwright() as p:
         # --- ready-made lists
         visit(pg, '/accounts', '[data-account]')
         pg.click('a:has-text("Add account")')
+        pg.wait_for_selector('.add-chooser')
+        pg.click('a:has-text("Choose from the ready-made list")')
         pg.wait_for_selector('[name=find]')
-        ok('Add account opens the Savings list', pg.is_checked('[name=list][value=S]'))
+        ok('Add account asks what you are adding, and its ready-made list opens on Savings', pg.is_checked('[name=list][value=S]'))
         shot(pg, 'lists')
         pg.check('[name=list][value=""]')
         pg.fill('[name=find]', 'zzzz')

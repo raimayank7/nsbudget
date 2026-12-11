@@ -39,6 +39,15 @@ def set_up(pg, balances=None, keys=True, pin=''):
     return code
 
 
+MORE_FORMS = ('entry', 'bill', 'account', 'budget')
+
+
+def keep_more_open(pg, on=True):
+    """The forms keep their less-used fields under More (11 Dec 2026). Most tests use those fields, so they use the app's own
+    choice to keep More open (remembered on the device, as when a person opens it). easy_forms_test checks the closed default."""
+    pg.evaluate("([names, on]) => names.forEach((n) => localStorage.setItem('nsbudget-more-' + n, on ? '1' : '0'))", [list(MORE_FORMS), on])
+
+
 def set_pin(pg, pin, after=None):
     visit(pg, '/settings/all', '#s2')
     pg.click(B('Set a PIN'))
@@ -129,6 +138,7 @@ def entry(pg, tab, amount, note='', **picks):
     for name in sorted(picks, key=lambda n: n == 'costAccount'):
         pick(pg, name, picks[name])
     if note:
+        details(pg)
         pg.fill('[name=note]', note)
     save(pg, 'Entry saved')
 

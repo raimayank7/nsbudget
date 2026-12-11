@@ -174,7 +174,7 @@ export function AccountForm({ view, id, type }: { view: Overview; id: string; ty
   if (id && (!a || a.state === 'trash' || groupOf(a.type) === 'system')) return missing;
   if (!found) return <Loading />;
   if (!id && !TYPES.some((x) => x.type === type)) return <AddChooser />;
-  const t = TYPES.find((x) => x.type === type)!.type;
+  const t = TYPES.find((x) => x.type === type)?.type ?? a?.type ?? 'bank';
   return <TheForm view={view} account={a ?? null} opening={found.opening} used={found.used} type={t} />;
 }
 

@@ -136,6 +136,12 @@ def installed(p, profiles, name, url, channel='chrome', errors=None, fake=False,
     if errors is not None:
         watch(page, errors)
     page.wait_for_load_state()
+    # The forms keep less-used fields under More (11 Dec 2026). Most tests use those fields, so each new test profile starts with
+    # the app's own remembered choice "keep More open"; easy_forms_test turns it off to check the closed default.
+    try:
+        page.evaluate("['entry','bill','account','budget'].forEach((n) => { const k = 'nsbudget-more-' + n; if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); })")
+    except Exception:
+        pass
     return c, page
 
 
