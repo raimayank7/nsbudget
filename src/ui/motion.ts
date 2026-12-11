@@ -117,10 +117,14 @@ const finish = (): void => {
 };
 
 /* The old screen stays until the new one has its data, so nothing flashes. Browsers without this feature change at once. */
+/* Safari's engine (WebKit: every browser on an iPhone or iPad, and Safari on a Mac) closed the page while moving to Reports,
+   Look ahead, Month summary, Tax year and Streak (found 11 Dec 2026; also in 1.16.7). It changes screens at once instead. */
+const webkit = typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(navigator.userAgent);
+
 export function change(move: Move, update: () => void): void {
   const mine = ++turn;
   after = null;
-  if (typeof document.startViewTransition !== 'function' || document.hidden) {
+  if (webkit || typeof document.startViewTransition !== 'function' || document.hidden) {
     update();
     void settled().then(() => mine === turn && finish());
     return;
