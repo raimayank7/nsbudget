@@ -7,6 +7,7 @@
 import { ArrowLeft, BarChart3, BookOpen, Cog, Compass, CalendarRange, ChevronLeft, ChevronRight, Download, FileSpreadsheet, Gift, HandCoins, Laptop, LifeBuoy, ListPlus, PiggyBank, Repeat, Search, ShieldCheck, Smile, Target, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import KNOW from '../data/helpknow.json';
+import TOPIC_DATA from '../data/helptopics.json';
 
 export type Part = { id: string; title: string; html: string };
 type Kind = 'start' | 'guide' | 'topic';
@@ -16,36 +17,14 @@ type Topic = { id: string; title: string; line: string; Icon: LucideIcon; parts:
    (made with made-up data by tests/browser/help_shots.py) */
 export const shotUrl = (name: string): string => './help-shots/' + name;
 
-/* "Start here" and the step-by-step guides (owner 11 Dec 2026: what it is, how it works, guides and help, with screenshots) */
-const START: Topic[] = [
-  { id: 'what', title: 'What is NSBudget?', line: 'A free home budget app that stays on your phone', Icon: Compass, parts: ['what-is'], kind: 'start' },
-  { id: 'how', title: 'How NSBudget works', line: 'Your phone keeps the budget; backups keep it safe', Icon: Cog, parts: ['how-it-works'], kind: 'start' },
-];
-const GUIDES: Topic[] = [
-  { id: 'g-setup', title: 'Set up NSBudget in two minutes', line: 'Install it and start with the usual accounts', Icon: Download, parts: ['guide-setup'], kind: 'guide' },
-  { id: 'g-spend', title: 'Add your first spending', line: 'Amount, category, account, Save', Icon: ListPlus, parts: ['guide-spend'], kind: 'guide' },
-  { id: 'g-budget', title: 'Set a monthly budget', line: 'A limit for a category, and what is left', Icon: PiggyBank, parts: ['guide-budget'], kind: 'guide' },
-  { id: 'g-import', title: 'Import a bank statement', line: 'Excel, CSV or PDF, checked line by line', Icon: FileSpreadsheet, parts: ['guide-import'], kind: 'guide' },
-  { id: 'g-backup', title: 'Make a backup, move to a new phone', line: 'Save one file and bring it back', Icon: ShieldCheck, parts: ['guide-backup'], kind: 'guide' },
-  { id: 'g-computer', title: 'Use NSBudget on your computer', line: 'Scan a code and type on a big screen', Icon: Laptop, parts: ['guide-computer'], kind: 'guide' },
-];
 
-/* every part of Help belongs to one topic; a part added to Help later and not listed here goes into "More" by itself */
-const TOPICS: Topic[] = [
-  { id: 'start', title: 'Get started', line: 'Install NSBudget and choose your setup', Icon: Download, parts: ['install'] },
-  { id: 'entries', title: 'Add and find entries', line: 'Spending, income, transfers, search, voice and bill photos', Icon: ListPlus, parts: ['entries', 'search', 'voice', 'photo', 'message', 'family'], shot: 'topic-entries' },
-  { id: 'accounts', title: 'Accounts and categories', line: 'Banks, cards, cash, payment details and Receive money', Icon: Wallet, parts: ['accounts', 'pay'], shot: 'topic-accounts' },
-  { id: 'import', title: 'Bank statements', line: 'Import a statement or your own sheet', Icon: FileSpreadsheet, parts: ['import'], shot: 'import-review' },
-  { id: 'plan', title: 'Budgets, bills and goals', line: 'Plan your month, bill reminders, envelopes and the shopping list', Icon: Target, parts: ['budgets', 'reminders', 'shopping'], shot: 'topic-plan' },
-  { id: 'recurring', title: 'Recurring entries', line: 'Rent, salary, SIPs, EMIs and interest, added by themselves', Icon: Repeat, parts: ['automatic', 'recurring-more'], shot: 'topic-recurring' },
-  { id: 'ahead', title: 'Look ahead and planning', line: 'Money ahead, trips, savings challenges and tax saving', Icon: CalendarRange, parts: ['ahead', 'planning', 'taxyear'], shot: 'topic-ahead' },
-  { id: 'loans', title: 'Loans and lending', line: 'Money you owe and money owed to you', Icon: HandCoins, parts: ['loans'], shot: 'topic-loans' },
-  { id: 'reports', title: 'Reports and summaries', line: 'Reports, the month summary and your monthly letter', Icon: BarChart3, parts: ['reports', 'summary', 'letter'], shot: 'topic-reports' },
-  { id: 'helper', title: 'Gullu and Nidhi', line: 'Your helper, its tab, streak, outfits and places', Icon: Smile, parts: ['gullu', 'nidhi', 'helper-tab', 'tell', 'gullu-more', 'streak', 'wardrobe'], shot: 'topic-helper' },
-  { id: 'devices', title: 'Computer and family phone', line: 'Use NSBudget on a laptop or on a family member\'s phone', Icon: Laptop, parts: ['computer', 'family-phone'], shot: 'computer-phone' },
-  { id: 'safety', title: 'Backups and safety', line: 'Backups, a new phone, the PIN and the look', Icon: ShieldCheck, parts: ['backup', 'look'], shot: 'backup-save' },
-  { id: 'offers', title: 'Offers and support', line: 'The offer cards and how to support NSBudget', Icon: Gift, parts: ['offers'] },
-];
+
+/* the topics and guides, in order: one list for this screen and for help.niveshsahayak.in (scripts/make_legal.py copies it to
+   public/help/topics.json, which the help site reads). Every part of Help belongs to one; a part added to Help later and not listed
+   there goes into "More" by itself. */
+const ICONS: Record<string, LucideIcon> = { Compass, Cog, Download, ListPlus, PiggyBank, FileSpreadsheet, ShieldCheck, Laptop, Wallet, Target, Repeat, CalendarRange, HandCoins, BarChart3, Smile, Gift };
+const ALL: Topic[] = (TOPIC_DATA as { id: string; kind: Kind; title: string; line: string; icon: string; parts: string[]; shot?: string }[])
+  .map((t) => ({ ...t, Icon: ICONS[t.icon] ?? LifeBuoy }));
 const MORE_HELP = 'more-help';
 
 /* split the Help page's <main> into its parts (each <h2> and what follows it) */
@@ -64,7 +43,7 @@ export function splitParts(main: Element): Part[] {
 
 const topicsFor = (parts: Part[]): Topic[] => {
   const have = new Set(parts.map((p) => p.id));
-  const all = [...START, ...GUIDES, ...TOPICS];
+  const all = ALL;
   const listed = new Set(all.flatMap((t) => t.parts));
   const out = all.map((t) => ({ ...t, parts: t.parts.filter((id) => have.has(id)) })).filter((t) => t.parts.length);
   const rest = parts.filter((p) => !listed.has(p.id) && p.id !== MORE_HELP).map((p) => p.id);

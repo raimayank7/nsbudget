@@ -908,3 +908,9 @@ for _slug in ('help', 'privacy-policy'):
 with open(os.path.join(HERE, '..', 'src', 'data', 'helpknow.json'), 'w', encoding='utf-8', newline='\n') as f:
     _j.dump(_know, f, ensure_ascii=False, indent=0)
 print('helper knowledge:', len(_know), 'parts')
+
+# The Help topics and guides (src/data/helptopics.json, also what the app's help centre uses) go next to the Help page, so
+# help.niveshsahayak.in can build its NSBudget pages in the same order (ns-docs scripts/pull_external.py, 11 Dec 2026).
+import shutil as _sh
+_sh.copyfile(os.path.join(HERE, '..', 'src', 'data', 'helptopics.json'), os.path.join(OUT, 'help', 'topics.json'))
+print('help topics: public/help/topics.json')
