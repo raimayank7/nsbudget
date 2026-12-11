@@ -42,9 +42,9 @@ with sync_playwright() as p:
         pg = b.new_page()
         watch(pg, errors)
         pg.goto(site.url('/'))
-        ok('the website page opens without the app', 'Know where your money goes' in pg.inner_text('h1') and pg.evaluate("[...document.scripts].filter(s => s.type !== 'application/ld+json' && s.src !== 'https://static.cloudflareinsights.com/beacon.min.js').length") == 0)
+        ok('the website page opens without the app', 'Know where your money goes' in pg.inner_text('h1') and pg.evaluate("[...document.scripts].filter(s => s.type !== 'application/ld+json' && s.src !== 'https://static.cloudflareinsights.com/beacon.min.js' && !s.src.endsWith('/count.js')).length") == 0)
         # the only script on the website pages is Cloudflare's visit counter (owner 11 Dec 2026); the app itself has none
-        ok('the website page counts visits with Cloudflare only', pg.evaluate("[...document.scripts].filter(s => s.src).map(s => s.src)") == ['https://static.cloudflareinsights.com/beacon.min.js'])
+        ok('the website page has only its visit counters (own counter, Cloudflare)', pg.evaluate("[...document.scripts].filter(s => s.src).map(s => s.src)") == [site.url('/count.js'), 'https://static.cloudflareinsights.com/beacon.min.js'])
         pg.goto(site.url('/app/'))
         pg.wait_for_selector('text=ready for offline use', timeout=20000)
         ok('a normal browser tab shows install steps and makes no budget', pg.evaluate(DBS) == [] and bool(pg.query_selector('text=How to install')) and not pg.query_selector('[data-step]'))

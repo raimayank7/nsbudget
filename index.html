@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com https://nsbudget-count.send-meet.workers.dev; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://budget.niveshsahayak.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSBudget">
@@ -42,6 +42,7 @@ a{color:var(--ac)}h1,h2,h3{font-family:"Fraunces Variable",Georgia,"Noto Serif",
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:14px;font-weight:700;text-decoration:none;background:linear-gradient(#efd182,#d6a94a 55%,#c4952f);border:1px solid #a97f24;color:#1f1605!important;text-shadow:0 1px 0 #ffffff59;box-shadow:inset 0 1px 0 #fff7d6,inset 0 -2px 0 #a97f2459,0 10px 24px -8px #0008}
 .go:hover{filter:brightness(1.05)}.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .early{display:inline-block;margin:14px 0 0;padding:8px 12px;border-radius:10px;background:#ffffff18;border-left:4px solid #e7c56d;font-size:.95rem}
+.count{margin:10px 0 0;font-size:.95rem;opacity:.92}.count::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e7c56d;margin-right:8px;vertical-align:middle}
 .phones{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin-bottom:-6px}
 .phones img{display:block;width:30%;max-width:210px;height:auto;border-radius:22px 22px 0 0;border:6px solid #021c19;border-bottom:0;box-shadow:0 -6px 30px #0006}
 .phones img:nth-child(2){width:34%;max-width:236px}
@@ -66,7 +67,8 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 <h1>Know where your money goes. <em>Keep it private.</em></h1>
 <p>NSBudget is a home budget app for your phone. Note what you spend and earn, plan budgets and bills, and see clear reports. It works without the internet, and your entries stay on your device.</p>
 <p><a class="go" href="./app/">Install NSBudget, free</a></p>
-<p class="early"><strong>Free to use.</strong> No account, no trackers, and your budget stays on your device.</p>
+<p class="early"><strong>Free to use.</strong> No account, no trackers in the app, and your budget stays on your device.</p>
+<p class="count" data-count hidden></p>
 </div>
 <div class="phones" aria-hidden="true">
 <img src="./app/shots/phone-list.webp" alt="" width="390" height="844" vite-ignore>
@@ -127,6 +129,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a></p>
 </div>
 </footer>
+<script src="./count.js" defer></script>
 <!-- visit counter for the website pages only (owner 11 Dec 2026); the app at /app/ counts nothing -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "489c5d5c177c4e4886cd9419c1867b06"}'></script>
 </body>
