@@ -4,7 +4,8 @@
 (function () {
   var API = 'https://nsbudget-count.send-meet.workers.dev', SHOW_FROM = 10000, KEY = 'nsbudget-home-counted';
   var el = document.querySelector('[data-count]');
-  if (!el || !window.fetch) return;
+  /* only on the real site: test copies and previews must not count or show errors */
+  if (!el || !window.fetch || location.hostname !== 'budget.niveshsahayak.in') return;
   var d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), counted = '';
   try { counted = localStorage.getItem(KEY) || ''; } catch (e) { /* private window: counts each time, the server limits it */ }
   var ask = counted === today ? fetch(API + '/total') : fetch(API + '/hit', { method: 'POST' });

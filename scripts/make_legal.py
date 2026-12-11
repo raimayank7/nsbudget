@@ -500,7 +500,7 @@ PAGES = {
 
 <h2>Version 1.16.8, 11 December 2026</h2>
 <ul>
-<li><strong>Easier forms:</strong> spending, income and transfers each have their own colour. Adding an account takes two simple steps, and the entry and budget forms are shorter: the extras are one tap away under <strong>More</strong>, which remembers if you keep it open.</li>
+<li><strong>Easier entry screens:</strong> spending, income and transfers each have their own colour. Adding an account takes two simple steps, and the entry and budget screens are shorter: the extras are one tap away under <strong>More</strong>, which remembers if you keep it open.</li>
 <li><strong>Settings in groups:</strong> Settings is now a short list of groups, each on its own screen (on a computer the list stays beside the open group). Spend, Income and Transfer left Home: the <strong>+</strong> button does them.</li>
 <li><strong>Opening counts for your streak:</strong> a day you open NSBudget now counts, not only a day you add something. Only the date is remembered, on this device.</li>
 <li><strong>11 new badges:</strong> two weeks, fifty days, a hundred days and half a year in a row, 300 days used, three and twelve full months, 100 and 1,000 entries, three goals and three challenges.</li>
