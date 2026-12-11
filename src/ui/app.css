@@ -1217,3 +1217,29 @@ dialog.ask-full::backdrop{background:var(--bg)}
 .recommend .main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;margin:0 auto;min-height:48px}
 .rec-text{padding:10px 12px;border-radius:10px;background:var(--band);font-size:.95rem}
 .recommend .row{display:flex;gap:10px;flex-wrap:wrap}.recommend .row button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+/* Spending, income and transfers each look different (owner 11 Dec 2026): colour, a sign before the amount, the title's badge.
+   Same colours as the + menu; the darker shade keeps text readable on the light page, the lighter one on the dark page. */
+:root{--k-spend:#b04e1c;--k-income:#0a7766;--k-move:#2f5cb1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--k-spend:#f39461;--k-income:#45cfb4;--k-move:#8fb0f5}}
+:root[data-theme=dark]{--k-spend:#f39461;--k-income:#45cfb4;--k-move:#8fb0f5}
+main:has([name=tab][value=spend]:checked){--kind:var(--k-spend);--kind-sign:"−"}
+main:has([name=tab][value=income]:checked){--kind:var(--k-income);--kind-sign:"+"}
+main:has([name=tab][value=move]:checked){--kind:var(--k-move);--kind-sign:"⇄"}
+main:has([name=tab]:checked) .tabs.kinds input:checked+span{color:var(--kind);box-shadow:inset 0 -3px var(--kind)}
+main:has([name=tab]:checked) .field:has(>.money [name=amount]){border-color:var(--kind);background:color-mix(in srgb,var(--kind) 9%,var(--card));box-shadow:inset 0 -4px var(--kind)}
+main:has([name=tab]:checked) .field:has(>.money [name=amount]) .money>span:first-child{color:var(--kind)}
+main:has([name=tab]:checked) .field:has(>.money [name=amount]) .money>span:first-child::before{content:var(--kind-sign,"");margin-right:4px;font-weight:800}
+main:has([name=tab]:checked) [name=amount]{color:var(--kind)}
+.kind-badge{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:50%;background:var(--kind,var(--ac));color:#fff;vertical-align:middle;flex:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kind-badge{color:#111}}:root[data-theme=dark] .kind-badge{color:#111}
+.form-head h1:has(.kind-badge){display:flex;align-items:center;color:var(--kind,inherit)}
+.plus-menu .pm-spend .pm-ic{background:var(--k-spend)}.plus-menu .pm-income .pm-ic{background:var(--k-income)}.plus-menu .pm-move .pm-ic{background:var(--k-move)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plus-menu .pm-ic{color:#111}}:root[data-theme=dark] .plus-menu .pm-ic{color:#111}
+/* the quick ways to fill an entry: one small row with icons, not three big buttons */
+.paste-msg:not(.open)>.row{display:flex;flex-wrap:wrap;gap:8px}
+.paste-msg:not(.open)>.row>:is(button,.button){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;font-size:.92rem}
+/* the account chooser (step 1 of Add account) */
+.add-chooser .list-head{margin:18px 0 6px;font-size:1rem}
+.add-chooser .item small{display:block;color:var(--soft);font-weight:400}
+.add-chooser .item .go{margin-left:auto;color:var(--soft)}
+
