@@ -22,7 +22,7 @@ def run(p, who, dark):
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-buddy]')
     pg.wait_for_timeout(3500)
-    art = pg.evaluate("!!document.querySelector('.buddy svg.gullu')?.dataset.art")
+    art = pg.evaluate("!!document.querySelector('.buddy svg.helper')?.dataset.art")
     pg.screenshot(path=f'{OUT}/{who}-{"dark" if dark else "light"}-home.png')
     if not dark:
         for a in ['wave', 'cheer', 'surprise', 'proud', 'thumbs', 'worry', 'yawn', 'look']:
