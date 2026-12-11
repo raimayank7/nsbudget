@@ -1,7 +1,6 @@
 import { askAboutProblems, clearProblems, emailLink, problems, problemText, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
 import { useState, useSyncExternalStore } from 'react';
 import { VERSION } from '../version';
-import { counting, setCounting } from './usage';
 import { LegalLinks } from './Legal';
 import { offlineState, onOffline } from '../../shared/offline';
 import { apply, checkTotals, newId } from '../core/db';
@@ -185,7 +184,6 @@ function BudgetId({ budgetId }: { budgetId: string }) {
 function ProblemLog() {
   const [list, setList] = useState(problems);
   const [ask, setAsk] = useState(askAboutProblems);
-  const [cnt, setCnt] = useState(counting);
   return (
     <section aria-labelledby="s11"><h2 id="s11"><Bug className="hi" aria-hidden="true" />Problems on this device</h2>
       {list.length ? <>
@@ -199,7 +197,6 @@ function ProblemLog() {
         </div>
       </> : <p className="soft" data-problem-log-empty>No problems noted on this device.</p>}
       <Tick name="askproblems" label="Let my helper tell me when something goes wrong" help="At most once a day, and only for new problems. You choose whether to send the details." on={ask} set={(on) => { setAskAboutProblems(on); setAsk(on); }} />
-      <Tick name="countuse" label="Help count NSBudget's users" help="Once when you start, and once a day you open it, NSBudget tells our counter only that it was used. No ID, no entries, no amounts, nothing about you." on={cnt} set={(on) => { setCounting(on); setCnt(on); }} />
     </section>
   );
 }

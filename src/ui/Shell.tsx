@@ -188,8 +188,8 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
   const hasBudget = !!view?.settings;
   useEffect(() => {
     if (!hasBudget) return;
-    noteOpen(); hooks.countUse?.();
-    const back = (): void => { if (document.visibilityState === 'visible') { noteOpen(); hooks.countUse?.(); } };
+    noteOpen();
+    const back = (): void => { if (document.visibilityState === 'visible') noteOpen(); };
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, [hasBudget]);
