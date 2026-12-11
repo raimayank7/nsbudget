@@ -866,7 +866,7 @@ for slug, (title, desc, body) in PAGES.items():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https://budget.niveshsahayak.in; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#05302b">
 <title>{title} | NSBudget</title>
@@ -893,7 +893,7 @@ for slug, (title, desc, body) in PAGES.items():
 <nav class="legal" aria-label="More pages">{nav}</nav>
 </main>
 <footer class="wrap"><p>&copy; 2026 Nivesh Sahayak. All rights reserved.</p><p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/">Nivesh Sahayak</a></p></footer>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "489c5d5c177c4e4886cd9419c1867b06"}}'></script>
+<script src="/cf.js" defer></script>
 </body>
 </html>
 '''
