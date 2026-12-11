@@ -42,7 +42,7 @@ function Gate() {
         <img className="gate-shot" src="./shots/phone-home.webp" alt="" width="390" height="844" />
       </div>
       {!ready && whichPlace() !== 'ios' ? <details className="gate-tab" data-intab>
-        <summary>Cannot install in this browser?</summary>
+        <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>Cannot install in this browser?</summary>
         <p>Some browsers, such as DuckDuckGo, cannot install apps. NSBudget can run in this browser tab instead. But then clearing this browser's data (in DuckDuckGo, the Fire button) deletes your budget too, so save a backup often.</p>
         <button type="button" onClick={runInTab}>Use NSBudget in this tab</button>
       </details> : null}
