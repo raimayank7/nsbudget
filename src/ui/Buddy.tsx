@@ -174,7 +174,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
       /* something new in the wardrobe, earned with the best run (9 Dec 2026): announced once each */
       keepEarned(st.s.best);   /* earned under the shorter unlock days: kept, and not announced again (11 Dec 2026) */
       const seen = [...store.get('unlocked').split('|').filter(Boolean), ...keptEarned()];
-      const fresh = feel('streak') ? newlyOpen(st.s.best, seen).filter((x) => !x.who || x.who === helper()) : [];
+      const fresh = feel('streak') ? newlyOpen(st.s.best, seen, undefined, st.s.total).filter((x) => !x.who || x.who === helper()) : [];
       if (fresh.length) {
         store.set('unlocked', [...seen, ...fresh.map((x) => x.key)].slice(-60).join('|'));
         sound('cheer');

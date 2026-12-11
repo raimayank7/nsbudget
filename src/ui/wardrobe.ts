@@ -1,6 +1,6 @@
 /* The outfit and place chosen on this device (core/wardrobe.ts has what exists and when it unlocks). Changing them tells the
    page at once, through the same event as changing the helper, so the corner helper redraws. */
-import { OUTFITS, PLACES, READY, earnedBefore, outfitKey, placeKey, type Who } from '../core/wardrobe';
+import { OUTFITS, PLACES, READY, earnedBefore, isOpen, outfitKey, placeKey, type Who } from '../core/wardrobe';
 
 const get = (k: string): string => { try { return globalThis.localStorage?.getItem('nsbudget-' + k) ?? ''; } catch { return ''; } };
 const put = (k: string, v: string): void => {
@@ -21,7 +21,7 @@ export const keepEarned = (best: number): void => {
   try { if (localStorage.getItem('nsbudget-wardrobe-kept') === null) localStorage.setItem('nsbudget-wardrobe-kept', earnedBefore(best).join('|')); } catch { /* fine */ }
 };
 export const keptEarned = (): string[] => get('wardrobe-kept').split('|').filter(Boolean);
-export const isEarned = (key: string, days: number, best: number): boolean => best >= days || keptEarned().includes(key);
+export const isEarned = (key: string, days: number, best: number, total = best): boolean => isOpen(days, best, total) || keptEarned().includes(key);
 export const placeUrl = (id: string): string => `./helpers/place-${id}.webp`;
 /* places that also have a gently moving clip (11 Dec 2026, owner: every still picture becomes a video): helpers/video/place-<id>.mp4 */
 export const PLACE_CLIPS = new Set<string>(['kerala', 'himalaya', 'desert', 'marinedrive', 'tea', 'ladakh']);

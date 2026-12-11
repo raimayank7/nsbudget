@@ -7,7 +7,7 @@ import { addDays } from '../core/extras';
 import { showDate, today } from '../core/money';
 import { badgesOf, monthsTracked, REST_DAYS, streakOf, type Streak } from '../core/streak';
 import { useData } from './kit';
-import { nextUp, outfitsFor, placesReady } from '../core/wardrobe';
+import { byTotal, nextUp, outfitsFor, placesReady } from '../core/wardrobe';
 import { helper, helperName, onHelper } from './helper';
 import { isEarned, keepEarned, keptEarned, outfitOf, placeOf, placeUrl, setOutfit, setPlace } from './wardrobe';
 import { openDays } from './opens';
@@ -17,7 +17,7 @@ import { Gullu } from './Gullu';
 
 /* The helper's wardrobe (owner 9 Dec 2026): outfits and places earned with the best run of days in a row. Shown only once some
    pictures are in the app (core/wardrobe.ts READY). */
-function Wardrobe({ best }: { best: number }) {
+function Wardrobe({ best, total }: { best: number; total: number }) {
   const [, redraw] = useState(0);
   useEffect(() => onHelper(() => redraw((n) => n + 1)), []);
   const who = helper();
@@ -26,22 +26,23 @@ function Wardrobe({ best }: { best: number }) {
   keepEarned(best);   /* anything earned under the shorter unlock days stays (11 Dec 2026) */
   const kept = keptEarned();
   const cur = outfitOf(who), pl = placeOf();
-  const nx = nextUp(best, who, undefined, kept);
+  const nx = nextUp(best, who, undefined, kept, total);
+  const when = (n: number): string => (byTotal(n) ? `At ${days(n)} used in all` : `At ${days(n)} in a row`);
   const days = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`;
   return (
     <section aria-labelledby="st-w" className="wardrobe"><h2 id="st-w"><Shirt className="hi" aria-hidden="true" />{helperName()}'s wardrobe</h2>
       <div className="ward-stage" data-place={pl || undefined} style={pl ? { backgroundImage: `url(${placeUrl(pl)})` } : undefined}>{pl ? <PlaceBg id={pl} /> : null}<Gullu mood="happy" size={200} lively video /></div>
-      <p className="help" data-next>{nx ? `${nx.left} more ${nx.left === 1 ? 'day' : 'days'} in a row to unlock ${nx.name}. Your best run counts, so a missed day never takes anything away.` : 'You have unlocked everything here. Wonderful!'}</p>
+      <p className="help" data-next>{nx ? (nx.total ? `${nx.left} more ${nx.left === 1 ? 'day' : 'days'} of using NSBudget to unlock ${nx.name}. After the first year every day you use it counts, in a row or not.` : `${nx.left} more ${nx.left === 1 ? 'day' : 'days'} in a row to unlock ${nx.name}. Your best run counts, so a missed day never takes anything away.`) : 'You have unlocked everything here. Wonderful!'}</p>
       {outfits.length ? <><h3>Outfits</h3>
-        <div className="ward-grid" role="radiogroup" aria-label="Outfit">{[{ id: '', name: 'Everyday', days: 0 }, ...outfits].map((o) => { const open = !o.id || isEarned(`${who}-${o.id}`, o.days, best); return (
+        <div className="ward-grid" role="radiogroup" aria-label="Outfit">{[{ id: '', name: 'Everyday', days: 0 }, ...outfits].map((o) => { const open = !o.id || isEarned(`${who}-${o.id}`, o.days, best, total); return (
           <button key={o.id || 'everyday'} type="button" role="radio" aria-checked={cur === o.id} aria-disabled={!open} className="ward-item" data-ward={o.id || 'everyday'} onClick={() => open && setOutfit(who, o.id)}>
             <img src={artUrl(who, (o.id ? o.id + '-' : '') + 'happy')} alt="" width="72" height="72" loading="lazy" /><strong>{o.name}</strong>
-            <small>{!open ? <><Lock size={13} aria-hidden="true" /> At {days(o.days)} in a row</> : cur === o.id ? 'Wearing now' : 'Tap to wear'}</small></button>); })}</div></> : null}
+            <small>{!open ? <><Lock size={13} aria-hidden="true" /> {when(o.days)}</> : cur === o.id ? 'Wearing now' : 'Tap to wear'}</small></button>); })}</div></> : null}
       {places.length ? <><h3>Places</h3>
-        <div className="ward-grid ward-places" role="radiogroup" aria-label="Place">{places.map((p) => { const open = isEarned('place-' + p.id, p.days, best); return (
+        <div className="ward-grid ward-places" role="radiogroup" aria-label="Place">{places.map((p) => { const open = isEarned('place-' + p.id, p.days, best, total); return (
           <button key={p.id} type="button" role="radio" aria-checked={pl === p.id} aria-disabled={!open} className="ward-item" data-ward={'place-' + p.id} onClick={() => open && setPlace(p.id)}>
             <img src={placeUrl(p.id)} alt="" width="160" height="90" loading="lazy" /><strong>{p.name}</strong>
-            <small>{!open ? <><Lock size={13} aria-hidden="true" /> At {days(p.days)} in a row</> : pl === p.id ? 'Showing now' : 'Tap to show'}</small></button>); })}</div></> : null}
+            <small>{!open ? <><Lock size={13} aria-hidden="true" /> {when(p.days)}</> : pl === p.id ? 'Showing now' : 'Tap to show'}</small></button>); })}</div></> : null}
     </section>
   );
 }
@@ -76,7 +77,7 @@ export function StreakPage() {
         <p><small>Best ever</small><strong>{s.best.toLocaleString('en-IN')}</strong><small>{s.total.toLocaleString('en-IN')} {s.total === 1 ? 'day' : 'days'} used in all</small></p>
         <p><small>Rest days left this month</small><strong>{s.restLeft}</strong><small>of {REST_DAYS}</small></p>
       </div>
-      <Wardrobe best={s.best} />
+      <Wardrobe best={s.best} total={s.total} />
       <section aria-labelledby="st-c"><h2 id="st-c"><CalendarDays className="hi" aria-hidden="true" />The last five weeks</h2>
         {/* lined up under the weekdays (Monday first), today always outlined (6 Dec 2026, from the phone walk-through) */}
         <p className="streak-week" aria-hidden="true">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}</p>
