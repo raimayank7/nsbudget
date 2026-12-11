@@ -821,6 +821,11 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 /* the helper's wardrobe on the Streak page (9 Dec 2026) */
 .ward-stage{display:flex;align-items:flex-end;justify-content:center;height:270px;margin:8px 0 6px;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--band),var(--card)) center/cover;border:1px solid var(--thin)}
 .ward-stage .gullu{margin-bottom:-6px}
+.ward-stage{position:relative}
+.ward-stage>.place-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none;z-index:0}
+.ward-stage>.place-clip.on{opacity:1}
+.ward-stage>.gullu{position:relative;z-index:1}
+.ward-stage>.stage-say{z-index:2}
 .ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:6px 0 14px}
 .ward-item{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 8px;border-radius:var(--r);background:var(--card);border:1px solid var(--thin);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
 .ward-item img{width:72px;height:72px;object-fit:contain}
