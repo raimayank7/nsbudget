@@ -6,9 +6,12 @@ export function isInstalled(): boolean {
   return modes.some((m) => matchMedia(`(display-mode: ${m})`).matches) || (navigator as { standalone?: boolean }).standalone === true;
 }
 
-/* DuckDuckGo cannot install web apps (only a home-screen shortcut that opens a tab), so NSBudget runs in its tab there (owner
-   11 Dec 2026), with a lasting note: DuckDuckGo's Fire button and its clear-on-exit setting delete the budget with the rest. */
-export const tabOnly = (): boolean => /DuckDuckGo\//.test(navigator.userAgent);
+/* Some browsers cannot install web apps at all (DuckDuckGo makes only a home-screen shortcut that opens a tab, and it reports itself
+   as Chrome, so it cannot be told apart). There the person may choose to use NSBudget in the tab (owner 11 Dec 2026); a lasting
+   note then says that clearing the browser's data deletes the budget too. Kept on this device only. */
+const IN_TAB = 'nsbudget-intab';
+export const tabOnly = (): boolean => { try { return localStorage.getItem(IN_TAB) === '1'; } catch { return false; } };
+export function runInTab(): void { localStorage.setItem(IN_TAB, '1'); location.reload(); }
 
 let saved: InstallPrompt | null = null;
 const listeners = new Set<() => void>();

@@ -4,7 +4,7 @@ import './ui/app.css';
 import { offlineState, onOffline, startOffline } from '../shared/offline';
 import { Logo } from './Logo';
 import { startTheme } from './theme';
-import { canInstall, install, isInstalled, onInstall, tabOnly, watchInstall, whichPlace } from './install';
+import { canInstall, install, isInstalled, onInstall, tabOnly, runInTab, watchInstall, whichPlace } from './install';
 import { hooks } from './core/hooks';
 import { startProblemLog } from './core/problems';
 import { VERSION } from './version';
@@ -41,6 +41,11 @@ function Gate() {
         <section><h2>How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
         <img className="gate-shot" src="./shots/phone-home.webp" alt="" width="390" height="844" />
       </div>
+      {!ready && whichPlace() !== 'ios' ? <details className="gate-tab" data-intab>
+        <summary>Cannot install in this browser?</summary>
+        <p>Some browsers, such as DuckDuckGo, cannot install apps. NSBudget can run in this browser tab instead. But then clearing this browser's data (in DuckDuckGo, the Fire button) deletes your budget too, so save a backup often.</p>
+        <button type="button" onClick={runInTab}>Use NSBudget in this tab</button>
+      </details> : null}
       <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
       <p className="soft">GitHub hosts this page and can see visitors' IP addresses. It does not receive your entries. <a href="./licences.txt">Open-source licences</a></p>
       <p className="soft legal"><a href="../privacy-policy/">Privacy policy</a> · <a href="../terms-of-use/">Terms of use</a> · <a href="../disclaimer/">Disclaimer</a></p>
@@ -61,13 +66,13 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-/* In DuckDuckGo: a note that stays at the top until closed for this visit */
+/* Running in a tab: a note that stays at the top until closed for this visit */
 function TabNote() {
   const [shut, setShut] = useState(() => sessionStorage.getItem('nsbudget-tabnote') === '1');
   if (shut) return null;
   return (
     <div role="note" data-tabnote style={{ background: '#fff4d6', color: '#5a3b00', padding: '8px 12px', fontSize: '14px', lineHeight: 1.4, display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-      <span style={{ flex: 1 }}>DuckDuckGo cannot install NSBudget, so it runs in this tab. The Fire button, or clearing data when DuckDuckGo closes, deletes your budget too. Save a backup often (More › Backup), or use Chrome, Edge or Brave.</span>
+      <span style={{ flex: 1 }}>NSBudget is running in this browser tab, not installed. Clearing this browser's data (in DuckDuckGo, the Fire button or clearing when it closes) deletes your budget too. Save a backup often (More › Backup), or install it from Chrome, Edge or Brave.</span>
       <button type="button" className="plain-button" style={{ minHeight: '44px', minWidth: '44px' }} onClick={() => { sessionStorage.setItem('nsbudget-tabnote', '1'); setShut(true); }} aria-label="Close this note">✕</button>
     </div>
   );
