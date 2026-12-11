@@ -119,4 +119,23 @@ describe('the pairing helper', () => {
     expect(Math.min(...first)).toBeGreaterThan(1750);
     expect(Math.max(...first)).toBeLessThan(2250);
   });
+  it('keeps a come-back note for a trusted phone: readable by its room only, no digits, no reply, gone after two minutes', () => {
+    const { lobby, wait } = make();
+    const got: ToComputer[] = [];
+    let closed = 0;
+    const r = lobby.open('pc', { room: roomId(7), back: BOX }, (m) => void got.push(m), () => void closed++);
+    expect(r.ok).toBe(true);
+    expect(got).toEqual([{ t: 'back', seconds: ROOM_MS / 1000 }]);
+    expect(lobby.back('phone', { room: roomId(8) })).toEqual({ ok: false, why: 'gone' });
+    expect(lobby.back('phone', { room: roomId(7) })).toEqual({ ok: true, box: BOX });
+    expect(lobby.back('phone', { room: roomId(7) })).toEqual({ ok: true, box: BOX });
+    /* a scan reply never reaches a note, and the note never answers to digits */
+    expect(lobby.scan('phone', { room: roomId(7), box: BOX })).toEqual({ ok: false, why: 'gone' });
+    expect(lobby.back('phone', { room: 'x' })).toEqual({ ok: false, why: 'bad' });
+    expect(lobby.open('pc', { room: roomId(7), back: BOX }, () => undefined, () => undefined)).toEqual({ ok: false, why: 'bad' });
+    expect(lobby.open('pc', { room: roomId(9), back: 'short' }, () => undefined, () => undefined)).toEqual({ ok: false, why: 'bad' });
+    wait(ROOM_MS + 1);
+    expect(lobby.back('phone', { room: roomId(7) })).toEqual({ ok: false, why: 'gone' });
+    expect(closed).toBe(1);
+  });
 });

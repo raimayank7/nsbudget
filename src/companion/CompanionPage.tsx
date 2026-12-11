@@ -165,6 +165,8 @@ export function CompanionPage() {
           <div className="row">{stopButton}</div>
         </> : null}
         {s.screen ? <p className="soft" role="status" data-screen>{s.screen}</p> : null}
+        {/Android/.test(navigator.userAgent) ? <details className="soft" data-battery><summary>Keep the connection steady</summary>
+          <p>Android may stop your browser to save battery. For a steadier connection: phone Settings › Apps › Chrome (or the browser you use) › Battery › Unrestricted. If the connection still pauses while the screen is off, it comes back by itself when you open NSBudget again.</p></details> : null}
       </section>
 
       {stage.at === 'start' || stage.at === 'on' ? <>

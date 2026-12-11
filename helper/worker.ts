@@ -45,7 +45,7 @@ export class LobbyRoom extends DurableObject<Env> {
       return Response.json({ ok: false, why: 'bad' }, { status: 400 });
     }
     const body = Object(m) as Record<string, unknown>;
-    const r = path === '/join' ? this.lobby.join(ip, body) : path === '/answer' ? this.lobby.answer(ip, body) : this.lobby.scan(ip, body);
+    const r = path === '/join' ? this.lobby.join(ip, body) : path === '/answer' ? this.lobby.answer(ip, body) : path === '/back' ? this.lobby.back(ip, body) : this.lobby.scan(ip, body);
     return Response.json(r, { status: r.ok ? 200 : STATUS[r.why] });
   }
 
@@ -102,7 +102,7 @@ export default {
     const lobby = env.LOBBY.get(env.LOBBY.idFromName('lobby'));
     if (path === '/open' && req.headers.get('Upgrade') === 'websocket') return lobby.fetch(req);
     /* Sent as plain text, so the browser does not need to ask first. */
-    if (req.method !== 'POST' || !['/join', '/answer', '/scan'].includes(path)) return out(new Response('Not found', { status: 404 }));
+    if (req.method !== 'POST' || !['/join', '/answer', '/scan', '/back'].includes(path)) return out(new Response('Not found', { status: 404 }));
     if (Number(req.headers.get('Content-Length') ?? MAX_BODY + 1) > MAX_BODY) return out(Response.json({ ok: false, why: 'bad' }, { status: 413 }));
     return out(await lobby.fetch(req));
   },

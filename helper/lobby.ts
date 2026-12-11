@@ -15,10 +15,13 @@ const ROOM = /^[0-9a-f]{32}$/;
 const DIGITS = /^\d{6}$/;
 const BOX = /^[A-Za-z0-9_-]{40,1300}$/;
 
-export type ToComputer = { t: 'code'; digits: string; seconds: number } | { t: 'joined' } | { t: 'answer'; answer: string } | { t: 'scan'; box: string };
+export type ToComputer = { t: 'code'; digits: string; seconds: number } | { t: 'back'; seconds: number } | { t: 'joined' } | { t: 'answer'; answer: string } | { t: 'scan'; box: string };
 export type Why = 'bad' | 'busy' | 'code' | 'gone';
-export type Result = { ok: true; offer?: string; ticket?: string } | { ok: false; why: Why };
-type Room = { digits: string; room: string; offer: string; end: number; ticket: string; send(m: ToComputer): void; close(): void };
+export type Result = { ok: true; offer?: string; ticket?: string; box?: string } | { ok: false; why: Why };
+/* back: a come-back note (owner 11 Dec 2026): a trusted phone that lost its connection while its screen was off picks up the
+   computer's new code here by itself when it wakes. The note is locked with the secret the two devices share: the helper sees
+   only a room name and a locked box, as for a scan. It has no digits and takes no reply. */
+type Room = { digits: string; room: string; offer: string; back?: string; end: number; ticket: string; send(m: ToComputer): void; close(): void };
 
 const no = (why: Why): Result => ({ ok: false, why });
 const isText = (v: unknown, re: RegExp): v is string => typeof v === 'string' && re.test(v);
@@ -68,9 +71,16 @@ export class Lobby {
   }
 
   /* A computer shows a new code. Returns a way to stop it. */
-  open(ip: string, m: { room?: unknown; offer?: unknown }, send: Room['send'], close: Room['close']): { ok: true; stop(): void } | { ok: false; why: Why } {
+  open(ip: string, m: { room?: unknown; offer?: unknown; back?: unknown }, send: Room['send'], close: Room['close']): { ok: true; stop(): void } | { ok: false; why: Why } {
     this.tidy();
     if (this.over('open ' + ip, LIMIT.open) || this.rooms.size >= MAX_ROOMS) return { ok: false, why: 'busy' };
+    if (m.back !== undefined) {
+      if (!isText(m.room, ROOM) || !isText(m.back, BOX) || [...this.rooms].some((x) => x.room === m.room)) return { ok: false, why: 'bad' };
+      const b: Room = { digits: '', room: m.room, offer: '', back: m.back, end: this.now() + ROOM_MS, ticket: '', send, close };
+      this.rooms.add(b);
+      send({ t: 'back', seconds: ROOM_MS / 1000 });
+      return { ok: true, stop: () => void this.rooms.delete(b) };
+    }
     if (!isText(m.room, ROOM) || !isText(m.offer, CODE) || [...this.rooms].some((r) => r.room === m.room)) return { ok: false, why: 'bad' };
     let digits = this.digits();
     while ([...this.rooms].some((r) => r.digits === digits)) digits = this.digits();
@@ -78,6 +88,14 @@ export class Lobby {
     this.rooms.add(r);
     send({ t: 'code', digits, seconds: ROOM_MS / 1000 });
     return { ok: true, stop: () => void this.rooms.delete(r) };
+  }
+
+  /* A trusted phone fetches its come-back note. It can ask again (it may be waking up slowly); the note ends on time. */
+  back(ip: string, m: { room?: unknown }): Result {
+    if (!isText(m.room, ROOM)) return no('bad');
+    if (this.over('other ' + ip, LIMIT.other)) return no('busy');
+    const r = this.find((x) => x.back !== undefined && x.room === m.room);
+    return r ? { ok: true, box: r.back } : no('gone');
   }
 
   /* A phone typed the six digits. They work once. */
@@ -105,7 +123,7 @@ export class Lobby {
   /* Only a phone that scanned the code knows the room. Its answer is encrypted with a key that is only in the code. */
   scan(ip: string, m: { room?: unknown; box?: unknown }): Result {
     if (!isText(m.room, ROOM) || !isText(m.box, BOX)) return no('bad');
-    return this.give(ip, (r) => r.room === m.room, { t: 'scan', box: m.box });
+    return this.give(ip, (r) => r.back === undefined && r.room === m.room, { t: 'scan', box: m.box });
   }
 
   private give(ip: string, which: (r: Room) => boolean, m: ToComputer): Result {

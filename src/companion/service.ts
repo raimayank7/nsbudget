@@ -1,7 +1,7 @@
 /* Keeps the connection open while the person uses other NSBudget screens. */
 import { BadCode, decodeCode, encodeCode, type PairCode } from '../../shared/code';
 import { acceptOffer, acceptTrusted, myDetails, newCertificate, type Link } from '../../shared/link';
-import { closeBox, decodeScan, HelperError, joinDigits, pairKeys, readOffer, SCAN, sendAnswer, sendScan, trustedKeys, type HelperWhy, type ScanCode } from '../../shared/pairing';
+import { backKeys, backSlot, closeBox, decodeScan, fetchBack, HelperError, joinDigits, openBackBox, pairKeys, readOffer, SCAN, sendAnswer, sendScan, trustedKeys, type HelperWhy, type ScanCode } from '../../shared/pairing';
 import type { Access } from '../../shared/protocol';
 import type { Trust } from '../../shared/session';
 import { actions } from './actions';
@@ -86,6 +86,53 @@ document.addEventListener('visibilitychange', () => {
   if (wanted) void keepScreenOn(true);
 });
 
+/* ---- Coming back by itself (owner 11 Dec 2026) ----
+   A phone page stops when the screen turns off, and the computer then stops hearing from it. The Companion keeps leaving a
+   locked note with its newest one-scan code at the helper for 30 minutes (shared/pairing.ts). While this page is open and not
+   behind the PIN screen, it looks for that note every few seconds and connects as if the code had been scanned. */
+const BACK_FOR_MS = 30 * 60_000;
+let lost: { pairId: string; until: number } | null = null;
+let backTimer: ReturnType<typeof setTimeout> | undefined;
+let looking = false;
+/* every 5 seconds for the first minute after waking, then once a minute, so a computer that is really gone does not make this
+   phone ask the helper too often */
+function watchBack(): void {
+  clearTimeout(backTimer);
+  const from = Date.now();
+  const tick = (): void => {
+    if (!lost || Date.now() > lost.until || state.stage.at === 'on') { if (state.stage.at === 'on') lost = null; return; }
+    void lookBack();
+    backTimer = setTimeout(tick, Date.now() - from < 60_000 ? 5000 : 60_000);
+  };
+  tick();
+}
+async function lookBack(): Promise<void> {
+  const l = lost;
+  if (!l || looking || state.stage.at !== 'start' || document.visibilityState !== 'visible' || document.querySelector('[data-locked]')) return;
+  looking = true;
+  try {
+    const d = await getDevice(l.pairId);
+    if (!d) { lost = null; return; }
+    /* this slot, and the one before (the note may be a little older, or the clocks a little apart) */
+    const now = backSlot();
+    for (const slot of [now, now - 1]) {
+      const keys = await backKeys(d.secret, d.pairId, slot);
+      let box: string;
+      try { box = await fetchBack(keys.room); } catch (e) { if (e instanceof HelperError && e.why === 'gone') continue; return; }
+      const code = await openBackBox(keys, box);
+      if (state.stage.at !== 'start' || lost !== l) return;
+      set({ stage: { at: 'ask', device: d, code }, peer: d.name });
+      await allow();
+      return;
+    }
+  } catch { /* try again in a few seconds */ } finally {
+    looking = false;
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (lost && document.visibilityState === 'visible') watchBack();
+});
+
 /* ---- Connecting ---- */
 
 function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | null = null): void {
@@ -110,7 +157,12 @@ function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | 
     end: (e) => {
       if (host !== h) return;
       host = null;
-      start(e.text);
+      /* lost = the computer stopped hearing from this page, usually because the screen was off: reconnect by itself when open */
+      if (e.why === 'lost' && trust) {
+        lost = { pairId: trust.pairId, until: Date.now() + BACK_FOR_MS };
+        start('The connection paused, probably because the screen turned off. It comes back by itself while NSBudget stays open.');
+        watchBack();
+      } else start(e.text);
     },
   }, once);
   host = h;
@@ -125,6 +177,7 @@ function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | 
 
 export function stop(): void {
   turn++;
+  lost = null;
   const h = host;
   host = null;
   h?.disconnect();

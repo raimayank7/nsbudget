@@ -53,6 +53,8 @@ def open_pc(p, name='pc'):
     pg = c.pages[0] if c.pages else c.new_page()
     watch(pg, errors)
     pg.on('dialog', lambda d: d.accept())
+    # test only: keep the computer's connections, so a test can cut one as a phone whose screen turned off would
+    pg.add_init_script("(() => { const R = window.RTCPeerConnection; window.__pcs = []; window.RTCPeerConnection = function (...a) { const x = new R(...a); window.__pcs.push(x); return x; }; window.RTCPeerConnection.prototype = R.prototype; Object.assign(window.RTCPeerConnection, R); window.RTCPeerConnection.generateCertificate = R.generateCertificate.bind(R); })()")
     pg.goto(pc_site.url('/'))
     pg.evaluate("navigator.mediaDevices.getUserMedia({video:true}).then(s=>{window.camStream=s;return 1})")
     return c, pg
@@ -221,6 +223,23 @@ with sync_playwright() as p:
         phone.click('[data-stage] button:text-is("Connect")')
         pc_on(pc)
         ok('one scan connects even when the phone cannot reach in to the computer', 'Connected to' in phone.inner_text('[data-stage]'))
+
+        # --- the phone's screen turns off (owner 11 Dec 2026): its page stops, the connection is lost; when the page runs again it
+        #     reconnects by itself, with no scan, through the locked come-back note the computer leaves at the helper
+        visit(phone, '/companion', '[data-stage=on]')
+        cdp = phone.context.new_cdp_session(phone)
+        cdp.send('Page.setWebLifecycleState', {'state': 'frozen'})
+        n = len(outside)
+        pc.evaluate("window.__pcs.forEach(x => x.close())")
+        connection(pc)
+        js(pc, "document.querySelector('section[aria-label=Connection]').innerText.includes('come back')")
+        ok('the computer says it is waiting for the phone to come back, and still shows a code to scan', bool(pc.query_selector('[data-code=out]')))
+        pc.wait_for_timeout(3000)
+        cdp.send('Page.setWebLifecycleState', {'state': 'active'})
+        phone.wait_for_selector('[data-stage=on]', timeout=45000)
+        pc_on(pc)
+        used = [u for u in outside[n:] if 'nsbudget-pair' in u]
+        ok('the phone reconnects by itself when it runs again, with no scan or PIN; the helper gets only rooms and locked boxes', used and all(('/open' in u or '/scan' in u or '/back' in u) for u in used) and any('/back' in u for u in used), outside[n:])
         leave(phone)
 
         # --- wrong numbers
@@ -356,9 +375,9 @@ with sync_playwright() as p:
         ok('a scan still connects after that', True)
 
         # --- what was sent to anyone else
-        other = [u for u in outside if not re.match(r'(https|wss)://' + re.escape(HELPER) + r'/(open|join|answer|scan)$', u)]
-        ok('the two apps contacted only the pairing helper, and only its four addresses', outside and not other, (len(outside), other[:3]))
-        shapes = {'/open': ['offer', 'room'], '/join': ['digits'], '/answer': ['answer', 'ticket'], '/scan': ['box', 'room']}
+        other = [u for u in outside if not re.match(r'(https|wss)://' + re.escape(HELPER) + r'/(open|join|answer|scan|back)$', u)]
+        ok('the two apps contacted only the pairing helper, and only its five addresses', outside and not other, (len(outside), other[:3]))
+        shapes = {'/open': [['offer', 'room'], ['back', 'room']], '/join': [['digits']], '/answer': [['answer', 'ticket']], '/scan': [['box', 'room']], '/back': [['room']]}
         wrong, n = [], 0
         for kind, url, body, headers in sent:
             path = '/' + url.rsplit('/', 1)[1]
@@ -369,7 +388,7 @@ with sync_playwright() as p:
                 m = json.loads(body)
             except ValueError:
                 m = {}
-            if sorted(m) != shapes[path] or len(body) > 1600 or not all(re.fullmatch(r'(NSB1\.)?[A-Za-z0-9_-]+', str(v)) for v in m.values()):
+            if sorted(m) not in shapes[path] or len(body) > 1600 or not all(re.fullmatch(r'(NSB1\.)?[A-Za-z0-9_-]+', str(v)) for v in m.values()):
                 wrong.append((path, body[:120]))
             if any(h.lower() in ('cookie', 'authorization') for h in headers) or 'localhost' in headers.get('referer', ''):
                 wrong.append((path, headers))
