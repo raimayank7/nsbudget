@@ -1,7 +1,23 @@
 """Shared parts for the browser tests. Made-up data only. Uses real Chrome and Edge on this PC."""
 import sys
 import http.server, os, shutil, socket, subprocess, tempfile, threading, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Browser, BrowserType
+
+# The forms keep less-used fields under More (11 Dec 2026). Most tests use those fields, so every test window starts with the
+# app's own remembered choice "keep More open" (set only when nothing is remembered yet). easy_forms_test and help_shots turn it
+# off to see the forms as a new person does.
+KEEP_MORE = "try{['entry','bill','account','budget'].forEach(function(n){var k='nsbudget-more-'+n;if(localStorage.getItem(k)===null)localStorage.setItem(k,'1')})}catch(e){}"
+_new_context, _new_page, _persistent = Browser.new_context, Browser.new_page, BrowserType.launch_persistent_context
+
+
+def _ctx(c):
+    c.add_init_script(KEEP_MORE)
+    return c
+
+
+Browser.new_context = lambda self, *a, **k: _ctx(_new_context(self, *a, **k))
+Browser.new_page = lambda self, *a, **k: (lambda pg: (_ctx(pg.context), pg)[1])(_new_page(self, *a, **k))
+BrowserType.launch_persistent_context = lambda self, *a, **k: _ctx(_persistent(self, *a, **k))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('NSB_DIST') or os.path.abspath(HERE + '/../../dist')   # NSB_DIST: test another build folder
@@ -136,10 +152,8 @@ def installed(p, profiles, name, url, channel='chrome', errors=None, fake=False,
     if errors is not None:
         watch(page, errors)
     page.wait_for_load_state()
-    # The forms keep less-used fields under More (11 Dec 2026). Most tests use those fields, so each new test profile starts with
-    # the app's own remembered choice "keep More open"; easy_forms_test turns it off to check the closed default.
     try:
-        page.evaluate("['entry','bill','account','budget'].forEach((n) => { const k = 'nsbudget-more-' + n; if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); })")
+        page.evaluate(KEEP_MORE)   # the --app page loaded before the init script was added
     except Exception:
         pass
     return c, page
