@@ -53,6 +53,12 @@ export async function noteRestore(): Promise<void> {
   await setDevice('backup-status', { ...(await getStatus()), seq: await newestSeq() });
 }
 
+/* A new budget's starting accounts and categories are not counted as changes waiting for a backup (Office PC test,
+   11 Dec 2026: a brand-new budget said '16 changes are not backed up yet'). Counting starts from here. */
+export async function noteFreshBudget(): Promise<void> {
+  await setDevice('backup-status', { ...(await getStatus()), seq: await newestSeq() });
+}
+
 /* After undoing a restore, it is not known what is in a backup, so everything counts as waiting. */
 export async function noteAllWaiting(): Promise<void> {
   await setDevice('backup-status', { ...(await getStatus()), seq: 0 });

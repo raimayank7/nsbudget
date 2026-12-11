@@ -10,6 +10,7 @@ import { openingBalance } from '../core/rules';
 import { FIRST_CATEGORIES, FIRST_MONEY, toAccount, type Choice } from '../core/starter';
 import { Logo } from '../Logo';
 import { Restore } from './Backup';
+import { noteFreshBudget } from '../backup/service';
 import { TYPES, typeName } from './entry';
 import { Busy, Field, Money, Problem, saved, Text, Tick, useJob, When } from './kit';
 import { PinSettings } from './Pin';
@@ -84,6 +85,7 @@ export default function Setup({ done }: { done: () => void }) {
         if (n) commands.push({ do: 'entry.add', id: newId(), fields: openingBalance(date, id, groupOf(r.type) === 'owe' ? -n : n) });
       }
       saved(await createBudget({ name, currency }, commands));
+      await noteFreshBudget();
       void protectStorage();
       if (quick) done();
       else setStep('backup');
