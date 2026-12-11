@@ -15,5 +15,5 @@ export const placeOf = (): string => { const id = get('place'); const p = PLACES
 export const setPlace = (id: string): void => put('place', id);
 export const placeUrl = (id: string): string => `./helpers/place-${id}.webp`;
 /* places that also have a gently moving clip (11 Dec 2026, owner: every still picture becomes a video): helpers/video/place-<id>.mp4 */
-export const PLACE_CLIPS = new Set<string>(['kerala']);
+export const PLACE_CLIPS = new Set<string>(['kerala', 'himalaya', 'desert', 'marinedrive', 'tea', 'ladakh']);
 export const placeClip = (id: string): string => (PLACE_CLIPS.has(id) ? `./helpers/video/place-${id}.mp4` : '');
