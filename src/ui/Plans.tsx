@@ -10,7 +10,7 @@ import { entriesBetween, monthTotals, type Overview } from '../core/read';
 import { choices, typeName } from './entry';
 import { Mark } from './icons';
 import { GoalPot } from './Gullu';
-import { Amount, Ask, back, Busy, Choose, Field, Info, Loading, Money, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
+import { Amount, Ask, back, Busy, Choose, Field, Info, Loading, Money, More, Problem, saved, say, swap, Text, useData, useDraft, useJob, When } from './kit';
 import { getPref, setPref, steer, useSwipe } from './motion';
 
 /* Calendar months always use their own name. */
@@ -196,6 +196,8 @@ export function BudgetForm({ view, id, month }: { view: Overview; id: string; mo
           </select>)}
         </Field> : null}
         <div className="big-money"><Money label="Amount for each month" name="amount" currency={currency} value={d.amount} set={(amount) => draft.set({ amount })} /></div>
+        <p className="help" data-budget-plain>{`From ${new Date(d.from + '-15T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`}{g === 'spend' ? `, ${d.carry === 'no' ? 'starting fresh each month' : 'carrying over what is left'}${/^\d{1,3}$/.test(d.warn.trim()) && Number(d.warn) > 0 ? `, with a warning at ${Number(d.warn)}%` : ''}` : ''}. Change these under More options.</p>
+        <More name="budget" open={!isNew}>
         <Field label="Starts in" help="It is used from this month until you change it. Earlier months keep their old budget.">{(x, h) => (
           <div className="grid" aria-describedby={h}>
             <select id={x} name="fromMonth" value={d.from.slice(5)} onChange={(e) => draft.set({ from: d.from.slice(0, 5) + e.target.value })}>{Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map((m) => <option key={m} value={m}>{new Date(`2026-${m}-15T12:00:00`).toLocaleDateString('en-IN', { month: 'long' })}</option>)}</select>
@@ -210,6 +212,7 @@ export function BudgetForm({ view, id, month }: { view: Overview; id: string; mo
           </Field>
           <Text label="Show a warning when this percentage is used" name="warn" inputMode="numeric" maxLength={3} value={d.warn} set={(warn) => draft.set({ warn })} help="Type 0 for no early warning." />
         </> : null}
+        </More>
         <Busy text={job.busy} /><Problem text={job.problem} />
         <div className="row save"><button className="main" disabled={!!job.busy}>Save</button>
           <button type="button" disabled={!!job.busy} onClick={() => {

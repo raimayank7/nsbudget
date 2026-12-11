@@ -286,14 +286,14 @@ PAGES = {
 </ol>
 <p>To change or delete an entry, open <strong>Entries</strong> and tap it. Deleted entries go to <strong>Trash</strong>, where you can bring them back. After a change, a message with <strong>Undo</strong> appears for a few seconds. Use the search box on <strong>Entries</strong> to find a shop, note or amount.</p>
 <p><strong>Not sure</strong> puts money in <strong>To sort</strong>. It is not counted as spending or income until you choose what it was.</p>
-<p>To keep a bill photo or receipt with an entry, choose <strong>Attach a photo or PDF</strong> in the entry (up to 5 files). Tap a file to see it or save a copy, or tap <strong>×</strong> to take it off. Entries with files show a paperclip. The files are in your backups and stay on your phone.</p>
+<p>To keep a bill photo or receipt with an entry, open <strong>More details</strong> in the entry and choose <strong>Attach a photo or PDF</strong> (up to 5 files). Tap a file to see it or save a copy, or tap <strong>×</strong> to take it off. Entries with files show a paperclip. The files are in your backups and stay on your phone.</p>
 
 <h2 id="accounts">3. Accounts and categories</h2>
 <p>Accounts hold money (cash, bank, wallet, savings) or money you owe (credit card, loan). Categories say what money was for, such as Groceries or Salary.</p>
 <ol>
-<li>Open <strong>Accounts</strong> and choose <strong>Add account</strong>. To add a category, open the <strong>Categories</strong> tab and choose <strong>Add category</strong>.</li>
+<li>Open <strong>Accounts</strong> and choose <strong>Add account</strong>. NSBudget asks <strong>What are you adding?</strong>: choose, for example, <strong>Bank account</strong>, <strong>Credit card or pay later</strong> or <strong>Money you lent</strong>. To add many at once, choose <strong>Choose from the ready-made list</strong> there. To add a category, open the <strong>Categories</strong> tab and choose <strong>Add category</strong>.</li>
 <li>For a bank or wallet, tap your bank under <strong>Or tap your bank</strong>, or type the name. Its logo then appears beside the account.</li>
-<li>Type the <strong>Balance at the start</strong> and its date, so the balance in NSBudget matches your bank.</li>
+<li>Type how much is in it today (for a card or loan, how much you owe today), so the balance in NSBudget matches your bank. The type, an earlier date, a note and the other choices are under <strong>More options</strong>.</li>
 </ol>
 <p>While you add an entry, you can also make a new category right in the list: open <strong>Category</strong> (or <strong>What was it for?</strong> for income) and choose <strong>Add a new category</strong>. To rename a category or hide one you no longer use, open it under <strong>Accounts</strong>, <strong>Categories</strong>, and choose <strong>Change</strong>.</p>
 
@@ -418,7 +418,7 @@ PAGES = {
 
 <h2 id="photo">Read a bill photo or a payment screenshot</h2>
 <ol>
-<li>Open a new entry and press <strong>Read a bill or payment photo</strong>. Take a picture of the bill, or choose a photo or screenshot.</li>
+<li>Open a new entry and press <strong>Bill photo</strong>. Take a picture of the bill, or choose a photo or screenshot.</li>
 <li>NSBudget reads the total, the shop and the date and fills them in. The photo is attached to the entry. Check, choose the category and save.</li>
 </ol>
 <p>The photo is read on your phone. The first time, NSBudget downloads its reading files (about 7 MB) from its own website and keeps them for next time. A sharp, straight photo in good light reads best; long or crumpled bills may need the amount typed.</p>
@@ -427,7 +427,7 @@ PAGES = {
 <h2 id="message">Fill an entry from a bank message</h2>
 <ol>
 <li>In your Messages or UPI app, copy the message about the payment.</li>
-<li>In NSBudget, open a new entry and press <strong>Fill from a bank message</strong> (or long-press the NSBudget icon and choose <strong>Add from a bank message</strong>).</li>
+<li>In NSBudget, open a new entry and press <strong>Bank message</strong> (or long-press the NSBudget icon and choose <strong>Add from a bank message</strong>).</li>
 <li>Paste the message and press <strong>Fill the entry</strong>. The amount, money in or out, the shop or person, the date and the account (from its last numbers) are filled in. Check them, choose the category if needed, and save.</li>
 </ol>
 <p>The message is read on your phone only and is not kept. A web app cannot read your SMS by itself, so the message has to be copied.</p>
@@ -437,7 +437,7 @@ PAGES = {
 
 <h2 id="budgets">5. Budgets, bills and goals</h2>
 <ul>
-<li><strong>Budgets:</strong> open <strong>Budgets</strong>, choose <strong>Add budget</strong>, pick a category or all spending and the amount for each month. Home shows what is left.</li>
+<li><strong>Budgets:</strong> open <strong>Budgets</strong>, choose <strong>Add budget</strong>, pick a category or all spending and the amount for each month. Home shows what is left. The start month, carry-over and early warning are under <strong>More options</strong>.</li>
 <li><strong>Bills:</strong> open <strong>Bills</strong>, choose <strong>Add bill</strong>, and say how often it comes. When you pay, choose <strong>Add payment</strong> beside it. You can also add the dates to your phone's calendar.</li>
 <li><strong>Goals:</strong> open <strong>Goals</strong>, choose <strong>Add goal</strong>, type the amount, and link the savings that count towards it.</li>
 </ul>
@@ -455,7 +455,7 @@ PAGES = {
 
 <h2 id="loans">6. Loans and lending</h2>
 <p><strong>Plan to clear your debts:</strong> on Loans and lending, type each loan's or card's interest rate and the least you pay every month, then how much you can pay in all each month. NSBudget shows when you are free of debt with <strong>Highest interest first</strong> (the least interest) or <strong>Smallest first</strong> (a debt gone sooner), and the order. These numbers stay on this device and add nothing to your budget; the plan is an estimate.</p>
-<p>To share a bill, add the spending as usual and tick <strong>Split with friends</strong>: your share stays spending, and each friend's share is added here as money they owe you. Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
+<p>To share a bill, add the spending as usual, open <strong>More details</strong> and tick <strong>Split with friends</strong>: your share stays spending, and each friend's share is added here as money they owe you. Open <strong>Loans and lending</strong> and choose <strong>Add a loan or person</strong>. Money you lend or borrow is never spending or income. For a loan payment, only the interest and fees count as spending. Each loan or person keeps a history of every payment.</p>
 
 <p><strong>Settle up with friends:</strong> Loans and lending adds up, for each person, their shares of split bills less what you owe them. <strong>Ask on WhatsApp</strong> opens WhatsApp with a polite message and, if you saved your UPI ID on a bank account, a payment link; you send it yourself.</p>
 
@@ -587,7 +587,7 @@ PAGES = {
 <ul>
 <li><strong>A monthly money letter:</strong> in the first days of each month, Gullu or Nidhi writes a short letter about the month before: what came in and went out, what you saved, where most of it went, and how it compares. Home shows it until you read it; it is also at the top of Month summary.</li>
 <li><strong>Prices that went up:</strong> Home tells you when a repeat charge (such as a streaming plan or a recharge) cost more than last time, and how much more that is in a year.</li>
-<li><strong>Payment screenshots:</strong> share a screenshot from PhonePe, Google Pay, Paytm or your bank app to NSBudget, or pick it with <em>Read a bill or payment photo</em>: the amount, who you paid, the date and the reference are filled in.</li>
+<li><strong>Payment screenshots:</strong> share a screenshot from PhonePe, Google Pay, Paytm or your bank app to NSBudget, or pick it with <em>Bill photo</em>: the amount, who you paid, the date and the reference are filled in.</li>
 <li><strong>Where you spent it:</strong> tap Home, Office, Travel or Online under More details on an entry; Reports can show spending by tag or place.</li>
 <li><strong>A budget for the family:</strong> a family member's phone can use your budget through the Companion (pc.niveshsahayak.in), with View only or View and edit. Your phone keeps the only budget.</li>
 <li><strong>Easier for everyone:</strong> every screen was checked at the largest text size and for screen readers.</li>

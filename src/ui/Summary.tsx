@@ -171,7 +171,7 @@ function YearSummary({ view, year }: { view: Overview; year: string }) {
 /* Gullu's report card for the month (7 Dec 2026), and the same card as a picture to share */
 function ReportCardBox({ card, name }: { card: Card; name: string }) {
   const sharePicture = async (): Promise<void> => {
-    const svg = document.querySelector<SVGSVGElement>('.report-card .gullu');
+    const svg = document.querySelector<SVGSVGElement>('.report-card .helper');
     const c = document.createElement('canvas');
     c.width = 1080; c.height = 1080;
     const g = c.getContext('2d')!;

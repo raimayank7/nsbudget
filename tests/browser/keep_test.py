@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.goto(site.url('/app/'))
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]')
-    pg.wait_for_selector('[data-buddy] .gullu')
+    pg.wait_for_selector('[data-buddy] .helper')
     ok('Gullu floats in the corner of Home', pg.evaluate("getComputedStyle(document.querySelector('[data-buddy]')).position") == 'fixed')
     pg.wait_for_selector('[data-bubble]', timeout=10000)
     ok('Gullu speaks up by itself with a suggestion that has a button', pg.is_visible('[data-bubble] a.button'), pg.inner_text('[data-bubble]'))

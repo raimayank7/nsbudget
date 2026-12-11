@@ -70,7 +70,7 @@ with sync_playwright() as p:
     js(pg, "document.querySelectorAll('[data-entry]').length === 1")
     note = pg.inner_text('.period-note')
     ok('"This month" in Entries uses the same dates', first.isoformat()[:4] in note and day(first) in note and day(last) in note, note)
-    visit(pg, '/budget/new', '[name=fromMonth]')
+    visit(pg, '/budget/new', '[name=account]')
     ok('a new budget starts in the new month', int(pg.input_value('[name=fromMonth]')) == (first if first.day <= 15 else last).month, pg.input_value('[name=fromMonth]'))
     visit(pg, '/calendar', '.calendar')
     ok('the calendar still shows whole calendar months', pg.inner_text('.month h2') == T.strftime('%B %Y') and not pg.query_selector('.month [data-dates]'), pg.inner_text('.month h2'))
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     ok('a new entry starts with the chosen account', got == ['Bank account', '', 'Cash', 'Bank account'], got)
 
     # --- What is left in a budget
-    visit(pg, '/budget/new', '[name=fromMonth]')
+    visit(pg, '/budget/new', '[name=account]')
     pick(pg, 'account', 'Groceries') if pg.query_selector('[name=account]') else None
     pg.fill('[name=amount]', '5000')
     save(pg, 'saved')

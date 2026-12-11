@@ -50,7 +50,7 @@ def fill(pg):
                                 ('520', 'Medicines', 'Health', 'Cash'), ('2300', 'Weekly groceries', 'Groceries', 'HDFC Bank')]:
         entry(pg, 'spend', amt, note, category0=cat, account=acc)
     entry(pg, 'move', '3000', 'Cash for the week', account='HDFC Bank', to='Cash')
-    visit(pg, '/budget/new', '[name=fromMonth]')
+    visit(pg, '/budget/new', '[name=account]')
     pg.select_option('[name=account]', label='Groceries')
     pg.fill('[name=amount]', '8000')
     save(pg, 'Budget saved')
@@ -76,11 +76,12 @@ with sync_playwright() as p:
     shot(pg, 'setup-start', '[data-quick]')
     pg.click('[data-quick]'); pg.wait_for_selector('[data-net]')
     fill(pg)
+    keep_more_open(pg, False)   # the pictures show the forms as a new person sees them
 
     visit(pg, '/', '[data-net]'); shot(pg, 'what-home')
     visit(pg, '/', '[data-net]'); shot(pg, 'spend-plus', '.bottom .plus, a.plus')
     visit(pg, '/new', '[name=tab]')
-    pg.check('[name=tab][value=spend]'); pg.fill('[name=amount]', '250'); pick(pg, 'category0', 'Groceries'); pg.fill('[name=note]', 'Bread and eggs')
+    pg.check('[name=tab][value=spend]'); pg.fill('[name=amount]', '250'); pick(pg, 'category0', 'Groceries')
     pg.wait_for_timeout(500); pg.evaluate(CALM)
     pg.locator('[name=amount]').first.evaluate(RING); pg.wait_for_timeout(250)
     raw = os.path.join(OUT, 'spend-form.png'); pg.screenshot(path=raw); im = Image.open(raw); im.resize((360, round(im.height * 360 / im.width)), Image.LANCZOS).save(os.path.join(OUT, 'spend-form.webp'), 'WEBP', quality=80); os.remove(raw); made.append('spend-form'); print('wrote spend-form')
@@ -91,7 +92,7 @@ with sync_playwright() as p:
     save(pg, 'Entry saved')
     visit(pg, '/entries', '[data-entry]'); shot(pg, 'spend-list', '[data-entry]')
 
-    visit(pg, '/budget/new', '[name=fromMonth]')
+    visit(pg, '/budget/new', '[name=account]')
     pg.select_option('[name=account]', label='Eating out'); pg.fill('[name=amount]', '2000')
     shot(pg, 'budget-new', 'button:text-is("Save")') if False else None
     pg.evaluate(CALM); pg.locator('button:text-is("Save")').first.evaluate(RING); pg.wait_for_timeout(250)

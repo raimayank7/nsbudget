@@ -54,11 +54,11 @@ with sync_playwright() as p:
     t = greet(pg)
     ok('Gullu, with nothing recorded yet: "Hello, I am Gullu!"', 'I am Gullu' in t and t.startswith('Hello'), t)
     gullu_words = t.split('!', 1)[1].strip()
-    ok("Gullu's own figure and engine", pg.get_attribute('.buddy svg.gullu', 'data-who') == 'gullu' and pg.evaluate(LIVE + ".constructor.name") != '')
+    ok("Gullu's own figure and engine", pg.get_attribute('.buddy svg.helper', 'data-who') == 'gullu' and pg.evaluate(LIVE + ".constructor.name") != '')
     g_engine = pg.evaluate(LIVE + ".svg.querySelector('[data-p]') !== null")
 
     choose(pg, 'nidhi')
-    ok('after switching in Settings, Home shows Nidhi at once (no reload)', pg.get_attribute('.buddy svg.gullu', 'data-who') == 'nidhi')
+    ok('after switching in Settings, Home shows Nidhi at once (no reload)', pg.get_attribute('.buddy svg.helper', 'data-who') == 'nidhi')
     ok('her button has her name', pg.get_attribute('.buddy-button', 'aria-label').startswith('Nidhi'), pg.get_attribute('.buddy-button', 'aria-label'))
     t = greet(pg)
     ok('a tap on Nidhi: "Namaste, I am Nidhi!" (no "Gullu" anywhere)', t.startswith('Namaste') and 'I am Nidhi' in t and 'Gullu' not in t, t)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     ok('the same action asked of her is done her way: money in drops a coin from her hand', pg.evaluate(LIVE + ".act('jingle')") is None and (pg.wait_for_timeout(350) or True) and pg.evaluate("[...document.querySelectorAll('.buddy [data-n^=coin]')].some(c => c.getAttribute('opacity') === '1')"))
 
     choose(pg, 'gullu')
-    ok('switching back: Gullu again at once', pg.get_attribute('.buddy svg.gullu', 'data-who') == 'gullu')
+    ok('switching back: Gullu again at once', pg.get_attribute('.buddy svg.helper', 'data-who') == 'gullu')
     t = greet(pg)
     ok('and he says "Hello, I am Gullu!" again', t.startswith('Hello') and 'I am Gullu' in t, t)
     ok('no errors were reported', not errors, errors[:5])

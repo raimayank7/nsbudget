@@ -212,7 +212,7 @@ function TheForm({ view, item, to }: { view: Overview; item: ExtraOf<'repeat'> |
             help={item && d.start !== item.data.start ? 'Earlier dates will no longer be shown. Your entries will not change.' : Number(d.start.slice(8)) > 28 && d.every === 'month' ? 'Shorter months use their last day.' : undefined} />}
           {d.every === 'none' ? null : <When label="Last date (optional)" name="end" required={false} value={d.end} set={(end) => draft.set({ end })} />}
         </div>
-        {d.any ? <CommonFields view={view} value={d.any} set={(any) => draft.set({ any })} noDate /> : null}
+        {d.any ? <CommonFields view={view} value={d.any} set={(any) => draft.set({ any })} noDate more="bill" /> : null}
         <Busy text={job.busy} /><Problem text={job.problem} />
         <div className="row save"><button className="main" disabled={!!job.busy || old}>Save</button>
           <button type="button" disabled={!!job.busy} onClick={() => {

@@ -193,7 +193,7 @@ with sync_playwright() as p:
                 pg.click('button:text-is("Cancel")')
                 pg.wait_for_selector('[data-bill]', state='detached')
                 for what, amount in (('Groceries', '100'), ('All spending', '9999999999'), ('Mutual funds', '5000'), ('Loan', '9000')):
-                    visit(pg, '/budget/new', '[name=fromMonth]')
+                    visit(pg, '/budget/new', '[name=account]')
                     pg.select_option('[name=account]', label=what)
                     pg.fill('[name=amount]', amount)
                     if what == 'Groceries':
