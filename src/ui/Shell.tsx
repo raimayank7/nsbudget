@@ -6,7 +6,7 @@ import { hooks } from '../core/hooks';
 import { VERSION } from '../version';
 import { LegalPage, LEGAL } from './Legal';
 import { MENU_KEYS, startKeyTips } from './keytips';
-import { X, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, ChartPie, ChevronRight, Contact, HandCoins, House, List, Menu, Plus, Repeat, Tags, Target, WalletMinimal, type LucideIcon } from 'lucide-react';
+import { X, RefreshCw, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, ChartPie, ChevronRight, Contact, HandCoins, House, List, Menu, Plus, Repeat, Tags, Target, WalletMinimal, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { offlineState, onOffline, useUpdate } from '../../shared/offline';
 import { today } from '../core/money';
@@ -74,10 +74,27 @@ const PLAN_MORE: Record<string, string> = { '/ahead': 'c6', '/recurring': 'c2', 
 const planOf = (items: Item[]): [string, string, LucideIcon, string][] => items.filter(([to]) => PLAN_MORE[to]).map(([to, name, Icon]) => [to, name, Icon, PLAN_MORE[to]!]);
 const manageOf = (items: Item[]): Item[] => items.filter(([to]) => !PLAN_MORE[to]);
 
+/* A new version (owner, 12 Dec 2026: "every update notification is strict and user can't hide it"): a slim bar at the top
+   with Update and a close button. Closed, it stays away until NSBudget is opened again, and More offers the update instead. */
+const LATER = 'nsbudget-update-later';
+const updateLaterNow = (): boolean => { try { return sessionStorage.getItem(LATER) === '1'; } catch { return false; } };
+const laterUpdate = (): void => { try { sessionStorage.setItem(LATER, '1'); } catch { /* private mode: it stays closed until the page reloads */ } };
+function UpdateBar({ later }: { later: () => void }) {
+  return (
+    <div className="update-bar" data-update role="status">
+      <RefreshCw size={18} aria-hidden="true" /><span>A new version is ready</span>
+      <button type="button" className="main" onClick={useUpdate}>Update</button>
+      <button type="button" className="icon plain-button" data-update-later aria-label="Later" title="Later" onClick={later}><X size={18} aria-hidden="true" /></button>
+    </div>
+  );
+}
+
 function MorePage({ items, offers }: { items: Item[]; offers?: boolean }) {
+  const offline = useSyncExternalStore(onOffline, offlineState);
   return (
     <>
       <h1 tabIndex={-1}>More</h1>
+      {offline.update ? <button type="button" className="news update-row" data-update-more onClick={useUpdate}><RefreshCw size={20} aria-hidden="true" /><span>A new version is ready. Tap to update.</span></button> : null}
       <h2>Plan</h2>
       <ul className="tools">{[...TOOLS, ...planOf(items)].map(([to, name, Icon, colour]) => <li key={to}><a href={'#' + to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
       <h2>Manage</h2>
@@ -201,6 +218,7 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
     return () => document.removeEventListener('visibilitychange', back);
   }, [hasBudget]);
   const offline = useSyncExternalStore(onOffline, offlineState);
+  const [updateLater, setUpdateLater] = useState(updateLaterNow);
   /* On an account or debt page the + and New entry buttons start the entry in that account
      (owner 11 Dec 2026: the page's own Add entry button only repeated the + button). */
   const shownAccount = (route.page === 'account' && route.more !== 'edit') || route.page === 'debt' ? view?.byId.get(route.id) : undefined;
@@ -353,7 +371,7 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
         <nav aria-label="Main menu" className="side-nav">{sides.map(([title, items]) => <div key={title} role="group" aria-label={title}><p aria-hidden="true">{title}</p>{items.map(link(false))}</div>)}</nav>
       </header>
       <main ref={main} tabIndex={-1} id="main">
-        {offline.update ? <div className="notice news" data-update><span>An update is ready. Save what you are typing first.</span> <button type="button" onClick={useUpdate}>Use the update</button></div> : null}
+        {offline.update && !updateLater ? <UpdateBar later={() => { laterUpdate(); setUpdateLater(true); }} /> : null}
         {site.bar}
         {site.Background ? <site.Background view={view} /> : null}
         <div key={kind || pageKey} data-route={route.key} className={'page on-' + (route.page || 'home')}>{kind ? <Workspace route={route} view={view} kind={kind} hide={hide} site={site} /> : <Page route={route} view={view} hide={hide} site={site} />}</div>

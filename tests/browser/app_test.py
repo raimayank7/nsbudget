@@ -403,8 +403,13 @@ with sync_playwright() as p:
         ok('a good update waits and does not disturb typing', pg.input_value('[name=note]') == 'Half-typed note')
         pg.click('button:text-is("Cancel")')
         pg.wait_for_selector('[name=tab]', state='detached')
+        # the bar can be closed (owner, 12 Dec 2026); More then offers the update
+        pg.click('[data-update-later]')
+        ok('the update bar can be closed with Later', not pg.query_selector('[data-update]'))
+        visit(pg, '/more', 'h1')
+        pg.wait_for_selector('[data-update-more]', timeout=10000)
         with pg.expect_navigation():
-            pg.click(B('Use the update'))
+            pg.click('[data-update-more]')
         pg.wait_for_selector('[data-net], .page h1')
         js(pg, "caches.keys().then(k => k.filter(x => !x.startsWith('video-')).join() === 'nsbudget-app-aaaabbbbcccc')", timeout=20000)
         now, new = home(pg), ready(pg)

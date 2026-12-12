@@ -795,7 +795,7 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 .safe{margin:2px 0 8px}.safe-line{font:inherit;color:inherit;text-align:left;padding:6px 0;min-height:44px;text-decoration:underline dotted;text-underline-offset:3px}.safe-more{font-size:.92em;background:var(--card);color:var(--ink);border-radius:var(--r);padding:8px 12px;margin-top:4px}.safe-more ul{margin:6px 0 0}
 .hero .plain-button.safe-line{color:#fff}
 /* the general button look (card gradient) must not reach these coloured buttons: in dark mode the Trash label and Undo were dark on dark (owner screenshots 7 Dec 2026) */
-.swipe .to-trash:is(button){background:#b42318!important;color:#fff!important}.toast button{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--on)!important}
+.swipe .to-trash:is(button){background:#b42318!important;color:#fff!important}.toast button:not([data-undo]){background:var(--ac)!important;border-color:var(--ac)!important;color:var(--on)!important}
 /* phone walk 7 Dec 2026: the safe-to-spend line read as three columns (the button laid its words out side by side); the report card grade was dark on dark */
 .hero .plain-button.safe-line{display:block;text-align:left;line-height:1.4;border:0!important;box-shadow:none!important;background:none!important;padding:4px 0;width:100%}.hero .plain-button.safe-line strong{display:inline}
 .rc-grade{color:#8a5f0f}[data-theme=dark] .rc-grade{color:var(--gold-text)}
@@ -1298,3 +1298,19 @@ html[data-kb] .buddy.docked{display:flex}
 .home .hero .hero-hide{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:44px;padding:0;margin:0;color:inherit;border:0;background:none;box-shadow:none;border-radius:50%}
 .home .hero .hero-hide span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .home .hero .hero-hide:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+
+/* The message bar: one dark bar with the message and Undo inside it, like an Android snackbar (owner, 12 Dec 2026) */
+.toast [data-toast]{pointer-events:auto}
+.toast p{cursor:default}
+.toast p button[data-undo]{margin:-8px -6px -8px auto;padding:8px 12px;min-height:44px;background:none!important;border:0!important;box-shadow:none!important;color:#f0c86a;font-weight:800;letter-spacing:.04em;text-transform:uppercase;animation:none}
+.toast p button[data-undo]:hover,.toast p button[data-undo]:active{background:color-mix(in srgb,currentColor 14%,transparent)}
+.toast p:has(button[data-undo]){width:100%}
+:root[data-theme=dark] .toast p button[data-undo]{color:#7a4a00}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .toast p button[data-undo]{color:#7a4a00}}
+/* A new version: a slim bar that can be closed (owner, 12 Dec 2026) */
+.update-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:6px 6px 6px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--thin);box-shadow:var(--shadow)}
+.update-bar>span{flex:1 1 auto;font-weight:650;font-size:.95rem}
+.update-bar>svg{flex:none;color:var(--c-in)}
+.update-bar .main{min-height:40px;padding:6px 16px}
+.update-bar .icon{width:40px;min-height:40px;flex:none}
+.update-row{width:100%;justify-content:flex-start;gap:10px;margin:0 0 14px;text-align:left}
