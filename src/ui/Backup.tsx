@@ -1,5 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
-import { ArchiveRestore, FolderSync, KeyRound, Save, Share2, Smartphone, Undo2 } from 'lucide-react';
+import { ArchiveRestore, CloudUpload, FolderSync, KeyRound, Save, Undo2 } from 'lucide-react';
 import { SponsorCard } from './Offers';
 import { hooks } from '../core/hooks';
 import type { News } from './Home';
@@ -8,7 +8,8 @@ import { openBackup, type BackupData } from '../backup/data';
 import { BackupError, isLocked, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
 import { getPin } from '../core/pin';
 import { onPhone } from '../core/place';
-import { listCopies, noteSentOut, readCopy, type CopyInfo } from '../backup/inside';
+import { noteSentOut } from '../backup/inside';
+import { driveCopy, driveOn, driveState, readDrive, saveToDrive, startDrive, stopDrive } from '../backup/drive';
 import {
   allowFolder, canUseFolder, chooseFolder, dropKeys, folderState, forgetFolder, getKeys, getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor,
   saveKeys, saveToFolder, waitingChanges,
@@ -158,7 +159,7 @@ export function Restore({ done, start }: { done: () => void; start?: File }) {
       });
     }}>
       {file && !found ? <p className="notice" data-opened-file>Chosen: <strong>{file.name}</strong>. Press Open and check.</p> : null}
-      <Field label="Backup file" help="The file name ends in .nsbudget (on a phone, .nsbudget.txt).">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
+      <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
         const f = e.target.files?.[0] ?? null;
         setFile(f);
         setLocked(false);
@@ -181,9 +182,8 @@ export function folderProblem(text: string): void {
 
 const load = async () => {
   const phone = onPhone();
-  const [keys, status, waiting, safety, folder, pin, copies] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState(), getPin(),
-    phone ? listCopies().catch((): CopyInfo[] => []) : Promise.resolve(null)]);
-  return { keys, status, waiting, safety, folder, trouble, pin, copies, phone };
+  const [keys, status, waiting, safety, folder, pin] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState(), getPin()]);
+  return { keys, status, waiting, safety, folder, trouble, pin, phone };
 };
 
 const OPEN = { help: 'Open Backup', to: '#/backup' };
@@ -205,14 +205,14 @@ export default function Backup() {
   const job = useJob();
   if (!d) return <Loading />;
   const { status } = d;
-  const last = [status.lastFile, status.lastFolder].filter(Boolean).sort().pop() ?? null;
+  const last = [status.lastFile, status.lastFolder, status.lastDrive].filter(Boolean).sort().pop() ?? null;
   return (
     <>
       <h1 tabIndex={-1}>Backup</h1>
-      <p className="lead">Your budget is kept only on this device. Save a backup file, so you can bring your budget back if this device is lost, or move it to a new one.</p>
+      <p className="lead">Your budget is kept in NSBudget on this device. Keep a backup too, so you can bring it back if this device is lost, or move it to a new one: save a copy on this device, or back up online to your own Google Drive.</p>
 
       <section aria-labelledby="b1">
-        <h2 id="b1"><Save className="hi" aria-hidden="true" />Save a backup</h2>
+        <h2 id="b1"><Save className="hi" aria-hidden="true" />Save a copy on this device</h2>
         <dl>
           <dt>Last backup</dt><dd data-last-file>{last ? showTime(last) : 'None yet'}</dd>
           <dt>Changes since then</dt><dd data-waiting={d.waiting}>{d.waiting.toLocaleString('en-IN')}</dd>
@@ -224,15 +224,15 @@ export default function Backup() {
           if (!r.given) throw new BackupError(r.text);
           await noteBackup('lastFile', b.seq);
           noteSentOut();
-          say(r.text.startsWith('The file was passed') ? r.text : 'The backup file is saved. Keep a copy somewhere other than this device too.');
+          say(r.text.startsWith('The file was passed') || r.text.startsWith('Saved in Downloads') ? r.text : 'The backup file is saved. Keep a copy somewhere other than this device too.');
           setJustSaved(true);
           refresh();
-        })}>Save a backup</button>
+        })}>Save a copy</button>
         {justSaved && offers ? <SponsorCard spot={1} /> : null}
         <p className="hint" data-lock-state={d.keys ? 'on' : 'off'}>{d.keys ? 'Your backups are locked with your password.' : 'Your backups are not locked with a password. Anyone who gets the file can open it. You can add a password below.'}</p>
       </section>
 
-      {d.copies ? <InsideCopies copies={d.copies} trouble={d.trouble} /> : null}
+      {driveOn() ? <DriveBackup trouble={d.trouble} /> : null}
 
       {!d.phone && (canUseFolder() || d.folder.state !== 'none') ? (
         <section aria-labelledby="b2">
@@ -317,56 +317,61 @@ export default function Backup() {
   );
 }
 
-/* ---- Copies inside the app (phones and tablets) ---- */
+/* ---- Small helpers ---- */
 
 const kb = (n: number): string => (n < 1_000_000 ? `${Math.max(1, Math.round(n / 1000)).toLocaleString('en-IN')} KB` : `${(n / 1_000_000).toFixed(1)} MB`);
-const label = (name: string): string => {
-  const m = /^NSBudget-(\w{3})\.nsbudget$/.exec(name);
-  const days: Record<string, string> = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
-  if (m) return days[m[1]!] ?? name;
-  const y = /^NSBudget-(\d{4})-(\d\d)\.nsbudget$/.exec(name);
-  return y ? new Date(Number(y[1]), Number(y[2]) - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : name;
-};
 
-function InsideCopies({ copies, trouble }: { copies: CopyInfo[]; trouble: string }) {
+/* ---- Google Drive (drive.ts): the person's own Drive, a copy by itself while the app is open ---- */
+
+function DriveBackup({ trouble: why }: { trouble: string }) {
+  const st = useData(driveState, []);
   const [back, setBack] = useState<File | null>(null);
   const job = useJob();
-  const file = async (name: string): Promise<File> => new File([await readCopy(name)], name, { type: 'application/octet-stream' });
+  if (!st) return null;
   return (
-    <section aria-labelledby="b2" data-inside-copies={copies.length}>
-      <h2 id="b2"><Smartphone className="hi" aria-hidden="true" />Copies kept by themselves</h2>
-      <p>NSBudget keeps a copy for each day of the week and each month inside the app. These go if the app's data is cleared, so send one out now and then.</p>
-      {trouble ? <p className="problem" data-folder-problem>{trouble}</p> : null}
-      {copies.length ? (
-        <ul className="plain copies">{copies.map((c) => (
-          <li key={c.name} data-copy={c.name}>
-            <span className="text"><strong>{label(c.name)}</strong><small>{showTime(c.at)} · {kb(c.size)}</small></span>
-            <span className="row">
-              <button type="button" data-copy-back disabled={!!job.busy} onClick={() => void job.run('Opening the copy…', async () => {
-                setBack(await file(c.name));
-                setTimeout(() => document.querySelector('[data-copy-restore]')?.scrollIntoView({ block: 'nearest' }), 50);
-              })}><ArchiveRestore size={18} aria-hidden="true" /> Bring back</button>
-              <button type="button" data-copy-share disabled={!!job.busy} onClick={() => void job.run('', async () => {
-                const r = await giveFile(c.name, await readCopy(c.name), 'application/octet-stream');
-                if (!r.given) throw new BackupError(r.text);
-                noteSentOut();
-                say(r.text);
-                refresh();
-              })}><Share2 size={18} aria-hidden="true" /> Share</button>
-            </span>
-          </li>))}</ul>
-      ) : <p className="soft" data-no-copies>The first copy is kept a minute after your next change.</p>}
-      <Busy text={job.busy} /><Problem text={job.problem} />
-      {back ? (
-        <div className="notice" data-copy-restore>
-          <Restore key={back.name + back.size} start={back} done={() => {
+    <section aria-labelledby="b6" data-drive={st.state}>
+      <h2 id="b6"><CloudUpload className="hi" aria-hidden="true" />Back up online</h2>
+      {why && /Google/.test(why) ? <p className="problem" data-drive-problem>{why}</p> : null}
+      {st.state === 'off' ? <>
+        <p>Sign in with Google once. NSBudget then keeps your latest backup in your own Google Drive by itself, so your budget is safe even if this device is lost. NSBudget can see only the file it makes there, nothing else in your Drive.</p>
+        <Busy text={job.busy} /><Problem text={job.problem} />
+        <button type="button" className="main" data-drive-start disabled={!!job.busy} onClick={() => void job.run('Opening Google…', () => startDrive())}><CloudUpload size={18} aria-hidden="true" /> Start online backup</button>
+      </> : <>
+        <p data-drive-last>{st.state === 'again' ? 'Google asks you to sign in again before NSBudget can back up.' : st.last ? `On, in your Google Drive. Last backup: ${showTime(st.last)}.` : 'On. The first backup is being saved.'}</p>
+        <Busy text={job.busy} /><Problem text={job.problem} />
+        <div className="row">
+          {st.state === 'again'
+            ? <button type="button" className="main" data-drive-start disabled={!!job.busy} onClick={() => void job.run('Opening Google…', () => startDrive())}><CloudUpload size={18} aria-hidden="true" /> Sign in again</button>
+            : <button type="button" data-drive-now disabled={!!job.busy} onClick={() => void job.run('Backing up to Google Drive…', async () => {
+              await saveToDrive(true);
+              say('Your budget is backed up in Google Drive.');
+              refresh();
+            })}>Back up now</button>}
+          {st.state === 'on' ? <button type="button" data-drive-back disabled={!!job.busy} onClick={() => void job.run('Getting the backup from Google Drive…', async () => {
+            const c = await driveCopy();
+            if (!c) throw new BackupError('There is no backup in Google Drive yet.');
+            setBack(new File([await readDrive(c.id)], c.name, { type: 'application/octet-stream' }));
+            setTimeout(() => document.querySelector('[data-drive-restore]')?.scrollIntoView({ block: 'nearest' }), 50);
+          })}><ArchiveRestore size={18} aria-hidden="true" /> Bring back from Drive</button> : null}
+          <Ask button="Stop online backup" question="Stop backing up to Google Drive? The backup already there stays in your Drive." yes="Stop online backup" act={() => void job.run('', async () => {
+            await stopDrive();
             setBack(null);
-            say('The backup was restored.');
+            say('Online backup is off.');
             refresh();
-          }} />
-          <button type="button" onClick={() => setBack(null)}>Close</button>
+          })} />
         </div>
-      ) : null}
+        {back ? (
+          <div className="notice" data-drive-restore>
+            <p>Backup in Google Drive, {kb(back.size)}.</p>
+            <Restore key={back.name + back.size} start={back} done={() => {
+              setBack(null);
+              say('The backup was restored.');
+              refresh();
+            }} />
+            <button type="button" onClick={() => setBack(null)}>Close</button>
+          </div>
+        ) : null}
+      </>}
     </section>
   );
 }

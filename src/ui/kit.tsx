@@ -520,16 +520,13 @@ export function stamp(now = new Date()): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
 }
 
-/* Phones share the file, so it can be saved to Files or a cloud app. Computers download it. */
-/* Chrome on Android refuses to share (and to download) a file whose ending it does not know, such as .nsbudget, even
-   though canShare says yes (Android emulator test, 12 Dec 2026). On phones such files go out as "<name>.txt"; Bring back
-   reads the file's contents, not its name, so "NSBudget-Sat.nsbudget.txt" opens like any backup. */
-const PHONE_SAFE = /\.(nsbudget|nsbkey)$/i;
+/* iPhone and iPad share the file, so it can be saved to Files or iCloud Drive (they keep downloads hidden away). Android and
+   computers download it to the Downloads folder with its real name. Chrome on Android refuses to share a file whose ending it
+   does not know, such as .nsbudget (Android emulator test, 12 Dec 2026), but downloads it normally, and Android shows it in its
+   notifications like any app's file. */
 export async function giveFile(name: string, parts: BlobPart, type: string): Promise<{ given: boolean; text: string }> {
-  const phone = whichPlace() !== 'desktop';
-  if (phone && PHONE_SAFE.test(name)) { name += '.txt'; type = 'text/plain'; }
   const file = new File([parts], name, { type });
-  if (phone && navigator.canShare?.({ files: [file] })) {
+  if (whichPlace() === 'ios' && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: name });
       return { given: true, text: 'The file was passed to the app you chose. Check that it was saved there.' };
@@ -543,5 +540,5 @@ export async function giveFile(name: string, parts: BlobPart, type: string): Pro
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return { given: true, text: 'The file was sent to your downloads. Check that it is there.' };
+  return { given: true, text: whichPlace() === 'android' ? `Saved in Downloads as ${name}.` : 'The file was sent to your downloads. Check that it is there.' };
 }

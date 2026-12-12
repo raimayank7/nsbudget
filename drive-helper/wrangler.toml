@@ -1,0 +1,14 @@
+# The Google Drive sign-in helper for NSBudget backups. It is not deployed with the website: putting it online is a separate step
+# that needs the owner's OK. Secrets (set in the Cloudflare dashboard, never in this file): GOOGLE_CLIENT_SECRET.
+name = "nsbudget-drive"
+main = "worker.ts"
+compatibility_date = "2026-05-01"
+workers_dev = true
+preview_urls = false
+
+# Nothing is logged.
+[observability]
+enabled = false
+
+[vars]
+GOOGLE_CLIENT_ID = ""

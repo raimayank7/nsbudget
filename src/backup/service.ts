@@ -4,11 +4,13 @@ import { db, getDevice, onChange, readAll, setDevice } from '../core/db';
 import { BackupError, makeFile, type BackupKeys } from './file';
 import { toBytes } from './data';
 import { onPhone } from '../core/place';
-import { insideBehind, saveInside } from './inside';
+import { dropOldCopies } from './inside';
 
 export type BackupStatus = {
   /* The last file the person asked for, and the last copy saved in the folder. */
   lastFile: string | null; lastFolder: string | null;
+  /* The last copy saved in Google Drive (drive.ts). Missing in status saved before 12 Dec 2026. */
+  lastDrive?: string | null;
   /* The newest history number in the last backup. Later changes are not in it. */
   seq: number;
 };
@@ -43,7 +45,7 @@ export async function makeBackup(): Promise<{ file: Bytes; seq: number; entries:
   return { file: await makeFile(toBytes(data), keys), seq, entries: data.entries.length };
 }
 
-export async function noteBackup(how: 'lastFile' | 'lastFolder', seq: number): Promise<void> {
+export async function noteBackup(how: 'lastFile' | 'lastFolder' | 'lastDrive', seq: number): Promise<void> {
   await db.transaction('rw', db.device, async () => {
     const s = await getStatus();
     await setDevice('backup-status', { ...s, [how]: new Date().toISOString(), seq: Math.max(s.seq, seq) });
@@ -71,14 +73,14 @@ export type Reminder = { text: string; urgent: boolean } | null;
 export function reminderFor(_hasKeys: boolean, s: BackupStatus, waiting: number, now = Date.now()): Reminder {
   if (!waiting) return null;
   const changes = waiting === 1 ? '1 change is' : `${waiting.toLocaleString('en-IN')} changes are`;
-  const last = Math.max(...[s.lastFile, s.lastFolder].map((x) => (x ? Date.parse(x) : 0)));
+  const last = Math.max(...[s.lastFile, s.lastFolder, s.lastDrive].map((x) => (x ? Date.parse(x) : 0)));
   if (!last) return waiting >= 5 ? { text: `${changes} not backed up yet.`, urgent: waiting >= 50 } : null;
   const days = Math.floor((now - last) / DAY);
   if (days >= 7 || waiting >= 100) return { text: `${changes} not in a backup. The last one was ${days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`}.`, urgent: days >= 30 };
   return null;
 }
 
-/* ---- Copies in a folder (supported computer browsers only). Phones and tablets keep copies inside the app instead (inside.ts):
+/* ---- Copies in a folder (supported computer browsers only). Phones and tablets keep no copies by themselves (inside.ts):
    a folder there makes the browser ask "Allow this site to edit files?" over the app (owner, 12 Dec 2026). ---- */
 
 type Perms = { queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>; requestPermission(o: { mode: 'readwrite' }): Promise<PermissionState> };
@@ -166,7 +168,7 @@ export function saveToFolder(now = new Date()): Promise<void> {
 }
 
 /* Never on phones any more (owner, 12 Dec 2026): Chrome's own "Allow this site to edit files?" box over the app felt like a
-   website. Phones keep copies inside the app (inside.ts). Kept for a computer that says it is Android, which does not happen today.
+   website. Phones keep no copies by themselves (inside.ts). Kept for a computer that says it is Android, which does not happen today.
    Android (owner 6 Dec 2026, as in NSBiz): Chrome there takes the folder permission back seconds after Allow, so a copy is saved once a
    day: on the first tap of the day NSBudget asks for the folder (the browser only asks straight after a tap) and saves at once. */
 const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
@@ -187,35 +189,44 @@ export function startDailyCopy(problem: (text: string) => void): () => void {
   return () => removeEventListener('pointerup', tap, true);
 }
 
-/* While the app is open, saves a copy one minute after the last change, but never waits more than ten minutes: in the folder on a
-   computer, inside the app on a phone. A phone never asks the browser for a folder: one chosen before is forgotten quietly. */
+/* While the app is open, saves a copy in the folder one minute after the last change, but never waits more than ten minutes (a
+   computer only). On every device, also the Google Drive backup when it is on (drive.ts). A phone never asks the browser for a
+   folder: one chosen before is forgotten quietly. */
 export function startAutoCopies(problem: (text: string) => void, wait = 60_000, longest = 600_000): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let first = 0;
   let stopped = false;
   const phone = onPhone();
-  if (phone) void getDevice('backup-folder').then((f) => (f ? forgetFolder() : undefined)).catch(() => undefined);
+  if (phone) {
+    void getDevice('backup-folder').then((f) => (f ? forgetFolder() : undefined)).catch(() => undefined);
+    dropOldCopies();
+  }
+  /* Google Drive (when turned on): at most every six hours, only when something changed. */
+  const toDrive = async (): Promise<void> => {
+    const drive = await import('./drive');
+    if (!stopped && drive.driveOn()) await drive.saveToDrive();
+  };
   const go = async (): Promise<void> => {
     first = 0;
     if (stopped) return;
-    if (phone) {
-      if (await insideBehind()) await saveInside();
-      problem('');
-      return;
+    if (!phone && (await folderState()).state === 'ready' && (await waitingChanges())) {
+      await saveToFolder();
     }
-    if ((await folderState()).state !== 'ready' || !(await waitingChanges())) return;
-    await saveToFolder();
+    await toDrive();
     problem('');
   };
+  /* a change made just before the six hours were up still reaches Drive, even if nothing else changes */
+  const hourly = setInterval(() => void toDrive().then(() => problem('')).catch((e) => problem(e instanceof BackupError ? e.message : 'Google Drive did not save the copy.')), 3600e3);
   const soon = (): void => {
     clearTimeout(timer);
     first ||= Date.now();
-    timer = setTimeout(() => void go().catch((e) => problem(e instanceof BackupError ? e.message : phone ? 'NSBudget could not keep a copy inside the app.' : 'The copy could not be saved in the folder.')), Math.max(0, Math.min(wait, first + longest - Date.now())));
+    timer = setTimeout(() => void go().catch((e) => problem(e instanceof BackupError ? e.message : phone ? 'Google Drive did not save the copy.' : 'The copy could not be saved in the folder.')), Math.max(0, Math.min(wait, first + longest - Date.now())));
   };
   const stopWatching = onChange(soon);
   soon();
   return () => {
     stopped = true;
+    clearInterval(hourly);
     clearTimeout(timer);
     stopWatching();
   };

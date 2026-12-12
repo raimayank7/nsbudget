@@ -13,7 +13,8 @@ import { CompanionFrame, isPcMode } from './PcMode';
 import { AutoPage, useAutoRunner, useVersionNote } from './Auto';
 import { Buddy } from './Buddy';
 import Backup, { folderProblem, useBackupNews } from './Backup';
-import { later, Loading, Messages, say, useData } from './kit';
+import { later, Loading, Messages, refresh, say, useData } from './kit';
+import { BackupError } from '../backup/file';
 import { LockScreen, watchLock } from './Pin';
 import Shell, { type Site } from './Shell';
 import { showOffersHere, OfferWall } from './Offers';
@@ -159,6 +160,16 @@ function Main() {
   }, [has]);
   useEffect(() => startAutoCopies(folderProblem), []);
   useEffect(() => startDailyCopy(folderProblem), []);
+  /* back from Google's sign-in page: turn Drive backup on and save the first copy (drive.ts) */
+  useEffect(() => void import('../backup/drive').then(async (d) => {
+    const r = await d.finishDrive();
+    if (!r) return;
+    if (r !== 'on') return say(r);
+    say('Online backup is on. Backing up…');
+    await d.saveToDrive(true);
+    say('Your budget is backed up in Google Drive.');
+    refresh();
+  }).catch((e) => folderProblem(e instanceof BackupError ? e.message : 'Google Drive did not save the copy.')), []);
   /* ask the browser, quietly, not to clear the budget when the device is low on space (owner 6 Dec 2026); Chrome decides without asking */
   useEffect(() => { void navigator.storage?.persisted?.().then((yes) => { if (!yes) void navigator.storage.persist?.().catch(() => false); }).catch(() => undefined); }, []);
   /* files of entries deleted forever, or of forms never saved, are removed once at start */
