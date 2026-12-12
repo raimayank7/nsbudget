@@ -64,7 +64,9 @@ with sync_playwright() as p:
     ok('a tap on Nidhi: "Namaste, I am Nidhi!" (no "Gullu" anywhere)', t.startswith('Namaste') and 'I am Nidhi' in t and 'Gullu' not in t, t)
     ok('the same help in the same words: one shared piece of knowledge for both', t.split('!', 1)[1].strip() == gullu_words, [t, gullu_words])
     ok('her own engine and parts, not Gullu\'s', g_engine and pg.evaluate(LIVE + ".svg.querySelector('[data-p]') === null") and pg.evaluate(LIVE + ".svg.querySelector('[data-n=float]') !== null"))
-    ok('the same action asked of her is done her way: money in drops a coin from her hand', pg.evaluate(LIVE + ".act('jingle')") is None and (pg.wait_for_timeout(350) or True) and pg.evaluate("[...document.querySelectorAll('.buddy [data-n^=coin]')].some(c => c.getAttribute('opacity') === '1')"))
+    wait_until(lambda: pg.query_selector('.buddy [data-pose=bless][data-ok], .buddy [data-actvideo=bless][data-ok]'), 10)
+    pg.evaluate(LIVE + ".act('jingle')")
+    ok('the same action asked of her is done her way: money in, and she blesses', wait_until(lambda: pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('bless')"""), 3))
 
     choose(pg, 'gullu')
     ok('switching back: Gullu again at once', pg.get_attribute('.buddy svg.helper', 'data-who') == 'gullu')

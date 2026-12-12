@@ -107,8 +107,7 @@ with sync_playwright() as p:
     ok('each goal shows its own pot, filled as far as it has come', pg.get_attribute('.goal-pot', 'data-fill') == '50', pg.get_attribute('.goal-pot', 'data-fill'))
     ok('and how much a month would reach it when it has a date, or how much is left', 'to go' in pg.inner_text('[data-goal]'))
     visit(pg, '/', '[data-net]')
-    fill = pg.get_attribute('.buddy [data-fill]', 'data-fill')
-    ok("Gullu's pot is half full (the goals are half saved)", fill == '50', fill)
+    ok('Gullu on Home is his picture only (the old drawn pot that filled with savings is gone, owner 12 Dec 2026)', not pg.query_selector('.buddy .drawn') and not pg.query_selector('.buddy [data-fill]'))
 
     # 6. Gullu's guess, the report card, the name
     visit(pg, '/new', '[name=amount]')
@@ -155,8 +154,7 @@ with sync_playwright() as p:
     live = "window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1)"
     ok("Nidhi has her own movements, not Gullu's", pg.evaluate(live + ".svg.dataset.who") == 'nidhi' and pg.evaluate(live + ".svg.querySelector('[data-p]') === null"))
     pg.evaluate(live + ".act('jingle')")
-    pg.wait_for_timeout(350)
-    ok('money in: a coin drops from her hand towards the kalash', pg.evaluate("[...document.querySelectorAll('.buddy [data-n^=coin]')].some(c => c.getAttribute('opacity') === '1')"))
+    ok('money in: she blesses (her blessing picture or clip shows)', wait_until(lambda: pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('bless')"""), 3))
     ok('no coin on her head', not pg.query_selector('.buddy [data-who=nidhi] [data-p="coin"]'))
     for _ in range(7):
         pg.click('.buddy-button', force=True)

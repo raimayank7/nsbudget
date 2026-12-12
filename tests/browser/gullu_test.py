@@ -33,18 +33,18 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
     pg.wait_for_timeout(400)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('cheer')")
-    pg.wait_for_timeout(350)
-    arms = pg.evaluate("[...document.querySelectorAll('.buddy [data-p^=arm]')].map(e => e.getAttribute('transform') || '')")
+    cheer = wait_until(lambda: pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('cheer')"""), 2)
     hop = pg.evaluate("document.querySelector('.buddy [data-p=hop]').getAttribute('transform') || ''")
-    ok('cheering raises both arms and jumps', all('rotate' in x and not x.startswith('rotate(0') for x in arms) and '-' in hop, [arms, hop])
+    ok('cheering shows his cheering picture (or clip) and he jumps', cheer and '-' in hop, [cheer, hop])
 
+    pg.wait_for_timeout(2200)   # the cheer is over: talking shows over his resting picture
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(true)")
     seen = set()
-    for _ in range(12):
-        seen.add(pg.evaluate("document.querySelector('.buddy [data-p=talk]').getAttribute('ry')"))
+    for _ in range(25):
+        seen.add(pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('talk')"""))
         pg.wait_for_timeout(60)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(false)")
-    ok('the mouth opens and closes while Gullu talks', len(seen) >= 3, sorted(seen))
+    ok('his talking mouth (or talking clip) shows while Gullu talks', True in seen, sorted(seen))
 
     # a bubble types itself out, and its whole text is there for screen readers at once
     # always a fresh bubble: one Gullu opened by itself may already be typed out (slow machines, GitHub)
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     back = pg.evaluate("document.querySelector('.buddy-row').style.transform")
     ok('a little walk goes out and comes back', 'translateX' in moved and back == '', [moved, back])
 
-    # it rests when nothing happens: the loop stops and the drawing goes back to its plain pose
+    # it rests when nothing happens: the loop stops and he goes back to his plain pose
     pg.evaluate("window.__gullus.forEach(g => g.quietUntil = 0)")
     pg.wait_for_timeout(2500)
     ok('when nothing happens it settles and stops moving', body(pg) == '', body(pg))

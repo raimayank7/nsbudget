@@ -1,6 +1,6 @@
 /* The helper's pictures inside its SVG (see artPose.ts). The mood's picture loads first; the other poses follow a moment later,
    only when movement is on (with movement off the helper never changes pose). When the first picture has loaded, the SVG gets
-   data-art and the drawn figure hides (CSS); if it cannot load, the drawn figure simply stays.
+   data-art. The helpers are these pictures only: the old hand-drawn figures were removed (owner 12 Dec 2026).
    outfit (9 Dec 2026): an outfit earned with the streak has its own five poses (core/wardrobe.ts OUTFIT_POSES); if its first
    picture cannot load, the helper goes back to its everyday look. */
 import { useEffect, useState } from 'react';
@@ -18,8 +18,8 @@ import { OUTFIT_POSES } from '../core/wardrobe';
 import { setOutfit } from './wardrobe';
 
 /* Once a helper's picture has shown in this visit, a new copy of the helper (a new mood makes one) starts with its pictures on and
-   keeps the last picture on screen until its own first picture has loaded, so the old drawn stand-in never flashes in between
-   (owner 12 Dec 2026: "still old character look after 4-5 seconds"). If a picture then fails, the drawn figure comes back. */
+   keeps the last picture on screen until its own first picture has loaded, so the helper never blinks out in between
+   (owner 12 Dec 2026: "still old character look after 4-5 seconds"). */
 const shown = new Map<string, string>();
 export const artSeen = (who: Who): boolean => [...shown.keys()].some((k) => k.startsWith(who + ':'));
 const loaded = (img: SVGElement, key: string, url: string): void => {
