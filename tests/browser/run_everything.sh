@@ -20,7 +20,7 @@ for b in chrome msedge; do
   run safe_test.py $b "$BIG"
 done
 for t in import_test sheet_test paste_test summary_test split_test bio_test bill_test payshot_test tech_test auto_test planning_test recurring_test keep_test tell_test pay_test gullu_test firststeps_test security_test gullu2_test helper_test offers_test upi_import_test subs_payoff_test update_note_test letter_test ahead_test extras2_test taxremind_test helper_tab_test helper_do_test words_test problem_report_test choice_rows_test statusbar_test settings_groups_test webkit_screens_test easy_forms_test helper_flash_test ux1212_test stage_test esc_test; do run $t.py; done
-run _wardrobe_check.py
+run _wardrobe_check.py "$OUT/shots"
 run plus_account_test.py chrome
 run speed_test.py "$BIG"
 run screen_test.py "$OUT/shots" "$AXE"

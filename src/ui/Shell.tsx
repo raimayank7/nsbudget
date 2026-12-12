@@ -408,7 +408,11 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
           setAsking(true);
         }}><Plus size={28} aria-hidden="true" /><span className="sr">New entry</span></a>
       </nav>
-      {asking ? <dialog ref={(d) => { if (d && !d.open) d.showModal(); }} className="plus-menu" aria-label="New entry" onClose={() => setAsking(false)} onClick={(e) => { if (e.target === e.currentTarget) setAsking(false); }}>
+      {asking ? <dialog ref={(d) => { if (d && !d.open) {
+        /* the ✕ and the three choices line up with the real + (in the phone's bottom bar its place depends on the screen width) */
+        const p = [...document.querySelectorAll('nav.bottom a.plus, a.plus')].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0);
+        if (p && p.width) { d.style.setProperty('--px', Math.round(innerWidth - p.right + p.width / 2) + 'px'); d.style.setProperty('--py', Math.round(innerHeight - p.bottom + p.height / 2) + 'px'); }
+        d.showModal(); } }} className="plus-menu" aria-label="New entry" onClose={() => setAsking(false)} onClick={(e) => { if (e.target === e.currentTarget) setAsking(false); }}>
         {/* Three separate round buttons in a line straight above the + (owner 11 Dec 2026: no box around them). */}
         <div className="pm-list">{PLUS.map(([tab, name, Icon], i) => <a key={tab} className={'pm-' + tab} style={{ '--i': PLUS.length - 1 - i } as React.CSSProperties} href={newHref + (newHref.includes('?') ? '&' : '?') + 'tab=' + tab} onClick={() => setAsking(false)}><span className="pm-name">{name}</span><span className="pm-ic"><Icon size={24} aria-hidden="true" /></span></a>)}</div>
         <button type="button" className="pm-close main" onClick={() => setAsking(false)}><X size={28} aria-hidden="true" /><span className="sr">Close</span></button>

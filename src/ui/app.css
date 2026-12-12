@@ -1354,7 +1354,7 @@ section:not(.bare,.list),.rows,.period,.tools a{border-color:transparent;border-
 
 /* Home stage for the helper (owner, 12 Dec 2026: "the character and the space allotted to it"): a teal band across the screen,
    a bigger helper stepping out of its top, and a light speech box with the helper's name, a greeting and one useful line. */
-.home .home-head:has(.buddy){position:relative;align-items:flex-end;min-height:118px;margin:34px calc(-16px - env(safe-area-inset-left)) 16px;padding:0 calc(14px + env(safe-area-inset-right)) 12px calc(8px + env(safe-area-inset-left));
+.home .home-head:has(.buddy){position:relative;align-items:flex-end;min-height:118px;margin:34px calc(-16px - env(safe-area-inset-left)) 16px;padding:0 calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
   background:linear-gradient(100deg,var(--ac),color-mix(in srgb,var(--ac) 78%,#fff));border-radius:0}
 @media(min-width:960px){.home .home-head:has(.buddy){margin:30px 0 18px;border-radius:20px;padding:0 18px 12px 12px}.home .home-head .home-date.wide{align-self:flex-start;margin-top:12px;color:#d9f1ec}}
 .home .buddy.docked{align-items:flex-end;gap:6px;width:100%}
@@ -1435,3 +1435,6 @@ h2 .count{font-weight:600;color:var(--soft);font-size:.85rem;margin-left:6px}
 .home-logo{flex-wrap:wrap;row-gap:4px}.logo-end{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .flame-card{background:linear-gradient(135deg,#8a2b09,#a8380b 55%,#b23f0d)}.flame-card small,.flame-card dt{color:#fff!important}
 .streak-days .sd-later{color:var(--soft)}
+/* + menu lined up with the real + button (Shell sets --px, --py: its centre from the right and bottom edges), 12 Dec 2026 */
+dialog.plus-menu[style*='--px'] button.pm-close{right:calc(var(--px) - 26px);bottom:calc(var(--py) - 26px);width:52px;height:52px}
+dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:calc(var(--py) + 26px + 18px)}

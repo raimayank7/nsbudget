@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]')
     pg.wait_for_selector('[data-buddy] .helper')
-    ok('Gullu floats in the corner of Home', pg.evaluate("getComputedStyle(document.querySelector('[data-buddy]')).position") == 'fixed')
+    ok('Gullu stands on his stage at the top of Home (owner 12 Dec 2026)', pg.evaluate("!!document.querySelector('.home-head [data-buddy]')"))
     pg.wait_for_selector('[data-bubble]', timeout=10000)
     ok('Gullu speaks up by itself with a suggestion that has a button', pg.is_visible('[data-bubble] a.button'), pg.inner_text('[data-bubble]'))
     if SHOTS: pg.screenshot(path=SHOTS + '/home.png')
