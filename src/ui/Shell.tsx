@@ -236,6 +236,8 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
   const first = useRef(true);
   const lastKind = useRef<string>('');
   const here = section(route);
+  const routeNow = useRef(route);
+  routeNow.current = route;
   /* Ctrl+K opens the search, Alt+N adds an entry, Ctrl+S saves the open form and F1 shows the keys. None of them types a letter. */
   useEffect(() => {
     const press = (e: KeyboardEvent): void => {
@@ -256,6 +258,18 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
         const where = (document.activeElement as HTMLElement | null)?.closest('form') ?? main.current;
         const save = [...where.querySelectorAll<HTMLButtonElement>('button[type=submit], form button:not([type]), .save-bar button.main')].find((b) => b.offsetParent && !b.disabled);
         save?.click();
+      } else if (e.key === 'Escape' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && !e.defaultPrevented) {
+        /* Esc steps back like desktop programs (owner, 12 Dec 2026: "Esc isn't working"): first it closes what is open on top
+           (the helper's bubble, an open menu), then it leaves the screen like Back. A search box with text clears itself first. */
+        const at = document.activeElement as HTMLInputElement | null;
+        if (at?.type === 'search' && at.value) return;
+        if (document.querySelector('[data-bubble], [data-tell], [data-quip]')) { dispatchEvent(new Event('nsb-helper-close')); return; }
+        const open = document.querySelector<HTMLDetailsElement>('details[open].menu, details[open][data-menu], .menu-pop details[open]');
+        if (open) { open.open = false; return; }
+        const r = routeNow.current;
+        if (!r.page) return;
+        e.preventDefault();
+        back(section(r));
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyN' && !site.viewOnly) {
         e.preventDefault();
         if (location.hash !== '#/new') go('/new');

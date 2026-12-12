@@ -292,6 +292,8 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
   }, [say, tell]);
   /* the bubble closes on another screen, or a tap anywhere else */
   useEffect(() => close(), [here]);
+  /* Esc closes the bubble (Shell asks) */
+  useEffect(() => { const f = (): void => { close(); setQuip(''); }; addEventListener('nsb-helper-close', f); return () => removeEventListener('nsb-helper-close', f); }, []);
   useEffect(() => {
     if (!say && tell === null) return;
     const out = (e: PointerEvent): void => { if (!box.current?.contains(e.target as Node)) close(); };

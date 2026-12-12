@@ -491,7 +491,7 @@ export function Ask({ button, question, yes, act, danger, disabled, main }: { bu
   }, [open]);
   if (!open) return <button type="button" ref={first} className={main ? 'main' : danger ? 'danger' : ''} disabled={disabled} onClick={() => setOpen(true)}>{button}</button>;
   return (
-    <div className="ask" role="group" aria-label={question} tabIndex={-1} ref={box} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <div className="ask" role="group" aria-label={question} tabIndex={-1} ref={box} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}>
       <p>{question}</p>
       <div className="row">
         <button type="button" className={danger ? 'danger full' : 'main'} disabled={disabled} onClick={() => {

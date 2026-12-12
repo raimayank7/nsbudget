@@ -865,6 +865,7 @@ PAGES = {
 <li><strong>Updates wait for you:</strong> the "new version" bar can be closed, and More offers the update instead.</li>
 <li><strong>Easier entries:</strong> a round button swaps From and To on a transfer, categories get icons from their names, and Help is written as steps.</li>
 <li><strong>One font everywhere,</strong> and the Text size choice is gone: for bigger text, use your phone's own text size setting.</li>
+<li><strong>Esc goes back:</strong> on a computer, Esc closes what is open on top, or else goes back to the screen before. What you typed is kept.</li>
 <li><strong>Clearer fingerprint set-up:</strong> if the fingerprint or face prompt is cancelled or times out, NSBudget now says so in plain words and how to try again.</li>
 <li><strong>Plan holds the planning screens:</strong> Look ahead, Month summary, Recurring entries, Planning and Shopping list now sit under Plan on More.</li>
 </ul>
@@ -1198,7 +1199,7 @@ PAGES = {
 <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save what is open, such as an entry, account, bill or budget</td></tr>
 <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Search entries</td></tr>
 <tr><td><kbd>F1</kbd></td><td>This list of keyboard shortcuts</td></tr>
-<tr><td><kbd>Esc</kbd></td><td>Close an open list or question, or hide the Alt letters</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Close what is open on top (a list, question, menu or the helper's bubble), otherwise go back to the screen before, like the Back button. Typed text is kept</td></tr>
 <tr><td><kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move to the next or the previous box or button</td></tr>
 <tr><td><kbd>Enter</kbd></td><td>Use the selected button, or save from the last box</td></tr>
 <tr><td><kbd>Space</kbd></td><td>Tick a box, or choose the selected option</td></tr>

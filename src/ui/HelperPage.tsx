@@ -79,7 +79,7 @@ export function HelperPage({ view }: { view: Overview }) {
   /* the menu closes when tapping elsewhere or pressing Escape */
   useEffect(() => {
     const away = (e: Event): void => { if (menu.current?.open && !menu.current.contains(e.target as Node)) menu.current.open = false; };
-    const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && menu.current?.open) { menu.current.open = false; menu.current.querySelector('summary')?.focus(); } };
+    const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && menu.current?.open) { e.preventDefault(); menu.current.open = false; menu.current.querySelector('summary')?.focus(); } };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
