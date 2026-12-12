@@ -27,10 +27,13 @@ base = os.path.basename(out)[:-5]
 look, act = base.rsplit('-', 1)
 once = act in ('wave', 'cheer', 'surprise', 'proud', 'thumbs', 'yawn', 'bless')   # played once from rest; talk/think/worry/sleep loop (forwards then backwards)
 tmp = tempfile.mkdtemp(prefix='veo-')
+# NSB_VCROP=w:h:x:y (square): a wider part of the 1280x720 video, when the helper's hands or a held thing leave the usual
+# 600 px square (owner 12 Dec 2026: Gullu's cricket bat was cut off while he talks). The place on the frame is worked out as usual.
+CROP = os.environ.get('NSB_VCROP', '600:600:340:70')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
-                f'scale=1280:720,crop=600:600:340:70,fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
+                f'scale=1280:720,crop={CROP},fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
                 os.path.join(tmp, 'a%04d.png')], check=True)
 frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
 # NSB_VFRAMES: keep only the first N frames (the clip's cut; 15 frames a second), for remaking a clip that was cut shorter
@@ -61,6 +64,14 @@ for f in frames:
                     if m > 18:
                         ap[xx, yy] = int(ap[xx, yy] * max(0.0, 1 - (m - 18) / 50))
                         px[xx, yy] = (r - m, g, b - m, al)
+    # NSB_VWHITE=<share>: Veo's white glow can stay as a patch between a held thing and the body (owner 12 Dec 2026: white patch
+    # behind Gullu's cricket bat). Near-white pixels below that share of the figure's height (cap, eyes and teeth are above it) go.
+    if bb and os.environ.get('NSB_VWHITE'):
+        top = bb[1] + int((bb[3] - bb[1]) * float(os.environ['NSB_VWHITE']))
+        for yy in range(top, bb[3]):
+            for xx in range(bb[0], bb[2]):
+                r, g, b, al = px[xx, yy]
+                if al and min(r, g, b) > 185 and max(r, g, b) - min(r, g, b) < 35: ap[xx, yy] = 0
     k = max(3, round(5 * SIZE / 320) | 1)   # the outline trim, the same width in the picture at any size
     a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.GaussianBlur(0.6 * SIZE / 320)), a)
     im.putalpha(a2)
