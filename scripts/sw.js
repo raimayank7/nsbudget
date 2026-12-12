@@ -47,6 +47,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     for (const key of await caches.keys()) if (key.startsWith(NAME + '-') && key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if (key.startsWith('wardrobe-') && key !== 'wardrobe-' + CACHE) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -79,6 +80,15 @@ self.addEventListener('fetch', (e) => {
     /* bill photo reading (ocr/, about 7 MB): not part of the app download; kept the first time it is used, across app updates */
     if (asked.startsWith(url('ocr/'))) {
       const keep = await caches.open('ocr-' + NAME);
+      const hit = await keep.match(asked);
+      if (hit) return hit;
+      const got = await fetch(r);
+      if (got.ok) await keep.put(asked, got.clone());
+      return got;
+    }
+    /* outfit and place pictures: not part of the app download (scripts/offline.ts WARDROBE); kept the first time one is shown */
+    if (/\/helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)\.webp$/.test(asked)) {
+      const keep = await caches.open('wardrobe-' + CACHE);   /* per version: a redrawn picture is fetched again after an update */
       const hit = await keep.match(asked);
       if (hit) return hit;
       const got = await fetch(r);

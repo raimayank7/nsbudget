@@ -40,12 +40,16 @@ export function offline(folder: string, name: string): Plugin {
         for (const [from, to] of [['tesseract.js/dist/worker.min.js', 'worker.min.js'], ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'],
           ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'], ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'eng.traineddata.gz']] as const) copyFileSync(resolve('node_modules', from), join(out, 'ocr', to));
       }
+      /* outfit and place pictures (helpers/<who>-<outfit>-<pose>.webp, helpers/place-<id>.webp) are not part of the app download
+         (12 Dec 2026: 111 new pictures made a new phone's first download 15.7 MB); each is kept the first time it is shown,
+         like the videos (sw.js). The everyday poses and the free Kerala place stay in. */
+      const WARDROBE = /(^|\/)helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)\.webp$/;
       const files: [string, string][] = [];
       const walk = (dir: string): void => {
         for (const f of readdirSync(dir).sort()) {
           const path = join(dir, f);
           if (statSync(path).isDirectory()) { const r = relative(out, path).split('\\').join('/'); if (r !== 'ocr' && r !== 'share' && !r.endsWith('helpers/video')) walk(path);   /* share/: the 30-second videos, fetched only when shared */ }
-          else if (f !== 'sw.js') files.push([relative(out, path).replace(/\\/g, '/'), createHash('sha256').update(readFileSync(path)).digest('hex')]);
+          else if (f !== 'sw.js' && !WARDROBE.test(relative(out, path).split('\\').join('/'))) files.push([relative(out, path).replace(/\\/g, '/'), createHash('sha256').update(readFileSync(path)).digest('hex')]);
         }
       };
       walk(out);

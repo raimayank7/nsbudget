@@ -44,7 +44,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('[data-quick]')
         pg.click('[data-quick]')
         pg.wait_for_selector('[data-net]', timeout=20000)
-        ok('Start now opens Home with one tap, and still suggests a backup', number(pg, 'net') == 0 and bool(pg.query_selector('[data-news]')) and pg.locator('h1').count() == 1)
+        ok('Start now opens Home with one tap, with no "not backed up" message before anything is typed (Office PC test, 12 Dec 2026)', number(pg, 'net') == 0 and 'backed up' not in pg.inner_text('body') and pg.locator('h1').count() == 1)
         pg.click('a:has-text("Add my balance")')
         pg.wait_for_selector('[name=opening]')
         pg.fill('[name=opening]', '50000')
