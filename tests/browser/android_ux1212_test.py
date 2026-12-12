@@ -38,6 +38,16 @@ with sync_playwright() as p:
         pg.click('[data-quick]')
     pg.wait_for_selector('[data-net]', timeout=60000)
 
+    visit(pg, '/', '[data-net]')
+    pg.wait_for_timeout(2500)
+    lay = pg.evaluate("""() => { const b = document.querySelector('#buddy-slot .buddy-button')?.getBoundingClientRect(), h = document.querySelector('.hero').getBoundingClientRect(),
+      d = document.querySelector('.home-logo .home-date'), e = document.querySelector('.hero [data-hide]');
+      return { helperAbove: !!b && b.bottom <= h.top + 1, date: d && getComputedStyle(d).display !== 'none' ? d.textContent : '', eyeInCard: !!e,
+        title: getComputedStyle(document.querySelector('.home h1')).clip !== 'auto' || document.querySelector('.home h1').className.includes('sr'),
+        fonts: [...new Set([...document.querySelectorAll('h1,h2,p,strong,span,button')].map(x => getComputedStyle(x).fontFamily.split(',')[0]))] } }""")
+    ok('Home: helper in its own row above the cards, date beside the logo, eye in the card, title hidden', lay['helperAbove'] and lay['date'] and lay['eyeInCard'] and lay['title'], lay)
+    ok('one font everywhere on Home', lay['fonts'] == ['"Plus Jakarta Sans Variable"'], lay['fonts'])
+    shot('android-home.png')
     visit(pg, '/more', 'h1')
     pg.wait_for_timeout(800)
     plan = pg.eval_on_selector_all('ul.tools a strong', 'l=>l.map(x=>x.textContent)')

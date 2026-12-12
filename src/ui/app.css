@@ -1289,7 +1289,7 @@ main:has([name=tab]:checked) [name=amount]{color:var(--kind)}
 .buddy.docked .buddy-button{width:84px;height:84px}
 .buddy.docked .streak-chip{position:absolute;right:-6px;bottom:-4px;margin:0;min-height:26px;padding:1px 7px 1px 5px;font-size:.8rem}
 .buddy.docked .bubble,.buddy.docked .quip{position:relative;flex:0 1 auto;min-width:0;max-width:min(460px,100%);margin:0;border-radius:16px 16px 16px 4px;transform-origin:0 50%}
-.buddy.docked .bubble{flex:1 1 auto}
+.buddy.docked .bubble{flex:1 1 auto;padding-right:54px}
 .buddy.docked .quip{white-space:normal;color:var(--bg);font-size:.92rem}
 @media(max-width:959px){body:has(.buddy.docked) main:not(.setup,.gate,.lock){padding-bottom:calc(var(--bar) + 24px + env(safe-area-inset-bottom))}}
 html[data-kb] .buddy.docked{display:flex}
