@@ -1,9 +1,14 @@
 /* Outfits and places earned with the streak (9 Dec 2026): the best run counts, free things are never announced, only items
    whose pictures are in the app show. */
 import { describe, expect, it } from 'vitest';
-import { BUNDLES, comingSoon, earnedBefore, inSeason, isOpen, lockWords, newlyOpen, nextUp, opens, outfitsFor, placesReady, ruleOf, seasonKeysOn, OUTFITS, PLACES } from '../src/core/wardrobe';
+import { BUNDLES, READY, comingSoon, earnedBefore, inSeason, isOpen, lockWords, newlyOpen, nextUp, opens, outfitsFor, placesReady, ruleOf, seasonKeysOn, OUTFITS, PLACES } from '../src/core/wardrobe';
 
 const ALL = new Set([...OUTFITS.map((o) => `${o.who}-${o.id}`), ...PLACES.map((p) => `place-${p.id}`)]);
+
+/* the pictures that were in the app before 12 Dec 2026, when the last 30 arrived: the rules below are checked against that
+   list, so they keep testing 'nothing shows before its pictures are in' now that every picture is in */
+const ARRIVED_12_DEC = new Set<string>(['gullu-diwali','gullu-graduate','gullu-bhangra','gullu-trekker','gullu-beach','gullu-yoga','gullu-pilot','gullu-astronaut','gullu-crown','nidhi-kanjeevaram','nidhi-bridal','nidhi-mekhela','nidhi-phulkari','nidhi-sambalpuri','nidhi-chikankari','nidhi-mysoresilk','nidhi-silver','nidhi-monsoon','nidhi-crown','place-hampi','place-mysore','place-andaman','place-sundarbans','place-jaipur','place-darjeeling','place-spiti','place-kanyakumari','place-monsoon','place-lohri','place-treasure']);
+const BEFORE = new Set([...READY].filter((k) => !ARRIVED_12_DEC.has(k)));
 
 describe('wardrobe', () => {
   it('nothing shows until its pictures are in the app', () => {
@@ -46,10 +51,10 @@ describe('wardrobe', () => {
     expect(isOpen(345, 345, 900)).toBe(true);
     expect(isOpen(345, 100, 900)).toBe(false);
     /* nothing new shows before its pictures are in the app */
-    expect(outfitsFor('gullu').map((o) => o.id)).not.toContain('graduate');
-    expect(placesReady().map((p) => p.id)).not.toContain('hampi');
-    expect(outfitsFor('gullu').map((o) => o.id)).toContain('raincoat');
-    expect(placesReady().map((p) => p.id)).toContain('goa');
+    expect(outfitsFor('gullu', BEFORE).map((o) => o.id)).not.toContain('graduate');
+    expect(placesReady(BEFORE).map((p) => p.id)).not.toContain('hampi');
+    expect(outfitsFor('gullu', BEFORE).map((o) => o.id)).toContain('raincoat');
+    expect(placesReady(BEFORE).map((p) => p.id)).toContain('goa');
   });
   it('keeps what was earned under the shorter days (owner 11 Dec 2026)', () => {
     /* a best run of 10 had kurta (3), cricket (7), Himalaya (5) and the desert (10) before */
@@ -127,7 +132,7 @@ describe('wardrobe', () => {
     expect(nextUp(45, 'nidhi', new Set(['nidhi-monsoon', 'place-monsoon']))).toBeNull();
   });
   it('coming soon lists what has no pictures yet, the bundles first', () => {
-    const c = comingSoon('gullu');
+    const c = comingSoon('gullu', BEFORE);
     expect(c.bundles.map((b) => b.id)).toEqual(['monsoon', 'lohri', 'crown']);
     /* the raincoat is in the app already: it shows in the wardrobe, not here */
     expect(c.bundles[0]!.items.map((x) => x.key)).toEqual(['nidhi-monsoon', 'place-monsoon']);
@@ -137,7 +142,9 @@ describe('wardrobe', () => {
     expect(c.outfits.map((x) => x.key)).not.toContain('gullu-bhangra');
     expect(c.places.map((x) => x.key)).toContain('place-hampi');
     expect(c.places.map((x) => x.key)).not.toContain('place-goa');
-    /* everything ready: nothing coming */
+    /* every picture is in the app now (12 Dec 2026): nothing is coming for either helper */
+    expect(Object.values(comingSoon('gullu')).flat()).toEqual([]);
+    expect(Object.values(comingSoon('nidhi')).flat()).toEqual([]);
     const all = comingSoon('nidhi', ALL);
     expect([...all.bundles, ...all.outfits, ...all.places]).toEqual([]);
   });

@@ -41,12 +41,13 @@ describe('Gullu, the NSBudget character', () => {
 });
 
 describe('Nidhi, the other helper', () => {
-  it('draws every mood with her own moving parts, and never a party or Santa hat', async () => {
+  /* owner 12 Dec 2026: the hand-drawn Nidhi is gone; she is her pictures only, so no drawn parts are checked here */
+  it('shows every mood, and never a party or Santa hat', async () => {
     const { Nidhi } = await import('../src/ui/Nidhi');
     for (const mood of MOODS) {
       const svg = renderToStaticMarkup(createElement(Nidhi, { mood, hat: true, deco: 'santa' }));
       /* her own engine's parts (nidhiLife.ts), none of Gullu's; no coin on her head, coins from her hand */
-      for (const part of ['float', 'upper', 'head', 'armL', 'armR', 'lotusHand', 'jhL', 'jhR', 'kalash', 'talk', 'mouth', 'shadow', 'glow', 'coin0', 'restCoins']) expect(svg).toContain(`data-n="${part}"`);
+      expect(svg).toContain('data-who="nidhi"');
       expect(svg).not.toContain('data-p=');
       expect(svg).not.toContain('g-hat');
       expect(svg).not.toContain('data-deco="santa"');
@@ -58,9 +59,5 @@ describe('Nidhi, the other helper', () => {
     const fig = (m: Mood, sz: number, extra = {}): string => renderToStaticMarkup(createElement(Nidhi, { mood: m, size: sz, ...extra }));
     if (process.env.NSB_NIDHI) writeFileSync(process.env.NSB_NIDHI, `<!doctype html><meta charset=utf-8><body style="margin:0;padding:16px;background:#f7f4ec;font:14px system-ui"><div style="display:flex;gap:10px;align-items:flex-end">${fig('happy', 420, { fill: 0.6 })}<div style="display:flex;flex-wrap:wrap;gap:8px;width:380px">${MOODS.map((m) => `<figure style="margin:0;text-align:center">${fig(m, 120, m === 'cheer' ? { deco: 'diya' } : {})}<figcaption>${m}</figcaption></figure>`).join('')}</div></div><div style="background:#0a1513;padding:12px;display:flex;gap:14px;flex-wrap:wrap">${MOODS.map((m) => fig(m, 96)).join('')}${fig('happy', 62)}${fig('happy', 34)}</div>`);
     expect(true).toBe(true);
-  });
-  it('her kalash fills with the savings goals', async () => {
-    const { Nidhi } = await import('../src/ui/Nidhi');
-    expect(renderToStaticMarkup(createElement(Nidhi, { fill: 0.5 }))).toContain('data-fill="50"');
   });
 });
