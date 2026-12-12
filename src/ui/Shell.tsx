@@ -71,6 +71,14 @@ const TOOLS: [string, string, LucideIcon, string][] = [
 /* Screens that plan money ahead sit with Budgets and Bills under Plan, not in the Manage list (owner, 12 Dec 2026). Each app
    still lists them in its own Manage items; only the ones an app has are shown. */
 const PLAN_MORE: Record<string, string> = { '/ahead': 'c6', '/recurring': 'c2', '/planning': 'c1', '/shopping': 'c5', '/summary': 'c8' };
+/* One line under each Plan item, like everyday money apps (owner, 12 Dec 2026: "not close to Tarsi"). */
+const PLAN_LINE: Record<string, string> = {
+  '/budgets': 'Set how much to spend on each category', '/bills': 'Rent, phone and other bills that come back',
+  '/goals': 'Save up for something step by step', '/calendar': 'See every entry and bill by date',
+  '/debts': 'Money you owe and money owed to you', '/ahead': 'Money coming and going in the next days',
+  '/recurring': 'Entries added for you, like salary or SIP', '/planning': 'Trips, savings challenges and tax saving',
+  '/shopping': 'Things to buy, ticked off as you shop', '/summary': 'One page about this month',
+};
 const planOf = (items: Item[]): [string, string, LucideIcon, string][] => items.filter(([to]) => PLAN_MORE[to]).map(([to, name, Icon]) => [to, name, Icon, PLAN_MORE[to]!]);
 const manageOf = (items: Item[]): Item[] => items.filter(([to]) => !PLAN_MORE[to]);
 
@@ -96,7 +104,7 @@ function MorePage({ items, offers }: { items: Item[]; offers?: boolean }) {
       <h1 tabIndex={-1}>More</h1>
       {offline.update ? <button type="button" className="news update-row" data-update-more onClick={useUpdate}><RefreshCw size={20} aria-hidden="true" /><span>A new version is ready. Tap to update.</span></button> : null}
       <h2>Plan</h2>
-      <ul className="tools">{[...TOOLS, ...planOf(items)].map(([to, name, Icon, colour]) => <li key={to}><a href={'#' + to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
+      <ul className="tools plan-list">{[...TOOLS, ...planOf(items)].map(([to, name, Icon, colour]) => <li key={to}><a href={'#' + to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><span className="text"><strong>{name}</strong>{PLAN_LINE[to] ? <small>{PLAN_LINE[to]}</small> : null}</span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>)}</ul>
       <h2>Manage</h2>
       <ul className="rows menu">{manageOf(items).map(([to, name, Icon]) => (
         <li key={to}><a className="item" href={'#' + to}><span className={'badge ' + (to === '/backup' || to === '/companion' ? 'c1' : 'c8')}><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}
@@ -378,7 +386,7 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
         <p className="print-credit" aria-hidden="true">Made with NSBudget · Designed &amp; Developed by: Nivesh Sahayak · www.niveshsahayak.in</p>
       </main>
       <StatusBar />
-      <nav aria-label="Main menu" className="bottom" style={{ gridTemplateColumns: `repeat(${NAV.length + tab.length}, 1fr)` }}>
+      <nav aria-label="Main menu" className="bottom" style={{ gridTemplateColumns: `repeat(${NAV.length + tab.length}, minmax(0,1fr)) minmax(52px,64px)` }}>
         {[...NAV.slice(0, 4), ...tab, ...NAV.slice(4)].map(link(true))}
         <a className="plus" href={newHref} aria-haspopup="dialog" onClick={(e) => {
           /* Owner 11 Dec 2026: + first asks what kind of entry, then opens that form. */

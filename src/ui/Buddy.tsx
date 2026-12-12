@@ -10,6 +10,7 @@ import { keepEarned, keepSeason, keptEarned, keptOld } from './wardrobe';
 import { Flame, Mic, Send, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { ChevronRight } from 'lucide-react';
 import { readQuestion, type Question } from '../core/ask';
 import { PERIOD_WORDS } from '../core/hinglish';
 import { bigOne, dueSoon, twins, unusual } from '../core/notice';
@@ -67,6 +68,8 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
   /* payday: money came in today (salary or income): Gullu is in a cheerful mood all day (7 Dec 2026) */
   const [payday, setPayday] = useState(false);
   const [streak, setStreak] = useState<Streak | null>(null);
+  /* what the helper is saying on Home's stage when nothing else is (owner, 12 Dec 2026: like Tarsi, always something useful) */
+  const [line, setLine] = useState<Say | null>(null);
   const list = useRef<Say[]>([]);
   const alive = useRef(true);
   const box = useRef<HTMLDivElement>(null);
@@ -160,6 +163,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         weekDay: new Date(day + 'T00:00').getDay(),
         week: (() => { const from = addDays(day, -6); let t = 0; for (const e of recent) if (e.date >= from) for (const l of e.lines) if (isExp(l.account) && l.value > 0) t += l.value; return t ? showMoney(t, currency) : ''; })(),
       });
+      { const first = list.current.find((x) => !x.ask || x.ask.some(([to]) => to)) ?? null; setLine(first); }
       /* a streak milestone first, once per run (with a burst of colour) */
       const n = st.s.current;
       const mark = `${n}:${st.s.since}`;
@@ -343,7 +347,16 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
     const t = window.setTimeout(() => setQuipTalk(false), Math.min(2200, quip.length * 55));
     return () => clearTimeout(t);
   }, [quip]);
-  const talking = (!!sayText && typed < sayText.length && !(feel('gvoice') && 'speechSynthesis' in window)) || quipTalk || voiceTalk;
+  const standText = line?.text ?? TIPS[tip % TIPS.length]!;
+  const [standTyped, setStandTyped] = useState(0);
+  useLayoutEffect(() => { setStandTyped(matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-still') ? standText.length : 0); }, [standText]);
+  useEffect(() => {
+    if (standTyped >= standText.length) return;
+    const t = window.setTimeout(() => setStandTyped((n) => Math.min(standText.length, n + 2)), 28);
+    return () => clearTimeout(t);
+  }, [standTyped, standText]);
+  const standTalk = standTyped < standText.length && !say && tell === null && !quip;
+  const talking = standTalk || (!!sayText && typed < sayText.length && !(feel('gvoice') && 'speechSynthesis' in window)) || quipTalk || voiceTalk;
   /* it peeks in and waves the first time Home shows in a visit, and when you come back after a while */
   useEffect(() => {
     if (!show) return;
@@ -582,11 +595,20 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         </div>
       ) : null}
       {quip && !say && tell === null ? <p className="quip" data-quip aria-hidden="true">{quip}</p> : null}
+      {!quip && !say && tell === null ? (() => {
+        const to = line?.go?.[0] ?? line?.ask?.find(([x]) => x)?.[0];
+        const name = getPref('gname');
+        const g = greeting();
+        const body = <><small className="stand-who">{helperName()}</small><span className="stand-hello">{g.text}{name ? ', ' + name : ''}!</span>
+          <span className="stand-line"><span aria-hidden="true">{standText.slice(0, standTyped)}</span><span aria-hidden="true" className="to-type">{standText.slice(standTyped)}</span><span className="sr">{standText}</span></span></>;
+        return to ? <a className="stand" data-stand href={to}>{body}<ChevronRight size={18} aria-hidden="true" className="stand-go" /></a>
+          : <button type="button" className="stand plain-button" data-stand onClick={tap}>{body}</button>;
+      })() : null}
       <div className="buddy-row" ref={row}>
         <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? `Close ${helperName()}` : `${helperName()}: tips, questions and Tell me`} onClick={tap}
           onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
-          <Gullu key={who + mood} mood={mood} size={76} lively video look={look} cue={cue} talking={talking} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
+          <Gullu key={who + mood} mood={mood} size={104} lively video look={look} cue={cue} talking={talking} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>

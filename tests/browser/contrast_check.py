@@ -6,7 +6,7 @@ R=['/helper','/report-problem','/legal/help','/summary','/ahead','/shopping','/t
 SCAN=r"""()=>{
 const P=s=>{const m=s.match(/[\d.]+/g);return m?m.map(Number):null};
 const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
-const bgOf=e=>{for(let x=e;x;x=x.parentElement){const cs=getComputedStyle(x);const im=cs.backgroundImage;if(im&&im.includes('gradient')){const m=im.match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/);if(m){let v=P(m[0]);if(m[0].startsWith('color'))v=v.slice(0,3).map(t=>t*255);return v}}const c=P(cs.backgroundColor);if(c&&(c.length<4||c[3]>.5))return c}return [255,255,255]};
+const bgOf=e=>{for(let x=e;x;x=x.parentElement){const cs=getComputedStyle(x);const im=cs.backgroundImage;if(im&&im.includes('gradient')){const m=im.match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/);if(m){let v=P(m[0]);if(m[0].startsWith('color'))v=v.slice(0,3).map(t=>t*255);return v}}let c=P(cs.backgroundColor);if(c&&cs.backgroundColor.startsWith('color('))c=[...c.slice(0,3).map(t=>t*255),c[3]??1];if(c&&(c.length<4||c[3]>.5))return c}return [255,255,255]};
 const out=[];const w=document.createTreeWalker(document.querySelector('.shell')||document.body,NodeFilter.SHOW_TEXT);let t;
 while(t=w.nextNode()){if(!t.textContent.trim())continue;const e=t.parentElement;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(e);if(cs.visibility=='hidden'||+cs.opacity<.3||e.closest('.sr,[aria-hidden=true] .sr'))continue;
  if(r.width<2)continue;const fg=P(cs.color),bg=bgOf(e);const a=L(fg),b=L(bg);const cr=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
