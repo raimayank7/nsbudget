@@ -158,7 +158,7 @@ export function Restore({ done, start }: { done: () => void; start?: File }) {
       });
     }}>
       {file && !found ? <p className="notice" data-opened-file>Chosen: <strong>{file.name}</strong>. Press Open and check.</p> : null}
-      <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
+      <Field label="Backup file" help="The file name ends in .nsbudget (on a phone, .nsbudget.txt).">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
         const f = e.target.files?.[0] ?? null;
         setFile(f);
         setLocked(false);

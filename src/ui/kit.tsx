@@ -521,9 +521,15 @@ export function stamp(now = new Date()): string {
 }
 
 /* Phones share the file, so it can be saved to Files or a cloud app. Computers download it. */
+/* Chrome on Android refuses to share (and to download) a file whose ending it does not know, such as .nsbudget, even
+   though canShare says yes (Android emulator test, 12 Dec 2026). On phones such files go out as "<name>.txt"; Bring back
+   reads the file's contents, not its name, so "NSBudget-Sat.nsbudget.txt" opens like any backup. */
+const PHONE_SAFE = /\.(nsbudget|nsbkey)$/i;
 export async function giveFile(name: string, parts: BlobPart, type: string): Promise<{ given: boolean; text: string }> {
+  const phone = whichPlace() !== 'desktop';
+  if (phone && PHONE_SAFE.test(name)) { name += '.txt'; type = 'text/plain'; }
   const file = new File([parts], name, { type });
-  if (whichPlace() !== 'desktop' && navigator.canShare?.({ files: [file] })) {
+  if (phone && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: name });
       return { given: true, text: 'The file was passed to the app you chose. Check that it was saved there.' };
