@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+# Google sign-in ID for online backup (public, not a secret; owner 12 Dec 2026). The secret lives only in the nsbudget-drive helper.
+env:
+  VITE_DRIVE_CLIENT: 735154278341-bv67nkiu7csq8cs37nr87hrdhpih6j17.apps.googleusercontent.com
+
 concurrency:
   group: pages
   cancel-in-progress: false
