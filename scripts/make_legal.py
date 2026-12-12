@@ -507,6 +507,16 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.16.9, 12 December 2026</h2>
+<ul>
+<li><strong>Online backup to Google Drive:</strong> on the Backup page, <strong>Start online backup</strong> keeps a copy of your budget in a folder called <em>NSBudget backups</em> on your own Google Drive, refreshed while the app is open. NSBudget can see only the files it makes there. You can bring it back on any phone or computer, or stop it at any time.</li>
+<li><strong>Simpler backups on phones:</strong> two choices, <strong>Save a copy</strong> or <strong>Start online backup</strong>. Phones no longer ask the browser for a folder, so the browser's "edit files" question is gone. Computers keep their folder copies as before.</li>
+<li><strong>The whole wardrobe is in:</strong> 30 more outfits and places, including three bundles you earn: <strong>Monsoon</strong> (June to September), <strong>Lohri</strong> (Lohri week) and <strong>Saver's crown</strong> (60 days in a row). Once opened, a bundle stays yours.</li>
+<li><strong>Helpers are their pictures only:</strong> the old drawn Gullu and Nidhi are gone, and the helper no longer flickers when he starts talking.</li>
+<li><strong>Faster to install:</strong> a new phone downloads less to start with; outfits and places arrive the first time you see them.</li>
+<li><strong>Small fixes:</strong> a new budget no longer says changes are not backed up before you have typed anything, the install page shows today's app, and Help search results line up neatly.</li>
+</ul>
+
 <h2>Version 1.16.8, 11 December 2026</h2>
 <ul>
 <li><strong>Easier entry screens:</strong> spending, income and transfers each have their own colour. Adding an account takes two simple steps, and the entry and budget screens are shorter: the extras are one tap away under <strong>More</strong>, which remembers if you keep it open.</li>
