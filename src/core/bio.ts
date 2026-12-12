@@ -38,6 +38,16 @@ export async function bioSetUp(): Promise<void> {
   await setDevice('pin', { ...pin, bio: { id: toB64(new Uint8Array(cred.rawId)), key: toB64(new Uint8Array(key)), alg } } satisfies PinRow);
 }
 
+/* Plain words for what the device answered when setting up did not work (problem log of 12 Dec 2026: a cancelled or timed-out
+   fingerprint prompt was shown as "That did not work" and kept as an app fault). Null = an unexpected fault, kept in the log. */
+export function bioWords(e: unknown): string | null {
+  const n = (e as { name?: string })?.name ?? '';
+  if (n === 'NotAllowedError' || n === 'AbortError') return 'Fingerprint or face was not set up: it was cancelled, or the phone did not get an answer in time. Try again and touch the sensor (or look at the screen) when your phone asks. If the phone does not ask, check that a fingerprint, face or screen lock is set up in its settings.';
+  if (n === 'InvalidStateError') return 'This phone already has a fingerprint key for NSBudget. Turn fingerprint unlock off, then on again.';
+  if (n === 'NotSupportedError' || n === 'SecurityError') return 'This browser cannot use fingerprint or face unlock for NSBudget. Your PIN still works.';
+  return null;
+}
+
 export async function bioOff(): Promise<void> {
   const pin = await getPin();
   if (pin?.bio) {

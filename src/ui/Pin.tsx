@@ -1,6 +1,7 @@
 /* The screen lock (optional PIN): the lock screen, and its settings. It hides the screens; it does not encrypt the budget. */
 import { Delete, Fingerprint } from 'lucide-react';
-import { bioAvailable, bioCheck, bioOff, bioSetUp } from '../core/bio';
+import { bioAvailable, bioCheck, bioOff, bioSetUp, bioWords } from '../core/bio';
+import { PlainError } from '../core/model';
 import { Logo } from '../Logo';
 import { useEffect, useRef, useState } from 'react';
 import { BackupError, fitsKeys, type Unlock } from '../backup/file';
@@ -322,7 +323,7 @@ function BioTick({ on, changed }: { on: boolean; changed: () => void }) {
     <>
       <Tick name="pinbio" label="Unlock with fingerprint or face" help="Uses this device's own fingerprint, face or screen lock. The PIN still works too." on={now ?? on}
         set={(v) => { setNow(v); void job.run(v ? 'Waiting for your fingerprint or face…' : '', async () => {
-          try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); throw new Error(v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.'); }
+          try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); const w = v ? bioWords(e) : null; throw w ? new PlainError(w) : new Error(v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.'); }
           changed();
         }); }} />
       <Busy text={job.busy} /><Problem text={job.problem} />
