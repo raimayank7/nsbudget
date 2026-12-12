@@ -856,6 +856,18 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.17, 12 December 2026</h2>
+<ul>
+<li><strong>Your helper's own stage:</strong> on Home, Gullu or Nidhi stands bigger on the place you chose in the wardrobe, with their name underneath, and says one useful thing each time: a bill coming up, a limit nearly used, or a tip. Tap it to go straight there.</li>
+<li><strong>Streak and Wardrobe, each on its own page:</strong> Streak shows your days in a row, what unlocks next, this month's calendar and your badges. In the Wardrobe, tap any outfit or place to try it on before you choose it.</li>
+<li><strong>Feels more like an app:</strong> a lighter bottom bar with the + inside it, lighter cards, one row of filters on Entries, and a short line under each item in Plan.</li>
+<li><strong>Quicker messages:</strong> after moving something to Trash, one small bar with Undo shows for a few seconds. Anything in Trash can still be brought back from Trash.</li>
+<li><strong>Updates wait for you:</strong> the "new version" bar can be closed, and More offers the update instead.</li>
+<li><strong>Easier entries:</strong> a round button swaps From and To on a transfer, categories get icons from their names, and Help is written as steps.</li>
+<li><strong>One font everywhere,</strong> and the Text size choice is gone: for bigger text, use your phone's own text size setting.</li>
+<li><strong>Plan holds the planning screens:</strong> Look ahead, Month summary, Recurring entries, Planning and Shopping list now sit under Plan on More.</li>
+</ul>
+
 <h2>Version 1.16.9, 12 December 2026</h2>
 <ul>
 <li><strong>Online backup to Google Drive:</strong> on the Backup page, <strong>Start online backup</strong> keeps a copy of your budget in a folder called <em>NSBudget backups</em> on your own Google Drive, refreshed while the app is open. NSBudget can see only the files it makes there. You can bring it back on any phone or computer, or stop it at any time.</li>
