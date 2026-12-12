@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '11 December 2026'
+DATE = '12 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -40,6 +40,7 @@ PAGES = {
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
 <li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
+<li>On a phone or tablet, NSBudget keeps backup copies by itself inside the app's own storage on the device: one for each day of the week and one for each month (the last 12). They are made on your device and never sent anywhere. They are locked with your backup password if you added one. They are deleted with the app's data, so send one out now and then: when you press Share, the copy goes to the app and place you choose.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
 <li>If you delete the app, clear the browser's site data or lose the device, the budget on it is gone. Only your own backups can bring it back.</li>
@@ -467,7 +468,8 @@ PAGES = {
 <h2 id="backup">8. Backups and moving to a new phone</h2>
 <ol>
 <li>Open <strong>Backup</strong> and press <strong>Save a backup</strong>. Keep the file somewhere other than the phone, such as Google Drive or a computer. If you keep it in online storage, add a backup password first: a backup without a password can be read by anyone who gets the file.</li>
-<li>On a computer or an Android phone, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em> and pick a place such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: the browser does not let it see or change anything outside it. It saves a copy there after each change while it is open (on Android, once a day on your first tap).</li>
+<li>On a phone or tablet, NSBudget keeps copies by itself inside the app: one for each day of the week and one for each month, saved a minute after your changes. You find them on the Backup page under <em>Copies kept by themselves</em>. Tap <strong>Bring back</strong> to restore one, or <strong>Share</strong> to send it to Google Drive, WhatsApp or Files. These copies go if the app's data is cleared, so send one out now and then; once a week Home reminds you with <strong>Send a copy out</strong>.</li>
+<li>On a computer, choose <strong>Choose a folder</strong> under <em>Save copies by themselves</em> and pick a place such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: the browser does not let it see or change anything outside it. It saves a copy there after each change while it is open.</li>
 <li>On a new phone, install NSBudget, choose <strong>Restore a backup</strong> and pick the file.</li>
 </ol>
 <p>A backup without a password can be opened by anyone who gets the file. To lock your backups, choose <strong>Add a password</strong> on the Backup page and keep the recovery code it shows. <strong>If you lose the password, the recovery code and the key file, nobody can open a locked backup, including us.</strong></p>
