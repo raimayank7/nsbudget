@@ -56,7 +56,7 @@ with sync_playwright() as p:
     # the menu holds the rest (9 Dec 2026)
     visit(pg, '/helper', '[data-helper-page]')
     pg.click('[data-helper-menu] summary')
-    ok('the menu has settings, choosing, wardrobe and clearing', all(pg.locator('[data-helper-menu] :text("%s")' % x).count() for x in ('Helper settings', 'Choose your helper', 'Wardrobe and streak', 'Clear the chat')))
+    ok('the menu has settings, choosing, wardrobe and clearing', all(pg.locator('[data-helper-menu] :text("%s")' % x).count() for x in ('Helper settings', 'Choose your helper', 'Wardrobe', 'Clear the chat')))
     pg.click('[data-helper-settings]')
     pg.wait_for_selector('dialog.helper-settings[open] [name=hfeel-gvoice]')
     ok('Helper settings open in a sheet with the helper choices', pg.locator('dialog.helper-settings .helper-pick').count() == 1)

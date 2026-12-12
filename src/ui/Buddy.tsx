@@ -6,7 +6,7 @@
    - It hops when something is saved. It shows only on Home, speaks up by itself at most once each time NSBudget opens and
      three times a day, never says the same thing twice in a day, and can be turned off in Settings › Show Gullu.
    Everything is worked out on the device; speech goes through the phone's own speech recognition. */
-import { keepEarned, keepSeason, keptEarned, keptOld } from './wardrobe';
+import { keepEarned, keepSeason, keptEarned, keptOld, placeOf, placeUrl } from './wardrobe';
 import { Flame, Mic, Send, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -187,7 +187,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         window.setTimeout(() => act('cheer'), 900);
         const first = fresh[0]!, more = fresh.length - 1;
         const text = first.bundle ? `The ${first.bundle} bundle is open: ${first.name}${more ? ` and ${more} more` : ''}! It stays yours. Want to try it?` : `You unlocked ${first.kind === 'place' ? 'a new place' : 'a new outfit'}: ${first.name}${more ? ` and ${more} more` : ''}! Want to try it?`;
-        const m: Say = { key: 'unlock', mood: 'cheer', text, go: ['#/streak', 'Open the wardrobe'] };
+        const m: Say = { key: 'unlock', mood: 'cheer', text, go: ['#/wardrobe', 'Open the wardrobe'] };
         window.setTimeout(() => alive.current && setSay(m), 900);
         return;
       }
@@ -550,6 +550,25 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
     rec.start();
   };
 
+  /* the chosen place (Streak page wardrobe) behind the helper on Home's band (owner, 12 Dec 2026); teal until it has loaded,
+     and teal on data saver or a slow line */
+  const band = slot?.closest('.home-head') as HTMLElement | null;
+  const placeId = useSyncExternalStore(onHelper, placeOf);
+  useEffect(() => {
+    if (!band || !show || !placeId) return;
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (net?.saveData || /(^|-)2g|3g/.test(net?.effectiveType ?? '')) return;
+    const url = new URL(placeUrl(placeId), location.href).href;
+    let gone = false;
+    const img = new Image();
+    img.onload = () => { if (gone) return; band.style.setProperty('--place', `url("${url}")`); band.dataset.place = placeId; };
+    img.src = url;
+    return () => { gone = true; band.style.removeProperty('--place'); delete band.dataset.place; };
+  }, [band, show, placeId]);
+  /* on Home the streak flame sits in the top row beside the date, like everyday apps (owner, 12 Dec 2026: beside the name it
+     looked odd); elsewhere it stays beside the helper */
+  const spot = document.querySelector<HTMLElement>(`[data-streak-spot="${matchMedia('(min-width: 960px)').matches ? 'wide' : 'phone'}"]`);
+  const chip = <a className="streak-chip" href="#/streak" data-streak-chip={streak?.current}><Flame size={16} aria-hidden="true" />{streak?.current}<span className="sr"> days in a row. Open streak and badges</span></a>;
   if (!show || !slot) return null;
   const tap = (): void => {
     if (longPress.current) { longPress.current = false; return; }
@@ -568,7 +587,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
   };
   /* his mood follows the money: worried while a spending rule is over, cheerful on payday, asleep at night */
   const mood: Mood = say?.mood ?? (tell !== null ? 'think' : greeting().time === 'night' ? 'sleep' : over ? 'worry' : payday ? 'cheer' : 'happy');
-  return createPortal(
+  const main = createPortal(
     <div className="buddy docked" data-buddy ref={box}>
       {tell !== null ? (
         <form className="bubble tell" data-tell onSubmit={(e) => { e.preventDefault(); submit(tell); }}>
@@ -599,7 +618,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         const to = line?.go?.[0] ?? line?.ask?.find(([x]) => x)?.[0];
         const name = getPref('gname');
         const g = greeting();
-        const body = <><small className="stand-who">{helperName()}</small><span className="stand-hello">{g.text}{name ? ', ' + name : ''}!</span>
+        const body = <><span className="stand-hello">{g.text}{name ? ', ' + name : ''}!</span>
           <span className="stand-line"><span aria-hidden="true">{standText.slice(0, standTyped)}</span><span aria-hidden="true" className="to-type">{standText.slice(standTyped)}</span><span className="sr">{standText}</span></span></>;
         return to ? <a className="stand" data-stand href={to}>{body}<ChevronRight size={18} aria-hidden="true" className="stand-go" /></a>
           : <button type="button" className="stand plain-button" data-stand onClick={tap}>{body}</button>;
@@ -610,9 +629,11 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
           <Gullu key={who + mood} mood={mood} size={104} lively video look={look} cue={cue} talking={talking} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
         </button>
-        {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
+        <div className="name-row"><a className="name-tag" href="#/wardrobe" aria-label={`${helperName()}'s wardrobe`}>{helperName()}</a>
+        {feel('streak') && streak && streak.current > 0 && !spot ? chip : null}</div>
       </div>
     </div>,
     slot,
   );
+  return <>{main}{spot && feel('streak') && streak && streak.current > 0 ? createPortal(chip, spot) : null}</>;
 }

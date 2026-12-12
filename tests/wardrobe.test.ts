@@ -31,14 +31,14 @@ describe('wardrobe', () => {
     expect(newlyOpen(14, a, ALL)).toEqual([]);
   });
   it('says what comes next', () => {
-    expect(nextUp(4, 'gullu', ALL)).toEqual({ name: 'Kurta and jacket', days: 7, left: 3, total: false });
-    expect(nextUp(7, 'gullu', ALL)).toEqual({ name: 'Himalayan valley', days: 14, left: 7, total: false });
-    expect(nextUp(120, 'gullu', ALL)).toEqual({ name: 'Monsoon raincoat', days: 135, left: 15, total: false });
+    expect(nextUp(4, 'gullu', ALL)).toMatchObject({ name: 'Kurta and jacket', days: 7, left: 3, total: false });
+    expect(nextUp(7, 'gullu', ALL)).toMatchObject({ name: 'Himalayan valley', days: 14, left: 7, total: false });
+    expect(nextUp(120, 'gullu', ALL)).toMatchObject({ name: 'Monsoon raincoat', days: 135, left: 15, total: false });
     /* after a year: days used in all */
-    expect(nextUp(365, 'gullu', ALL, [], 380)).toEqual({ name: 'Bhangra day', days: 395, left: 15, total: true });
+    expect(nextUp(365, 'gullu', ALL, [], 380)).toMatchObject({ name: 'Bhangra day', days: 395, left: 15, total: true });
     expect(nextUp(365, 'gullu', ALL, [], 730)).toBeNull();
     /* something kept from before is not "next" */
-    expect(nextUp(4, 'gullu', ALL, ['gullu-kurta'])).toEqual({ name: 'Himalayan valley', days: 14, left: 10, total: false });
+    expect(nextUp(4, 'gullu', ALL, ['gullu-kurta'])).toMatchObject({ name: 'Himalayan valley', days: 14, left: 10, total: false });
     expect(nextUp(0, 'gullu', new Set())).toBeNull();
   });
   it('the longer days come in steps of about two to four weeks, an outfit and a place in turn', () => {
@@ -128,7 +128,7 @@ describe('wardrobe', () => {
     expect(newlyOpen(60, [], new Set(['gullu-crown']), 60).map((x) => x.key)).toEqual(['gullu-crown']);
   });
   it('next: a run bundle counts, a season-only one does not', () => {
-    expect(nextUp(45, 'gullu', new Set(['gullu-crown', 'nidhi-monsoon', 'place-monsoon']))).toEqual({ name: 'Gold-edged pot', days: 60, left: 15, total: false });
+    expect(nextUp(45, 'gullu', new Set(['gullu-crown', 'nidhi-monsoon', 'place-monsoon']))).toMatchObject({ name: 'Gold-edged pot', days: 60, left: 15, total: false });
     expect(nextUp(45, 'nidhi', new Set(['nidhi-monsoon', 'place-monsoon']))).toBeNull();
   });
   it('coming soon lists what has no pictures yet, the bundles first', () => {

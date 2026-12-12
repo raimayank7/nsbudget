@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart, HeartHandshake } from 'lucide-react';
+import { Archive, Shirt, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart, HeartHandshake } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -22,7 +22,7 @@ import { showOffersHere, OfferWall } from './Offers';
 import { HelperAsk, RecommendPage } from './Feedback';
 import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
-import { StreakPage } from './Streak';
+import { StreakPage, WardrobePage } from './Streak';
 import { writeRemindList } from './remind';
 import { HelperFace } from './HelperFace';
 import { helperName, onHelper, picked } from './helper';
@@ -47,7 +47,7 @@ const CompanionPage = later(async () => (await import('../companion/CompanionPag
 const SITE: Site = {
   name: 'NSBudget',
   offers: true,
-  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/shopping', 'Shopping list', ShoppingCart], ['/streak', 'Streak and badges', Flame], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/recommend', 'Recommend NSBudget', HeartHandshake], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
+  manage: [['/ahead', 'Look ahead', CalendarRange], ['/summary', 'Month summary', FileText], ['/recurring', 'Recurring entries', Repeat2], ['/planning', 'Planning', Plane], ['/shopping', 'Shopping list', ShoppingCart], ['/streak', 'Streak and badges', Flame], ['/wardrobe', 'Wardrobe', Shirt], ['/receive', 'Receive money', QrCode], ['/offers', 'Offers', Gift], ['/recommend', 'Recommend NSBudget', HeartHandshake], ['/import', 'Import entries', FileUp], ['/backup', 'Backup', Archive], ['/companion', 'Companion', MonitorSmartphone], ['/history', 'History', History], ['/trash', 'Trash', Trash2], ['/settings', 'Settings', Gear]],
   pages: {
     backup: { title: 'Backup', draw: () => <Backup /> },
     ahead: { title: 'Look ahead', draw: (view) => <AheadPage view={view} /> },
@@ -58,7 +58,8 @@ const SITE: Site = {
     planning: { title: 'Planning', draw: (view) => <PlanningPage view={view} /> },
     recurring: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
     automatic: { title: 'Recurring entries', draw: (view) => <AutoPage view={view} /> },
-    streak: { title: 'Streak and badges', draw: () => <StreakPage /> },
+    streak: { title: 'Streak', draw: () => <StreakPage /> },
+    wardrobe: { title: 'Wardrobe', draw: () => <WardrobePage /> },
     receive: { title: 'Receive money', draw: (view) => <ReceivePage view={view} /> },
     offers: { title: 'Offers', draw: () => <OfferWall /> },
     recommend: { title: 'Recommend NSBudget', draw: () => <RecommendPage /> },

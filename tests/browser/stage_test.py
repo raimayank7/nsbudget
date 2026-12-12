@@ -1,0 +1,42 @@
+"""Home's helper stage (owner, 12 Dec 2026): a band with the chosen place behind the helper, his name tag under him, a speech box
+   beside him. Teal until the picture loads and on data saver; no band when the helper is off. Made-up data only.
+   python -X utf8 stage_test.py"""
+from flow import *
+FAKE_APP = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);"
+SAVER = "Object.defineProperty(navigator,'connection',{value:{saveData:true,effectiveType:'4g'}});"
+with sync_playwright() as p:
+    site = Site(APP); b = p.chromium.launch(channel='chrome')
+    c = b.new_context(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True)
+    pg = c.new_page(); errors = []; watch(pg, errors); pg.add_init_script(FAKE_APP)
+    pg.goto(site.url('/app/')); pg.click('[data-quick]'); pg.wait_for_selector('[data-net]')
+    pg.wait_for_selector('.home-head[data-place]', timeout=15000)
+    ok('the chosen place (first: Kerala) is behind the helper', pg.get_attribute('.home-head', 'data-place') == 'kerala')
+    ok('the picture really shows', 'place-kerala.webp' in pg.evaluate("getComputedStyle(document.querySelector('.home-head')).backgroundImage"))
+    ok('his name tag is under him', pg.inner_text('.name-tag') in ('Gullu', 'Nidhi'))
+    tag, btn = pg.evaluate("[document.querySelector('.name-tag').getBoundingClientRect().top, document.querySelector('.buddy-button').getBoundingClientRect().bottom]")
+    ok('the name tag sits below the helper', tag > btn - 20, [tag, btn])
+    pg.wait_for_selector('[data-stand], [data-bubble], [data-quip]')
+    ok('the speech box does not repeat his name', not pg.query_selector('.stand-who'))
+    pg.evaluate("localStorage.setItem('nsbudget-place','himalaya'); dispatchEvent(new Event('nsbudget-helper'))")
+    js(pg, "document.querySelector('.home-head').dataset.place === 'himalaya'")
+    ok('picking another place changes Home at once', True)
+    pg.evaluate("localStorage.removeItem('nsbudget-place')")
+    ok('nothing sideways at 390 px', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
+    pg.click('.name-tag'); js(pg, "location.hash === '#/wardrobe'")
+    ok('tapping his name opens the wardrobe', True)
+    visit(pg, '/streak', '.flame-card')
+    ok('Streak is short now: under two screens', pg.evaluate('document.documentElement.scrollHeight') < 1800, pg.evaluate('document.documentElement.scrollHeight'))
+    ok('the next unlock links to the wardrobe', (pg.get_attribute('[data-next]', 'href') or '').startswith('#/wardrobe'))
+    n = pg.locator('.badges li').count(); pg.click('[data-badges-more]')
+    ok('badges still to earn are folded, and open with a tap', n <= 4 and pg.locator('.badges li').count() > n, [n, pg.locator('.badges li').count()])
+    ok('the calendar shows this month, with no earlier month before the first day used', pg.is_disabled('[aria-label="Earlier month"]') and pg.is_disabled('[aria-label="Later month"]'))
+    pg.close()
+    q = c.new_page(); q.add_init_script(FAKE_APP + SAVER)
+    q.goto(site.url('/app/')); q.wait_for_selector('[data-buddy]'); q.wait_for_timeout(2500)
+    ok('data saver: teal band, no picture downloaded', not q.get_attribute('.home-head', 'data-place') and q.evaluate("getComputedStyle(document.querySelector('.home-head')).backgroundImage").startswith('linear-gradient'))
+    q.evaluate("localStorage.setItem('nsbudget-no-gullu','yes')"); q.reload(); q.wait_for_selector('[data-net]'); q.wait_for_timeout(1500)
+    ok('helper off: no band at all', q.evaluate("getComputedStyle(document.querySelector('.home-head')).backgroundImage") == 'none' and not q.query_selector('[data-buddy]'))
+    q.evaluate("localStorage.removeItem('nsbudget-no-gullu')"); q.close()
+    ok('no errors in the pages', not errors, errors[:3])
+    b.close()
+finish()

@@ -475,7 +475,7 @@ kbd{display:inline-block;font:600 .8rem var(--font),system-ui,sans-serif;padding
 :root[data-font=friendly]{--font:"Figtree Variable";--font-head:"Figtree Variable"}:root[data-font=friendly] :is(h1,h2,h3){font-weight:750;letter-spacing:-.01em}
 :root[data-font=clear]{--font:"Manrope Variable";--font-head:"Manrope Variable"}:root[data-font=clear] :is(h1,h2,h3){font-weight:750;letter-spacing:-.015em}
 :root[data-font=device]{--font:system-ui;--font-head:system-ui}:root[data-font=device] :is(h1,h2,h3){font-weight:700;letter-spacing:0}
-:root[data-size=large]{font-size:112.5%}:root[data-size=larger]{font-size:125%}
+
 .look-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 14px}
 .look-pick label{display:block;position:relative;cursor:default}.look-pick input{position:absolute;inset:0;width:1px;height:1px;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}
 .look-pick label>span{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid var(--thin);border-radius:14px;background:var(--card);font-weight:650;font-size:.92rem;min-height:44px}
@@ -496,7 +496,7 @@ kbd{display:inline-block;font:600 .8rem var(--font),system-ui,sans-serif;padding
 .scroll-x th{white-space:nowrap}
 /* Owner 3 Dec: on a computer with a mouse, sizes like desktop software (14 px text, 36-40 px rows). Phones and touch screens keep the larger sizes. */
 @media(min-width:960px) and (pointer:fine){
-  :root{font-size:87.5%}:root[data-size=large]{font-size:100%}:root[data-size=larger]{font-size:112.5%}
+  :root{font-size:87.5%}
   body{font-size:1rem!important}
   button,.button,input,select{min-height:36px}button,.button{padding:6px 14px}input,select{padding:6px 10px}
   .tick{min-height:34px}.tabs span,.tabs a,.chips span,.more summary,.info summary,.news a,.head>a:not(.button),.quick a,.info li a,.marked a{min-height:34px}
@@ -714,7 +714,7 @@ html[data-still] .quip{animation:none}@media (prefers-reduced-motion:reduce){.qu
 /* Phone sizes like everyday Android budget apps (owner 6 Dec 2026: "comparing to Tarsi, Money Manager and TimelyBills they are
    still big"): 14 px text, 20 px page titles, 16 px headings, buttons and fields 44 px (the smallest comfortable tap area). */
 @media not ((min-width:960px) and (pointer:fine)){
-  :root{font-size:87.5%}:root[data-size=large]{font-size:100%}:root[data-size=larger]{font-size:112.5%}
+  :root{font-size:87.5%}
   h1{font-size:1.43rem!important}h2{font-size:1.14rem}h3{font-size:1rem}
   button,.button{min-height:44px;padding:7px 14px}input,select{min-height:44px;padding:8px 11px}
   .tick{min-height:44px}.news,.more summary,.actions a,.toast button,.file-open,.date-tile,.chart figcaption>div{min-height:44px}
@@ -1381,3 +1381,57 @@ html[data-still] .stand{animation:none}@media (prefers-reduced-motion:reduce){.s
 .home .buddy.docked .bubble{background:#fffffff2!important;color:#16322d!important;border:0;box-shadow:0 4px 14px #0002;opacity:1}
 .home .buddy.docked .bubble :is(p,label,.help){color:#16322d}.home .buddy.docked .bubble .close{color:#16322d}
 .home .buddy.docked .bubble-more .plain-button{color:#0b5f56}
+
+/* Name tag under the helper, streak flame beside it; the chosen place behind the band (owner, 12 Dec 2026) */
+.home .buddy.docked .buddy-row{flex-direction:column;align-items:center;gap:0}
+.name-row{display:flex;align-items:center;gap:5px;margin-top:-6px;position:relative;z-index:1}
+.name-tag{padding:2px 10px;border-radius:999px;background:#ffffffeb;color:#0f2723;font-size:.74rem;font-weight:800;letter-spacing:.04em;box-shadow:0 2px 6px #0003}
+.home .buddy.docked .name-row .streak-chip{position:static;margin:0;min-height:22px;padding:0 7px 0 5px;font-size:.76rem}
+.home .home-head:has(.buddy){min-height:146px;background-size:cover;background-position:center 70%;transition:background-image .4s}
+.home .home-head[data-place]{background-image:linear-gradient(180deg,#0000 55%,#0006),var(--place)}
+[data-theme=dark] .home .home-head[data-place]{background-image:linear-gradient(180deg,#0003,#0008),var(--place)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .home .home-head[data-place]{background-image:linear-gradient(180deg,#0003,#0008),var(--place)}}
+.home .home-head[data-place] .buddy-button{filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 5px 9px #0006)}
+.home .home-head[data-place] .home-date.wide{color:#fff;text-shadow:0 1px 4px #000a}
+.logo-end{display:flex;align-items:center;gap:10px}.streak-spot:empty{display:none}
+.streak-spot .streak-chip{position:static;margin:0;min-height:30px;padding:2px 10px 2px 8px;border-radius:999px;font-size:.88rem;font-weight:750;box-shadow:none}
+.band-top{display:none}
+@media(min-width:960px){.home .home-head:has(.buddy) .band-top{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-top:12px}.home .home-head .band-top .home-date.wide{margin:0}}
+
+/* Streak page (owner, 12 Dec 2026: its own page, short) */
+.streak-page,.wardrobe-page{max-width:720px}
+.flame-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;padding:18px 18px 14px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#8f2d0a,#b83c0b 55%,#c94a12);box-shadow:0 8px 24px #9a341240;margin:0 0 10px}
+.flame-card .flame-big{color:#fff3d6;filter:drop-shadow(0 2px 6px #0003)}
+.flame-now{margin:0;display:flex;flex-direction:column}.flame-now strong{font-size:2.6rem;line-height:1;font-weight:800;letter-spacing:-.02em}.flame-now span{font-weight:700}.flame-now small{opacity:.9}
+.flame-card dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 0;padding-top:10px;border-top:1px solid #ffffff40}
+.flame-card dl div{min-width:0}.flame-card dt{font-size:.78rem;opacity:.9}.flame-card dd{margin:0;font-weight:800;font-size:1.05rem}
+.next-unlock{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 0 14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);text-decoration:none}
+.next-unlock img{width:64px;height:64px;object-fit:cover;border-radius:14px;background:var(--band);flex:none}
+.next-unlock span{flex:1;min-width:0;display:flex;flex-direction:column}.next-unlock small{color:var(--soft)}.next-unlock strong{font-size:1.05rem}
+.streak-cal .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.streak-cal h2{margin:0;font-size:1.05rem}
+.streak-cal .streak-days,.streak-cal .streak-week{max-width:none}
+.streak-days .sd-later{background:transparent;border:1px dashed var(--thin);color:var(--line)}
+.badges + .ward-more,.ward-more{display:block;margin:8px auto 0;color:var(--ac);font-weight:700}
+h2 .count{font-weight:600;color:var(--soft);font-size:.85rem;margin-left:6px}
+/* Wardrobe page */
+.ward-who{max-width:320px;margin:0 0 10px}
+.ward-stage.big{height:300px;border-radius:22px;background-size:cover;background-position:center 70%;margin:0 0 8px}
+.ward-stage .stage-name{position:absolute;left:50%;bottom:8px;translate:-50% 0;z-index:2}
+.name-tag{text-decoration:none}
+.ward-keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:48px;margin:0 0 12px}.ward-keep .help{margin:0}
+.ward-tabs{margin:0 0 8px}
+.ward-sub{font-size:.95rem;color:var(--soft);margin:14px 2px 6px}
+.ward-item.locked img{filter:grayscale(.6) blur(1.5px) brightness(1.05);opacity:.75}
+.ward-item.chosen{outline:2px solid var(--gold);outline-offset:-2px}
+.ward-item[aria-checked=true]{box-shadow:0 0 0 3px var(--ac) inset}
+.ward-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:0;margin:0 0 14px;list-style:none}
+.ward-set{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:120px;padding:12px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(180deg,#0000 25%,#000a),var(--deep) center/cover}
+.ward-set{background-image:linear-gradient(180deg,#0000 25%,#000b),var(--set-pic,none)}
+.ward-set strong{font-size:1.05rem}.ward-set small{opacity:.92}
+.ward-set .set-pics{position:absolute;top:8px;right:8px;display:flex;gap:2px}.ward-set .set-pics img{filter:drop-shadow(0 2px 4px #0006)}
+.flame-card :is(small,dt,dd,span,strong){color:#fff!important;opacity:1}.flame-card small,.flame-card dt{color:#ffe9d6!important}
+.ward-set :is(strong,small){color:#fff!important;text-shadow:0 1px 3px #000c}.ward-set small{color:#f3f3f3!important}
+.name-tag{display:inline-flex;align-items:center;min-height:28px;padding:0 13px}
+.home-logo{flex-wrap:wrap;row-gap:4px}.logo-end{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.flame-card{background:linear-gradient(135deg,#8a2b09,#a8380b 55%,#b23f0d)}.flame-card small,.flame-card dt{color:#fff!important}
+.streak-days .sd-later{color:var(--soft)}

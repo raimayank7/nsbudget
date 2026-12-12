@@ -25,7 +25,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 360, 'height': 780}, color_scheme=theme)
         pg = c.new_page()
         pg.add_init_script(F)
-        pg.add_init_script("try{localStorage.setItem('nsbudget-size','larger');localStorage.setItem('nsbudget-theme','%s')}catch(e){}" % theme)
+        pg.add_init_script("try{localStorage.setItem('nsbudget-theme','%s')}catch(e){}" % theme)
         watch(pg, errors)
         pg.goto(site.url('/app/'))
         pg.click('[data-quick]')
