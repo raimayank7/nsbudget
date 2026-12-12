@@ -8,7 +8,8 @@ F += ";localStorage.setItem('nsbudget-gullu-unlocked','gullu-kurta|gullu-cricket
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 errors = []
 site = Site(APP)
-now = datetime.datetime.now().replace(hour=11, minute=0, second=0, microsecond=0)
+# mid-month (12 Dec 2026): the streak calendar shows one month, so the three days must fall in the same month whatever today is
+now = datetime.datetime.now().replace(day=15, hour=11, minute=0, second=0, microsecond=0)
 
 def tell(pg, text):
     visit(pg, '/', '[data-net]')
