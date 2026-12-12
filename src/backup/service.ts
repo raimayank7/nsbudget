@@ -3,6 +3,8 @@ import { sameBytes, sha256, type Bytes } from '../../shared/bytes';
 import { db, getDevice, onChange, readAll, setDevice } from '../core/db';
 import { BackupError, makeFile, type BackupKeys } from './file';
 import { toBytes } from './data';
+import { onPhone } from '../core/place';
+import { insideBehind, saveInside } from './inside';
 
 export type BackupStatus = {
   /* The last file the person asked for, and the last copy saved in the folder. */
@@ -76,12 +78,13 @@ export function reminderFor(_hasKeys: boolean, s: BackupStatus, waiting: number,
   return null;
 }
 
-/* ---- Copies in a folder (supported computer browsers only) ---- */
+/* ---- Copies in a folder (supported computer browsers only). Phones and tablets keep copies inside the app instead (inside.ts):
+   a folder there makes the browser ask "Allow this site to edit files?" over the app (owner, 12 Dec 2026). ---- */
 
 type Perms = { queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>; requestPermission(o: { mode: 'readwrite' }): Promise<PermissionState> };
 type Folder = FileSystemDirectoryHandle & Partial<Perms>;
 
-export const canUseFolder = (): boolean => typeof (window as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
+export const canUseFolder = (): boolean => !onPhone() && typeof (window as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
 
 /* Its own folder only (owner 6 Dec 2026): NSBudget makes (or uses) a folder called NSBudget inside the one chosen and keeps only
    that folder. The folder that was chosen is not kept, so after a restart the browser can let NSBudget into its own folder only,
@@ -105,7 +108,7 @@ export const forgetFolder = (): Promise<void> => setDevice('backup-folder', null
 
 export type FolderState = { state: 'none' | 'ready' | 'ask'; name: string };
 export async function folderState(): Promise<FolderState> {
-  const f = await getDevice<Folder>('backup-folder');
+  const f = onPhone() ? null : await getDevice<Folder>('backup-folder');
   if (!f) return { state: 'none', name: '' };
   const p = f.queryPermission ? await f.queryPermission({ mode: 'readwrite' }).catch(() => 'denied' as const) : 'granted';
   return { state: p === 'granted' ? 'ready' : 'ask', name: f.name };
@@ -113,6 +116,7 @@ export async function folderState(): Promise<FolderState> {
 
 /* Must run straight after a click, or the browser will not ask. */
 export async function allowFolder(): Promise<boolean> {
+  if (onPhone()) return false;
   const f = await getDevice<Folder>('backup-folder');
   return !!f && (!f.requestPermission || (await f.requestPermission({ mode: 'readwrite' })) === 'granted');
 }
@@ -161,11 +165,13 @@ export function saveToFolder(now = new Date()): Promise<void> {
   return busy;
 }
 
-/* Android (owner 6 Dec 2026, as in NSBiz): Chrome there takes the folder permission back seconds after Allow, so a copy is saved once a
+/* Never on phones any more (owner, 12 Dec 2026): Chrome's own "Allow this site to edit files?" box over the app felt like a
+   website. Phones keep copies inside the app (inside.ts). Kept for a computer that says it is Android, which does not happen today.
+   Android (owner 6 Dec 2026, as in NSBiz): Chrome there takes the folder permission back seconds after Allow, so a copy is saved once a
    day: on the first tap of the day NSBudget asks for the folder (the browser only asks straight after a tap) and saves at once. */
 const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 export function startDailyCopy(problem: (text: string) => void): () => void {
-  if (!ANDROID) return () => undefined;
+  if (!ANDROID || onPhone()) return () => undefined;
   const today = (): string => new Date().toISOString().slice(0, 10);
   const tap = (): void => {
     void (async () => {
@@ -181,21 +187,30 @@ export function startDailyCopy(problem: (text: string) => void): () => void {
   return () => removeEventListener('pointerup', tap, true);
 }
 
-/* While the app is open, saves a copy one minute after the last change, but never waits more than ten minutes. */
+/* While the app is open, saves a copy one minute after the last change, but never waits more than ten minutes: in the folder on a
+   computer, inside the app on a phone. A phone never asks the browser for a folder: one chosen before is forgotten quietly. */
 export function startAutoCopies(problem: (text: string) => void, wait = 60_000, longest = 600_000): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let first = 0;
   let stopped = false;
+  const phone = onPhone();
+  if (phone) void getDevice('backup-folder').then((f) => (f ? forgetFolder() : undefined)).catch(() => undefined);
   const go = async (): Promise<void> => {
     first = 0;
-    if (stopped || (await folderState()).state !== 'ready' || !(await waitingChanges())) return;
+    if (stopped) return;
+    if (phone) {
+      if (await insideBehind()) await saveInside();
+      problem('');
+      return;
+    }
+    if ((await folderState()).state !== 'ready' || !(await waitingChanges())) return;
     await saveToFolder();
     problem('');
   };
   const soon = (): void => {
     clearTimeout(timer);
     first ||= Date.now();
-    timer = setTimeout(() => void go().catch((e) => problem(e instanceof BackupError ? e.message : 'The copy could not be saved in the folder.')), Math.max(0, Math.min(wait, first + longest - Date.now())));
+    timer = setTimeout(() => void go().catch((e) => problem(e instanceof BackupError ? e.message : phone ? 'NSBudget could not keep a copy inside the app.' : 'The copy could not be saved in the folder.')), Math.max(0, Math.min(wait, first + longest - Date.now())));
   };
   const stopWatching = onChange(soon);
   soon();

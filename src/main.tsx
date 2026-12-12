@@ -17,6 +17,22 @@ startProblemLog(VERSION);
 /* reading bill photos: NSBudget only */
 hooks.ocr = async () => (await import('./import/ocr')).ocr;
 hooks.backedUp = async () => { const s = await (await import('./backup/service')).getStatus(); return !!(s.lastFile || s.lastFolder); };
+/* phones: the weekly card that asks to send a copy out (copies are kept inside the app there, not in a folder) */
+hooks.sendOut = {
+  due: async () => {
+    const [{ onPhone }, inside, service] = await Promise.all([import('./core/place'), import('./backup/inside'), import('./backup/service')]);
+    return onPhone() && inside.sendDue((await service.getStatus()).lastFile);
+  },
+  send: async () => {
+    const [inside, service, kit] = await Promise.all([import('./backup/inside'), import('./backup/service'), import('./ui/kit')]);
+    const bytes = (await inside.newestCopy())?.bytes ?? (await service.makeBackup()).file;
+    const r = await kit.giveFile(`NSBudget-${kit.stamp()}.nsbudget`, bytes, 'application/octet-stream');
+    if (!r.given) return '';
+    inside.noteSentOut();
+    return r.text;
+  },
+  later: (days) => void import('./backup/inside').then((m) => m.snoozeSend(days)),
+};
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
 const App = lazy(() => import('./ui/App'));

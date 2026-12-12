@@ -1,5 +1,5 @@
 /* Backups: set up, make, check, restore, and copies in a folder. */
-import { ArchiveRestore, FolderSync, KeyRound, Save, Undo2 } from 'lucide-react';
+import { ArchiveRestore, FolderSync, KeyRound, Save, Share2, Smartphone, Undo2 } from 'lucide-react';
 import { SponsorCard } from './Offers';
 import { hooks } from '../core/hooks';
 import type { News } from './Home';
@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { openBackup, type BackupData } from '../backup/data';
 import { BackupError, isLocked, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
 import { getPin } from '../core/pin';
+import { onPhone } from '../core/place';
+import { listCopies, noteSentOut, readCopy, type CopyInfo } from '../backup/inside';
 import {
   allowFolder, canUseFolder, chooseFolder, dropKeys, folderState, forgetFolder, getKeys, getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor,
   saveKeys, saveToFolder, waitingChanges,
@@ -106,8 +108,8 @@ export function KeySetup({ done, cancel, cancelText = 'Cancel' }: { done: () => 
 
 /* ---- Restore ---- */
 
-export function Restore({ done }: { done: () => void }) {
-  const [file, setFile] = useState<File | null>(() => { const f = hooks.openBackup ?? null; hooks.openBackup = undefined; return f; });
+export function Restore({ done, start }: { done: () => void; start?: File }) {
+  const [file, setFile] = useState<File | null>(() => { const f = start ?? hooks.openBackup ?? null; hooks.openBackup = undefined; return f; });
   const [by, setBy] = useState<Unlock['by']>('passphrase');
   const [secret, setSecret] = useState('');
   const [keyFile, setKeyFile] = useState<File | null>(null);
@@ -178,8 +180,10 @@ export function folderProblem(text: string): void {
 }
 
 const load = async () => {
-  const [keys, status, waiting, safety, folder, pin] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState(), getPin()]);
-  return { keys, status, waiting, safety, folder, trouble, pin };
+  const phone = onPhone();
+  const [keys, status, waiting, safety, folder, pin, copies] = await Promise.all([getKeys(), getStatus(), waitingChanges(), safetyCopy(), folderState(), getPin(),
+    phone ? listCopies().catch((): CopyInfo[] => []) : Promise.resolve(null)]);
+  return { keys, status, waiting, safety, folder, trouble, pin, copies, phone };
 };
 
 const OPEN = { help: 'Open Backup', to: '#/backup' };
@@ -219,6 +223,7 @@ export default function Backup() {
           const r = await giveFile(`NSBudget-${stamp()}.nsbudget`, b.file, 'application/octet-stream');
           if (!r.given) throw new BackupError(r.text);
           await noteBackup('lastFile', b.seq);
+          noteSentOut();
           say(r.text.startsWith('The file was passed') ? r.text : 'The backup file is saved. Keep a copy somewhere other than this device too.');
           setJustSaved(true);
           refresh();
@@ -227,7 +232,9 @@ export default function Backup() {
         <p className="hint" data-lock-state={d.keys ? 'on' : 'off'}>{d.keys ? 'Your backups are locked with your password.' : 'Your backups are not locked with a password. Anyone who gets the file can open it. You can add a password below.'}</p>
       </section>
 
-      {canUseFolder() || d.folder.state !== 'none' ? (
+      {d.copies ? <InsideCopies copies={d.copies} trouble={d.trouble} /> : null}
+
+      {!d.phone && (canUseFolder() || d.folder.state !== 'none') ? (
         <section aria-labelledby="b2">
           <h2 id="b2"><FolderSync className="hi" aria-hidden="true" />Save copies by themselves</h2>
           <p>Choose a place once, such as Documents. NSBudget makes its own <strong>NSBudget</strong> folder there and keeps only that folder: it cannot see or change anything else. While the app is open, it saves a copy there a minute after each change: one for each day of the week and one for each month.</p>
@@ -307,5 +314,59 @@ export default function Backup() {
         </>}
       </section>
     </>
+  );
+}
+
+/* ---- Copies inside the app (phones and tablets) ---- */
+
+const kb = (n: number): string => (n < 1_000_000 ? `${Math.max(1, Math.round(n / 1000)).toLocaleString('en-IN')} KB` : `${(n / 1_000_000).toFixed(1)} MB`);
+const label = (name: string): string => {
+  const m = /^NSBudget-(\w{3})\.nsbudget$/.exec(name);
+  const days: Record<string, string> = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+  if (m) return days[m[1]!] ?? name;
+  const y = /^NSBudget-(\d{4})-(\d\d)\.nsbudget$/.exec(name);
+  return y ? new Date(Number(y[1]), Number(y[2]) - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : name;
+};
+
+function InsideCopies({ copies, trouble }: { copies: CopyInfo[]; trouble: string }) {
+  const [back, setBack] = useState<File | null>(null);
+  const job = useJob();
+  const file = async (name: string): Promise<File> => new File([await readCopy(name)], name, { type: 'application/octet-stream' });
+  return (
+    <section aria-labelledby="b2" data-inside-copies={copies.length}>
+      <h2 id="b2"><Smartphone className="hi" aria-hidden="true" />Copies kept by themselves</h2>
+      <p>NSBudget keeps a copy for each day of the week and each month inside the app. These go if the app's data is cleared, so send one out now and then.</p>
+      {trouble ? <p className="problem" data-folder-problem>{trouble}</p> : null}
+      {copies.length ? (
+        <ul className="plain copies">{copies.map((c) => (
+          <li key={c.name} data-copy={c.name}>
+            <span className="text"><strong>{label(c.name)}</strong><small>{showTime(c.at)} · {kb(c.size)}</small></span>
+            <span className="row">
+              <button type="button" data-copy-back disabled={!!job.busy} onClick={() => void job.run('Opening the copy…', async () => {
+                setBack(await file(c.name));
+                setTimeout(() => document.querySelector('[data-copy-restore]')?.scrollIntoView({ block: 'nearest' }), 50);
+              })}><ArchiveRestore size={18} aria-hidden="true" /> Bring back</button>
+              <button type="button" data-copy-share disabled={!!job.busy} onClick={() => void job.run('', async () => {
+                const r = await giveFile(c.name, await readCopy(c.name), 'application/octet-stream');
+                if (!r.given) throw new BackupError(r.text);
+                noteSentOut();
+                say(r.text);
+                refresh();
+              })}><Share2 size={18} aria-hidden="true" /> Share</button>
+            </span>
+          </li>))}</ul>
+      ) : <p className="soft" data-no-copies>The first copy is kept a minute after your next change.</p>}
+      <Busy text={job.busy} /><Problem text={job.problem} />
+      {back ? (
+        <div className="notice" data-copy-restore>
+          <Restore key={back.name + back.size} start={back} done={() => {
+            setBack(null);
+            say('The backup was restored.');
+            refresh();
+          }} />
+          <button type="button" onClick={() => setBack(null)}>Close</button>
+        </div>
+      ) : null}
+    </section>
   );
 }
