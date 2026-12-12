@@ -35,7 +35,7 @@ export const PALETTES = [
   ['graphite', 'Graphite', ['#1b1f24', '#3f4a57', '#e7c56d', '#f4f4f2']],
 ] as const;
 export const FONTS = [
-  ['classic', 'Classic', '"Fraunces Variable", Georgia, serif'],
+  ['classic', 'Classic', '"Plus Jakarta Sans Variable", system-ui, sans-serif'],
   ['modern', 'Modern', '"Inter Variable", system-ui, sans-serif'],
   ['friendly', 'Friendly', '"Figtree Variable", system-ui, sans-serif'],
   ['clear', 'Clear', '"Manrope Variable", system-ui, sans-serif'],

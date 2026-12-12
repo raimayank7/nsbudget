@@ -9,6 +9,7 @@
 import { keepEarned, keepSeason, keptEarned, keptOld } from './wardrobe';
 import { Flame, Mic, Send, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { readQuestion, type Question } from '../core/ask';
 import { PERIOD_WORDS } from '../core/hinglish';
 import { bigOne, dueSoon, twins, unusual } from '../core/notice';
@@ -247,12 +248,11 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
     const t = window.setTimeout(() => setQuip(''), Math.max(3800, quip.length * 75));
     return () => clearTimeout(t);
   }, [quip]);
-  /* it looks towards where you tap, and ducks down while the page scrolls */
+  /* it looks towards where you tap (it no longer ducks while scrolling: it sits in its own place on Home) */
   const [look, setLook] = useState<{ x: number; y: number } | null>(null);
-  const [ducked, setDucked] = useState(false);
   useEffect(() => {
     if (!show) return;
-    let t = 0, d = 0;
+    let t = 0;
     const tap = (e: PointerEvent): void => {
       const b = box.current?.querySelector('.buddy-button')?.getBoundingClientRect();
       if (!b || box.current?.contains(e.target as Node)) return;
@@ -261,10 +261,19 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
       clearTimeout(t);
       t = window.setTimeout(() => setLook(null), 2500);
     };
-    const scroll = (): void => { setDucked(true); clearTimeout(d); d = window.setTimeout(() => setDucked(false), 700); };
     document.addEventListener('pointerdown', tap, true);
-    addEventListener('scroll', scroll, { passive: true });
-    return () => { document.removeEventListener('pointerdown', tap, true); removeEventListener('scroll', scroll); clearTimeout(t); clearTimeout(d); };
+    return () => { document.removeEventListener('pointerdown', tap, true); clearTimeout(t); };
+  }, [show]);
+  /* Home keeps a place for the helper beside its title (#buddy-slot); the helper is drawn there and never floats over the page's
+     cards (owner, 12 Dec 2026: Nidhi covered the spending chart). The slot comes and goes with Home, so it is looked for again. */
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!show) { setSlot(null); return; }
+    const find = (): void => setSlot((was) => { const el = document.getElementById('buddy-slot'); return el === was ? was : el; });
+    find();
+    const watch = new MutationObserver(find);
+    watch.observe(document.body, { childList: true, subtree: true });
+    return () => watch.disconnect();
   }, [show]);
   /* tapped three times quickly: it giggles; held down: Tell me */
   const taps = useRef<number[]>([]);
@@ -528,7 +537,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
     rec.start();
   };
 
-  if (!show) return null;
+  if (!show || !slot) return null;
   const tap = (): void => {
     if (longPress.current) { longPress.current = false; return; }
     const now = Date.now();
@@ -546,8 +555,8 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
   };
   /* his mood follows the money: worried while a spending rule is over, cheerful on payday, asleep at night */
   const mood: Mood = say?.mood ?? (tell !== null ? 'think' : greeting().time === 'night' ? 'sleep' : over ? 'worry' : payday ? 'cheer' : 'happy');
-  return (
-    <div className={'buddy' + (ducked && !say && tell === null ? ' ducked' : '')} data-buddy ref={box}>
+  return createPortal(
+    <div className="buddy docked" data-buddy ref={box}>
       {tell !== null ? (
         <form className="bubble tell" data-tell onSubmit={(e) => { e.preventDefault(); submit(tell); }}>
           <label htmlFor="tell-box"><strong>Tell me</strong> an entry to add, or ask a question</label>
@@ -577,10 +586,11 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         <button type="button" className="buddy-button" aria-expanded={!!say || tell !== null} aria-label={say || tell !== null ? `Close ${helperName()}` : `${helperName()}: tips, questions and Tell me`} onClick={tap}
           onPointerDown={() => { clearTimeout(held.current); held.current = window.setTimeout(() => { longPress.current = true; setSay(null); setTell(''); }, 550); }}
           onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onContextMenu={(e) => e.preventDefault()}>
-          <Gullu key={who + mood} mood={mood} size={96} lively video look={look} cue={cue} talking={talking} walker={row} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
+          <Gullu key={who + mood} mood={mood} size={76} lively video look={look} cue={cue} talking={talking} fill={pot} deco={fest?.look} hat={persona().hats && (say?.key === 'streak' || (!!streak && MILESTONES.includes(streak.current)))} />
         </button>
         {feel('streak') && streak && streak.current > 0 ? <a className="streak-chip" href="#/streak" data-streak-chip={streak.current}><Flame size={16} aria-hidden="true" />{streak.current}<span className="sr"> days in a row. Open streak and badges</span></a> : null}
       </div>
-    </div>
+    </div>,
+    slot,
   );
 }

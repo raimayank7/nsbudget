@@ -87,7 +87,7 @@ with sync_playwright() as p:
     tell(pg, 'what is my cash balance?')
     pg.wait_for_selector('[data-bubble="answer"]')
     ok('Gullu answers a balance', 'Cash has' in pg.inner_text('[data-bubble]'), pg.inner_text('[data-bubble]'))
-    pg.click('main h1')
+    pg.click('#h-ready')   # Home has no visible title since 12 Dec 2026: tap the Ready to spend card instead
     pg.wait_for_selector('[data-bubble]', state='detached')
     ok('a tap elsewhere closes the bubble', True)
     visit(pg, '/entries', 'main h1')

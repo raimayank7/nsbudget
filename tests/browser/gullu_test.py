@@ -63,12 +63,15 @@ with sync_playwright() as p:
     # money in makes the coin jingle
     entry(pg, 'income', '5000', 'Gift', income='Salary', account='Cash')
     visit(pg, '/', '[data-buddy]')
-    ok('Gullu walks: its row moves sideways and comes back', True if pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('walk'), true") else False)
+    # Since 12 Dec 2026 the helper sits in its own place beside Home's title (owner: it covered the cards), so it no longer
+    # walks across the screen: a walk would cross the title. A walk asked for keeps it in place.
+    pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('walk')")
     pg.wait_for_timeout(900)
     moved = pg.evaluate("document.querySelector('.buddy-row').style.transform")
-    pg.wait_for_timeout(4200)
-    back = pg.evaluate("document.querySelector('.buddy-row').style.transform")
-    ok('a little walk goes out and comes back', 'translateX' in moved and back == '', [moved, back])
+    ok('the helper stays in its own place beside the title (no walk across the page)', moved == '' and pg.locator('#buddy-slot .buddy-button').count() == 1, moved)
+    box = pg.evaluate("(() => { const b = document.querySelector('.buddy-button').getBoundingClientRect(), h = document.querySelector('.hero').getBoundingClientRect(); return b.bottom <= h.top + 1 })()")
+    ok('the helper does not cover the first card', box)
+    pg.wait_for_timeout(4200)   # the same pause the walk check used to have, so the next check sees the same moment
 
     # it rests when nothing happens: the loop stops and he goes back to his plain pose
     pg.evaluate("window.__gullus.forEach(g => g.quietUntil = 0)")
