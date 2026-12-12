@@ -44,3 +44,32 @@ describe('problem log', () => {
     expect(emailLink(t, '1.16')).toMatch(/^mailto:loveraimfd@gmail\.com\?subject=NSBudget%20problem%20report%20\(version%201\.16\)&body=Hello/);
   });
 });
+
+describe('problems after an update (owner 12 Dec 2026)', () => {
+  it('older versions step aside: not mentioned, not sent, gone 30 days after the update', async () => {
+    const p = await import('../src/core/problems');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+    p.setProblemVersion('1.16.9');
+    p.note('Fingerprint failed');
+    expect(p.newProblems().length).toBe(1);
+    vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+    p.setProblemVersion('1.17');                       /* the update */
+    expect(p.currentProblems()).toEqual([]);
+    expect(p.olderProblems().map((t) => t.what)).toEqual(['Fingerprint failed']);
+    expect(p.newProblems()).toEqual([]);
+    expect(p.shouldMention()).toBe(false);
+    expect(p.reportText()).not.toContain('Fingerprint failed');
+    p.note('Fingerprint failed');                      /* happens again: a new problem */
+    expect(p.currentProblems().length).toBe(1);
+    expect(p.reportText()).toContain('v1.17');
+    p.setProblemVersion('1.17', new Date('2027-01-05T10:00:00Z'));   /* 24 days later: still kept */
+    expect(p.olderProblems().length).toBe(1);
+    p.setProblemVersion('1.17', new Date('2027-01-12T10:00:00Z'));   /* 31 days later: gone */
+    expect(p.olderProblems()).toEqual([]);
+    expect(p.currentProblems().length).toBe(1);
+    p.note('Other');
+    p.clearOlderProblems();
+    expect(p.currentProblems().length).toBe(2);
+  });
+});

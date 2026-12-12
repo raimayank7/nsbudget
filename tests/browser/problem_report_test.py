@@ -6,8 +6,10 @@ F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('sta
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 errors = []
 site = Site(APP)
+import re, os
+VER = re.search(r"VERSION = '([^']+)'", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'version.ts'), encoding='utf8').read()).group(1)
 now = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
-LOG = json.dumps([{'at': now, 'what': "Cannot read properties of undefined (reading 'lines')", 'where': '#/reports', 'v': '1.16'}])
+LOG = json.dumps([{'at': now, 'what': "Cannot read properties of undefined (reading 'lines')", 'where': '#/reports', 'v': VER}])
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
     pg = b.new_page(viewport={'width': 390, 'height': 844})
@@ -47,6 +49,16 @@ with sync_playwright() as p:
     visit(pg, '/settings/all', '[name=askproblems]')
     ok("Don't ask me again turns the switch off", not pg.is_checked('[name=askproblems]'))
     ok('a dropped connection is not noted as a problem', pg.evaluate("(() => { const n = JSON.parse(localStorage.getItem('nsbudget-problems')).length; window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: new TypeError('Failed to fetch') })); return JSON.parse(localStorage.getItem('nsbudget-problems')).length === n; })()"))
+    # owner 12 Dec 2026: after an update, problems of the older version step aside
+    old = json.dumps([{'at': now, 'what': 'Old fingerprint trouble', 'where': '#/settings/lock', 'v': '1.0'}, {'at': now, 'what': 'New trouble', 'where': '#/', 'v': VER}])
+    pg.evaluate("l => { localStorage.setItem('nsbudget-problems', l); }", old)
+    pg.reload(); pg.wait_for_selector('[data-net], main h1')
+    visit(pg, '/settings/all', '[name=askproblems]')
+    ok('older-version problems are shown apart as maybe fixed', pg.locator('[data-problem-old]').count() == 1 and 'Old fingerprint trouble' in pg.text_content('[data-problem-old]') and 'Old fingerprint trouble' not in pg.text_content('[data-problem-log]'))
+    href = pg.get_attribute('[data-problem-email]', 'href') or ''
+    ok('and are not in the report', 'New%20trouble' in href and 'Old%20fingerprint' not in href)
+    pg.click('[data-problem-old] summary'); pg.click('[data-problem-old-clear]'); pg.wait_for_timeout(300)
+    ok('Clear these removes only the older ones', [t['what'] for t in json.loads(pg.evaluate("localStorage.getItem('nsbudget-problems')"))] == ['New trouble'])
     ok('no errors', not errors, errors[:5])
     b.close()
 site.stop()

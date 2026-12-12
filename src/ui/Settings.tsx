@@ -1,4 +1,4 @@
-import { askAboutProblems, clearProblems, emailLink, problems, problemText, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
+import { askAboutProblems, clearOlderProblems, clearProblems, currentProblems, emailLink, olderProblems, problemText, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
 import { useState, useSyncExternalStore } from 'react';
 import { VERSION } from '../version';
 import { LegalLinks } from './Legal';
@@ -182,7 +182,8 @@ function BudgetId({ budgetId }: { budgetId: string }) {
 
 /* Problems on this device (owner 6 Dec 2026): errors kept only here; the person can send them to Nivesh Sahayak. No budget in it. */
 function ProblemLog() {
-  const [list, setList] = useState(problems);
+  const [list, setList] = useState(currentProblems);
+  const [old, setOld] = useState(olderProblems);
   const [ask, setAsk] = useState(askAboutProblems);
   return (
     <section aria-labelledby="s11"><h2 id="s11"><Bug className="hi" aria-hidden="true" />Problems on this device</h2>
@@ -193,9 +194,13 @@ function ProblemLog() {
           <a className="button main" href={whatsappLink(reportText(list))} target="_blank" rel="noopener noreferrer"><WhatsAppMark /> Send on WhatsApp</a>
           <a className="button main" data-problem-email href={emailLink(reportText(list))}><Mail size={18} aria-hidden="true" /> Send by email</a>
           <button type="button" onClick={() => void navigator.clipboard?.writeText(problemText(list)).then(() => say('The log is copied.'))}>Copy</button>
-          <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); }}>Clear</button>
+          <button type="button" className="plain-button" onClick={() => { clearProblems(); setList([]); setOld([]); }}>Clear</button>
         </div>
-      </> : <p className="soft" data-problem-log-empty>No problems noted on this device.</p>}
+      </> : <p className="soft" data-problem-log-empty>No problems noted on this device{old.length ? ' since the last update' : ''}.</p>}
+      {old.length ? <details data-problem-old><summary>From earlier versions ({old.length}, may already be fixed)</summary>
+        <p className="soft">These were noted before NSBudget was updated, so the update may have fixed them. They are not sent with a report and go by themselves 30 days after the update. If one happens again, it is noted as new.</p>
+        <pre className="problem-log">{problemText(old)}</pre>
+        <button type="button" className="plain-button" data-problem-old-clear onClick={() => { clearOlderProblems(); setOld([]); }}>Clear these</button></details> : null}
       <Tick name="askproblems" label="Let my helper tell me when something goes wrong" help="At most once a day, and only for new problems. You choose whether to send the details." on={ask} set={(on) => { setAskAboutProblems(on); setAsk(on); }} />
     </section>
   );
