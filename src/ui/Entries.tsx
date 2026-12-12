@@ -12,7 +12,7 @@ import { entriesBetween, listEntries, usedWords, type Filter, type Overview } fr
 import { readSearch } from '../core/query';
 import { totalOf } from '../core/reports';
 import { choices, describe, isMoney, KIND_NAMES, shown } from './entry';
-import { colourFor, iconFor } from './icons';
+import { colourFor, guessFrom, iconFor } from './icons';
 import { Amount, Choose, count, Field, go, isNew, Loading, Money, say, Tick, useData, useKept, useWide, When } from './kit';
 import { buzz, closeRow } from './motion';
 import { moveMonth } from './Plans';
@@ -121,7 +121,8 @@ function iconOf(e: Entry, view: Overview, tone: string): [LucideIcon, string] {
   if (known) return [iconFor(known), colourFor(known)];
   for (const l of e.lines) {
     const a = view.byId.get(l.account);
-    if (a?.from && ['expense', 'income'].includes(groupOf(a.type))) return [iconFor(a.from, a.type), colourFor(a.from, a.type)];
+    const g = a ? a.from || guessFrom(a.name) : '';
+    if (a && g && ['expense', 'income'].includes(groupOf(a.type))) return [iconFor(g, a.type), colourFor(g, a.type)];
   }
   return [ICONS[tone]!, tone === 'in' ? 'c5' : tone === 'move' ? 'c1' : 'c8'];
 }

@@ -15,6 +15,7 @@ import { Buddy } from './Buddy';
 import Backup, { folderProblem, useBackupNews } from './Backup';
 import { later, Loading, Messages, refresh, say, useData } from './kit';
 import { BackupError } from '../backup/file';
+import { preloadLegal } from './Legal';
 import { LockScreen, watchLock } from './Pin';
 import Shell, { type Site } from './Shell';
 import { showOffersHere, OfferWall } from './Offers';
@@ -159,6 +160,8 @@ function Main() {
     if (has === false) setSetup(true);
   }, [has]);
   useEffect(() => startAutoCopies(folderProblem), []);
+  /* Help is read quietly a few seconds after start, so it opens at once when someone taps it (owner, 12 Dec 2026) */
+  useEffect(() => { const t = setTimeout(() => preloadLegal('help'), 4000); return () => clearTimeout(t); }, []);
   useEffect(() => startDailyCopy(folderProblem), []);
   /* back from Google's sign-in page: turn Drive backup on and save the first copy (drive.ts) */
   useEffect(() => void import('../backup/drive').then(async (d) => {

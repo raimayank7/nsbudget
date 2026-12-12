@@ -213,11 +213,15 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
       else act('hop');
     }).catch(() => act('hop'));
     void (async () => {
+      /* Only a new entry gets a word. Any other change (a category, a setting, a deletion) used to end in "Saved. 0 entries
+         today, nice!", which felt like mocking (owner, 12 Dec 2026). An entry for another day says that day, not today's count. */
+      const last = await db.entries.orderBy(':id').last();
+      if (!last || last.state !== 'live' || Date.now() - parseInt(last.id.slice(0, 9), 36) > 8000) return;
       const n = await db.entries.where('[state+date]').equals(['live', today()]).count();
-      const lines = n === 1 ? ['Noted! Your first entry today.', 'Got it! First one today.'] : [`Noted! ${n} entries today.`, `Done! That makes ${n} today.`, `Saved. ${n} entries today, nice!`];
+      const lines = last.date !== today() ? [`Saved for ${showDate(last.date)}.`, `Noted for ${showDate(last.date)}.`]
+        : n <= 1 ? ['Noted! Your first entry today.', 'Got it! First one today.'] : [`Noted! ${n} entries today.`, `Done! That makes ${n} today.`, `Saved. ${n} entries today, nice!`];
       let word = lines[Math.floor(Math.random() * lines.length)]!;
       /* a spend much bigger than usual for its category: a gentle word instead (notice.ts, 7 Dec 2026) */
-      const last = await db.entries.orderBy(':id').last();
       if (last && last.kind === 'expense' && Date.now() - parseInt(last.id.slice(0, 9), 36) < 8000) {
         const v = viewRef.current;
         const earlier = await db.entries.where('[state+date]').between(['live', addDays(today(), -90)], ['live', today()], true, true).toArray();

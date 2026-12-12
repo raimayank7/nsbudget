@@ -1259,3 +1259,16 @@ main:has([name=tab]:checked) [name=amount]{color:var(--kind)}
 .copies small{color:var(--soft);font-size:.86rem}.copies .row{margin:0;gap:8px;flex-wrap:nowrap}.copies .row button{min-height:44px}
 .send-out{border:1px solid var(--thin);border-left:4px solid var(--gold);border-radius:var(--r);background:var(--card);padding:12px 16px;margin:0 0 16px}
 .send-out h2{margin:0 0 4px}.send-out p{margin:0 0 10px}.send-out .row{margin:0;flex-wrap:wrap}
+
+/* Transfer: a round icon between From and To swaps them in one tap (owner, 12 Dec 2026). It sits in the middle of the gap
+   between the two boxes: .94rem is half the To label's height, so it follows the text size setting. */
+.swap-ft{display:flex;justify-content:center;height:0;position:relative;z-index:2;margin:2px 0}
+.swap-ft button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;transform:translateY(calc(-50% + .94rem));
+  background:var(--k-move,var(--accent));color:var(--card);border:3px solid var(--bg);box-shadow:0 4px 12px rgb(0 0 0/.18);transition:transform .25s}
+.swap-ft button:active:not(:disabled){transform:translateY(calc(-50% + .94rem)) rotate(180deg);background:var(--k-move,var(--accent))}
+.swap-ft button:disabled{opacity:.45}
+
+/* Help and the legal pages while they open: a few soft bars where the text will be, instead of a jump (owner, 12 Dec 2026) */
+.legal-wait{display:grid;gap:12px;margin:8px 0 24px}.legal-wait span{display:block;height:64px;border-radius:var(--r);background:var(--band);animation:legal-pulse 1.2s ease-in-out infinite alternate}
+.legal-wait span:nth-child(2){height:48px}.legal-wait span:nth-child(3){height:80px}.legal-wait span:nth-child(4){height:48px;width:70%}
+@keyframes legal-pulse{to{opacity:.45}}@media(prefers-reduced-motion:reduce){.legal-wait span{animation:none}}

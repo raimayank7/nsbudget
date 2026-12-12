@@ -68,14 +68,20 @@ const TOOLS: [string, string, LucideIcon, string][] = [
   ['/calendar', 'Calendar', CalendarDays, 'c1'], ['/debts', 'Loans and lending', HandCoins, 'c3'],
 ];
 
+/* Screens that plan money ahead sit with Budgets and Bills under Plan, not in the Manage list (owner, 12 Dec 2026). Each app
+   still lists them in its own Manage items; only the ones an app has are shown. */
+const PLAN_MORE: Record<string, string> = { '/ahead': 'c6', '/recurring': 'c2', '/planning': 'c1', '/shopping': 'c5', '/summary': 'c8' };
+const planOf = (items: Item[]): [string, string, LucideIcon, string][] => items.filter(([to]) => PLAN_MORE[to]).map(([to, name, Icon]) => [to, name, Icon, PLAN_MORE[to]!]);
+const manageOf = (items: Item[]): Item[] => items.filter(([to]) => !PLAN_MORE[to]);
+
 function MorePage({ items, offers }: { items: Item[]; offers?: boolean }) {
   return (
     <>
       <h1 tabIndex={-1}>More</h1>
       <h2>Plan</h2>
-      <ul className="tools">{TOOLS.map(([to, name, Icon, colour]) => <li key={to}><a href={'#' + to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
+      <ul className="tools">{[...TOOLS, ...planOf(items)].map(([to, name, Icon, colour]) => <li key={to}><a href={'#' + to}><span className={'badge ' + colour}><Icon size={24} aria-hidden="true" /></span><strong>{name}</strong></a></li>)}</ul>
       <h2>Manage</h2>
-      <ul className="rows menu">{items.map(([to, name, Icon]) => (
+      <ul className="rows menu">{manageOf(items).map(([to, name, Icon]) => (
         <li key={to}><a className="item" href={'#' + to}><span className={'badge ' + (to === '/backup' || to === '/companion' ? 'c1' : 'c8')}><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}
       </ul>
       {offers ? <><FromUs /><SponsorCard spot={0} /></> : null}
@@ -326,7 +332,9 @@ export default function Shell({ hide, site }: { hide: (on: boolean) => void; sit
     }}><Icon size={22} aria-hidden="true" /><span>{name}</span></a>
   );
   const tab: [string, string, LucideIcon][] = site.tab ? [[site.tab.to, tabName, site.tab.Icon]] : [];
-  const sides = [[SIDE[0]![0], [SIDE[0]![1][0]!, ...tab, ...SIDE[0]![1].slice(1)]] as (typeof SIDE)[number], ...SIDE.slice(1), ['Manage', [...MANAGE, ...site.manage]] as (typeof SIDE)[number]];
+  const sides = [[SIDE[0]![0], [SIDE[0]![1][0]!, ...tab, ...SIDE[0]![1].slice(1)]] as (typeof SIDE)[number],
+    [SIDE[1]![0], [...SIDE[1]![1], ...planOf(site.manage).map(([to, name, Icon]) => [to, name, Icon] as Item)]] as (typeof SIDE)[number],
+    ...SIDE.slice(2), ['Manage', manageOf([...MANAGE, ...site.manage])] as (typeof SIDE)[number]];
   return (
     <div data-view-only={site.viewOnly || undefined} className={'shell' + (route.page === 'new' || route.page === 'entry' ? ' typing' : '') + (route.page === 'add-account' || route.more === 'edit' || (route.page === 'bill' && route.id === 'new') ? ' form-page' : '')}>
       <div className="titlebar" aria-hidden="true"><img src="./brand/mark-dark.webp" alt="" width="28" height="20" /><span>{site.name}</span><span className="tb-page">{(route.page === 'legal' && (route as { id?: string }).id && LEGAL[(route as { id?: string }).id as string]) || site.pages[route.page]?.title || TITLES[route.page] || ''}</span></div>
