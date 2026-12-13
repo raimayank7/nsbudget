@@ -857,6 +857,12 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.17.6, 13 December 2026</h2>
+<ul>
+<li><strong>Lighter, steadier helper:</strong> Gullu and Nidhi move with fewer video clips, each downloaded only when first needed. Home opens faster and uses less data and battery, and the helper never shows two figures at once.</li>
+<li><strong>Report card picture fixed:</strong> the shared picture shows your helper, and there is no empty grade before anything is recorded.</li>
+</ul>
+
 <h2>Version 1.17.5, 13 December 2026</h2>
 <ul>
 <li><strong>Save always in reach on a computer:</strong> in the side panel, Save and Save and new stay above the status bar, so you no longer scroll to reach them.</li>
