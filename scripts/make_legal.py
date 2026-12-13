@@ -857,6 +857,12 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.18, 13 December 2026</h2>
+<ul>
+<li><strong>Your helper, drawn a new way:</strong> Gullu and Nidhi are now drawn as one picture that changes smoothly from resting to talking, waving or cheering. They never blink out, show two figures or a dark outline, and the app plays at most two of their short clips at a time.</li>
+<li><strong>Open-source licences, easier to read:</strong> each part NSBudget is built with now has its own card saying what it does, its version and licence, with the full licence text a tap away.</li>
+</ul>
+
 <h2>Version 1.17.6, 13 December 2026</h2>
 <ul>
 <li><strong>Lighter, steadier helper:</strong> Gullu and Nidhi move with fewer video clips, each downloaded only when first needed. Home opens faster and uses less data and battery, and the helper never shows two figures at once.</li>
