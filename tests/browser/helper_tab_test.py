@@ -25,7 +25,8 @@ with sync_playwright() as p:
     if SHOTS: pg.screenshot(path=SHOTS + '/helper-choose.png')
     pg.click('[data-choose=gullu]')
     pg.wait_for_selector('[data-helper-page]:not([data-choose-helper])')
-    ok('after choosing, the tab shows Gullu with his face', pg.inner_text('.bottom a[href="#/helper"]').strip() == 'Gullu' and pg.evaluate("document.querySelector('.bottom .tab-face')?.naturalWidth > 0"))
+    # owner 13 Dec 2026: a line icon on the tab (the face repeated the big helper on Home), the name stays
+    ok('after choosing, the tab is named Gullu and has a line icon, not his face', pg.inner_text('.bottom a[href="#/helper"]').strip() == 'Gullu' and not pg.query_selector('.bottom .tab-face') and bool(pg.query_selector('.bottom a[href="#/helper"] svg')))
     ok('the tab is marked as open', pg.get_attribute('.bottom a[href="#/helper"]', 'aria-current') == 'page')
     # on a phone the ready questions are not shown (owner, 9 Dec 2026): the chat alone; the question is typed
     ok('on a phone only the chat shows, not the questions beside it', not pg.locator('.helper-side').is_visible())
