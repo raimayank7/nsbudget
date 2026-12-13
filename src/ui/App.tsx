@@ -1,5 +1,5 @@
 /* Opens the budget: one window, then the PIN if there is one, then setup or the main screens. */
-import { Archive, Shirt, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart, HeartHandshake, MessageCircleHeart } from 'lucide-react';
+import { Archive, Shirt, History, MonitorSmartphone, Settings as Gear, Trash2, FileUp, FileText, Plane, Repeat2, Unplug, Flame, QrCode, Gift, CalendarRange, ShoppingCart, HeartHandshake } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startAutoCopies, startDailyCopy } from '../backup/service';
 import { connectedTo, disconnect, onStatus } from '../companion/status';
@@ -24,7 +24,9 @@ import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage, WardrobePage } from './Streak';
 import { writeRemindList } from './remind';
+import { HelperFace } from './HelperFace';
 import { helperName, onHelper, picked } from './helper';
+import type { LucideIcon } from 'lucide-react';
 
 showOffersHere();
 
@@ -66,7 +68,7 @@ const SITE: Site = {
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
-  tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: MessageCircleHeart, watch: onHelper },   /* a line icon like the other tabs: her face on the tab repeated the big helper on Home (owner 13 Dec 2026) */
+  tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: HelperFace as unknown as LucideIcon, watch: onHelper },
   useNews: useBackupNews,
   Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); const news = useBackupNews(); return <><Buddy view={view} news={news} /><HelperAsk view={view} /></>; },
   canDelete: true,
