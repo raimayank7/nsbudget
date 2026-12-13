@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com https://nsbudget-count.send-meet.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com https://nsbudget-count.send-meet.workers.dev; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://budget.niveshsahayak.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSBudget">
@@ -21,7 +21,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"SoftwareApplication","name":"NSBudget","applicationCategory":"FinanceApplication","operatingSystem":"Android, iPhone, Windows, Mac, Linux (installs from the browser)","url":"https://budget.niveshsahayak.in/","description":"A private home budget app for Indian homes. Note spending and income, plan budgets and bills, import bank statements, and see clear reports. Works offline; your entries stay on your device.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"softwareVersion":"1.0","publisher":{"@id":"https://www.niveshsahayak.in/#org"}},
 {"@type":"WebSite","@id":"https://budget.niveshsahayak.in/#site","name":"NSBudget","url":"https://budget.niveshsahayak.in/","inLanguage":"en-IN"},
-{"@type":"Organization","@id":"https://www.niveshsahayak.in/#org","name":"Nivesh Sahayak","url":"https://www.niveshsahayak.in/"}]}</script>
+{"@type":"Organization","@id":"https://www.niveshsahayak.in/#org","name":"Nivesh Sahayak","url":"https://www.niveshsahayak.in/","sameAs":["https://www.facebook.com/niveshsahayakin","https://www.instagram.com/niveshsahayakin/","https://www.linkedin.com/company/niveshsahayakin/","https://x.com/niveshsahayakin","https://www.youtube.com/@niveshsahayakin"]}]}</script>
 <link rel="icon" href="./app/icon-tab.png" type="image/png" vite-ignore>
 <style>
 @font-face{font-family:"Plus Jakarta Sans Variable";font-style:normal;font-display:swap;font-weight:200 800;src:url(./app/fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -54,6 +54,17 @@ section{padding:56px 0}section h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bott
 .split{display:grid;gap:28px;align-items:center}.split>img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--thin);box-shadow:0 10px 30px #05302b22}
 .pc{display:flex;gap:16px;align-items:center}.pc img{width:72px;height:72px;border-radius:18px;flex:none}.pc p{margin:0}
 .cta{text-align:center;background:#05302b;color:#d3ebe5}.cta h2{color:#fff}.cta p{max-width:36em;margin:10px auto 22px}
+.install-video{max-width:300px;margin:8px auto 0}.install-video .play,.install-video iframe{display:block;position:relative;width:100%;aspect-ratio:9/16;border:0;border-radius:18px;overflow:hidden;padding:0;background:#000;box-shadow:0 12px 30px #0006}
+.install-video .play{cursor:pointer}.install-video .play img{display:block;width:100%;height:100%;object-fit:cover}
+.install-video .tri{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#e7c56d;box-shadow:0 6px 18px #0007}
+.install-video .tri::after{content:"";position:absolute;left:31px;top:24px;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent #1f1608}
+.install-video .play:hover .tri,.install-video .play:focus-visible .tri{transform:scale(1.08)}.install-video .play:focus-visible{outline:3px solid #e7c56d;outline-offset:4px}
+.cta .install-video p{margin:10px auto 0}.install-video .cap{color:#fff}.install-video .note{font-size:.88rem;color:#b9d9d2}.install-video .more a{color:#e7c56d}
+.follow{margin:0 0 18px}.follow span{display:block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.follow-row{display:flex;flex-wrap:wrap;gap:10px}.follow .si{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;color:inherit;text-decoration:none;transition:background .15s,color .15s,transform .15s}
+.follow .si:hover,.follow .si:focus-visible{color:#fff;border-color:transparent;transform:translateY(-1px)}.follow .si-facebook:hover,.follow .si-facebook:focus-visible{background:#1877f2}
+.follow .si-instagram:hover,.follow .si-instagram:focus-visible{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.follow .si-linkedin:hover,.follow .si-linkedin:focus-visible{background:#0a66c2}
+.follow .si-x:hover,.follow .si-x:focus-visible{background:#000}.follow .si-youtube:hover,.follow .si-youtube:focus-visible{background:#ff0000}
 footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6px 0}
 @media(min-width:860px){.hero{grid-template-columns:1.05fr 1fr}.hero .text{padding-bottom:56px}.split{grid-template-columns:1.2fr 1fr}}
 </style>
@@ -116,13 +127,15 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 <section class="cta">
 <div class="wrap">
 <h2>Install NSBudget</h2>
-<p>It installs from your browser in a few seconds, like an app from a store. On iPhone use Safari, on Android use Chrome.</p>
+<p>It installs from your browser in a few seconds, like an app from a store. The video below shows the steps for the browser you are using.</p>
 <p><a class="go" href="./app/">Install NSBudget, free</a></p>
+<div class="install-video" data-install-video hidden></div>
 </div>
 </section>
 </main>
 <footer>
 <div class="wrap">
+<div class="follow"><span>Follow Nivesh Sahayak</span><div class="follow-row"><a class="si si-facebook" href="https://www.facebook.com/niveshsahayakin" target="_blank" rel="noopener noreferrer" aria-label="Nivesh Sahayak on Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v1.7H7.5v3.2h2.8V22h3.7v-10.3h2.8l.4-3.2H14z"/></svg></a><a class="si si-instagram" href="https://www.instagram.com/niveshsahayakin/" target="_blank" rel="noopener noreferrer" aria-label="Nivesh Sahayak on Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.8a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17.8 5.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM21.9 7.4c-.1-1.6-.4-3-1.6-4.2S17.7 1.7 16.1 1.6C14.4 1.5 9.6 1.5 7.9 1.6 6.3 1.7 4.9 2 3.7 3.2S2.1 5.8 2 7.4c-.1 1.7-.1 6.5 0 8.2.1 1.6.4 3 1.6 4.2s2.6 1.5 4.2 1.6c1.7.1 6.5.1 8.2 0 1.6-.1 3-.4 4.2-1.6s1.5-2.6 1.6-4.2c.1-1.7.1-6.5 0-8.2zm-2.1 10.1a3.2 3.2 0 0 1-1.8 1.8c-1.2.5-4.2.4-5.6.4s-4.4.1-5.6-.4a3.2 3.2 0 0 1-1.8-1.8c-.5-1.2-.4-4.2-.4-5.6s-.1-4.4.4-5.6a3.2 3.2 0 0 1 1.8-1.8c1.2-.5 4.2-.4 5.6-.4s4.4-.1 5.6.4a3.2 3.2 0 0 1 1.8 1.8c.5 1.2.4 4.2.4 5.6s.1 4.4-.4 5.6z"/></svg></a><a class="si si-linkedin" href="https://www.linkedin.com/company/niveshsahayakin/" target="_blank" rel="noopener noreferrer" aria-label="Nivesh Sahayak on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.9 21.5H2.8V8.8h4.1v12.7zM4.8 7a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8zm16.7 14.5h-4.1v-6.2c0-1.5 0-3.4-2.1-3.4s-2.4 1.6-2.4 3.3v6.3H8.8V8.8h3.9v1.7h.1c.5-1 1.9-2.1 3.8-2.1 4.1 0 4.9 2.7 4.9 6.2v6.9z"/></svg></a><a class="si si-x" href="https://x.com/niveshsahayakin" target="_blank" rel="noopener noreferrer" aria-label="Nivesh Sahayak on X" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.8 2.5h3.2l-7 8 8.2 10.9h-6.4l-5-6.6-5.8 6.6H1.8l7.5-8.6L1.4 2.5H8l4.5 6 5.3-6zm-1.1 17h1.8L7.4 4.3H5.5l11.2 15.2z"/></svg></a><a class="si si-youtube" href="https://www.youtube.com/@niveshsahayakin" target="_blank" rel="noopener noreferrer" aria-label="Nivesh Sahayak on YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg></a></div></div>
 <p>GitHub hosts this page and can see visitors' IP addresses. It does not receive your entries. <a href="./app/licences.txt" vite-ignore>Open-source licences</a></p>
 <p><a href="./help/">Help</a> · <a href="./whats-new/">What&#39;s new</a> · <a href="./keyboard-shortcuts/">Keyboard shortcuts</a> · <a href="./privacy-policy/">Privacy policy</a> · <a href="./terms-of-use/">Terms of use</a> · <a href="./disclaimer/">Disclaimer</a></p>
 <p>&copy; 2026 Nivesh Sahayak. All rights reserved.</p>
@@ -130,6 +143,8 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 </div>
 </footer>
 <script src="./count.js" defer></script>
+<!-- the install video for this device and browser; YouTube loads only after a tap (owner 13 Dec 2026) -->
+<script src="./install-video.js" defer></script>
 <!-- visit counter for the website pages only (owner 11 Dec 2026); the app at /app/ counts nothing -->
 <script src="./cf.js" defer></script>
 </body>

@@ -11,7 +11,7 @@ import { DeviceChoices } from './Device';
 import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, useJob, useRoute, useWide } from './kit';
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
-import { WhatsAppMark } from './icons';
+import { WhatsAppMark, FollowUs } from './icons';
 import { BellRing, Bug, Calculator, CalendarDays, ChevronRight, Fingerprint, Hand, HardDrive, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, Wallet, WalletCards, type LucideIcon } from 'lucide-react';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
@@ -161,6 +161,7 @@ function SettingsParts({ view }: { view: Overview }) {
         <p data-offline={offline.ready ? offline.version : ''}>{offline.problem || (offline.ready ? `Version ${VERSION}. Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
         <p>NSBudget has no trackers or account. It shows a few labelled offers that use nothing about you. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
         <LegalLinks />
+        <FollowUs />
         <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
         <p className="soft">© {new Date().getFullYear()} Nivesh Sahayak. All rights reserved.</p>
       </section>

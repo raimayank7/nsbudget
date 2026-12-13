@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '12 December 2026'
+DATE = '13 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -99,6 +99,7 @@ PAGES = {
 <li>No sign-up, account, email or phone number is needed.</li>
 <li>No advertising networks, analytics or tracking in the app, and no cookies (only the browser storage described above). The labelled offers in section 8 are part of the app and send nothing anywhere.</li>
 <li>Our website pages (this page, the home page, help and guides, but not the app itself at /app/) use Cloudflare Web Analytics to count visits. It sets no cookies and does not identify you; Cloudflare sees the page address, your browser type, country and the time, like any website host. Nothing from your budget is ever part of it.</li>
+<li>The home page can show a short video that shows how to install NSBudget in your browser. Until you tap it, it is only a picture from our own site and nothing is loaded from YouTube or Google. If you tap play, the video loads from YouTube's privacy-enhanced address (youtube-nocookie.com): YouTube then receives what any visit to YouTube gives it, such as your IP address and browser, and YouTube's own privacy policy applies. The app at /app/ never shows these videos.</li>
 <li>The home page also adds one to a visit count kept by our own small Cloudflare Worker (at most once a day for each browser) and shows the total once it is large. Only the running number is kept: no address, no cookie, nothing about you or your budget.</li>
 <li>No scripts are loaded from other companies' websites. The open-source code NSBudget uses is served from our own site.</li>
 <li>We do not sell, share or look at your budget, because we never have it.</li>
@@ -855,6 +856,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.17.1, 13 December 2026</h2>
+<ul>
+<li><strong>The + button is back where it was:</strong> on phones it floats above the bottom menu again, and the menu has its six tabs evenly spaced.</li>
+<li><strong>Follow Nivesh Sahayak:</strong> Settings, About NSBudget has buttons for our Facebook, Instagram, LinkedIn, X and YouTube pages.</li>
+<li><strong>Install videos on the website:</strong> the NSBudget home page shows a short video of Gullu installing NSBudget in the browser you are using. It loads from YouTube only when you tap it.</li>
+</ul>
 
 <h2>Version 1.17, 12 December 2026</h2>
 <ul>
