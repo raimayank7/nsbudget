@@ -109,7 +109,7 @@ export function KeySetup({ done, cancel, cancelText = 'Cancel' }: { done: () => 
 
 /* ---- Restore ---- */
 
-export function Restore({ done, start }: { done: () => void; start?: File }) {
+export function Restore({ done, start, close }: { done: () => void; start?: File; close?: () => void }) {
   const [file, setFile] = useState<File | null>(() => { const f = start ?? hooks.openBackup ?? null; hooks.openBackup = undefined; return f; });
   const [by, setBy] = useState<Unlock['by']>('passphrase');
   const [secret, setSecret] = useState('');
@@ -158,16 +158,20 @@ export function Restore({ done, start }: { done: () => void; start?: File }) {
         setFound(data);
       });
     }}>
-      {file && !found ? <p className="notice" data-opened-file>Chosen: <strong>{file.name}</strong>. Press Open and check.</p> : null}
-      <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
+      {/* a backup handed over (from Google Drive): no file box, just the buttons (owner 13 Dec 2026: "Chosen" beside an empty file box confused) */}
+      {file && !found && !start ? <p className="notice" data-opened-file>Chosen: <strong>{file.name}</strong>. Press Open and check.</p> : null}
+      {start ? null : <Field label="Backup file" help="The file name ends in .nsbudget.">{(id, h) => <input id={id} aria-describedby={h} name="backup" type="file" onChange={(e) => {
         const f = e.target.files?.[0] ?? null;
         setFile(f);
         setLocked(false);
         if (f && f.size <= MAX_FILE) void f.slice(0, 20_000).arrayBuffer().then((b) => { try { setLocked(isLocked(new Uint8Array(b))); } catch { /* checked fully on Open */ } });
-      }} />}</Field>
+      }} />}</Field>}
       {locked ? <UnlockFields by={by} setBy={setBy} secret={secret} setSecret={setSecret} setKeyFile={setKeyFile} /> : null}
       <Busy text={job.busy} /><Problem text={job.problem} />
-      <button className={'main'} disabled={!!job.busy}>Open and check</button>
+      <div className="row">
+        <button className={'main'} disabled={!!job.busy}>Open and check</button>
+        {close ? <button type="button" disabled={!!job.busy} onClick={close}>Close</button> : null}
+      </div>
     </form>
   );
 }
@@ -362,13 +366,12 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
         </div>
         {back ? (
           <div className="notice" data-drive-restore>
-            <p>Backup in Google Drive, {kb(back.size)}.</p>
-            <Restore key={back.name + back.size} start={back} done={() => {
+            <p>Found your backup in Google Drive ({kb(back.size)}). Press Open and check: NSBudget checks it first, and nothing changes until you choose to use it.</p>
+            <Restore key={back.name + back.size} start={back} close={() => setBack(null)} done={() => {
               setBack(null);
               say('The backup was restored.');
               refresh();
             }} />
-            <button type="button" onClick={() => setBack(null)}>Close</button>
           </div>
         ) : null}
       </>}

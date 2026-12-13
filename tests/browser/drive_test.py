@@ -82,7 +82,9 @@ with sync_playwright() as p:
 
     # --- Bring back from Drive
     pg.click('[data-drive-back]')
-    pg.wait_for_selector('[data-drive-restore] [data-opened-file]', timeout=20000)
+    pg.wait_for_selector('[data-drive-restore] button:text-is("Open and check")', timeout=20000)
+    pg.locator('[data-drive-restore]').scroll_into_view_if_needed()
+    shot(pg, 'drive-open.png')
     pg.click('[data-drive-restore] button:text-is("Open and check")')
     pg.wait_for_selector('[data-drive-restore] [data-found]', timeout=60000)
     ok('Bring back checks the Drive copy and asks before changing anything', pg.locator('[data-drive-restore] button:text-is("Replace this budget")').count() == 1)
