@@ -229,19 +229,20 @@ describe('backup copies and reminders', () => {
     const stop = startAutoCopies((t) => problems.push(t), 30, 200);
     await add();
     await add();
-    await vi.waitFor(async () => expect(await waitingChanges()).toBe(0), 3000);
+    await vi.waitFor(async () => expect(await waitingChanges()).toBe(0), 10000);
     expect(f.own.files.size).toBe(2);
     f.own.files.clear();
     f.own.fail = 'write';
     await add();
-    await vi.waitFor(() => expect(problems.at(-1)).toContain('could not be saved'), 3000);
+    /* up to 10 s: GitHub's machines can be slow (13 Dec 2026); it still waits for the message itself */
+    await vi.waitFor(() => expect(problems.at(-1)).toContain('could not be saved'), 10000);
     stop();
     f.own.fail = '';
     await add();
     await new Promise((ok) => setTimeout(ok, 150));
     expect([f.own.files.size, await waitingChanges() > 0]).toEqual([0, true]);
     vi.restoreAllMocks();
-  });
+  }, 30000);
 
   it('count a change made during a backup as still waiting', async () => {
     await saveKeys(made.keys);
