@@ -12,6 +12,7 @@ import { Busy, count, Field, Problem, refresh, saved, say, Text, Tick, useData, 
 import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
 import { WhatsAppMark, FollowUs } from './icons';
+import { CheckUpdate } from './CheckUpdate';
 import { BellRing, Bug, Calculator, CalendarDays, ChevronRight, Fingerprint, Hand, HardDrive, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, Wallet, WalletCards, type LucideIcon } from 'lucide-react';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
@@ -158,7 +159,8 @@ function SettingsParts({ view }: { view: Overview }) {
 
       <section aria-labelledby="s5">
         <h2 id="s5"><Info className="hi" aria-hidden="true" />About NSBudget</h2>
-        <p data-offline={offline.ready ? offline.version : ''}>{offline.problem || (offline.ready ? `Version ${VERSION}. Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
+        <CheckUpdate version={VERSION} whatsNew="#/legal/whats-new" />
+        <p data-offline={offline.ready ? offline.version : ''} className="soft">{offline.problem || (offline.ready ? `Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
         <p>NSBudget has no trackers or account. It shows a few labelled offers that use nothing about you. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
         <LegalLinks />
         <FollowUs />

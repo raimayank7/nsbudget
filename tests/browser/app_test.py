@@ -380,6 +380,21 @@ with sync_playwright() as p:
         c.close()
         site.start()
 
+        # --- Check for updates in About (owner 13 Dec 2026)
+        c, pg = installed(p, profiles, 'a', site.url('/app/'), CH, errors)
+        pg.wait_for_selector('[data-net]')
+        visit(pg, '/settings/about', '[data-check-now]')
+        pg.click('[data-check-now]')
+        pg.wait_for_selector('[data-check-result]', timeout=30000)
+        ok('Check for updates says the app is the newest version', pg.get_attribute('[data-check-result]', 'data-check-result') == 'none' and 'newest version' in pg.inner_text('[data-check-update]'))
+        c.set_offline(True)
+        pg.evaluate("dispatchEvent(new Event('offline'))")
+        pg.click('[data-check-now]')
+        pg.wait_for_selector('[data-check-result=offline]', timeout=10000)
+        ok('Check for updates says so when offline', "offline" in pg.inner_text('[data-check-update]'))
+        c.set_offline(False)
+        c.close()
+
         # --- updates
         app_file = next(f for f in os.listdir(v1 + '/app/assets') if f.startswith('App-'))
         sw = open(v1 + '/app/sw.js', encoding='utf-8').read()
@@ -406,6 +421,8 @@ with sync_playwright() as p:
         # the bar can be closed (owner, 12 Dec 2026); More then offers the update
         pg.click('[data-update-later]')
         ok('the update bar can be closed with Later', not pg.query_selector('[data-update]'))
+        visit(pg, '/settings/about', '[data-check-update]')
+        ok('About shows that a new version is ready, with Use it now', pg.locator('[data-update-found] [data-use-update]').count() == 1)
         visit(pg, '/more', 'h1')
         pg.wait_for_selector('[data-update-more]', timeout=10000)
         with pg.expect_navigation():
