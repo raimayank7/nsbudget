@@ -24,7 +24,7 @@ import { PlanningPage } from './Planning';
 import { ReceivePage } from './Pay';
 import { StreakPage, WardrobePage } from './Streak';
 import { writeRemindList } from './remind';
-import { HelperFace } from './HelperFace';
+import { TabEmblem } from './HelperFace';
 import { helperName, onHelper, picked } from './helper';
 import type { LucideIcon } from 'lucide-react';
 
@@ -68,7 +68,7 @@ const SITE: Site = {
     companion: { title: 'Companion', draw: () => <CompanionPage /> },
     history: { title: 'History', draw: (view) => <HistoryPage view={view} /> },
   },
-  tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: HelperFace as unknown as LucideIcon, watch: onHelper },
+  tab: { to: '/helper', name: () => (picked() ? helperName() : 'Helper'), Icon: TabEmblem as unknown as LucideIcon, watch: onHelper },   /* NS emblem on the helper's tab (owner 13 Dec 2026) */
   useNews: useBackupNews,
   Background: ({ view }) => { useAutoRunner(view); useVersionNote(); useEffect(() => void writeRemindList(view).catch(() => undefined), [view]); const news = useBackupNews(); return <><Buddy view={view} news={news} /><HelperAsk view={view} /></>; },
   canDelete: true,

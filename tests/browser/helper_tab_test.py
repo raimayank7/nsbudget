@@ -25,7 +25,7 @@ with sync_playwright() as p:
     if SHOTS: pg.screenshot(path=SHOTS + '/helper-choose.png')
     pg.click('[data-choose=gullu]')
     pg.wait_for_selector('[data-helper-page]:not([data-choose-helper])')
-    ok('after choosing, the tab shows Gullu with his face', pg.inner_text('.bottom a[href="#/helper"]').strip() == 'Gullu' and pg.evaluate("document.querySelector('.bottom .tab-face')?.naturalWidth > 0"))
+    ok('after choosing, the tab is named Gullu and shows the NS emblem', pg.inner_text('.bottom a[href="#/helper"]').strip() == 'Gullu' and pg.evaluate("[...document.querySelectorAll('.bottom .tab-emblem img')].some(i => i.offsetWidth > 0 && i.naturalWidth > 0)"))
     ok('the tab is marked as open', pg.get_attribute('.bottom a[href="#/helper"]', 'aria-current') == 'page')
     # on a phone the ready questions are not shown (owner, 9 Dec 2026): the chat alone; the question is typed
     ok('on a phone only the chat shows, not the questions beside it', not pg.locator('.helper-side').is_visible())
