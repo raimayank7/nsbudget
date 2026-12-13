@@ -25,6 +25,8 @@ with sync_playwright() as p:
         pg = ctx.new_page()
         pg.clock.set_fixed_time('2026-12-06T10:00:00+05:30')
         pg.add_init_script(F)
+        # the More screen shows a sponsor offer picked at random: make the pick the same every run (owner 13 Dec 2026)
+        pg.add_init_script('(()=>{let s=7;Math.random=()=>((s=s*16807%2147483647)/2147483647);})()')
         watch(pg, errors)
         pg.goto(site.url('/app/'))
         pg.click('[data-quick]')
