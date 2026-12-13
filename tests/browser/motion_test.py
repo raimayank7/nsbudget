@@ -158,8 +158,8 @@ with sync_playwright() as p:
     keys = pg.evaluate("document.querySelector('.plus').matches(':focus-visible') ? getComputedStyle(document.querySelector('.plus')).pointerEvents : 'auto'")
     pg.evaluate("document.activeElement.blur(); scrollTo(0, 700)")
     js(pg, "!document.documentElement.hasAttribute('data-away')")
-    # owner 12 Dec 2026: the + sits inside the bottom bar like everyday money apps, so it stays put while scrolling
-    ok('the + button stays in the bar while scrolling and works with the keyboard', not hid and keys != 'none')
+    # owner 13 Dec 2026: the + floats above the bar again (1.17.1), so it steps aside on the way down
+    ok('the + button hides on the way down, and comes back on the way up or with the keyboard', hid and keys != 'none')
     pg.click('.bottom a[href="#/entries"]')
     js(pg, 'scrollY === 0')
     ok('tapping the open tab again goes to the top', True)

@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg = b.new_page()
         watch(pg, errors)
         pg.goto(site.url('/'))
-        ok('the website page opens without the app', 'Know where your money goes' in pg.inner_text('h1') and pg.evaluate("[...document.scripts].filter(s => s.type !== 'application/ld+json' && !s.src.endsWith('/count.js') && !s.src.endsWith('/cf.js')).length") == 0)
+        ok('the website page opens without the app', 'Know where your money goes' in pg.inner_text('h1') and pg.evaluate("[...document.scripts].filter(s => s.type !== 'application/ld+json' && !s.src.endsWith('/count.js') && !s.src.endsWith('/install-video.js') && !s.src.endsWith('/cf.js')).length") == 0)
         # the only script on the website pages is Cloudflare's visit counter (owner 11 Dec 2026); the app itself has none
         ok('the website page has only its visit counters and the install video card', pg.evaluate("[...document.scripts].filter(s => s.src).map(s => s.src)") == [site.url('/count.js'), site.url('/install-video.js'), site.url('/cf.js')])
         pg.goto(site.url('/app/'))
