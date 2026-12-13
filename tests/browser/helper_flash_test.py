@@ -11,9 +11,8 @@ WATCH = """(() => { const w = window.__flash = { seen: false, bad: 0, drawn: fal
     document.querySelectorAll('.buddy svg.helper').forEach((s) => {
       w.copies.add(s);
       if (s.querySelector('.drawn')) w.drawn = true;
-      const pic = [...s.querySelectorAll('.helper-art image')].some((i) => (i.dataset.ok || i.dataset.hold) && i.getAttribute('opacity') !== '0' && i.checkVisibility())
-        || [...s.querySelectorAll('.helper-art [data-ok] image')].some((i) => i.checkVisibility() && i.closest('[data-pose]').getAttribute('opacity') !== '0')
-        || [...s.querySelectorAll('.helper-art foreignObject[data-ok]')].some((f) => getComputedStyle(f).opacity !== '0');
+      /* one canvas with a frame on it (data-look), or the last picture kept until then, or a still helper's one picture */
+      const pic = !!s.dataset.look || [...s.querySelectorAll('.helper-art image')].some((i) => i.getAttribute('opacity') !== '0' && i.checkVisibility());
       if (pic) w.seen = true; else if (w.seen) w.bad++;
     });
     requestAnimationFrame(tick); };

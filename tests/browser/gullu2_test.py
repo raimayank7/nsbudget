@@ -154,7 +154,7 @@ with sync_playwright() as p:
     live = "window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1)"
     ok("Nidhi has her own movements, not Gullu's", pg.evaluate(live + ".svg.dataset.who") == 'nidhi' and pg.evaluate(live + ".svg.querySelector('[data-p]') === null"))
     pg.evaluate(live + ".act('jingle')")
-    ok('money in: she blesses (her blessing picture or clip shows)', wait_until(lambda: pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('bless')"""), 3))
+    ok('money in: she blesses (her blessing picture or clip shows)', wait_until(lambda: pg.evaluate("[...document.querySelectorAll('.buddy svg.helper')].some(s => (s.dataset.look || '').includes('bless'))"), 3))
     ok('no coin on her head', not pg.query_selector('.buddy [data-who=nidhi] [data-p="coin"]'))
     for _ in range(7):
         pg.click('.buddy-button', force=True)

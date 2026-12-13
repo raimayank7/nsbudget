@@ -33,15 +33,22 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
     pg.wait_for_timeout(400)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('cheer')")
-    cheer = wait_until(lambda: pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('cheer')"""), 2)
-    hop = pg.evaluate("document.querySelector('.buddy [data-p=hop]').getAttribute('transform') || ''")
-    ok('cheering shows his cheering picture (or clip) and he jumps', cheer and '-' in hop, [cheer, hop])
+    # watched until both have been seen (up to 6 s), not read once at a fixed moment: GitHub's slower machines can be late for one look
+    seen = {'cheer': False, 'jump': False}
+    def cheered():
+        st = pg.evaluate("""({look: [...document.querySelectorAll('.buddy svg.helper')].some(s => (s.dataset.look || '').includes('cheer')),
+          hop: document.querySelector('.buddy [data-p=hop]')?.getAttribute('transform') || ''})""")
+        seen['cheer'] |= st['look']
+        seen['jump'] |= '-' in st['hop']
+        return seen['cheer'] and seen['jump']
+    wait_until(cheered, 6, 0.05)
+    ok('cheering shows his cheering picture (or clip) and he jumps', seen['cheer'] and seen['jump'], seen)
 
     pg.wait_for_timeout(2200)   # the cheer is over: talking shows over his resting picture
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(true)")
     seen = set()
     for _ in range(25):
-        seen.add(pg.evaluate("""(p => [...document.querySelectorAll('.buddy [data-pose="' + p + '"], .buddy [data-actvideo="' + p + '"], .buddy [data-patch="' + p + '"]')].some(e => Math.max(parseFloat(e.getAttribute('opacity') || '0'), parseFloat(e.style.opacity || '0')) > 0.05))('talk')"""))
+        seen.add(pg.evaluate("[...document.querySelectorAll('.buddy svg.helper')].some(s => (s.dataset.look || '').includes('talk'))"))
         pg.wait_for_timeout(60)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(false)")
     ok('his talking mouth (or talking clip) shows while Gullu talks', True in seen, sorted(seen))
