@@ -343,10 +343,10 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
       </> : <>
         <p data-drive-last>{st.state === 'again' ? 'Google asks you to sign in again before NSBudget can back up.' : st.last ? `On, in your Google Drive. Last backup: ${showTime(st.last)}.` : 'On. The first backup is being saved.'}</p>
         <Busy text={job.busy} /><Problem text={job.problem} />
-        <div className="row">
+        <div className="row pair">
           {st.state === 'again'
             ? <button type="button" className="main" data-drive-start disabled={!!job.busy} onClick={() => void job.run('Opening Google…', () => startDrive())}><CloudUpload size={18} aria-hidden="true" /> Sign in again</button>
-            : <button type="button" data-drive-now disabled={!!job.busy} onClick={() => void job.run('Backing up to Google Drive…', async () => {
+            : <button type="button" className="main" data-drive-now disabled={!!job.busy} onClick={() => void job.run('Backing up to Google Drive…', async () => {
               await saveToDrive(true);
               say('Your budget is backed up in Google Drive.');
               refresh();
@@ -357,7 +357,10 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
             setBack(new File([await readDrive(c.id)], c.name, { type: 'application/octet-stream' }));
             setTimeout(() => document.querySelector('[data-drive-restore]')?.scrollIntoView({ block: 'nearest' }), 50);
           })}><ArchiveRestore size={18} aria-hidden="true" /> Bring back from Drive</button> : null}
-          <Ask button="Stop online backup" question="Stop backing up to Google Drive? The backup already there stays in your Drive." yes="Stop online backup" act={() => void job.run('', async () => {
+        </div>
+        {/* owner 13 Dec 2026: the two everyday actions side by side, turning the backup off as a quiet link below them */}
+        <div className="row drive-off">
+          <Ask link button="Stop online backup" question="Stop backing up to Google Drive? The backup already there stays in your Drive." yes="Stop online backup" act={() => void job.run('', async () => {
             await stopDrive();
             setBack(null);
             say('Online backup is off.');
