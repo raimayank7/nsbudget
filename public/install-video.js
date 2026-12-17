@@ -14,6 +14,8 @@
   var PLAYLIST = 'https://www.youtube.com/playlist?list=PLNSjxdY0tTbw';
   var box = document.querySelector('[data-install-video]');
   if (!box) return;
+  /* the Hindi and Punjabi home pages are one folder down (data-base="../") */
+  var base = box.getAttribute('data-base') || './';
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
@@ -41,7 +43,7 @@
     if (!key) { box.innerHTML = all; box.hidden = false; return; }
     var v = V[key];
     box.innerHTML = '<button type="button" class="play" aria-label="Play the install video for ' + v[1] + ' (loads from YouTube)">' +
-      '<img src="./install/' + key + '.webp" alt="" width="360" height="640"><span class="tri" aria-hidden="true"></span></button>' +
+      '<img src="' + base + 'install/' + key + '.webp" alt="" width="360" height="640"><span class="tri" aria-hidden="true"></span></button>' +
       '<p class="cap"><strong>Watch Gullu install it with ' + v[1] + '</strong> · ' + v[2] + ' seconds</p>' +
       '<p class="note">Plays from YouTube when you tap it.</p>' + all;
     box.dataset.key = key;

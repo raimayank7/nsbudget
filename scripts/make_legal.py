@@ -1358,3 +1358,7 @@ print('helper knowledge:', len(_know), 'parts')
 import shutil as _sh
 _sh.copyfile(os.path.join(HERE, '..', 'src', 'data', 'helptopics.json'), os.path.join(OUT, 'help', 'topics.json'))
 print('help topics: public/help/topics.json')
+
+# The Hindi and Punjabi website pages, hreflang and the sitemap (17 Dec 2026)
+import runpy as _rp
+_rp.run_path(os.path.join(HERE, 'make_lang.py'), run_name='__main__')
