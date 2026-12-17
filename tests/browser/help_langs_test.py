@@ -16,7 +16,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('[data-help-langs]', timeout=15000)
         links = pg.evaluate("[...document.querySelectorAll('[data-help-langs] a')].map(a => [a.textContent, a.href, a.target, a.rel])")
         ok(f'{name}: Help offers Hindi and Punjabi', [l[0] for l in links] == ['हिन्दी', 'ਪੰਜਾਬੀ'], links)
-        ok(f'{name}: the links lead to the website help in that language', [l[1] for l in links] == ['https://budget.niveshsahayak.in/hi/help/', 'https://budget.niveshsahayak.in/pa/help/'], links)
+        ok(f'{name}: the links lead to the website help in that language', [l[1] for l in links] == ['https://help.niveshsahayak.in/hi/nsbudget/help/', 'https://help.niveshsahayak.in/pa/nsbudget/help/'], links)
         ok(f'{name}: they open outside the app, without sending this page', all(l[2] == '_blank' and 'noopener' in l[3] and 'noreferrer' in l[3] for l in links), links)
         ok(f'{name}: tap size 44 px', pg.evaluate("[...document.querySelectorAll('[data-help-langs] a')].every(a => a.getBoundingClientRect().height >= 44)"))
         ok(f'{name}: nothing scrolls sideways', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))

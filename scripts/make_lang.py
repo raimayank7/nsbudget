@@ -51,11 +51,14 @@ def alternates(path):
 # Help in English lives on help.niveshsahayak.in (budget.niveshsahayak.in/help/ forwards there); the Hindi and Punjabi help pages
 # stay here until that site builds its own language versions from them.
 ENGLISH_HELP = 'https://help.niveshsahayak.in/nsbudget/help/'
+# Hindi and Punjabi help also live on help.niveshsahayak.in since 17 Dec 2026 (ns-docs pull_external.py builds them from these pages);
+# /<code>/help/ here keeps the text for it to read, but forwards visitors there and is left out of search, like /help/.
+HELP_AT = {c: f'https://help.niveshsahayak.in/{c}/nsbudget/help/' for c in ('hi', 'pa')}
 
 
 def help_alternates():
     rows = [f'<link rel="alternate" hreflang="en" href="{ENGLISH_HELP}">']
-    rows += [f'<link rel="alternate" hreflang="{c}" href="{SITE}/{c}/help/">' for c in LANGS]
+    rows += [f'<link rel="alternate" hreflang="{c}" href="{HELP_AT[c]}">' for c in LANGS]
     rows.append(f'<link rel="alternate" hreflang="x-default" href="{ENGLISH_HELP}">')
     return '\n'.join(rows)
 
@@ -95,7 +98,7 @@ STYLE += '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-s
 
 for code in LANGS:
     d, ui = load(code)
-    nav_links = [('../', ui['home']), ('../help/', ui['help']), ('../whats-new/', ui['whats-new']), ('../keyboard-shortcuts/', ui['keyboard-shortcuts']),
+    nav_links = [('../', ui['home']), (HELP_AT[code], ui['help']), ('../whats-new/', ui['whats-new']), ('../keyboard-shortcuts/', ui['keyboard-shortcuts']),
                  ('../privacy-policy/', ui['privacy-policy']), ('../terms-of-use/', ui['terms-of-use']), ('../disclaimer/', ui['disclaimer'])]
     for slug in PAGES + ['help']:
         title, (desc, *_) = meta(d, slug)
@@ -112,7 +115,7 @@ for code in LANGS:
 <meta name="theme-color" content="#05302b">
 <title>{title} | NSBudget</title>
 <meta name="description" content="{H.escape(desc, quote=True)}">
-<link rel="canonical" href="{SITE}/{code}/{slug}/">
+{'<meta http-equiv="refresh" content="0;url=' + HELP_AT[code] + '"><meta name="robots" content="noindex,follow">' if slug == 'help' else ''}<link rel="canonical" href="{HELP_AT[code] if slug == 'help' else SITE + '/' + code + '/' + slug + '/'}">
 {alternates(slug + '/') if slug != 'help' else help_alternates()}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSBudget">
@@ -127,7 +130,7 @@ for code in LANGS:
 </head>
 <body>
 <header class="top"><div class="wrap"><a href="../" aria-label="NSBudget"><img src="../../app/brand/mark-dark.webp" alt="" width="62" height="44"><img src="../../app/brand/words-dark.svg" alt="" width="142" height="44"></a></div></header>
-<div class="wrap">{picker(code, to_root('../../', slug + '/') if slug != 'help' else dict(to_root('../../', 'help/'), en=ENGLISH_HELP), ui['read-in'])}</div>
+<div class="wrap">{picker(code, to_root('../../', slug + '/') if slug != 'help' else dict(HELP_AT, en=ENGLISH_HELP), ui['read-in'])}</div>
 <main class="wrap">
 <h1>{title}</h1>
 <p class="date">{ui['updated']} {DATE}</p>
@@ -156,7 +159,7 @@ for slug in PAGES:
     s = re.sub(r'<link rel="alternate" hreflang=[^\n]*\n', '', s)
     s = re.sub(r'<div class="wrap"><nav class="langs".*?</nav></div>\n', '', s, flags=re.S)
     s = s.replace('<meta property="og:type"', alternates(slug + '/') + '\n<meta property="og:type"', 1)
-    line = picker('en', to_root('../', slug + '/'), 'Read this page in')
+    line = picker('en', dict(to_root('../', slug + '/'), **(HELP_AT if slug == 'help' else {})), 'Read this page in')
     s = s.replace('<main class="wrap">\n', '<div class="wrap">' + line + '</div>\n<main class="wrap">\n', 1)   # outside main: the apps show only main
     if '.langs{' not in s:
         s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
@@ -171,7 +174,7 @@ for slug in PAGES + ['help']:
         continue
     s = open(p, encoding='utf-8').read()
     s = re.sub(r'<div class="wrap"><nav class="langs".*?</nav></div>\n', '', s, flags=re.S)
-    line = picker('en', {'en': '../' + slug + '/', **{c: f'{SITE}/{c}/{slug}/' for c in LANGS}}, 'Read this page in')
+    line = picker('en', {'en': '../' + slug + '/', **{c: HELP_AT[c] if slug == 'help' else f'{SITE}/{c}/{slug}/' for c in LANGS}}, 'Read this page in')
     s = s.replace('<main class="wrap">\n', '<div class="wrap">' + line + '</div>\n<main class="wrap">\n', 1)
     if '.langs{' not in s:
         s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
@@ -249,8 +252,6 @@ rows = []
 for u in urls:
     for c in [''] + [c + '/' for c in LANGS]:
         rows.append(f'<url><loc>{SITE}/{c}{u}</loc><lastmod>{today}</lastmod></url>')
-for c in LANGS:
-    rows.append(f'<url><loc>{SITE}/{c}/help/</loc><lastmod>{today}</lastmod></url>')
 open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(rows) + '\n</urlset>\n')
 print('wrote', len(LANGS), 'languages:', len(PAGES) + 1, 'pages each; sitemap', len(rows), 'addresses')

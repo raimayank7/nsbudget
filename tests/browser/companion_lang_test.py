@@ -31,7 +31,7 @@ with sync_playwright() as p:
                 ok(f'{name} {code}: language buttons 44 px', pg.evaluate("[...document.querySelectorAll('[data-start-lang]')].every(x => x.getBoundingClientRect().height >= 44)"))
             links = pg.evaluate("[...document.querySelectorAll('[data-about-langs] a')].map(a => [a.textContent, a.getAttribute('href'), a.target])")
             ok(f'{name} {code}: About links in this language', len(links) == 7 and not any(re.search('[A-Za-z]', l[0]) for l in links), links)
-            ok(f'{name} {code}: they open the {code} pages on the website', all(l[1] == f'https://budget.niveshsahayak.in/{code}/{s}/' and l[2] == '_blank' for l, s in zip(links, ('help', 'whats-new', 'keyboard-shortcuts', 'privacy-policy', 'terms-of-use', 'disclaimer'))), links)
+            ok(f'{name} {code}: they open the {code} pages on the website', all(l[1] == (f'https://help.niveshsahayak.in/{code}/nsbudget/help/' if s == 'help' else f'https://budget.niveshsahayak.in/{code}/{s}/') and l[2] == '_blank' for l, s in zip(links, ('help', 'whats-new', 'keyboard-shortcuts', 'privacy-policy', 'terms-of-use', 'disclaimer'))), links)
             pg.click('[data-about-langs] a[href="#/legal/licences"]')
             pg.wait_for_selector('main h1:has-text("licences")', timeout=10000)
             ok(f'{name} {code}: licences still open inside the app', True)

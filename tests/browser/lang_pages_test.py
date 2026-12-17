@@ -13,7 +13,13 @@ with sync_playwright() as p:
     watch(pg, errors)
     seen = set()
     for lang in ('en', 'hi', 'pa'):
-        for page in PAGES + (['help/'] if lang != 'en' else []):
+        if lang != 'en':
+            # since 17 Dec 2026 the Hindi and Punjabi help live on help.niveshsahayak.in: this page keeps the text (help. reads it) and forwards there
+            h = pg.request.get(site.url(f'/{lang}/help/')).text()
+            there = f'https://help.niveshsahayak.in/{lang}/nsbudget/help/'
+            ok(f'{lang} help: forwards to help.niveshsahayak.in', f'content="0;url={there}"' in h and f'rel="canonical" href="{there}"' in h and 'noindex,follow' in h)
+            ok(f'{lang} help: still holds the text for help.niveshsahayak.in', h.count('<h2') >= 8 and h.count('help-shots/') >= 10)
+        for page in PAGES:
             path = ('/' if lang == 'en' else f'/{lang}/') + page
             r = pg.goto(site.url(path))
             pg.wait_for_load_state('load')
@@ -41,7 +47,7 @@ with sync_playwright() as p:
             for href in pg.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin))"):
                 seen.add(href.split('#')[0])
     for href in sorted(seen):
-        if href.endswith('/app/') or href.endswith('.txt') or href.rstrip('/').endswith('/help'):   # English help forwards to help.niveshsahayak.in
+        if href.endswith('/app/') or href.endswith('.txt') or '/help' in href:   # English help forwards to help.niveshsahayak.in
             continue
         r = pg.request.get(href)
         ok(f'link works: {href.replace(site.url(""), "/")}', r.status == 200, r.status)
