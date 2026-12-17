@@ -78,7 +78,7 @@ ns = {'__file__': os.path.join(HERE, 'make_legal.py')}
 exec(src[:src.index('\nSTYLE =')], ns)
 STYLE = re.search(r"\nSTYLE = '''(.*?)'''", src, re.S).group(1).replace('url(../app/', 'url(../../app/')
 DATE = ns['DATE']
-STYLE += '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:36px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n'
+STYLE += '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n'
 
 for code in LANGS:
     d, ui = load(code)
@@ -140,7 +140,7 @@ for slug in PAGES:
     line = picker('en', to_root('../', slug + '/'), 'Read this page in')
     s = s.replace('<main class="wrap">\n', '<div class="wrap">' + line + '</div>\n<main class="wrap">\n', 1)   # outside main: the apps show only main
     if '.langs{' not in s:
-        s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:36px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
+        s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
     open(p, 'w', encoding='utf-8', newline='\n').write(s)
 
 # ---------- home page ----------
@@ -198,7 +198,7 @@ def one_home(code):
             g['@id'] = f'{SITE}/{code}/#site'
             g['url'] = f'{SITE}/{code}/'
     head = re.sub(r'(<script type="application/ld\+json">).*?(</script>)', lambda m: m.group(1) + json.dumps(ld, ensure_ascii=False) + m.group(2), head, flags=re.S)
-    head = head.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:18px 0 0;font-size:.95rem}.langs a{min-height:36px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:#fff;text-decoration:none}\n</style>', 1)
+    head = head.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:18px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:#fff;text-decoration:none}\n</style>', 1)
     tail = home[b1:].replace('src="./', 'src="../')
     os.makedirs(os.path.join(OUT, code), exist_ok=True)
     open(os.path.join(OUT, code, 'index.html'), 'w', encoding='utf-8', newline='\n').write(head + tr + tail)
