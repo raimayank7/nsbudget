@@ -1,4 +1,4 @@
-"""The open-source licences page is written as a page, not a raw text file (owner 13 Dec 2026): a card per part with what it does,
+"""The open-source licences page is written as a page, not a raw text file (owner 13 Dec 2026): a row per part with what it does,
    its version and licence, grouped; each full licence text opens under its card."""
 from flow import *
 site = Site(APP)
@@ -17,10 +17,17 @@ with sync_playwright() as p:
         pg.wait_for_selector('.lic-list', timeout=15000)
         cards = pg.locator('.lic-list > li')
         ok(f'{name}: one card per part ({cards.count()})', cards.count() >= 15)
-        ok(f'{name}: grouped as code libraries, fonts, pictures and data', pg.locator('.lic h2').all_inner_texts() == ['Code libraries', 'Fonts', 'Pictures and data'], pg.locator('.lic h2').all_inner_texts())
+        heads = pg.evaluate("[...document.querySelectorAll('.lic h2')].map(h => h.firstChild.textContent.trim())")
+        ok(f'{name}: grouped by what each part does (owner 17 Dec 2026)', heads == ['How the app works', 'Reading files, photos and QR codes', 'Fonts', 'Logos'], heads)
+        per = pg.evaluate("[...document.querySelectorAll('[data-lic-group]')].map(g => [...g.querySelectorAll('.lic-head b')].map(b => b.textContent))")
+        ok(f'{name}: A to Z inside each group', all(g == sorted(g, key=str.lower) for g in per), per)
+        ok(f'{name}: the count at the top matches the list', pg.evaluate("+document.querySelector('[data-lic-count]').dataset.licCount") == cards.count())
+        pg.click('.lic-means > summary')
+        ok(f'{name}: the licence names are explained in plain words', pg.locator('.lic-means dt').count() >= 4 and 'Free to use' in pg.evaluate("document.querySelector('.lic-means dl').textContent") and pg.evaluate("document.querySelector('.lic-means').open"), pg.locator('.lic-means dt').all_inner_texts())
+        pg.click('.lic-means > summary')
         ok(f'{name}: every card says what the part does and its licence', pg.evaluate("[...document.querySelectorAll('.lic-list > li')].every(l => l.querySelector('.lic-use')?.textContent.trim() && l.querySelector('.lic-tag')?.textContent.trim())"))
         ok(f'{name}: licence texts are folded at first', pg.locator('.lic-list details[open]').count() == 0)
-        pg.locator('.lic-list summary').first.click()
+        pg.locator('.lic-list summary', has_text='react-dom').click()
         pg.wait_for_timeout(500)
         opened = pg.locator('.lic-list details[open] pre')
         text = opened.inner_text() if opened.count() else ''
