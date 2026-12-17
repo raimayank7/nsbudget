@@ -162,6 +162,21 @@ for slug in PAGES:
         s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
     open(p, 'w', encoding='utf-8', newline='\n').write(s)
 
+# NSBudget Companion keeps its own English copies of these pages (make_legal.py, PC_OUT). They get the same language line, pointing
+# to the Hindi and Punjabi pages on budget.niveshsahayak.in (one copy of each translation; the copies' canonical is there too).
+PC_OUT = os.path.join(ROOT, '..', 'nsbudget-companion-work', 'public')
+for slug in PAGES + ['help']:
+    p = os.path.join(PC_OUT, slug, 'index.html')
+    if not os.path.exists(p):
+        continue
+    s = open(p, encoding='utf-8').read()
+    s = re.sub(r'<div class="wrap"><nav class="langs".*?</nav></div>\n', '', s, flags=re.S)
+    line = picker('en', {'en': '../' + slug + '/', **{c: f'{SITE}/{c}/{slug}/' for c in LANGS}}, 'Read this page in')
+    s = s.replace('<main class="wrap">\n', '<div class="wrap">' + line + '</div>\n<main class="wrap">\n', 1)
+    if '.langs{' not in s:
+        s = s.replace('</style>', '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n</style>', 1)
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
+
 # ---------- home page ----------
 home = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 b0, b1 = home.index('<header'), home.index('</footer>') + 9
