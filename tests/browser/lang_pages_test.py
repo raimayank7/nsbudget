@@ -13,7 +13,7 @@ with sync_playwright() as p:
     watch(pg, errors)
     seen = set()
     for lang in ('en', 'hi', 'pa'):
-        for page in PAGES:
+        for page in PAGES + (['help/'] if lang != 'en' else []):
             path = ('/' if lang == 'en' else f'/{lang}/') + page
             r = pg.goto(site.url(path))
             pg.wait_for_load_state('load')
@@ -41,7 +41,7 @@ with sync_playwright() as p:
             for href in pg.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin))"):
                 seen.add(href.split('#')[0])
     for href in sorted(seen):
-        if href.endswith('/app/') or href.endswith('.txt'):
+        if href.endswith('/app/') or href.endswith('.txt') or href.rstrip('/').endswith('/help'):   # English help forwards to help.niveshsahayak.in
             continue
         r = pg.request.get(href)
         ok(f'link works: {href.replace(site.url(""), "/")}', r.status == 200, r.status)

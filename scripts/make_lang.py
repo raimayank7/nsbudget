@@ -48,6 +48,18 @@ def alternates(path):
     return '\n'.join(rows)
 
 
+# Help in English lives on help.niveshsahayak.in (budget.niveshsahayak.in/help/ forwards there); the Hindi and Punjabi help pages
+# stay here until that site builds its own language versions from them.
+ENGLISH_HELP = 'https://help.niveshsahayak.in/nsbudget/help/'
+
+
+def help_alternates():
+    rows = [f'<link rel="alternate" hreflang="en" href="{ENGLISH_HELP}">']
+    rows += [f'<link rel="alternate" hreflang="{c}" href="{SITE}/{c}/help/">' for c in LANGS]
+    rows.append(f'<link rel="alternate" hreflang="x-default" href="{ENGLISH_HELP}">')
+    return '\n'.join(rows)
+
+
 def picker(here, hrefs, label):
     """The language line: English, हिन्दी, ਪੰਜਾਬੀ, the current one marked. hrefs: language code -> address of that version."""
     names = {'en': 'English', **LANGS}
@@ -78,17 +90,18 @@ ns = {'__file__': os.path.join(HERE, 'make_legal.py')}
 exec(src[:src.index('\nSTYLE =')], ns)
 STYLE = re.search(r"\nSTYLE = '''(.*?)'''", src, re.S).group(1).replace('url(../app/', 'url(../../app/')
 DATE = ns['DATE']
+STYLE += 'img{max-width:100%;height:auto}figure{margin:18px auto;max-width:300px}figure img{display:block;border-radius:18px;border:1px solid var(--thin)}figcaption{font-size:.92rem;color:var(--soft);margin-top:6px}\n'
 STYLE += '.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}\n'
 
 for code in LANGS:
     d, ui = load(code)
-    nav_links = [('../', ui['home']), ('../../help/', ui['help']), ('../whats-new/', ui['whats-new']), ('../keyboard-shortcuts/', ui['keyboard-shortcuts']),
+    nav_links = [('../', ui['home']), ('../help/', ui['help']), ('../whats-new/', ui['whats-new']), ('../keyboard-shortcuts/', ui['keyboard-shortcuts']),
                  ('../privacy-policy/', ui['privacy-policy']), ('../terms-of-use/', ui['terms-of-use']), ('../disclaimer/', ui['disclaimer'])]
-    for slug in PAGES:
+    for slug in PAGES + ['help']:
         title, (desc, *_) = meta(d, slug)
         here = ' aria-current="page"'
         nav = ''.join('<a href="%s"%s>%s</a>' % (h, here if h == '../' + slug + '/' else '', t) for h, t in nav_links)
-        text = fix_links(body(d, slug), '../../')
+        text = fix_links(body(d, slug), '../../').replace('src="../app/', 'src="../../app/')
         page = f'''<!doctype html>
 <html lang="{code}">
 <head>
@@ -100,7 +113,7 @@ for code in LANGS:
 <title>{title} | NSBudget</title>
 <meta name="description" content="{H.escape(desc, quote=True)}">
 <link rel="canonical" href="{SITE}/{code}/{slug}/">
-{alternates(slug + '/')}
+{alternates(slug + '/') if slug != 'help' else help_alternates()}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSBudget">
 <meta property="og:locale" content="{code}_IN">
@@ -114,7 +127,7 @@ for code in LANGS:
 </head>
 <body>
 <header class="top"><div class="wrap"><a href="../" aria-label="NSBudget"><img src="../../app/brand/mark-dark.webp" alt="" width="62" height="44"><img src="../../app/brand/words-dark.svg" alt="" width="142" height="44"></a></div></header>
-<div class="wrap">{picker(code, to_root('../../', slug + '/'), ui['read-in'])}</div>
+<div class="wrap">{picker(code, to_root('../../', slug + '/') if slug != 'help' else dict(to_root('../../', 'help/'), en=ENGLISH_HELP), ui['read-in'])}</div>
 <main class="wrap">
 <h1>{title}</h1>
 <p class="date">{ui['updated']} {DATE}</p>
@@ -129,6 +142,12 @@ for code in LANGS:
 '''
         os.makedirs(os.path.join(OUT, code, slug), exist_ok=True)
         open(os.path.join(OUT, code, slug, 'index.html'), 'w', encoding='utf-8', newline='\n').write(page)
+
+    # the help topics in this language, for help.niveshsahayak.in (ns-docs scripts/pull_external.py reads <site>/<code>/help/topics.json)
+    names = dict(re.findall(r'<p data-id="([^"]+)"><b>(.*?)</b> <i>(.*?)</i></p>', d['help-topics']) and [(i, (t, l)) for i, t, l in re.findall(r'<p data-id="([^"]+)"><b>(.*?)</b> <i>(.*?)</i></p>', d['help-topics'])])
+    en_topics = json.load(open(os.path.join(ROOT, 'src', 'data', 'helptopics.json'), encoding='utf-8'))
+    tr_topics = [dict(t, title=H.unescape(names[t['id']][0]), line=H.unescape(names[t['id']][1])) for t in en_topics]
+    json.dump(tr_topics, open(os.path.join(OUT, code, 'help', 'topics.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 
 # The English pages get the same language line and hreflang links.
 for slug in PAGES:
@@ -215,6 +234,8 @@ rows = []
 for u in urls:
     for c in [''] + [c + '/' for c in LANGS]:
         rows.append(f'<url><loc>{SITE}/{c}{u}</loc><lastmod>{today}</lastmod></url>')
+for c in LANGS:
+    rows.append(f'<url><loc>{SITE}/{c}/help/</loc><lastmod>{today}</lastmod></url>')
 open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(rows) + '\n</urlset>\n')
 print('wrote', len(LANGS), 'languages:', len(PAGES) + 1, 'pages each; sitemap', len(rows), 'addresses')

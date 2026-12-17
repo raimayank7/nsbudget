@@ -1,0 +1,244 @@
+[
+ {
+  "id": "what",
+  "kind": "start",
+  "title": "NSBudget ਕੀ ਹੈ?",
+  "line": "ਇੱਕ ਮੁਫ਼ਤ ਘਰੇਲੂ ਬਜਟ ਐਪ ਜੋ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ",
+  "icon": "Compass",
+  "parts": [
+   "what-is"
+  ]
+ },
+ {
+  "id": "how",
+  "kind": "start",
+  "title": "NSBudget ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
+  "line": "ਤੁਹਾਡਾ ਫ਼ੋਨ ਬਜਟ ਨੂੰ ਸੰਭਾਲ ਕੇ ਰੱਖਦਾ ਹੈ; ਬੈਕਅੱਪ ਇਸ ਨੂੰ ਸੁਰੱਖਿਅਤ ਰੱਖਦੇ ਹਨ",
+  "icon": "Cog",
+  "parts": [
+   "how-it-works"
+  ]
+ },
+ {
+  "id": "g-setup",
+  "kind": "guide",
+  "title": "ਦੋ ਮਿੰਟਾਂ ਵਿੱਚ NSBudget ਸੈੱਟ ਅੱਪ ਕਰੋ",
+  "line": "ਇਸ ਨੂੰ ਇੰਸਟੌਲ ਕਰੋ ਅਤੇ ਆਮ ਅਕਾਊਂਟਾਂ ਨਾਲ ਸ਼ੁਰੂਆਤ ਕਰੋ",
+  "icon": "Download",
+  "parts": [
+   "guide-setup"
+  ]
+ },
+ {
+  "id": "g-spend",
+  "kind": "guide",
+  "title": "ਆਪਣਾ ਪਹਿਲਾ ਖ਼ਰਚਾ ਪਾਓ",
+  "line": "ਰਕਮ, ਕੈਟਾਗਰੀ, ਅਕਾਊਂਟ, Save",
+  "icon": "ListPlus",
+  "parts": [
+   "guide-spend"
+  ]
+ },
+ {
+  "id": "g-budget",
+  "kind": "guide",
+  "title": "ਮਹੀਨੇ ਦਾ ਬਜਟ ਸੈੱਟ ਕਰੋ",
+  "line": "ਕਿਸੇ ਕੈਟਾਗਰੀ ਲਈ ਲਿਮਿਟ, ਅਤੇ ਕਿੰਨਾ ਬਾਕੀ ਬਚਿਆ ਹੈ",
+  "icon": "PiggyBank",
+  "parts": [
+   "guide-budget"
+  ]
+ },
+ {
+  "id": "g-import",
+  "kind": "guide",
+  "title": "ਬੈਂਕ ਸਟੇਟਮੈਂਟ ਇੰਪੋਰਟ ਕਰੋ",
+  "line": "Excel, CSV ਜਾਂ PDF, ਲਾਈਨ ਦਰ ਲਾਈਨ ਚੈੱਕ ਕੀਤੀ ਹੋਈ",
+  "icon": "FileSpreadsheet",
+  "parts": [
+   "guide-import"
+  ]
+ },
+ {
+  "id": "g-backup",
+  "kind": "guide",
+  "title": "ਬੈਕਅੱਪ ਬਣਾਓ, ਨਵੇਂ ਫ਼ੋਨ 'ਤੇ ਜਾਓ",
+  "line": "ਇੱਕ ਫ਼ਾਈਲ ਸੇਵ ਕਰੋ ਅਤੇ ਇਸ ਨੂੰ ਵਾਪਸ ਲਿਆਓ",
+  "icon": "ShieldCheck",
+  "parts": [
+   "guide-backup"
+  ]
+ },
+ {
+  "id": "g-computer",
+  "kind": "guide",
+  "title": "ਆਪਣੇ ਕੰਪਿਊਟਰ 'ਤੇ NSBudget ਵਰਤੋ",
+  "line": "ਕੋਡ ਸਕੈਨ ਕਰੋ ਅਤੇ ਵੱਡੀ ਸਕ੍ਰੀਨ 'ਤੇ ਟਾਈਪ ਕਰੋ",
+  "icon": "Laptop",
+  "parts": [
+   "guide-computer"
+  ]
+ },
+ {
+  "id": "start",
+  "kind": "topic",
+  "title": "ਸ਼ੁਰੂਆਤ ਕਰੋ",
+  "line": "NSBudget ਇੰਸਟੌਲ ਕਰੋ ਅਤੇ ਆਪਣਾ ਸੈੱਟਅੱਪ ਚੁਣੋ",
+  "icon": "Download",
+  "parts": [
+   "install"
+  ]
+ },
+ {
+  "id": "entries",
+  "kind": "topic",
+  "title": "ਐਂਟਰੀਆਂ ਪਾਓ ਅਤੇ ਲੱਭੋ",
+  "line": "ਖ਼ਰਚਾ, ਆਮਦਨ, ਟ੍ਰਾਂਸਫ਼ਰ, ਸਰਚ, ਆਵਾਜ਼ ਅਤੇ ਬਿੱਲਾਂ ਦੀਆਂ ਫ਼ੋਟੋਆਂ",
+  "icon": "ListPlus",
+  "parts": [
+   "entries",
+   "search",
+   "voice",
+   "photo",
+   "message",
+   "family"
+  ],
+  "shot": "topic-entries"
+ },
+ {
+  "id": "accounts",
+  "kind": "topic",
+  "title": "ਅਕਾਊਂਟ ਅਤੇ ਕੈਟਾਗਰੀਆਂ",
+  "line": "ਬੈਂਕ, ਕਾਰਡ, ਕੈਸ਼, ਪੇਮੈਂਟ ਵੇਰਵੇ ਅਤੇ Receive money",
+  "icon": "Wallet",
+  "parts": [
+   "accounts",
+   "pay"
+  ],
+  "shot": "topic-accounts"
+ },
+ {
+  "id": "import",
+  "kind": "topic",
+  "title": "ਬੈਂਕ ਸਟੇਟਮੈਂਟਾਂ",
+  "line": "ਕੋਈ ਸਟੇਟਮੈਂਟ ਜਾਂ ਆਪਣੀ ਸ਼ੀਟ ਇੰਪੋਰਟ ਕਰੋ",
+  "icon": "FileSpreadsheet",
+  "parts": [
+   "import"
+  ],
+  "shot": "import-review"
+ },
+ {
+  "id": "plan",
+  "kind": "topic",
+  "title": "ਬਜਟ, ਬਿੱਲ ਅਤੇ ਟੀਚੇ",
+  "line": "ਆਪਣੇ ਮਹੀਨੇ ਦੀ ਪਲੈਨਿੰਗ ਕਰੋ, ਬਿੱਲ ਰੀਮਾਈਂਡਰ, ਲਿਫ਼ਾਫ਼ੇ ਅਤੇ ਸ਼ੌਪਿੰਗ ਲਿਸਟ",
+  "icon": "Target",
+  "parts": [
+   "budgets",
+   "reminders",
+   "shopping"
+  ],
+  "shot": "topic-plan"
+ },
+ {
+  "id": "recurring",
+  "kind": "topic",
+  "title": "ਵਾਰ-ਵਾਰ ਹੋਣ ਵਾਲੀਆਂ ਐਂਟਰੀਆਂ",
+  "line": "ਕਿਰਾਇਆ, ਤਨਖ਼ਾਹ, ਐੱਸ.ਆਈ.ਪੀ., ਈ.ਐੱਮ.ਆਈ. ਅਤੇ ਵਿਆਜ, ਜੋ ਆਪਣੇ ਆਪ ਜੁੜ ਜਾਂਦੇ ਹਨ",
+  "icon": "Repeat",
+  "parts": [
+   "automatic",
+   "recurring-more"
+  ],
+  "shot": "topic-recurring"
+ },
+ {
+  "id": "ahead",
+  "kind": "topic",
+  "title": "ਅੱਗੇ ਦੀ ਸੋਚ ਅਤੇ ਪਲੈਨਿੰਗ",
+  "line": "ਅੱਗੇ ਲਈ ਪੈਸੇ, ਟ੍ਰਿਪ, ਬੱਚਤ ਚੈਲੰਜ ਅਤੇ ਟੈਕਸ ਬੱਚਤ",
+  "icon": "CalendarRange",
+  "parts": [
+   "ahead",
+   "planning",
+   "taxyear"
+  ],
+  "shot": "topic-ahead"
+ },
+ {
+  "id": "loans",
+  "kind": "topic",
+  "title": "ਕਰਜ਼ੇ ਅਤੇ ਉਧਾਰ",
+  "line": "ਪੈਸੇ ਜੋ ਤੁਸੀਂ ਦੇਣੇ ਹਨ ਅਤੇ ਪੈਸੇ ਜੋ ਤੁਹਾਨੂੰ ਮਿਲਣੇ ਹਨ",
+  "icon": "HandCoins",
+  "parts": [
+   "loans"
+  ],
+  "shot": "topic-loans"
+ },
+ {
+  "id": "reports",
+  "kind": "topic",
+  "title": "ਰਿਪੋਰਟਾਂ ਅਤੇ ਸਾਰ",
+  "line": "Reports, ਮਹੀਨੇ ਦਾ ਸਾਰ ਅਤੇ ਤੁਹਾਡੀ ਮਹੀਨਾਵਾਰ ਚਿੱਠੀ",
+  "icon": "BarChart3",
+  "parts": [
+   "reports",
+   "summary",
+   "letter"
+  ],
+  "shot": "topic-reports"
+ },
+ {
+  "id": "helper",
+  "kind": "topic",
+  "title": "Gullu ਅਤੇ Nidhi",
+  "line": "ਤੁਹਾਡਾ ਹੈਲਪਰ, ਇਸ ਦੀ ਟੈਬ, ਸਟ੍ਰੀਕ, ਕੱਪੜੇ ਅਤੇ ਥਾਵਾਂ",
+  "icon": "Smile",
+  "parts": [
+   "gullu",
+   "nidhi",
+   "helper-tab",
+   "tell",
+   "gullu-more",
+   "streak",
+   "wardrobe"
+  ],
+  "shot": "topic-helper"
+ },
+ {
+  "id": "devices",
+  "kind": "topic",
+  "title": "ਕੰਪਿਊਟਰ ਅਤੇ ਪਰਿਵਾਰ ਦਾ ਫ਼ੋਨ",
+  "line": "ਲੈਪਟਾਪ 'ਤੇ ਜਾਂ ਪਰਿਵਾਰ ਦੇ ਕਿਸੇ ਮੈਂਬਰ ਦੇ ਫ਼ੋਨ 'ਤੇ NSBudget ਵਰਤੋ",
+  "icon": "Laptop",
+  "parts": [
+   "computer",
+   "family-phone"
+  ],
+  "shot": "computer-phone"
+ },
+ {
+  "id": "safety",
+  "kind": "topic",
+  "title": "ਬੈਕਅੱਪ ਅਤੇ ਸੁਰੱਖਿਆ",
+  "line": "ਬੈਕਅੱਪ, ਨਵਾਂ ਫ਼ੋਨ, ਪਿੰਨ ਅਤੇ ਦਿੱਖ",
+  "icon": "ShieldCheck",
+  "parts": [
+   "backup",
+   "look"
+  ],
+  "shot": "backup-save"
+ },
+ {
+  "id": "offers",
+  "kind": "topic",
+  "title": "ਆਫ਼ਰ ਅਤੇ ਸਪੋਰਟ",
+  "line": "ਆਫ਼ਰ ਕਾਰਡ ਅਤੇ NSBudget ਨੂੰ ਸਪੋਰਟ ਕਿਵੇਂ ਕਰੀਏ",
+  "icon": "Gift",
+  "parts": [
+   "offers"
+  ]
+ }
+]

@@ -1,0 +1,244 @@
+[
+ {
+  "id": "what",
+  "kind": "start",
+  "title": "NSBudget क्या है?",
+  "line": "एक फ़्री होम बजट ऐप जो आपके फ़ोन में ही रहता है",
+  "icon": "Compass",
+  "parts": [
+   "what-is"
+  ]
+ },
+ {
+  "id": "how",
+  "kind": "start",
+  "title": "NSBudget कैसे काम करता है",
+  "line": "आपका फ़ोन बजट को संभाल कर रखता है; बैकअप इसे सुरक्षित रखते हैं",
+  "icon": "Cog",
+  "parts": [
+   "how-it-works"
+  ]
+ },
+ {
+  "id": "g-setup",
+  "kind": "guide",
+  "title": "दो मिनट में NSBudget सेट अप करें",
+  "line": "इसे इंस्टॉल करें और आम अकाउंट्स के साथ शुरुआत करें",
+  "icon": "Download",
+  "parts": [
+   "guide-setup"
+  ]
+ },
+ {
+  "id": "g-spend",
+  "kind": "guide",
+  "title": "अपना पहला खर्च जोड़ें",
+  "line": "रकम, कैटेगरी, अकाउंट, Save",
+  "icon": "ListPlus",
+  "parts": [
+   "guide-spend"
+  ]
+ },
+ {
+  "id": "g-budget",
+  "kind": "guide",
+  "title": "महीने का बजट सेट करें",
+  "line": "किसी कैटेगरी की लिमिट, और कितना बचा है",
+  "icon": "PiggyBank",
+  "parts": [
+   "guide-budget"
+  ]
+ },
+ {
+  "id": "g-import",
+  "kind": "guide",
+  "title": "बैंक स्टेटमेंट इम्पोर्ट करें",
+  "line": "एक्सेल, सीएसवी या पीडीएफ, हर लाइन चेक की हुई",
+  "icon": "FileSpreadsheet",
+  "parts": [
+   "guide-import"
+  ]
+ },
+ {
+  "id": "g-backup",
+  "kind": "guide",
+  "title": "बैकअप लें, नए फ़ोन पर जाएं",
+  "line": "एक फ़ाइल सेव करें और उसे वापस ले आएं",
+  "icon": "ShieldCheck",
+  "parts": [
+   "guide-backup"
+  ]
+ },
+ {
+  "id": "g-computer",
+  "kind": "guide",
+  "title": "अपने कंप्यूटर पर NSBudget इस्तेमाल करें",
+  "line": "एक कोड स्कैन करें और बड़ी स्क्रीन पर टाइप करें",
+  "icon": "Laptop",
+  "parts": [
+   "guide-computer"
+  ]
+ },
+ {
+  "id": "start",
+  "kind": "topic",
+  "title": "शुरुआत करें",
+  "line": "NSBudget इंस्टॉल करें और अपना सेटअप चुनें",
+  "icon": "Download",
+  "parts": [
+   "install"
+  ]
+ },
+ {
+  "id": "entries",
+  "kind": "topic",
+  "title": "एंट्री जोड़ें और ढूंढें",
+  "line": "खर्च, इनकम, ट्रांसफर, सर्च, वॉइस और बिल की फ़ोटो",
+  "icon": "ListPlus",
+  "parts": [
+   "entries",
+   "search",
+   "voice",
+   "photo",
+   "message",
+   "family"
+  ],
+  "shot": "topic-entries"
+ },
+ {
+  "id": "accounts",
+  "kind": "topic",
+  "title": "अकाउंट्स और कैटेगरी",
+  "line": "बैंक, कार्ड, कैश, पेमेंट की डिटेल्स और Receive money",
+  "icon": "Wallet",
+  "parts": [
+   "accounts",
+   "pay"
+  ],
+  "shot": "topic-accounts"
+ },
+ {
+  "id": "import",
+  "kind": "topic",
+  "title": "बैंक स्टेटमेंट्स",
+  "line": "स्टेटमेंट या अपनी खुद की शीट इम्पोर्ट करें",
+  "icon": "FileSpreadsheet",
+  "parts": [
+   "import"
+  ],
+  "shot": "import-review"
+ },
+ {
+  "id": "plan",
+  "kind": "topic",
+  "title": "बजट, बिल और गोल्स",
+  "line": "अपने महीने की प्लानिंग, बिल रिमाइंडर, लिफ़ाफ़े और शॉपिंग लिस्ट",
+  "icon": "Target",
+  "parts": [
+   "budgets",
+   "reminders",
+   "shopping"
+  ],
+  "shot": "topic-plan"
+ },
+ {
+  "id": "recurring",
+  "kind": "topic",
+  "title": "बार-बार होने वाली एंट्री",
+  "line": "किराया, सैलरी, एसआईपी, ईएमआई और ब्याज, जो अपने आप जुड़ जाते हैं",
+  "icon": "Repeat",
+  "parts": [
+   "automatic",
+   "recurring-more"
+  ],
+  "shot": "topic-recurring"
+ },
+ {
+  "id": "ahead",
+  "kind": "topic",
+  "title": "आगे की सोच और प्लानिंग",
+  "line": "आने वाला पैसा, ट्रिप्स, सेविंग चैलेंज और टैक्स सेविंग",
+  "icon": "CalendarRange",
+  "parts": [
+   "ahead",
+   "planning",
+   "taxyear"
+  ],
+  "shot": "topic-ahead"
+ },
+ {
+  "id": "loans",
+  "kind": "topic",
+  "title": "लोन और उधार",
+  "line": "जो पैसा आपको देना है और जो पैसा आपको लेना है",
+  "icon": "HandCoins",
+  "parts": [
+   "loans"
+  ],
+  "shot": "topic-loans"
+ },
+ {
+  "id": "reports",
+  "kind": "topic",
+  "title": "रिपोर्ट्स और समरी",
+  "line": "Reports, महीने की समरी और आपका मंथली लेटर",
+  "icon": "BarChart3",
+  "parts": [
+   "reports",
+   "summary",
+   "letter"
+  ],
+  "shot": "topic-reports"
+ },
+ {
+  "id": "helper",
+  "kind": "topic",
+  "title": "Gullu और Nidhi",
+  "line": "आपका हेल्पर, उसका टैब, स्ट्रीक, कपड़े और जगहें",
+  "icon": "Smile",
+  "parts": [
+   "gullu",
+   "nidhi",
+   "helper-tab",
+   "tell",
+   "gullu-more",
+   "streak",
+   "wardrobe"
+  ],
+  "shot": "topic-helper"
+ },
+ {
+  "id": "devices",
+  "kind": "topic",
+  "title": "कंप्यूटर और परिवार का फ़ोन",
+  "line": "लैपटॉप पर या परिवार के किसी सदस्य के फ़ोन पर NSBudget इस्तेमाल करें",
+  "icon": "Laptop",
+  "parts": [
+   "computer",
+   "family-phone"
+  ],
+  "shot": "computer-phone"
+ },
+ {
+  "id": "safety",
+  "kind": "topic",
+  "title": "बैकअप और सेफ़्टी",
+  "line": "बैकअप, नया फ़ोन, पिन और ऐप का लुक",
+  "icon": "ShieldCheck",
+  "parts": [
+   "backup",
+   "look"
+  ],
+  "shot": "backup-save"
+ },
+ {
+  "id": "offers",
+  "kind": "topic",
+  "title": "ऑफ़र्स और सपोर्ट",
+  "line": "ऑफ़र कार्ड्स और NSBudget को सपोर्ट कैसे करें",
+  "icon": "Gift",
+  "parts": [
+   "offers"
+  ]
+ }
+]
