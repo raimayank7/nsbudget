@@ -161,7 +161,7 @@ function SettingsParts({ view }: { view: Overview }) {
         <h2 id="s5"><Info className="hi" aria-hidden="true" />About NSBudget</h2>
         <CheckUpdate version={VERSION} whatsNew="#/legal/whats-new" />
         <p data-offline={offline.ready ? offline.version : ''} className="soft">{offline.problem || (offline.ready ? `Ready to use offline (build ${offline.version}).` : 'Saving the app files for offline use…')}</p>
-        <p>NSBudget has no trackers or account. It shows a few labelled offers that use nothing about you. Your entries are not sent to us. GitHub hosts the app's files and can see visitors' IP addresses.</p>
+        <p>NSBudget has no trackers or account. It shows a few labelled offers that use nothing about you. Your entries stay on this device and are never sent to us. The app's files come from GitHub, which, like any website host, sees your device's internet address when they load.</p>
         <LegalLinks />
         <FollowUs />
         <p>Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>

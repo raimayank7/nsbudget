@@ -111,7 +111,8 @@ self.addEventListener('fetch', (e) => {
       return part(hit, r.headers.get('range'));
     }
     const cache = await caches.open(CACHE);
-    const file = r.mode === 'navigate' && asked !== url('licences.txt') ? url(HOME) : asked;
+    /* every page address opens the app, except the licences and the demo with made-up entries (demo.html, 17 Dec 2026) */
+    const file = r.mode === 'navigate' && asked !== url('licences.txt') && asked !== url('demo.html') ? url(HOME) : asked;
     return (await cache.match(file)) || fetch(r);
   })());
 });

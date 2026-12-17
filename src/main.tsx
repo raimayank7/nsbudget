@@ -1,4 +1,5 @@
 import './polyfills';
+import './start';
 import { Download } from 'lucide-react';
 import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,39 +8,7 @@ import { offlineState, onOffline, startOffline } from '../shared/offline';
 import { Logo } from './Logo';
 import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, tabOnly, runInTab, watchInstall, whichPlace } from './install';
-import { hooks } from './core/hooks';
-import { startProblemLog } from './core/problems';
-import { VERSION } from './version';
-import { takeDriveReturn } from './backup/drive';
 import { framedByOtherSite, showBlocked } from '../shared/frame';
-
-startProblemLog(VERSION);
-/* coming back from Google's sign-in page (Google Drive backup) */
-takeDriveReturn();
-
-/* reading bill photos: NSBudget only */
-hooks.ocr = async () => (await import('./import/ocr')).ocr;
-hooks.backedUp = async () => { const s = await (await import('./backup/service')).getStatus(); return !!(s.lastFile || s.lastFolder || s.lastDrive); };
-/* phones: the weekly card that asks to send a copy out (copies are kept inside the app there, not in a folder) */
-hooks.sendOut = {
-  due: async () => {
-    const [{ onPhone }, inside, service] = await Promise.all([import('./core/place'), import('./backup/inside'), import('./backup/service')]);
-    const st = await service.getStatus();
-    return onPhone() && inside.sendDue([st.lastFile, st.lastDrive].filter(Boolean).sort().pop() ?? null);
-  },
-  send: async () => {
-    const [inside, service, kit] = await Promise.all([import('./backup/inside'), import('./backup/service'), import('./ui/kit')]);
-    const b = await service.makeBackup();
-    const r = await kit.giveFile(`NSBudget-${kit.stamp()}.nsbudget`, b.file, 'application/octet-stream');
-    if (!r.given) return '';
-    await service.noteBackup('lastFile', b.seq);
-    inside.noteSentOut();
-    return r.text;
-  },
-  later: (days) => void import('./backup/inside').then((m) => m.snoozeSend(days)),
-  drive: async () => { const d = await import('./backup/drive'); return d.driveOn() && (await d.driveState()).state !== 'on'; },
-  startDrive: async () => (await import('./backup/drive')).startDrive(),
-};
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
 const App = lazy(() => import('./ui/App'));
@@ -61,6 +30,7 @@ function Gate() {
       <h1>Install NSBudget</h1>
       <p>The budget opens only after you install it. Your entries stay on your device.</p>
       {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
+      <p className="gate-try"><a href="./demo.html">Try it first with made-up entries</a> <span className="soft">Nothing is saved in the demo.</span></p>
       {done ? <p role="status">Now open NSBudget from your apps.</p> : null}
       <div className="gate-steps">
         <section><h2><Download className="hi" aria-hidden="true" />How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
@@ -72,7 +42,12 @@ function Gate() {
         <button type="button" onClick={runInTab}>Use NSBudget in this tab</button>
       </details> : null}
       <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
-      <p className="soft">GitHub hosts this page and can see visitors' IP addresses. It does not receive your entries. <a href="./licences.txt">Open-source licences</a></p>
+      <details className="gate-tab gate-privacy">
+        <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>How privacy works</summary>
+        <p>Your entries are kept only on your device. NSBudget never sends them anywhere, and there is no account.</p>
+        <p>The app's files come from GitHub, which hosts this website. Like any website host, it sees your device's internet address when the files load. It never receives your entries.</p>
+        <p><a href="./licences.txt">Open-source licences</a></p>
+      </details>
       <p className="soft legal"><a href="../privacy-policy/">Privacy policy</a> · <a href="../terms-of-use/">Terms of use</a> · <a href="../disclaimer/">Disclaimer</a></p>
       <p className="soft">Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
     </main>

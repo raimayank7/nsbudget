@@ -15,6 +15,7 @@
 import { sameBytes, sha256, type Bytes } from '../../shared/bytes';
 import { db, getDevice, setDevice } from '../core/db';
 import { BackupError } from './file';
+import { isDemo } from '../demoFlag';
 import { makeBackup, noteBackup } from './service';
 
 export const CLIENT_ID: string = (import.meta.env.VITE_DRIVE_CLIENT as string | undefined) ?? '';
@@ -54,6 +55,7 @@ const redirect = (): string => location.origin + '/app/';
 /* Must run straight after a tap. The app itself goes to Google's sign-in page and comes back to /app/. */
 export async function startDrive(): Promise<void> {
   if (!driveOn()) throw new BackupError('Google Drive backup is not set up yet.');
+  if (isDemo()) throw new BackupError('Google Drive backup is not part of the demo. Install NSBudget to back up your own budget.');
   const verifier = random(48);
   const state = random(18);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));

@@ -14,6 +14,6 @@ export default defineConfig({
     assetsDir: 'app/assets',
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
-    rollupOptions: { input: { home: 'index.html', app: 'app/index.html' } },
+    rollupOptions: { input: { home: 'index.html', app: 'app/index.html', demo: 'app/demo.html' } },
   },
 });
