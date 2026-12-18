@@ -8,7 +8,7 @@ from flow import *
 AXE = open(sys.argv[1], encoding='utf-8').read()
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
 errors, site = [], Site(APP)
-SCREENS = ['/', '/entries', '/new', '/reports', '/reports?group=tag', '/accounts', '/categories', '/add-account', '/lists', '/budgets', '/bills', '/bill/new',
+SCREENS = ['/', '/entries', '/new', '/reports', '/reports?group=tag', '/accounts', '/categories', '/add-account', '/add-account?type=investment', '/add-account?type=savings', '/add-account?type=investment&kind=lic', '/add-account?type=savings&kind=fd', '/lists', '/budgets', '/bills', '/bill/new',
            '/calendar', '/goals', '/debts', '/names', '/trash', '/more', '/settings/all', '/summary', '/summary?year=2026', '/recurring', '/planning', '/import',
            '/streak', '/receive', '/offers', '/backup', '/history', '/legal/help']
 CHECK = """() => {

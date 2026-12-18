@@ -92,7 +92,7 @@ with sync_playwright() as p:
         # --- the owner's examples 1 to 8, typed into the real forms
         for name, kind in (('SBI Balanced Advantage Fund', 'investment'), ('KreditBee', 'loan'), ('Aman Kumar', 'lent'), ('Sahil Shaikh', 'borrowed'), ('Order advance', 'advance')):
             account(pg, name, kind, '10000' if kind == 'loan' else '')
-        visit(pg, '/add-account?type=savings', '[name=name]')
+        visit(pg, '/add-account?type=savings&kind=other', '[name=name]')
         pg.fill('[name=name]', 'PPF')
         pg.check('[name=locked]')
         save(pg, 'added')

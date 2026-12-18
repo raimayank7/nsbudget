@@ -6,7 +6,7 @@ from flow import *
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
 site = Site(APP)
 hits = []
-SCREENS = ['/', '/entries', '/new', '/reports', '/accounts', '/categories', '/add-account', '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals',
+SCREENS = ['/', '/entries', '/new', '/reports', '/accounts', '/categories', '/add-account', '/add-account?type=investment', '/add-account?type=savings', '/add-account?type=investment&kind=lic', '/add-account?type=savings&kind=fd', '/lists', '/budgets', '/bills', '/bill/new', '/calendar', '/goals',
            '/debts', '/names', '/trash', '/more', '/settings/all', '/summary', '/recurring', '/planning', '/import', '/import?what=sheet', '/streak', '/receive',
            '/backup', '/history', '/helper', '/ahead', '/shopping', '/taxyear', '/report-problem', '/offers', '/companion', '/legal/help', '/legal/whats-new',
            '/legal/privacy-policy', '/legal/terms-of-use', '/legal/disclaimer', '/legal/keyboard-shortcuts']

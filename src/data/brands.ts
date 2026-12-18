@@ -95,11 +95,16 @@ const KEYS = BRANDS.flatMap((x) => [x.name, ...x.also].map((k) => ({ k: plain(k)
 
 /* The brand named in an account's name, such as "SBI savings" or "My HDFC Bank card". Whole words only. When two names fit,
    the one that starts first wins, then the longer one, so "Central Bank of India" is not read as "Bank of India". */
+/* A brand followed by one of these words is another company of the same group, such as SBI Life, HDFC Securities or Tata AIA:
+   it gets no logo, because a logo is never used for another company (owner, 30 Nov 2026). */
+const OTHER_COMPANY = /^(life|metlife|aia|mutual|mf|securities|direct|sky|general|ergo|lombard|prudential|amc|asset|max|insurance|health|pension|capital)\b/;
+
 export function brandOf(name: string): Brand | undefined {
   const n = plain(name);
   let best: { at: number; len: number; x: Brand } | undefined;
   for (const { k, x } of KEYS) {
     const at = n.indexOf(k);
+    if (at >= 0 && OTHER_COMPANY.test(n.slice(at + k.length))) continue;
     if (at >= 0 && (!best || at < best.at || (at === best.at && k.length > best.len))) best = { at, len: k.length, x };
   }
   return best?.x;

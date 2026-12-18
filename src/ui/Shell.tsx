@@ -151,7 +151,7 @@ function Content({ route: r, view, hide, site }: PageProps) {
     case 'entry': return <EditEntry view={view} id={r.id} />;
     case 'accounts': return <AccountsPage view={view} categories={false} />;
     case 'categories': return <AccountsPage view={view} categories />;
-    case 'add-account': return <AccountForm view={view} id="" type={r.ask.get('type') ?? ''} />;
+    case 'add-account': return <AccountForm view={view} id="" type={r.ask.get('type') ?? ''} kind={r.ask.get('kind') ?? ''} />;
     case 'account': return r.more === 'edit' ? <AccountForm view={view} id={r.id} type="" /> : <AccountPage view={view} id={r.id} />;
     case 'lists': return <ListsPage view={view} list={r.ask.get('list') ?? ''} />;
     case 'budgets': return <BudgetsPage view={view} month={r.ask.get('month')} />;

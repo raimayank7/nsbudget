@@ -144,7 +144,7 @@ def entry(pg, tab, amount, note='', **picks):
 
 
 def account(pg, name, kind, opening=''):
-    visit(pg, '/add-account?type=' + kind, '[name=name]')
+    visit(pg, '/add-account?type=' + kind + ('&kind=other' if kind in ('savings', 'investment') else ''), '[name=name]')
     pg.fill('[name=name]', name)
     if opening:
         pg.fill('[name=opening]', opening)
