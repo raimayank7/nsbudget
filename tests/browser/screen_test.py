@@ -246,7 +246,7 @@ with sync_playwright() as p:
                 pg.fill('[name=find]', 'points')
                 js(pg, "document.querySelectorAll('.choice').length > 2")
                 pg.locator('.choice').first.click()
-                pg.click('[data-picked] button:has-text("Next")')
+                pg.click('[data-picked] button.main')
                 pg.locator('[name=company]').first.fill(LONG[:60])
                 see(pg, 'lists-review', w, cs, pics)
                 pg.click(B('Back to the lists'))

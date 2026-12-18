@@ -31,7 +31,7 @@ def from_list(pg, items):
         box = pg.locator('.choice', has=pg.locator('strong', has_text=re.compile('^%s$' % re.escape(name)))).first
         box.click()
     js(pg, "n => document.querySelector('[data-picked]')?.dataset.picked === String(n)", len(items))
-    pg.click('[data-picked] button:has-text("Next")')
+    pg.click('[data-picked] button.main')
     for _, name, extra in items:
         row = pg.locator(ROW(name)).first
         for k, v in extra.items():
