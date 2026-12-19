@@ -90,7 +90,7 @@ export function BrandLogo({ name, box = '' }: { name: string; box?: string }) {
 export function OwnLook({ look, box = '' }: { look?: string | undefined; box?: string }) {
   const l = readLook(look);
   if (!l) return null;
-  if ('src' in l) return <span className={'badge logo' + (l.shape === 'f' ? ' photo' : '') + box} data-own><img src={l.src} alt="" width="26" height="26" decoding="async" /></span>;
+  if ('src' in l) return <span className={'badge logo photo' + box} data-own><img src={l.src} alt="" width="26" height="26" decoding="async" /></span>;
   const Icon = lookIcon(l.icon);
   return Icon ? <span className={'badge c' + l.colour + box} data-own><Icon size={20} aria-hidden="true" /></span> : null;
 }

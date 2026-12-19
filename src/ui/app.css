@@ -1562,3 +1562,6 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
 .look-icons button[aria-pressed=true]{border-color:var(--ac);background:var(--ac-soft)!important}
 .look-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px 10px}.look-done{flex:none;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
 .look-scroll section.bare{margin:0;padding:0}.look-scroll h3{margin:12px 0 6px}.look-done button{width:100%}
+.look-place{display:flex;flex-direction:column;min-height:0;overflow-y:auto}.look-place canvas{width:min(240px,60vw);height:min(240px,60vw);margin:6px auto 12px;border:2px solid var(--ac);border-radius:26%;touch-action:none;cursor:grab;flex:none}.look-place canvas:active{cursor:grabbing}
+.look-place .help{text-align:center}.look-zoom{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-weight:600}.look-zoom input{flex:1;min-width:0;min-height:44px;accent-color:var(--ac)}
+.look-place .look-done{display:flex;gap:8px}.look-place .look-done button{flex:1}

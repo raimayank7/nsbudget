@@ -27,7 +27,8 @@ def png(im, kind='PNG'):
 
 # made-up pictures: a logo with an empty border, a white see-through logo, a photo
 logo = Image.new('RGB', (900, 500), 'white')
-ImageDraw.Draw(logo).rounded_rectangle((200, 190, 700, 310), 30, fill='#b3261e')
+ImageDraw.Draw(logo).ellipse((200, 190, 320, 310), fill='#0a7d3c')   # the symbol
+ImageDraw.Draw(logo).rounded_rectangle((350, 215, 700, 285), 20, fill='#b3261e')   # the written name
 white = Image.new('RGBA', (400, 400), (0, 0, 0, 0))
 ImageDraw.Draw(white).ellipse((100, 100, 300, 300), fill='white')
 photo = Image.effect_noise((1600, 1200), 90).convert('RGB')
@@ -61,35 +62,66 @@ with sync_playwright() as p:
         small = pg.evaluate("[...document.querySelectorAll('dialog.look-sheet button')].filter(x=>x.getBoundingClientRect().height<43.5).map(x=>x.outerHTML.slice(0,80))")
         ok(f'{size}: buttons are big enough for a finger', w > 900 or not small, small[:3])
         src = lambda: sheet.locator('.look-now img').get_attribute('src')
-        seen = []
 
-        def use(nm, mime, data):
+        place = sheet.locator('[data-look-place]')
+
+        def load(nm, mime, data):
             pg.locator('[data-look-file]').set_input_files({'name': nm, 'mimeType': mime, 'buffer': data})
-            for _ in range(60):
-                im = sheet.locator('.look-now [data-own] img')
-                if im.count() and im.get_attribute('src') not in seen:
-                    break
-                pg.wait_for_timeout(100)
-            seen.append(src())
-            return sheet.locator('.look-now .badge').get_attribute('class')
+            place.wait_for()
+            pg.wait_for_timeout(120)
 
-        dims = lambda: pg.evaluate("(()=>{const i=document.querySelector('.look-now img');return [i.naturalWidth,i.naturalHeight]})()")
-        c = use('logo.png', 'image/png', png(logo))
-        d = dims()
-        ok(f'{size}: a logo loses its empty border and is shown whole', 'photo' not in c and d[0] / d[1] > 3.5, (c, d))
-        shot('3logo')
-        c = use('white.png', 'image/png', png(white))
-        px = pg.evaluate("(()=>{const i=document.querySelector('.look-now img'),c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);return [...g.getImageData(1,1,1,1).data]})()")
-        ok(f'{size}: a white logo gets a dark background', sum(px[:3]) < 200, px)
-        c = use('photo.jpg', 'image/jpeg', png(photo, 'JPEG'))
-        d = dims()
-        ok(f'{size}: a photo fills its box and is small', 'photo' in c and max(d) <= 180 and len(src()) < 60000, (c, d, len(src())))
-        c = use('mark.svg', 'image/svg+xml', svg)
+        def use(nm='', mime='', data=b''):
+            if nm:
+                load(nm, mime, data)
+            sheet.locator('[data-look-use]').click()
+            place.wait_for(state='detached')
+            return sheet.locator('.look-now [data-own]').get_attribute('class')
+
+        # colours of the saved picture at places given as parts of its width and height
+        colours = lambda *at: pg.evaluate("""async at=>{const i=document.querySelector('.look-now img');await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+            const g=c.getContext('2d');g.drawImage(i,0,0);return [[c.width,c.height],...at.map(([x,y])=>{const [r,g2,b]=g.getImageData(Math.floor(x*(c.width-1)),Math.floor(y*(c.height-1)),1,1).data;return r+g2+b>680?'white':r+g2+b<200&&g2<70?'dark':g2>r&&g2>b?'green':r>g2+60?'red':'other'})]}""", list(at))
+        load('logo.png', 'image/png', png(logo))
+        fits = pg.evaluate("(()=>{const d=document.querySelector('dialog.look-sheet').getBoundingClientRect(),b=document.querySelector('[data-look-use]').getBoundingClientRect(),c=document.querySelector('[data-look-place] canvas').getBoundingClientRect();return b.bottom<=d.bottom+1&&c.width===c.height&&b.height>=34})()")
+        ok(f'{size}: the zoom step fits, with a square box', fits)
+        shot('3place')
+        use()
+        got = colours([.15, .5], [.7, .5], [.5, .2])
+        ok(f'{size}: a wide logo starts whole in a square', got == [[144, 144], 'green', 'red', 'white'], got)
+        load('logo.png', 'image/png', png(logo))
+        zoom = place.locator('[data-look-zoom]')
+        zoom.fill('58')
+        cv = place.locator('canvas').bounding_box()
+        for _ in range(6):   # drag to the right until the symbol is in the middle
+            pg.mouse.move(cv['x'] + 30, cv['y'] + cv['height'] / 2)
+            pg.mouse.down()
+            pg.mouse.move(cv['x'] + cv['width'] - 30, cv['y'] + cv['height'] / 2, steps=4)
+            pg.mouse.up()
+        place.locator('canvas').focus()
+        for _ in range(60):   # arrow keys bring it back to the middle of the symbol
+            mid = pg.evaluate("(()=>{const c=document.querySelector('[data-look-place] canvas'),d=c.getContext('2d').getImageData(0,240,480,1).data;let a=-1,b=-1;for(let x=0;x<480;x++){if(d[x*4+1]>d[x*4]+40&&d[x*4+1]>d[x*4+2]+20){if(a<0)a=x;b=x}}return a<0?-1:(a+b)/2})()")
+            if 225 <= mid <= 255:
+                break
+            pg.keyboard.press('ArrowLeft' if mid > 240 else 'ArrowRight')
+            pg.wait_for_timeout(15)
+        shot('3zoomed')
+        use()
+        got = colours([.5, .5], [.02, .02], [.98, .98])
+        ok(f'{size}: zooming and moving keeps only the symbol', got == [[144, 144], 'green', 'white', 'white'], got)
+        use('white.png', 'image/png', png(white))
+        got = colours([.02, .02], [.5, .5])
+        ok(f'{size}: a white logo gets a dark background', got[1:] == ['dark', 'white'], got)
+        use('photo.jpg', 'image/jpeg', png(photo, 'JPEG'))
+        ok(f'{size}: a photo is saved small', len(src()) < 60000, len(src()))
+        use('mark.svg', 'image/svg+xml', svg)
         ok(f'{size}: an SVG becomes a plain picture and runs no code', src().startswith('data:image/') and 'svg' not in src()[:20] and not pg.evaluate('window.hacked'))
+        was = src()
+        load('logo.png', 'image/png', png(logo))
+        place.get_by_role('button', name='Cancel').click()
+        ok(f'{size}: Cancel keeps the earlier picture', src() == was)
         pg.locator('[data-look-file]').set_input_files({'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'not a picture'})
         sheet.locator('[role=alert], .problem').first.wait_for()
         ok(f'{size}: a file that is not a picture gives a clear message', 'could not be read' in sheet.inner_text())
-        use('logo2.png', 'image/png', png(logo.resize((800, 450))))
+        use('logo2.png', 'image/png', png(logo))
         sheet.locator('[data-look-done]').click()
         sheet.wait_for(state='detached')
         pg.locator('form .save button.main').click()
