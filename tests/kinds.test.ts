@@ -39,7 +39,9 @@ describe('a group company never gets the bank logo', () => {
     const own: [string, string][] = [['SBI Life policy', 'SBI Life'], ['HDFC Life ULIP', 'HDFC Life'], ['Axis Max Life', 'Axis Max Life'], ['PNB MetLife', 'PNB MetLife'],
       ['Tata AIA', 'Tata AIA'], ['LIC Jeevan Anand 123', 'LIC'], ['Kotak Securities', 'Kotak Neo'], ['Kotak Mutual Fund SIP', 'Kotak Mutual Fund'], ['Post office PPF', 'India Post']];
     for (const [n, b] of own) expect(brandOf(n)?.name, n).toBe(b);
-    for (const n of ['ICICI Prudential Life', 'ICICI Life', 'Kotak Life', 'SBI Mutual Fund SIP', 'HDFC Securities shares', 'ICICI Direct', 'HDFC Mutual Fund', 'Axis Mutual Fund'])
+    for (const [n, b] of [['ICICI Prudential Life', 'ICICI Life'], ['Kotak Life', 'Kotak Life'], ['Bajaj Allianz Life', 'Bajaj Life'], ['SBI Mutual Fund SIP', 'SBI Mutual Fund'], ['HDFC Securities shares', 'HDFC Securities'],
+      ['ICICI Direct', 'ICICI Direct'], ['HDFC Mutual Fund', 'HDFC Mutual Fund'], ['Axis Mutual Fund', 'Axis Mutual Fund'], ['Aditya Birla Sun Life Mutual Fund SIP', 'Aditya Birla Sun Life Mutual Fund']]) expect(brandOf(n!)?.name, n).toBe(b);
+    for (const n of ['HDFC Ergo', 'ICICI Lombard', 'Kotak Pension', 'SBI General'])
       expect(brandOf(n), n).toBeUndefined();
   });
   it('the banks themselves still get theirs', () => {
