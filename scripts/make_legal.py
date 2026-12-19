@@ -42,6 +42,7 @@ PAGES = {
 <li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>On a phone or tablet, the budget is kept only in NSBudget's own storage on the device, and nothing else is saved in the background. Keep a backup with one of the two choices on the Backup page: <strong>Save a copy</strong> on the device, or <strong>Start online backup</strong> in your own Google Drive (section 2). If nothing was backed up for a week, Home reminds you.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
+<li>A logo or photo you choose for an account or category is made small on your device and kept with your budget. It goes into your backups, and to your own Companion when you connect it. It is never sent to us.</li>
 <li>Your NSBudget ID (like NSBG-7K3P-9QXM-4D2F, in Settings) is worked out from your budget on your device. It is never sent anywhere. You may share it with us yourself when you ask for help.</li>
 <li>If you delete the app, clear the browser's site data or lose the device, the budget on it is gone. Only your own backups can bring it back.</li>
 </ul>
@@ -333,6 +334,14 @@ PAGES = {
 <li>Find the category and choose <strong>Change</strong>.</li>
 <li>Type the new name, or tick <strong>Hide this category</strong> for one you no longer use, and save.</li>
 </ol>
+<h3>Choose your own logo, photo or icon</h3>
+<ol>
+<li>Open the account or category and tap <strong>Change</strong>. Beside <strong>Logo or icon</strong>, tap <strong>Change</strong> again.</li>
+<li>For an icon, search for it or tap a sector, then tap the icon. You can choose its colour too.</li>
+<li>For your own picture, tap <strong>Use your own picture</strong>. Drag it to move it, use <strong>Zoom</strong> to make it bigger or smaller, then tap <strong>Use this</strong>.</li>
+<li>Tap <strong>Done</strong>, then <strong>Save</strong>. To go back to the automatic one, tap <strong>Choose from the name</strong>.</li>
+</ol>
+<p>Every logo box has the same size. Your picture is made small, stays in your budget and goes into its backups.</p>
 
 <h2 id="import">4. Import a bank statement or your own sheet</h2>
 <ol>
@@ -856,6 +865,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.21, 19 December 2026</h2>
+<ul>
+<li><strong>Your own logo, photo or icon:</strong> any account or category can have your own picture, which you can zoom and move, or one of 294 icons in 24 sectors, with a search box. Tap <strong>Change</strong> beside <strong>Logo or icon</strong>.</li>
+<li><strong>Neat logos:</strong> company logos now show only the symbol, and every account has a logo box of the same size. All 28 insurers, fund houses and brokers in the quick choices have their logo.</li>
+<li><strong>Update both apps:</strong> NSBudget and NSBudget Companion can connect only when both have this version. Open each one once while you are online.</li>
+</ul>
 
 <h2>Version 1.20, 19 December 2026</h2>
 <ul>
