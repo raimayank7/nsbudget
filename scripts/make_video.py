@@ -31,9 +31,14 @@ tmp = tempfile.mkdtemp(prefix='veo-')
 # 600 px square (owner 12 Dec 2026: Gullu's cricket bat was cut off while he talks). The place on the frame is worked out as usual.
 CROP = os.environ.get('NSB_VCROP', '600:600:340:70')
 spill = {'blue': ',despill=type=blue:mix=0.6', 'green': ',despill=type=green:mix=0.6'}.get(key, '')
+# NSB_VKEY=colour:similarity:blend (owner 18 Dec 2026): Flow's Nidhi clips sit on pure blue 0x0003F7, and the usual blue key
+# (0x0047FF, 0.30) also takes dark blue sarees (paithani, sambalpuri) out. Key the clip's own colour, more tightly.
+KEYF = os.environ.get('NSB_VKEY') or f'{KEY[key]}:0.30:0.08'
+# NSB_VSPILL=0: no despill (the blue despill turns dark blue sarees purple; a tight key leaves little blue fringe anyway)
+if os.environ.get('NSB_VSPILL') == '0': spill = ''
 # the helper sits in the middle of the 1280x720 video, 600 px square around it
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
-                f'scale=1280:720,crop={CROP},fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEY[key]}:0.30:0.08{spill}',
+                f'scale=1280:720,crop={CROP},fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEYF}{spill}',
                 os.path.join(tmp, 'a%04d.png')], check=True)
 frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
 # NSB_VFRAMES: keep only the first N frames (the clip's cut; 15 frames a second), for remaking a clip that was cut shorter
