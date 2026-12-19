@@ -1,5 +1,6 @@
 /* A neutral icon for every group and account type. */
 import { readLook } from '../core/look';
+import { lookIcon } from './lookIcons';
 import { brandOf } from '../data/brands';
 import {
   ArrowRightLeft, Award, Baby, Banknote, Bike, Bitcoin, BookOpen, Briefcase, Building2, Bus, Car, ChartLine, ChartPie, CircleHelp, Clapperboard, Coins, CreditCard, Droplets, Dumbbell,
@@ -84,27 +85,12 @@ export function BrandLogo({ name }: { name: string }) {
 }
 
 /* payee: a shop, company or person you pay, so a company's logo can show. */
-/* Icons a person can choose for an account or category (owner, 19 Dec 2026). The key is saved in the budget: never rename one. */
-export const LOOK_ICONS: Record<string, [LucideIcon, string]> = {
-  bank: [Landmark, 'Bank'], wallet: [Wallet, 'Wallet'], cash: [Banknote, 'Cash'], coins: [Coins, 'Coins'], piggy: [PiggyBank, 'Piggy bank'], card: [CreditCard, 'Card'],
-  chart: [ChartLine, 'Chart'], pie: [ChartPie, 'Pie chart'], loan: [HandCoins, 'Loan'], receipt: [Receipt, 'Receipt'], gold: [Gem, 'Jewellery'], umbrella: [Umbrella, 'Insurance'],
-  shield: [Shield, 'Shield'], target: [Target, 'Target'], star: [Star, 'Star'], trophy: [Trophy, 'Trophy'], home: [House, 'Home'], building: [Building2, 'Building'],
-  key: [KeyRound, 'Key'], shop: [Store, 'Shop'], work: [Briefcase, 'Work'], bag: [ShoppingBag, 'Shopping bag'], cart: [ShoppingCart, 'Groceries'], food: [Utensils, 'Food'],
-  clothes: [Shirt, 'Clothes'], fuel: [Fuel, 'Fuel'], car: [Car, 'Car'], bike: [Bike, 'Bike'], bus: [Bus, 'Bus'], train: [TrainFront, 'Train'],
-  plane: [Plane, 'Plane'], truck: [Truck, 'Truck'], power: [Zap, 'Electricity'], gas: [Flame, 'Gas'], water: [Droplets, 'Water'], phone: [Smartphone, 'Phone'],
-  wifi: [Wifi, 'Internet'], tv: [Tv, 'TV'], computer: [Monitor, 'Computer'], bulb: [Lightbulb, 'Light bulb'], doctor: [Stethoscope, 'Doctor'], gym: [Dumbbell, 'Gym'],
-  heart: [Heart, 'Heart'], help: [HandHeart, 'Donation'], baby: [Baby, 'Baby'], family: [Users, 'People'], pet: [PawPrint, 'Pet'], school: [GraduationCap, 'Education'],
-  book: [BookOpen, 'Book'], news: [Newspaper, 'Newspaper'], film: [Clapperboard, 'Films'], music: [Music, 'Music'], game: [Gamepad2, 'Games'], gift: [Gift, 'Gift'],
-  party: [PartyPopper, 'Party'], farm: [Wheat, 'Farm'], plant: [Leaf, 'Plant'], salon: [Scissors, 'Salon'], repair: [Wrench, 'Repair'], tools: [Hammer, 'Building work'],
-  tax: [Scale, 'Tax'], paper: [FileText, 'Document'], globe: [Globe, 'World'], sun: [Sun, 'Sun'],
-};
-
 /* The logo, photo or icon the person chose, or nothing if it cannot be shown. */
 export function OwnLook({ look }: { look?: string | undefined }) {
   const l = readLook(look);
   if (!l) return null;
   if ('src' in l) return <span className={'badge logo' + (l.shape === 'w' ? ' wide' : l.shape === 'f' ? ' photo' : '')} data-own><img src={l.src} alt="" width="26" height="26" decoding="async" /></span>;
-  const Icon = LOOK_ICONS[l.icon]?.[0];
+  const Icon = lookIcon(l.icon);
   return Icon ? <span className={'badge c' + l.colour} data-own><Icon size={20} aria-hidden="true" /></span> : null;
 }
 

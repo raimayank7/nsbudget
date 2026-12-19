@@ -1,10 +1,11 @@
 /* Choose your own logo, photo or icon for an account or category (owner, 19 Dec 2026). The picture is made small on this
    device and saved inside the account, so backups and Undo include it. */
-import { ImagePlus, RotateCcw, Check } from 'lucide-react';
+import { Check, ImagePlus, RotateCcw, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { MAX_LOOK, readLook } from '../core/look';
 import { RuleError, type AccountType } from '../core/model';
-import { LOOK_ICONS, Mark } from './icons';
+import { Mark } from './icons';
+import { findIcons, SECTORS } from './lookIcons';
 import { Busy, Problem, useJob } from './kit';
 import { Sheet, shut } from './Sheet';
 
@@ -79,6 +80,9 @@ export function LookField({ name, from, type, value, set }: { name: string; from
   const box = useRef<HTMLDialogElement>(null);
   const pick = useRef<HTMLInputElement>(null);
   const job = useJob();
+  const [find, setFind] = useState('');
+  const [sector, setSector] = useState('');
+  const found = findIcons(find).filter(([n]) => find.trim() || !sector || n === sector);
   const now = readLook(value);
   const [colour, setColour] = useState(now && 'colour' in now ? now.colour : 1);
   const icon = now && 'icon' in now ? now.icon : '';
@@ -88,10 +92,15 @@ export function LookField({ name, from, type, value, set }: { name: string; from
       <div className="look-row" data-look>
         {mark}
         <span className="text"><span>Logo or icon</span><small>{now ? 'Chosen by you' : 'Chosen from the name'}</small></span>
-        <button type="button" data-look-open aria-haspopup="dialog" aria-label="Change the logo or icon" onClick={() => setOpen(true)}>Change</button>
+        <button type="button" data-look-open aria-haspopup="dialog" aria-label="Change the logo or icon" onClick={() => {
+          setFind('');
+          setSector('');
+          setOpen(true);
+        }}>Change</button>
       </div>
       {open ? (
         <Sheet title="Logo or icon" className="look-sheet" box={box} onClose={() => setOpen(false)}>
+          <div className="look-scroll">
           <div className="look-now">{mark}<strong>{name.trim() || 'Your choice'}</strong></div>
           <div className="look-picture">
             <button type="button" data-look-picture disabled={!!job.busy} onClick={() => pick.current?.click()}><ImagePlus size={18} aria-hidden="true" /> Use your own picture</button>
@@ -110,10 +119,19 @@ export function LookField({ name, from, type, value, set }: { name: string; from
               setColour(n);
               if (icon) set(`i:${icon}:${n}`);
             }}><span className={'badge c' + n}><Check size={18} aria-hidden="true" /></span></button>))}</div>
-          <h3 id="look-i">Icon</h3>
-          <div className="look-icons" role="group" aria-labelledby="look-i">{Object.entries(LOOK_ICONS).map(([key, [Icon, label]]) => (
-            <button key={key} type="button" data-look-icon={key} aria-pressed={icon === key} aria-label={label} title={label} onClick={() => set(`i:${key}:${colour}`)}>
-              <span className={'badge c' + colour}><Icon size={20} aria-hidden="true" /></span></button>))}</div>
+          <div className="look-find"><Search size={18} aria-hidden="true" /><input type="search" data-look-find aria-label="Search icons" placeholder="Search icons, such as petrol or doodh" autoComplete="off" value={find}
+            onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => {
+              if (e.key === 'Enter') e.preventDefault();
+            }} /></div>
+          {find.trim() ? null : <div className="look-sectors scroll-x" role="group" aria-label="Sectors">{['', ...SECTORS.map(([n]) => n)].map((n) => (
+            <button key={n} type="button" data-look-sector={n} aria-pressed={sector === n} onClick={() => setSector(n)}>{n || 'All'}</button>))}</div>}
+          {found.map(([n, rows]) => (
+            <section key={n} className="bare" data-look-group={n}><h3>{n}</h3>
+              <div className="look-icons" role="group" aria-label={n}>{rows.map(([key, Icon, label]) => (
+                <button key={key} type="button" data-look-icon={key} aria-pressed={icon === key} onClick={() => set(`i:${key}:${colour}`)}>
+                  <span className={'badge c' + colour}><Icon size={20} aria-hidden="true" /></span><small>{label}</small></button>))}</div></section>))}
+          {found.length ? null : <p role="status">No icon fits. Try another word, or use your own picture.</p>}
+          </div>
           <div className="look-done"><button type="button" className="main" data-look-done onClick={() => shut(box.current)}>Done</button></div>
         </Sheet>
       ) : null}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isLook, MAX_LOOK, readLook } from '../src/core/look';
 import { isAccountFields } from '../src/core/model';
-import { LOOK_ICONS } from '../src/ui/icons';
+import { findIcons, SECTORS } from '../src/ui/lookIcons';
 
 const base = { name: 'Rent', type: 'expense', currency: 'INR', from: '', locked: false, hidden: false, note: '' };
 const png = 'data:image/png;base64,iVBORw0KGgo=';
@@ -21,6 +21,14 @@ describe("a person's own logo or icon", () => {
     expect(isAccountFields({ ...base, look: 'p:l:javascript:alert(1)' })).toBe(false);
   });
   it('every icon has a key that can be saved', () => {
-    for (const k of Object.keys(LOOK_ICONS)) expect(isLook(`i:${k}:1`), k).toBe(true);
+    const rows = SECTORS.flatMap(([, r]) => r);
+    for (const [k] of rows) expect(isLook(`i:${k}:1`), k).toBe(true);
+    expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
+    expect(rows.length).toBeGreaterThan(280);
+  });
+  it('search finds icons by everyday words, English and Hindi', () => {
+    const first = (t: string): string[] => findIcons(t).flatMap(([, r]) => r.map((x) => x[2]));
+    for (const [t, l] of [['petrol', 'Petrol'], ['doodh', 'Milk'], ['bijli', 'Electricity'], ['dawai', 'Medicine'], ['school fees', 'School'], ['kirana', 'Groceries'], ['lic', 'Insurance']]) expect(first(t!), t).toContain(l);
+    expect(findIcons('zzzz')).toEqual([]);
   });
 });

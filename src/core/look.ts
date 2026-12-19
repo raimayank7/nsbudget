@@ -4,7 +4,7 @@
    Picture: "p:<shape>:<data address>"; shape l = logo, w = wide logo, f = photo that fills the tile. The picture is made
    small on the device before it is saved, and only PNG, JPEG and WebP are allowed (never SVG, which can hold code). */
 export const MAX_LOOK = 60_000;
-const ICON = /^i:([a-z][a-z-]{1,19}):([1-8])$/;
+const ICON = /^i:([a-z][a-z0-9-]{1,29}):([1-8])$/;
 const PICTURE = /^p:([lwf]):(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/;
 
 export type Look = { icon: string; colour: number } | { shape: 'l' | 'w' | 'f'; src: string };

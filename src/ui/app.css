@@ -1554,6 +1554,11 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
 .look-picture{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.look-picture button{flex:1 1 auto}
 .look-colours{display:grid;grid-template-columns:repeat(8,minmax(0,44px));margin:0 0 12px}.look-colours button{min-height:44px;width:100%;padding:0;border:2px solid transparent;border-radius:50%;background:none!important;box-shadow:none}
 .look-colours .badge{width:28px;height:28px;background:hsl(var(--h) var(--s,var(--sat)) var(--tone))!important;color:var(--card)!important}.look-colours .badge svg{opacity:0}.look-colours button[aria-pressed=true] .badge{outline:2px solid var(--ac);outline-offset:2px}.look-colours button[aria-pressed=true] svg{opacity:1}
-.look-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;margin:0 0 14px}.look-icons button{min-height:52px;padding:0;border:2px solid transparent;border-radius:14px;background:none!important;box-shadow:none}
+.look-find{position:relative;margin:0 0 8px}.look-find svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--soft);pointer-events:none}.look-find input{width:100%;padding-left:42px}
+.look-sectors{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 10px;padding:2px}.look-sectors button{flex:none;min-height:44px;padding:6px 14px;border-radius:999px;font-size:.88rem;font-weight:600;box-shadow:none}
+.look-sectors button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.look-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px;margin:0 0 14px}.look-icons button{flex-direction:column;gap:4px;justify-content:flex-start;min-height:72px;padding:6px 2px;font-weight:500;border:2px solid transparent;border-radius:14px;background:none!important;box-shadow:none}
+.look-icons small{font-size:.76rem;line-height:1.2;overflow-wrap:anywhere;text-align:center}
 .look-icons button[aria-pressed=true]{border-color:var(--ac);background:var(--ac-soft)!important}
-.look-done{position:sticky;bottom:0;padding:10px 0 2px;background:inherit}.look-sheet .sheet-in{background:inherit}.look-done button{width:100%}
+.look-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px 10px}.look-done{flex:none;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
+.look-scroll section.bare{margin:0;padding:0}.look-scroll h3{margin:12px 0 6px}.look-done button{width:100%}
