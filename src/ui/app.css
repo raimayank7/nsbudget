@@ -1542,14 +1542,16 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
 }
 
 /* Wide company logos (insurers, fund houses, brokers) get a wider white tile so the name in the logo can be read. */
-.badge.logo.wide{width:64px;border-radius:9px}.badge.logo.wide img{width:90%;height:76%}
-.brand-pick .badge.logo.wide{width:58px;height:32px}
+.badge.logo.wide img{width:92%;height:80%}
+/* One fixed box for every account: logo, wide logo, photo or icon (owner, 19 Dec 2026: "logo size must be fixed and same for every account") */
+.badge.badge.acct{width:56px;height:38px;border-radius:10px;overflow:hidden}.badge.acct.logo img{width:50px;height:30px;object-fit:contain}.badge.badge.acct.logo.photo img{width:56px;height:38px;object-fit:cover}
+.brand-pick .badge.badge{width:56px;height:34px;border-radius:9px}.brand-pick .badge.logo img{width:50px;height:27px;object-fit:contain}
 
 /* The person's own logo, photo or icon (owner, 19 Dec 2026): a photo fills its tile; the chooser is a panel with colours and icons */
 .badge.logo.photo{overflow:hidden}.badge.logo.photo img{width:100%;height:100%;object-fit:cover}
 .look-row{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:8px 8px 8px 12px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card)}
 .look-row .text{flex:1;min-width:0;display:grid}.look-row .text small{color:var(--soft)}.look-row button{flex:none}
-.look-now{display:flex;align-items:center;gap:12px;margin:0 0 14px}.look-now .badge{width:52px;height:52px}.look-now .badge.logo.wide{width:92px}.look-now .badge svg{width:28px;height:28px}
+.look-now{display:flex;align-items:center;gap:12px;margin:0 0 14px}.look-now .badge{width:52px;height:52px}.look-now .badge.badge.acct{width:84px;height:57px;border-radius:14px}.look-now .badge.badge.acct.logo img{width:74px;height:45px}.look-now .badge.badge.acct.logo.photo img{width:84px;height:57px}.look-now .badge svg{width:28px;height:28px}
 .look-now strong{min-width:0;overflow-wrap:anywhere}
 .look-picture{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.look-picture button{flex:1 1 auto}
 .look-colours{display:grid;grid-template-columns:repeat(8,minmax(0,44px));margin:0 0 12px}.look-colours button{min-height:44px;width:100%;padding:0;border:2px solid transparent;border-radius:50%;background:none!important;box-shadow:none}

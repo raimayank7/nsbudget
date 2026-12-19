@@ -17,7 +17,7 @@ const canvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
 };
 
 /* Makes a chosen picture small. A logo (see-through, or one plain colour round the edge) loses its empty border and is shown
-   whole; a photo is cut to a square that fills the tile. */
+   whole; a photo fills the box (the app cuts the edges that do not fit). */
 export async function makeLook(file: File): Promise<string> {
   const bad = new RuleError('This picture could not be read. Choose a PNG, JPEG, WebP or SVG picture.');
   if (file.size > 25 * 1024 * 1024) throw new RuleError('This picture is larger than 25 MB. Choose a smaller one.');
@@ -46,19 +46,14 @@ export async function makeLook(file: File): Promise<string> {
       if (d[i]! + d[i + 1]! + d[i + 2]! > 690) light++;
     }
     if (right < 0) [left, top, right, bottom] = [0, 0, c.width - 1, c.height - 1];
-    let [w, h] = [right - left + 1, bottom - top + 1];
+    const [w, h] = [right - left + 1, bottom - top + 1];
     const wide = w / h > 1.5;
     const photo = !plain && !wide;
-    if (photo) {
-      const side = Math.min(w, h);
-      left += (w - side) / 2; top += (h - side) / 2;
-      w = h = side;
-    }
     /* a white logo would disappear on the white tile, so it gets a dark background; a coloured background is kept */
     const dark = clear && seen > 0 && light / seen > 0.85;
     const colour = !clear && plain ? `rgb(${d[0]} ${d[1]} ${d[2]})` : dark ? '#05302b' : '';
     const pad = colour && !(d[0]! + d[1]! + d[2]! > 690 && !clear) ? Math.round(Math.max(w, h) * 0.08) : 0;
-    let [mw, mh] = wide ? [240, 120] : [144, 144];
+    let [mw, mh] = wide ? [240, 120] : [180, 180];
     for (let i = 0; i < 6; i++) {
       const k = Math.min(1, mw / (w + 2 * pad), mh / (h + 2 * pad));
       const [o, og] = canvas((w + 2 * pad) * k, (h + 2 * pad) * k);
