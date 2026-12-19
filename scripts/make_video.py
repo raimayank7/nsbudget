@@ -40,6 +40,9 @@ if os.environ.get('NSB_VSPILL') == '0': spill = ''
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
                 f'scale=1280:720,crop={CROP},fps=15,scale={SIZE}:{SIZE}:flags=lanczos,colorkey={KEYF}{spill}',
                 os.path.join(tmp, 'a%04d.png')], check=True)
+CLEAR = [float(v) for v in os.environ['NSB_VCLEAR'].split(':')] if os.environ.get('NSB_VCLEAR') else None
+if CLEAR:   # the same frames before the key colour is taken out
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'scale=1280:720,crop={CROP},fps=15,scale={SIZE}:{SIZE}:flags=lanczos', os.path.join(tmp, 'k%04d.png')], check=True)
 frames = sorted(glob.glob(os.path.join(tmp, 'a*.png')))
 # NSB_VFRAMES: keep only the first N frames (the clip's cut; 15 frames a second), for remaking a clip that was cut shorter
 if os.environ.get('NSB_VFRAMES'):
@@ -52,7 +55,8 @@ for f in frames:
     bb = a.getbbox()
     if bb:
         px = im.load(); ap = a.load()
-        for yy in range(bb[3] - int((bb[3] - bb[1]) * 0.08), bb[3]):
+        # NSB_VFLOOR=0: leave the lowest part alone, for a helper with white boots (owner 19 Dec 2026: the astronaut had no feet)
+        for yy in range(bb[3] - int((bb[3] - bb[1]) * 0.08), bb[3] if os.environ.get('NSB_VFLOOR') != '0' else 0):
             for xx in range(bb[0], bb[2]):
                 r, g, b, al = px[xx, yy]
                 if al and min(r, g, b) > 150 and max(r, g, b) - min(r, g, b) < 40: ap[xx, yy] = 0
@@ -79,6 +83,21 @@ for f in frames:
                 if al and min(r, g, b) > 185 and max(r, g, b) - min(r, g, b) < 35: ap[xx, yy] = 0
     k = max(3, round(5 * SIZE / 320) | 1)   # the outline trim, the same width in the picture at any size
     a2 = ImageChops.multiply(a.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.GaussianBlur(0.6 * SIZE / 320)), a)
+    # NSB_VCLEAR=x0:y0:x1:y1 (parts of the crop): something see-through there, such as a clear umbrella on a blue key. Its
+    # blue is worked out as see-through instead of being cut away (owner 19 Dec 2026: only bits of Nidhi's umbrella were left).
+    if CLEAR:
+        import numpy as np
+        x0, y0, x1, y1 = [int(v * SIZE) for v in CLEAR]
+        full = np.asarray(Image.open(os.path.join(tmp, 'k' + os.path.basename(f)[1:])).convert('RGB')).astype(float)[y0:y1, x0:x1]
+        m = np.clip(1 - (full[..., 2] - np.maximum(full[..., 0], full[..., 1])) / 240, 0, 1)
+        m = np.where(m < 0.10, 0, m)
+        key_rgb = np.array([0, 3, 247.0])
+        col = np.clip((full - (1 - m[..., None]) * key_rgb) / np.maximum(m[..., None], 0.1), 0, 255)
+        arr = np.asarray(im).copy(); al = np.asarray(a2).copy()
+        part, pa = arr[y0:y1, x0:x1], al[y0:y1, x0:x1]
+        more = m * 255 > pa
+        part[more, :3] = col[more]; pa[more] = (m * 255)[more]
+        im = Image.fromarray(arr, 'RGBA'); a2 = Image.fromarray(al, 'L')
     im.putalpha(a2)
     im.save(f)
 # forwards then backwards
