@@ -82,7 +82,7 @@ export const colourFor = (from: string, type?: AccountType): string => `c${type 
 /* The logo of a company named in a shop's or account's name, or nothing. */
 export function BrandLogo({ name, box = '' }: { name: string; box?: string }) {
   const brand = brandOf(name);
-  return brand ? <span className={'badge logo' + (brand.wide ? ' wide' : '') + box} title={brand.name}><img src={brand.file} alt="" width="26" height="26" loading="lazy" decoding="async" /></span> : null;
+  return brand ? <span className={'badge logo' + box} title={brand.name}><img src={brand.file} alt="" width="26" height="26" loading="lazy" decoding="async" /></span> : null;
 }
 
 /* payee: a shop, company or person you pay, so a company's logo can show. */
@@ -90,7 +90,7 @@ export function BrandLogo({ name, box = '' }: { name: string; box?: string }) {
 export function OwnLook({ look, box = '' }: { look?: string | undefined; box?: string }) {
   const l = readLook(look);
   if (!l) return null;
-  if ('src' in l) return <span className={'badge logo' + (l.shape === 'w' ? ' wide' : l.shape === 'f' ? ' photo' : '') + box} data-own><img src={l.src} alt="" width="26" height="26" decoding="async" /></span>;
+  if ('src' in l) return <span className={'badge logo' + (l.shape === 'f' ? ' photo' : '') + box} data-own><img src={l.src} alt="" width="26" height="26" decoding="async" /></span>;
   const Icon = lookIcon(l.icon);
   return Icon ? <span className={'badge c' + l.colour + box} data-own><Icon size={20} aria-hidden="true" /></span> : null;
 }
