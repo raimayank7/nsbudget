@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '13 December 2026'
+DATE = '19 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -150,7 +150,7 @@ PAGES = {
 <p>As far as the law allows, Nivesh Sahayak is not liable for any loss or damage from using or being unable to use the apps, including lost data, wrong figures, financial decisions, or a wrong UPI ID or account number you typed. Please also read the <a href="../disclaimer/">disclaimer</a>.</p>
 
 <h2>7. Names, logos and licences</h2>
-<p>NSBudget, Nivesh Sahayak and their logos belong to Nivesh Sahayak. The apps use open-source libraries under their own licences, listed in the <a href="../app/licences.txt">open-source licences</a>. The bank, payment app, card and shop logos come from the open FinAssets collection (MIT licence) and Simple Icons (CC0), and the bill-photo reading uses Tesseract's English language file (Apache 2.0); their notices are in the same file.</p>
+<p>NSBudget, Nivesh Sahayak and their logos belong to Nivesh Sahayak. The apps use open-source libraries under their own licences, listed in the <a href="../app/licences.txt">open-source licences</a>. The bank, payment app, card and shop logos come from the open FinAssets collection (MIT licence) and Simple Icons (CC0), and the bill-photo reading uses Tesseract's English language file (Apache 2.0); their notices are in the same file. The logos of insurers, fund houses, brokers and India Post come from those companies' own websites.</p>
 <p>Names and logos of banks, payment apps, card networks, shops and other companies belong to their owners. NSBudget shows them only beside the right name, to help you recognise your own accounts. Showing them does not mean that any of these companies made, supports or works with NSBudget. If you own one of these names or logos and want it removed, tell us on the contact page and we will remove it.</p>
 
 <h2>8. Offers and partner links</h2>
@@ -856,6 +856,13 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.20, 19 December 2026</h2>
+<ul>
+<li><strong>Savings and investments by kind:</strong> tapping Savings or Investment now asks what kind it is, such as an LIC or endowment policy, mutual fund, shares, NPS, FD, PPF, EPF or Sukanya Samriddhi. Each kind offers quick picks (your insurer, fund house, broker or bank) and one tip on how to record it.</li>
+<li><strong>Add from the list, like a phone app:</strong> tabs you slide sideways, a round tick on each choice, and a Continue button above the menu once you tick something.</li>
+<li><strong>Company logos:</strong> insurers, fund houses and brokers such as LIC, SBI Life and Upstox now show their own logo. A company whose logo we do not have shows its letters, never the logo of its bank.</li>
+</ul>
 
 <h2>Version 1.19, 17 December 2026</h2>
 <ul>

@@ -261,7 +261,7 @@ function KindPicks({ kind, text, pick }: { kind: Kind; text: string; pick: (name
       <div>{list.map((n) => {
         const b = brandOf(n);
         return <button key={n} type="button" className="brand-pick" data-pick={n} onClick={() => pick(n)}>
-          {b ? <span className="badge logo"><img src={b.file} alt="" width="24" height="24" /></span>
+          {b ? <span className={'badge logo' + (b.wide ? ' wide' : '')}><img src={b.file} alt="" width="24" height="24" /></span>
             : <span className={'badge initials ' + kind.colour} aria-hidden="true">{n.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).map((w) => w[0]).join('').slice(0, 3).toUpperCase()}</span>}{n}</button>;
       })}</div>
     </div>

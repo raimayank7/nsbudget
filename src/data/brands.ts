@@ -2,11 +2,33 @@
    from jothachil/FinAssets (MIT, commit 5aced4fb27); everyday companies (si-*) from Simple Icons 16.39.0 (CC0). All were checked for hidden
    pictures and code. Owner's decision (30 Nov 2026): logos are shown only beside the right name, to help people
    recognise their own accounts. A logo is never changed or used for another company. The names belong to their owners. */
-export type Brand = { name: string; file: string; also: string[] };
+export type Brand = { name: string; file: string; also: string[]; wide?: boolean };
 
 const b = (name: string, file: string, ...also: string[]): Brand => ({ name, file: `./logos/${file}.svg`, also });
+/* Insurers, fund houses, brokers and India Post (owner 18 Dec 2026: "without logo it's looking odd"): the logo from each company's
+   own website, shown only beside that company's name (owner's fair-use decision of 30 Nov 2026). Made into plain PNG pictures
+   (no code inside), with any anniversary badge cut off so the company's usual logo shows. Wide logos get a wider white tile. */
+const w = (name: string, file: string, ...also: string[]): Brand => ({ name, file: `./logos/co-${file}.png`, also, wide: true });
 
 export const BRANDS: Brand[] = [
+  w('LIC', 'lic', 'Life Insurance Corporation', 'Life Insurance Corporation of India'),
+  w('SBI Life', 'sbi-life', 'SBI Life Insurance'),
+  w('HDFC Life', 'hdfc-life', 'HDFC Life Insurance'),
+  w('Axis Max Life', 'axis-max-life', 'Max Life', 'Max Life Insurance', 'Axis Max Life Insurance'),
+  w('Tata AIA', 'tata-aia', 'Tata AIA Life'),
+  w('PNB MetLife', 'pnb-metlife', 'PNB Met Life'),
+  w('Aditya Birla Sun Life', 'aditya-birla-sun-life', 'ABSLI', 'Aditya Birla Sun Life Insurance'),
+  w('ICICI Prudential Mutual Fund', 'icici-pru-mf', 'ICICI Prudential MF', 'ICICI Pru MF'),
+  w('Nippon India Mutual Fund', 'nippon-india-mf', 'Nippon India MF', 'Nippon MF'),
+  w('Kotak Mutual Fund', 'kotak-mf', 'Kotak MF'),
+  w('UTI Mutual Fund', 'uti-mf', 'UTI MF'),
+  w('Parag Parikh Mutual Fund', 'ppfas-mf', 'PPFAS', 'PPFAS Mutual Fund', 'Parag Parikh'),
+  w('Mirae Asset Mutual Fund', 'mirae-mf', 'Mirae Asset', 'Mirae MF'),
+  w('Angel One', 'angel-one', 'Angel Broking'),
+  w('Upstox', 'upstox'),
+  w('Kotak Neo', 'kotak-neo', 'Kotak Securities'),
+  w('Motilal Oswal', 'motilal-oswal'),
+  w('India Post', 'india-post', 'Post office', 'Post Office'),
   b('State Bank of India', 'bank-sbin', 'SBI'),
   b('HDFC Bank', 'bank-hdfc', 'HDFC'),
   b('ICICI Bank', 'bank-icic', 'ICICI'),

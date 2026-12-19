@@ -1540,3 +1540,7 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
   .go-bar>button:not(.main){padding:0 14px}
   .go-bar>p{flex-basis:auto;margin-right:auto;background:none;padding:0}
 }
+
+/* Wide company logos (insurers, fund houses, brokers) get a wider white tile so the name in the logo can be read. */
+.badge.logo.wide{width:64px;border-radius:9px}.badge.logo.wide img{width:90%;height:76%}
+.brand-pick .badge.logo.wide{width:58px;height:32px}

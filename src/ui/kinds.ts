@@ -12,10 +12,10 @@ export type Kind = {
   locked: boolean; tip: string; valueHelp?: string; picksLabel?: string;
 };
 
-const INSURERS = ['LIC', 'SBI Life', 'HDFC Life', 'ICICI Prudential Life', 'Axis Max Life', 'Tata AIA', 'Bajaj Life', 'Kotak Life', 'PNB MetLife', 'Aditya Birla Sun Life'];
+const INSURERS = ['LIC', 'SBI Life', 'HDFC Life', 'ICICI Life', 'Axis Max Life', 'Tata AIA', 'Bajaj Life', 'Kotak Life', 'PNB MetLife', 'Aditya Birla Sun Life'];
 const FUNDS = ['SBI Mutual Fund', 'HDFC Mutual Fund', 'ICICI Prudential Mutual Fund', 'Nippon India Mutual Fund', 'Kotak Mutual Fund', 'Axis Mutual Fund',
   'Aditya Birla Sun Life Mutual Fund', 'UTI Mutual Fund', 'Parag Parikh Mutual Fund', 'Mirae Asset Mutual Fund'];
-const BROKERS = ['Zerodha', 'Groww', 'Angel One', 'Upstox', 'ICICI Direct', 'HDFC Securities', 'Kotak Securities', 'Motilal Oswal'];
+const BROKERS = ['Zerodha', 'Groww', 'Angel One', 'Upstox', 'ICICI Direct', 'HDFC Securities', 'Kotak Neo', 'Motilal Oswal'];
 
 const POLICY_VALUE = 'Type the value on your latest policy statement (surrender value, or premiums paid plus bonus). Leave it empty if you do not know it yet.';
 const PREMIUMS = 'After saving, add each premium as a Transfer from your bank to this policy, then tap Make this recurring (yearly, half-yearly, quarterly or monthly). It is your own money moving, so it is not counted as spending.';

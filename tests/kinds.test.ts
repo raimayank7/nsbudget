@@ -35,9 +35,12 @@ describe('kinds of savings and investments', () => {
 });
 
 describe('a group company never gets the bank logo', () => {
-  it('insurers, fund houses and brokers of a bank group show no logo', () => {
-    for (const n of ['SBI Life policy', 'HDFC Life ULIP', 'ICICI Prudential Life', 'Axis Max Life', 'Kotak Life', 'PNB MetLife', 'Tata AIA',
-      'SBI Mutual Fund SIP', 'HDFC Securities shares', 'ICICI Direct', 'Kotak Securities']) expect(brandOf(n), n).toBeUndefined();
+  it('insurers, fund houses and brokers show their own logo, or none', () => {
+    const own: [string, string][] = [['SBI Life policy', 'SBI Life'], ['HDFC Life ULIP', 'HDFC Life'], ['Axis Max Life', 'Axis Max Life'], ['PNB MetLife', 'PNB MetLife'],
+      ['Tata AIA', 'Tata AIA'], ['LIC Jeevan Anand 123', 'LIC'], ['Kotak Securities', 'Kotak Neo'], ['Kotak Mutual Fund SIP', 'Kotak Mutual Fund'], ['Post office PPF', 'India Post']];
+    for (const [n, b] of own) expect(brandOf(n)?.name, n).toBe(b);
+    for (const n of ['ICICI Prudential Life', 'ICICI Life', 'Kotak Life', 'SBI Mutual Fund SIP', 'HDFC Securities shares', 'ICICI Direct', 'HDFC Mutual Fund', 'Axis Mutual Fund'])
+      expect(brandOf(n), n).toBeUndefined();
   });
   it('the banks themselves still get theirs', () => {
     expect(brandOf('SBI FD')?.name).toBe('State Bank of India');
