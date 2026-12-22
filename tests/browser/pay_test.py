@@ -100,7 +100,7 @@ with sync_playwright() as p:
     ok('Gullu says a word about the save on Home', 'today' in pg.inner_text('[data-quip]').lower() or 'noted' in pg.inner_text('[data-quip]').lower(), pg.inner_text('[data-quip]'))
     pg.wait_for_selector('[data-quip]', state='detached', timeout=8000)
     if pg.query_selector('[data-bubble]'):
-        pg.click('[data-bubble] .close')
+        pg.click('.buddy-button')
     for _ in range(3):
         pg.click('.buddy-button')
         pg.wait_for_timeout(120)
@@ -116,8 +116,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         if pg.query_selector('[data-tell]'):
             break
-        if pg.query_selector('[data-bubble] .close'):
-            pg.click('[data-bubble] .close')
+        if pg.query_selector('[data-bubble]'):
+            pg.click('.buddy-button')
         pg.wait_for_timeout(1500)
     pg.wait_for_selector('[data-tell]')
     ok('holding Gullu down opens Tell me', pg.is_visible('#tell-box'))

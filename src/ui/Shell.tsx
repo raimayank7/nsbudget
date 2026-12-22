@@ -18,6 +18,7 @@ import { AccountForm, AccountPage, AccountsPage } from './Accounts';
 import { BillForm, BillsPage } from './Bills';
 import { HomeParts } from './Device';
 import { NoteForm, NotesPage } from './Notes';
+import { CashCounterPage, PoliciesPage, PolicyPage, RegisterPage, RegistersPage, WishlistPage } from './Tools';
 import { toolsOn } from './optional';
 import { EntriesPage } from './Entries';
 import { EditEntry, NewEntry } from './EntryForm';
@@ -124,7 +125,7 @@ function MorePage({ items, offers, view, canTurn }: { items: Item[]; offers?: bo
 function section(r: Route): string {
   if (r.page === 'new' || r.page === 'entry') return '/entries';
   if (r.page === 'account' || r.page === 'add-account' || r.page === 'lists') return '/accounts';
-  const parent: Record<string, string> = { budget: '/budgets', bill: '/bills', goal: '/goals', debt: '/debts', home: '/settings', note: '/notes' };
+  const parent: Record<string, string> = { budget: '/budgets', bill: '/bills', goal: '/goals', debt: '/debts', home: '/settings', note: '/notes', policy: '/insurance' };
   if (Object.hasOwn(parent, r.page)) return parent[r.page]!;
   return '/' + r.page;
 }
@@ -132,13 +133,13 @@ function section(r: Route): string {
 const TITLES: Record<string, string> = {
   '': 'Home', entries: 'Entries', new: 'New entry', entry: 'Entry', accounts: 'Accounts', categories: 'Categories', account: 'Account', 'add-account': 'Add account or category',
   lists: 'Add from the lists', budgets: 'Budgets', budget: 'Budget', reports: 'Reports', bills: 'Bills', bill: 'Bill', calendar: 'Calendar', goals: 'Goals', goal: 'Goal', debts: 'Loans and lending', debt: 'Debt thread', names: 'Shops and people',
-  more: 'More', legal: 'Help and legal pages', trash: 'Trash', settings: 'Settings', home: 'What Home shows', notes: 'Notes', note: 'Note',
+  more: 'More', legal: 'Help and legal pages', trash: 'Trash', settings: 'Settings', home: 'What Home shows', notes: 'Notes', note: 'Note', register: 'Daily register', 'cash-count': 'Cash counter', insurance: 'Insurance', policy: 'Policy', wishlist: 'Wishlist',
 };
 
 type PageProps = { route: Route; view: Overview; hide: (on: boolean) => void; site: Site };
 
 /* With View only, forms show their details but cannot be changed. */
-const isForm = (r: Route): boolean => ['new', 'entry', 'add-account', 'lists', 'bill', 'budget', 'goal', 'note'].includes(r.page) || (r.page === 'account' && r.more === 'edit');
+const isForm = (r: Route): boolean => ['new', 'entry', 'add-account', 'lists', 'bill', 'budget', 'goal', 'note', 'policy'].includes(r.page) || (r.page === 'account' && r.more === 'edit');
 function Page(p: PageProps) {
   const { route: r, site } = p;
   if (!site.viewOnly || !isForm(r)) return <Content {...p} />;
@@ -175,6 +176,11 @@ function Content({ route: r, view, hide, site }: PageProps) {
     case 'settings': return site.settings(view);
     case 'home': return <HomeParts view={view} />;
     case 'notes': return <NotesPage view={view} />;
+    case 'register': return r.id ? <RegisterPage view={view} id={r.id} ask={r.ask} /> : <RegistersPage view={view} />;
+    case 'cash-count': return <CashCounterPage view={view} />;
+    case 'insurance': return <PoliciesPage view={view} />;
+    case 'policy': return <PolicyPage view={view} id={r.id || 'new'} />;
+    case 'wishlist': return <WishlistPage view={view} />;
     case 'note': return <NoteForm view={view} id={r.id || 'new'} ask={r.ask} />;
     case 'legal': return <LegalPage id={r.id} />;
     case 'more': return <MorePage items={[...MANAGE, ...site.manage]} offers={site.offers} view={view} canTurn={!site.viewOnly && !!site.canDelete} />;

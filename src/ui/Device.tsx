@@ -31,8 +31,8 @@ const FEELS: [Feel, string, string][] = [
 /* Choose what Home shows, and in what order. */
 export function HomeParts({ view }: { view?: Overview }) {
   const [all, setList] = useState(homeOrder);
-  /* Notes is listed only when that optional feature is on */
-  const list = all.filter((x) => x.part !== 'notes' || !view || toolOn(view.settings, 'notes'));
+  /* Notes and My tools are listed only when those optional features are on */
+  const list = all.filter((x) => !view || (x.part !== 'notes' || toolOn(view.settings, 'notes')) && (x.part !== 'tools' || ['register', 'insurance', 'wishlist'].some((t) => toolOn(view.settings, t))));
   const [news, setNews] = useState('');
   const save = (next: typeof list, text: string): void => {
     saveHome(next);

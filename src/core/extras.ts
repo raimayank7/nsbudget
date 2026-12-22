@@ -38,7 +38,22 @@ export type NoteItem = { t: string; done: boolean };
 export type Note = { title: string; body: string; items: NoteItem[]; colour: NoteColour; pinned: boolean; account: string; entry: string; remind: string; made: string };
 export const NOTE_MAX = { title: 120, body: 10_000, items: 200, item: 200 };
 
-export type ExtraMap = { plan: Plan; repeat: Repeat; due: Due; goal: Goal; payee: Payee; past: Past; holding: Holding; auto: Auto; payinfo: PayInfo; note: Note };
+/* Optional features (22 Dec 2026). None of them holds money: a bill, premium or purchase becomes money only when the person
+   adds it as an entry. Quantities are text (such as 1.5), so they stay exactly as typed. */
+/* Daily register: something delivered most days, such as milk. days lists the usual weekdays (0 Sunday to 6 Saturday).
+   A mark changes one day (q "0" = not delivered). paid lists months already paid (YYYY-MM). rate is per unit. */
+export type RegMark = { d: string; q: string };
+export type Register = { name: string; unit: string; qty: string; rate: number; start: string; days: string; account: string; marks: RegMark[]; paid: string[] };
+/* Insurance register. due is the next premium date. */
+export const POLICY_TYPES = ['life', 'term', 'health', 'vehicle', 'home', 'travel', 'other'] as const;
+export type Policy = { name: string; insurer: string; number: string; type: typeof POLICY_TYPES[number]; cover: number; premium: number;
+  every: 'month' | 'quarter' | 'half' | 'year' | 'once'; due: string; end: string; nominee: string; note: string; account: string };
+/* Wishlist: wait is the days to think it over before deciding. */
+export type Wish = { name: string; price: number; wait: number; added: string; state: 'waiting' | 'bought' | 'dropped'; decided: string; note: string };
+export const isQty = (v: unknown): boolean => typeof v === 'string' && /^\d{1,4}(\.\d{1,3})?$/.test(v);
+
+export type ExtraMap = { plan: Plan; repeat: Repeat; due: Due; goal: Goal; payee: Payee; past: Past; holding: Holding; auto: Auto; payinfo: PayInfo; note: Note;
+  register: Register; policy: Policy; wish: Wish };
 export type ExtraKind = keyof ExtraMap;
 export type ExtraFields = { [K in ExtraKind]: { kind: K; data: ExtraMap[K] } }[ExtraKind];
 /* key stops two of the same thing. accounts lists every account it uses. Both are worked out from the data. */
@@ -62,7 +77,16 @@ function isLinks(v: unknown): boolean {
 const isNoteItems: Check = (v) => Array.isArray(v) && v.length <= NOTE_MAX.items
   && v.every((x) => !!x && typeof x === 'object' && Object.keys(x).sort().join() === 'done,t' && typeof x.done === 'boolean' && text(NOTE_MAX.item, 1)(x.t));
 
+const isMarks: Check = (v) => Array.isArray(v) && v.length <= 1500 && v.every((x) => !!x && typeof x === 'object' && Object.keys(x).sort().join() === 'd,q' && isDate(x.d) && isQty(x.q))
+  && new Set((v as RegMark[]).map((x) => x.d)).size === v.length;
+const isPaidMonths: Check = (v) => Array.isArray(v) && v.length <= 240 && v.every(isMonth) && new Set(v).size === v.length;
+
 const PARTS: Record<ExtraKind, Check> = {
+  register: shape({ name: text(60, 1), unit: text(20, 1), qty: isQty, rate: money, start: isDate, days: (v) => typeof v === 'string' && /^0?1?2?3?4?5?6?$/.test(v) && v.length > 0,
+    account: (v) => v === '' || isId(v), marks: isMarks, paid: isPaidMonths }),
+  policy: shape({ name: text(80, 1), insurer: text(80), number: text(40), type: one(...POLICY_TYPES), cover: money, premium: money,
+    every: one('month', 'quarter', 'half', 'year', 'once'), due: dateOrNone, end: dateOrNone, nominee: text(80), note: text(500), account: (v) => v === '' || isId(v) }),
+  wish: shape({ name: text(80, 1), price: money, wait: isWhole(0, 365), added: isDate, state: one('waiting', 'bought', 'dropped'), decided: dateOrNone, note: text(300) }),
   note: shape({ title: text(NOTE_MAX.title), body: text(NOTE_MAX.body), items: isNoteItems, colour: one(...NOTE_COLOURS), pinned: bool,
     account: (v) => v === '' || isId(v), entry: (v) => v === '' || isId(v), remind: dateOrNone, made: isDate }),
   plan: shape({ account: isId, from: isMonth, amount: money, carry: one('no', 'left', 'both'), warn: isWhole(0, 100) }),
@@ -104,7 +128,7 @@ export function keyOf(x: ExtraFields): string {
 
 export function usesOf(x: ExtraFields): string[] {
   /* a note never stops an account from going to Trash, so its link is not listed */
-  if (x.kind === 'note') return [];
+  if (x.kind === 'note' || x.kind === 'register' || x.kind === 'policy' || x.kind === 'wish') return [];
   const list = x.kind === 'plan' ? (x.data.account === 'all' ? [] : [x.data.account])
     : x.kind === 'repeat' ? x.data.entry.lines.map((l) => l.account)
       : x.kind === 'goal' ? x.data.links.map((l) => l.account)
@@ -162,8 +186,10 @@ export function checkExtra(x: ExtraFields, find: (id: string) => Account | undef
     for (const id of [x.data.account, x.data.other ?? '', x.data.into ?? ''].filter(Boolean)) live(id);
   } else if (x.kind === 'payinfo') {
     if (!['bank', 'wallet', 'savings'].includes(live(x.data.account).type)) throw new RuleError('Payment details can be kept only on a bank, wallet or savings account.');
-  } else if (x.kind === 'note') {
-    if (x.data.account && !find(x.data.account)) throw new RuleError('The account linked to this note is not in this budget. Choose another or remove the link.');
+  } else if (x.kind === 'note' || x.kind === 'register' || x.kind === 'policy') {
+    if (x.data.account && !find(x.data.account)) throw new RuleError('The linked account or category is not in this budget. Choose another or remove the link.');
+  } else if (x.kind === 'wish') {
+    return;
   } else if (x.kind === 'past') {
     if (!['loan', 'borrowed', 'card', 'lent'].includes(live(x.data.account).type)) throw new RuleError('Earlier payments can be added only to money owed or lent.');
   } else if (live(x.data.account).type !== 'investment') throw new RuleError('Only an investment account can have a list of investments.');

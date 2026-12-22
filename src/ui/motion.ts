@@ -54,7 +54,7 @@ export function setPref(name: string, value: string): void {
 
 export const START_PAGES: [string, string][] = [['', 'Home'], ['/entries', 'Entries'], ['/calendar', 'Calendar'], ['/accounts', 'Accounts'], ['/reports', 'Reports'], ['/new', 'New entry']];
 
-export const HOME_PARTS = { notes: 'Notes', spent: 'Spending', soon: 'Coming up', near: 'Budgets to watch', goals: 'Goals', month: 'This month', latest: 'Latest entries' } as const;
+export const HOME_PARTS = { tools: 'My tools', notes: 'Notes', spent: 'Spending', soon: 'Coming up', near: 'Budgets to watch', goals: 'Goals', month: 'This month', latest: 'Latest entries' } as const;
 export type HomePart = keyof typeof HOME_PARTS;
 /* The order of Home. A part that starts with "-" is hidden. A saved order from an older version also works. */
 export function homeOrder(): { part: HomePart; on: boolean }[] {
@@ -62,7 +62,8 @@ export function homeOrder(): { part: HomePart; on: boolean }[] {
   const saved = getPref('home').split(',').map((x) => ({ part: x.replace('-', '') as HomePart, on: !x.startsWith('-') })).filter((x, i, list) => all.includes(x.part) && list.findIndex((y) => y.part === x.part) === i);
   const list = [...saved, ...all.filter((p) => !saved.some((x) => x.part === p)).map((part) => ({ part, on: true }))];
   /* Notes (22 Dec 2026) comes first when a saved order from before it does not place it */
-  return saved.length && !saved.some((x) => x.part === 'notes') ? [...list.filter((x) => x.part === 'notes'), ...list.filter((x) => x.part !== 'notes')] : list;
+  const fresh = (['tools', 'notes'] as HomePart[]).filter((p) => saved.length && !saved.some((x) => x.part === p));
+  return [...list.filter((x) => fresh.includes(x.part)), ...list.filter((x) => !fresh.includes(x.part))];
 }
 export const saveHome = (list: { part: HomePart; on: boolean }[]): void => setPref('home', list.map((x) => (x.on ? '' : '-') + x.part).join());
 

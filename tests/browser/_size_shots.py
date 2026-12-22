@@ -13,7 +13,7 @@ with sync_playwright() as p:
             pg = c.new_page(); watch(pg, errors)
             pg.add_init_script(F + (";localStorage.setItem('nsbudget-helper','nidhi')" if who == 'nidhi' else ''))
             pg.goto(site.url('/app/')); pg.click('[data-quick]'); pg.wait_for_selector('[data-buddy]'); pg.wait_for_timeout(3500)
-            pg.evaluate("document.querySelector('[data-bubble] .close')?.click()"); pg.wait_for_timeout(800)
+            pg.evaluate("document.querySelector('[data-bubble]') && document.querySelector('.buddy-button').click()"); pg.wait_for_timeout(800)
             pg.screenshot(path=f"{OUT}/size-{who}-{w}{'-dark' if dark else ''}.png")
             c.close()
     b.close()

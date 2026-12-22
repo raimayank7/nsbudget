@@ -17,8 +17,8 @@ def greet(pg):
     """tap the helper and read what it says (it may have just spoken up by itself: close that first)"""
     pg.wait_for_timeout(1500)
     for _ in range(4):
-        if pg.query_selector('[data-bubble] .close'):
-            pg.click('[data-bubble] .close')
+        if pg.query_selector('[data-bubble]'):
+            pg.click('.buddy-button')
             pg.wait_for_timeout(400)
         pg.click('.buddy-button')
         pg.wait_for_timeout(700)

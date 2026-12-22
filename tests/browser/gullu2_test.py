@@ -12,13 +12,13 @@ site = Site(APP)
 def tell(pg, text):
     visit(pg, '/', '[data-net]')
     pg.wait_for_timeout(800)
-    if pg.query_selector('[data-bubble] .close'):
-        pg.click('[data-bubble] .close')
+    if pg.query_selector('[data-bubble]'):
+        pg.click('.buddy-button')
     for _ in range(8):
         if pg.query_selector('[data-tell]'):
             break
-        if pg.query_selector('[data-bubble] [data-tell-open]'):
-            pg.click('[data-bubble] [data-tell-open]')
+        if pg.query_selector('.card-tell'):
+            pg.click('.card-tell')
         else:
             pg.click('.buddy-button')
         pg.wait_for_timeout(700)
@@ -159,8 +159,8 @@ with sync_playwright() as p:
     for _ in range(7):
         pg.click('.buddy-button', force=True)
         pg.wait_for_timeout(60)
-        if pg.query_selector('[data-bubble] .close'):
-            pg.click('[data-bubble] .close')
+        if pg.query_selector('[data-bubble]'):
+            pg.click('.buddy-button')
     pg.wait_for_timeout(300)
     q = pg.inner_text('[data-quip]') if pg.query_selector('[data-quip]') else ''
     ok('and she does not sneeze', 'choo' not in q.lower(), q)

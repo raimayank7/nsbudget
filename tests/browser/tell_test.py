@@ -17,8 +17,8 @@ def tell(pg, text):
     for _ in range(8):
         if pg.query_selector('[data-tell]'):
             break
-        if pg.query_selector('[data-bubble] [data-tell-open]'):
-            pg.click('[data-bubble] [data-tell-open]')
+        if pg.query_selector('.card-tell'):
+            pg.click('.card-tell')
         else:
             pg.click('.buddy-button')
         pg.wait_for_timeout(700)
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     ok('Gullu answers how much was spent', '750' in pg.inner_text('[data-bubble]'), pg.inner_text('[data-bubble]'))
     pg.wait_for_timeout(800)
     if SHOTS: pg.screenshot(path=SHOTS + '/tell-answer.png')
-    pg.click('[data-bubble] .close')
+    pg.click('.buddy-button')
     tell(pg, 'what is my cash balance?')
     pg.wait_for_selector('[data-bubble="answer"]')
     ok('Gullu answers a balance', 'Cash has' in pg.inner_text('[data-bubble]'), pg.inner_text('[data-bubble]'))

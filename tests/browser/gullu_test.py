@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok('the white circle behind Gullu is gone', pg.evaluate("getComputedStyle(document.querySelector('.buddy-button')).backgroundImage") == 'none')
 
     pg.wait_for_timeout(2500)   # Gullu speaks up by itself once, which draws it again with that mood
-    pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
+    pg.evaluate("document.querySelector('[data-bubble]') && document.querySelector('.buddy-button').click()")
     pg.wait_for_timeout(400)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).act('cheer')")
     # watched until both have been seen (up to 6 s), not read once at a fixed moment: GitHub's slower machines can be late for one look
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(false)")
     ok('his talking mouth (or talking clip) shows while Gullu talks', True in seen, sorted(seen))
 
-    # a bubble types itself out, and its whole text is there for screen readers at once
+    # since 22 Dec 2026 the words show whole at once (a calm card, owner), with the whole text there for screen readers
     # always a fresh bubble: one Gullu opened by itself may already be typed out (slow machines, GitHub)
     if pg.query_selector('[data-bubble]'):
         pg.click('.buddy-button')
@@ -62,10 +62,8 @@ with sync_playwright() as p:
     pg.wait_for_selector('[data-bubble]')
     first = pg.evaluate("document.querySelector('[data-bubble] p span').textContent.length")
     full = pg.evaluate("document.querySelector('[data-bubble] p .sr').textContent.length")
-    pg.wait_for_timeout(full * 20 + 600)
-    last = pg.evaluate("document.querySelector('[data-bubble] p span').textContent.length")
-    ok('the bubble types itself out, with the whole text there for screen readers', first < full and last == full, [first, last, full])
-    pg.evaluate("document.querySelector('[data-bubble] .close')?.click()")
+    ok('the message shows whole at once, with the whole text there for screen readers', first == full and full > 10, [first, full])
+    pg.evaluate("document.querySelector('[data-bubble]') && document.querySelector('.buddy-button').click()")
 
     # money in makes the coin jingle
     entry(pg, 'income', '5000', 'Gift', income='Salary', account='Cash')
