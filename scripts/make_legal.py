@@ -866,6 +866,11 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.22, 22 December 2026</h2>
+<ul>
+<li><strong>Gullu's coin is plain again:</strong> in 11 of Gullu's moving clips (astronaut, beach, crown, Diwali, farmer, graduate, Holi and yoga outfits) the coin on his head showed a dollar sign. It is now plain gold, as in his pictures. His resting moves in the astronaut, farmer and yoga outfits are calmer too.</li>
+</ul>
+
 <h2>Version 1.21, 19 December 2026</h2>
 <ul>
 <li><strong>Your own logo, photo or icon:</strong> any account or category can have your own picture, which you can zoom and move, or one of 294 icons in 24 sectors, with a search box. Tap <strong>Change</strong> beside <strong>Logo or icon</strong>.</li>
