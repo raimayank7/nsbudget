@@ -7,6 +7,7 @@ import { SafeLine } from './SafeLine';
 import { LetterCard, PriceWatch } from './Letter';
 import { AutoReminders } from './Auto';
 import { AheadCard } from './Ahead';
+import { NotesCard } from './Notes';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, CircleHelp, Eye, EyeOff, Gauge, List, Plus, ShieldCheck, Target, TriangleAlert, Wallet } from 'lucide-react';
 import { addDays, type ExtraOf } from '../core/extras';
@@ -55,6 +56,7 @@ export default function Home({ view, hide, useNews }: { view: Overview; hide: (o
   const firstMoney = view.accounts.find((a) => a.type === 'bank') ?? view.accounts.find((a) => a.type === 'cash');
   const owes = late || view.toSort || news;
   const parts: Record<HomePart, ReactNode> = {
+    notes: <NotesCard view={view} />,
     spent: latest?.entries.length ? <SpendingNow view={view} /> : null,
     soon: <><AheadCard view={view} /><LetterCard view={view} /><PriceWatch view={view} /><AutoReminders view={view} /><RuleCards view={view} /><PlanCards view={view} />{soon.length ? (
               <section aria-labelledby="h-soon"><div className="head"><h2 id="h-soon"><CalendarClock className="hi" aria-hidden="true" />Coming up</h2><a href="#/bills">See all</a></div>

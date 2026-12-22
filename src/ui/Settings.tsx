@@ -13,7 +13,8 @@ import { plainMonth } from './Plans';
 import { PinSettings } from './Pin';
 import { WhatsAppMark, FollowUs } from './icons';
 import { CheckUpdate } from './CheckUpdate';
-import { BellRing, Bug, Calculator, CalendarDays, ChevronRight, Fingerprint, Hand, HardDrive, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, Wallet, WalletCards, type LucideIcon } from 'lucide-react';
+import { BellRing, Blocks, Bug, Calculator, CalendarDays, ChevronRight, Fingerprint, Hand, HardDrive, Info, Keyboard, LayoutList, Lock, Mail, Palette, Smile, Wallet, WalletCards, type LucideIcon } from 'lucide-react';
+import { OPTIONAL, toolOn } from './optional';
 import { canRemind, remindOn, turnRemind } from './remind';
 import { budgetCode } from '../core/budgetid';
 
@@ -64,6 +65,7 @@ const PARTS: [string, string, string, LucideIcon, string[]][] = [
   ['everyday', 'Everyday use', 'Opening page, account for new entries, Home', LayoutList, ['s9']],
   ['look', 'Look', 'Colours, font, text size, light or dark', Palette, ['s6']],
   ['helper', 'Your helper', 'Gullu or Nidhi, name, voice, sounds, streak', Smile, ['helper-h']],
+  ['tools', 'Optional features', 'Notes and other extra tools', Blocks, ['tools-h']],
   ['movement', 'Movement and touch', 'Animations, vibration, number pad, swipes, offers', Hand, ['s7']],
   ['lock', 'Screen lock (PIN)', 'Lock NSBudget with a PIN', Lock, ['s2']],
   ['reminders', 'Bill reminders', 'Notifications when a bill is due', BellRing, ['s12']],
@@ -130,6 +132,8 @@ function SettingsParts({ view }: { view: Overview }) {
 
       <DeviceChoices view={view} />
 
+      <OptionalFeatures view={view} />
+
       <section aria-labelledby="s2"><h2 id="s2"><Lock className="hi" aria-hidden="true" />Screen lock (PIN)</h2><PinSettings /></section>
 
       <RemindSetting />
@@ -168,6 +172,38 @@ function SettingsParts({ view }: { view: Overview }) {
         <p className="soft">© {new Date().getFullYear()} Nivesh Sahayak. All rights reserved.</p>
       </section>
     </>
+  );
+}
+
+/* Optional features (owner 22 Dec 2026): extra tools, off until turned on. A tool that is on shows under More › My tools and,
+   when it has something to show, on Home. Turning it off only hides it: nothing it saved is removed. */
+function OptionalFeatures({ view }: { view: Overview }) {
+  const job = useJob();
+  const s = view.settings;
+  const flip = (id: string, name: string, on: boolean): void => void job.run('Saving…', async () => {
+    const tools = on ? [...(s.tools ?? []), id] : (s.tools ?? []).filter((t) => t !== id);
+    const batch = newId();
+    saved(await apply(batch, [{ do: 'settings.edit', id: 'settings', rev: s.rev, fields: { name: s.name, currency: s.currency, tools } }]));
+    say(on ? `${name} is on. Find it in More, under My tools.` : `${name} is off. Anything you saved in it is kept.`, batch);
+  });
+  return (
+    <section aria-labelledby="tools-h" data-optional>
+      <h2 id="tools-h"><Blocks className="hi" aria-hidden="true" />Optional features</h2>
+      <p>Extra tools you can turn on when you want them. Each one shows in More, under <strong>My tools</strong>, and on Home when it has something to show. Turning a tool off only hides it; nothing you saved in it is removed.</p>
+      <ul className="plain opt-list">{OPTIONAL.map((t) => {
+        const on = toolOn(s, t.id);
+        return (
+          <li key={t.id} className={'opt-tool' + (on ? ' on' : '')} data-tool={t.id}>
+            <span className={'badge ' + t.colour}><t.Icon size={24} aria-hidden="true" /></span>
+            <div className="text"><strong>{t.name}</strong><small>{t.line}</small><ul className="opt-about">{t.about.map((x) => <li key={x}>{x}</li>)}</ul>
+              {on ? <a href={'#' + t.to}>Open {t.name}</a> : null}</div>
+            <label className="switch"><input type="checkbox" role="switch" name={'tool-' + t.id} checked={on} disabled={!!job.busy} onChange={(e) => flip(t.id, t.name, e.target.checked)} /><span className="sr">{t.name}</span></label>
+          </li>
+        );
+      })}</ul>
+      <p className="soft">More tools are on the way. Which tools are on is saved with your budget, so it comes back with a backup.</p>
+      <Busy text={job.busy} /><Problem text={job.problem} />
+    </section>
   );
 }
 

@@ -7,6 +7,7 @@ import type { Overview } from '../core/read';
 import { FONTS, getLook, getTheme, PALETTES, setLook, setTheme, type Look, type Theme } from '../theme';
 import { choices, isMoney } from './entry';
 import { Field, Tick } from './kit';
+import { toolOn } from './optional';
 import { buzz, type Feel, feel, getPref, helper, type Helper, setHelper, HOME_PARTS, homeOrder, saveHome, setFeel, setPref, START_PAGES } from './motion';
 import { GulluPot } from './Gullu';
 import { Nidhi } from './Nidhi';
@@ -28,8 +29,10 @@ const FEELS: [Feel, string, string][] = [
 ];
 
 /* Choose what Home shows, and in what order. */
-export function HomeParts() {
-  const [list, setList] = useState(homeOrder);
+export function HomeParts({ view }: { view?: Overview }) {
+  const [all, setList] = useState(homeOrder);
+  /* Notes is listed only when that optional feature is on */
+  const list = all.filter((x) => x.part !== 'notes' || !view || toolOn(view.settings, 'notes'));
   const [news, setNews] = useState('');
   const save = (next: typeof list, text: string): void => {
     saveHome(next);

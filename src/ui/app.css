@@ -1201,6 +1201,7 @@ body:has(.page:is(.on-settings,.on-backup,.on-legal,.on-history,.on-trash,.on-im
 .settings[data-show=everyday] section[aria-labelledby]:not([aria-labelledby="s9"]){display:none}
 .settings[data-show=look] section[aria-labelledby]:not([aria-labelledby="s6"]){display:none}
 .settings[data-show=helper] section[aria-labelledby]:not([aria-labelledby="helper-h"]){display:none}
+.settings[data-show=tools] section[aria-labelledby]:not([aria-labelledby="tools-h"]){display:none}
 .settings[data-show=movement] section[aria-labelledby]:not([aria-labelledby="s7"]){display:none}
 .settings[data-show=lock] section[aria-labelledby]:not([aria-labelledby="s2"]){display:none}
 .settings[data-show=reminders] section[aria-labelledby]:not([aria-labelledby="s12"]){display:none}
@@ -1565,3 +1566,101 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
 .look-place{display:flex;flex-direction:column;min-height:0;overflow-y:auto}.look-place canvas{width:min(240px,60vw);height:min(240px,60vw);margin:6px auto 12px;border:2px solid var(--ac);border-radius:26%;touch-action:none;cursor:grab;flex:none}.look-place canvas:active{cursor:grabbing}
 .look-place .help{text-align:center}.look-zoom{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-weight:600}.look-zoom input{flex:1;min-width:0;min-height:44px;accent-color:var(--ac)}
 .look-place .look-done{display:flex;gap:8px}.look-place .look-done button{flex:1}
+
+/* One steady message card beside the helper (owner 22 Dec 2026: "the chat box becomes bigger and smaller by itself"; Tarsi keeps
+   one card of one size beside its character). The greeting, a message, a quick line and Tell me all use the same box: the same
+   width and height, so neither the card nor the band under it moves when the helper speaks, types or goes quiet. Longer text
+   scrolls inside the card; the actions sit in one row at its foot. */
+.buddy.docked{--card-h:142px}
+@media(min-width:960px){.buddy.docked{--card-h:118px}}
+.buddy.docked :is(.stand,.bubble,.quip){flex:1 1 0;width:auto;min-width:0;max-width:560px;height:var(--card-h);min-height:var(--card-h);max-height:var(--card-h);
+  box-sizing:border-box;align-self:flex-end;margin:0 0 4px;display:flex;flex-direction:column;justify-content:flex-start;overflow:visible;
+  border-radius:16px 16px 16px 4px;animation:card-in .22s ease-out backwards;transform:none}
+@keyframes card-in{from{opacity:.35}to{opacity:1}}
+html[data-still] .buddy.docked :is(.stand,.bubble,.quip){animation:none}@media (prefers-reduced-motion:reduce){.buddy.docked :is(.stand,.bubble,.quip){animation:none}}
+.buddy.docked .bubble{padding:10px 44px 8px 13px}
+.buddy.docked .bubble > p{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;font-size:.9rem;line-height:1.38;overscroll-behavior:contain;scrollbar-width:thin}
+.bubble-acts{display:flex;flex:none;gap:6px;align-items:center;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+.bubble-acts::-webkit-scrollbar{display:none}
+.bubble-acts > *{flex:none;white-space:nowrap}
+.buddy.docked .bubble-acts .button,.buddy.docked .bubble-acts button{min-height:40px;padding:4px 14px;font-size:.88rem}
+.buddy.docked .bubble-acts .plain-button{padding:4px 6px;color:#0b5f56;font-weight:650}
+@media(max-width:959px),(pointer:coarse){.buddy.docked .bubble-acts .button,.buddy.docked .bubble-acts button{min-height:44px}}
+.buddy.docked .stand .stand-line{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+@media(min-width:960px){.buddy.docked .stand .stand-line{-webkit-line-clamp:3}}
+.buddy.docked .stand{justify-content:center}
+.buddy.docked .quip{justify-content:center;padding:10px 14px;font-size:.95rem;background:#ffffffeb;color:#0f2723}
+.buddy.docked :is(.bubble,.quip)::before{content:"";position:absolute;left:-7px;bottom:10px;border:8px solid transparent;border-right-color:#fffffff2;border-left:0}
+.buddy.docked .tell{padding:9px 44px 8px 13px}
+.buddy.docked .tell label{margin:0 0 6px;font-size:.88rem}
+.buddy.docked .tell .help{flex:1 1 auto;min-height:0;overflow-y:auto;margin:6px 0 0;font-size:.78rem;line-height:1.3}
+.buddy.docked .bubble .close{top:4px;right:4px}
+
+/* Optional features (22 Dec 2026): the switch list in Settings and the invite row in More */
+.opt-list{display:grid;gap:10px;margin:12px 0}
+.opt-tool{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--thin);border-radius:var(--r);background:var(--card)}
+.opt-tool.on{border-color:color-mix(in srgb,var(--ac) 45%,var(--thin))}
+.opt-tool .text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.opt-tool .text small{color:var(--soft)}
+.opt-about{margin:6px 0 2px;padding-left:18px;font-size:.88rem;color:var(--soft)}.opt-about li{margin:2px 0}
+.opt-tool .text a{align-self:flex-start;min-height:40px;display:inline-flex;align-items:center;font-weight:650}
+.switch{position:relative;flex:none;width:52px;height:30px;margin-top:4px;cursor:pointer}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.switch::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.switch:has(input:checked)::before{background:var(--ac)}.switch:has(input:checked)::after{transform:translateX(22px)}
+.switch:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:3px;border-radius:999px}
+.switch:has(input:disabled){opacity:.6}
+html[data-still] .switch::before,html[data-still] .switch::after{transition:none}
+.opt-invite{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:12px;border:1px dashed var(--line);border-radius:var(--r);text-decoration:none;color:var(--ink)}
+.opt-invite .text{flex:1;display:flex;flex-direction:column}.opt-invite small{color:var(--soft)}
+
+/* Notes */
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.head-row h1{margin:0}
+.note-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.note-tools .search-box{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.note-tools .search-box input{flex:1;border:0;background:none;min-height:44px;padding:0;outline:none}
+.note-tools .search-box:focus-within{outline:3px solid var(--ac);outline-offset:1px}
+.note-tools .chips{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.note-tools .chip{min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;white-space:nowrap}
+.note-tools .chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.note-grid{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.note-grid.compact{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+@media(max-width:520px){.note-grid{grid-template-columns:1fr 1fr}.note-grid.compact{grid-template-columns:1fr}}
+@media(max-width:340px){.note-grid{grid-template-columns:1fr}}
+.note-card{--n:var(--card);height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--n);border:1px solid var(--thin);color:var(--ink)}
+.note-open{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;min-height:44px}
+.note-title{display:flex;align-items:center;gap:5px;font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
+.note-title svg{flex:none;color:var(--ac)}
+.note-body{font-size:.88rem;line-height:1.38;color:var(--soft);white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
+.note-items{list-style:none;margin:0;padding:0}.note-items .tick{min-height:36px;padding:2px 0;gap:8px;font-size:.9rem}
+.note-items .tick input{width:20px;height:20px}.note-items .tick:has(input:checked) span{text-decoration:line-through;color:var(--soft)}
+.note-items .soft{font-size:.82rem;padding-left:28px}
+.note-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin:auto 0 0;font-size:.8rem;color:var(--soft)}.note-meta:empty{display:none}
+.note-meta span{display:inline-flex;align-items:center;gap:4px}.note-meta .due{color:var(--warn);font-weight:700}
+.note-meta a{min-height:32px;display:inline-flex;align-items:center;font-weight:600}
+@media(pointer:coarse){.note-items .tick{min-height:44px}.note-meta a{min-height:44px}}
+.note-card.c-yellow{--n:#fff6cf}.note-card.c-green{--n:#e1f5e9}.note-card.c-blue{--n:#e2eefc}.note-card.c-pink{--n:#fde4ee}.note-card.c-purple{--n:#efe6fb}
+[data-theme=dark] .note-card:not(.c-none){color:#16322d}[data-theme=dark] .note-card:not(.c-none) :is(.note-body,.note-meta,.soft){color:#3c524d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .note-card:not(.c-none){color:#16322d}:root:not([data-theme=light]) .note-card:not(.c-none) :is(.note-body,.note-meta,.soft){color:#3c524d}}
+.note-card:not(.c-none) .note-meta .due{color:#a23a10}
+.note-empty{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 16px}.note-empty svg{color:var(--ac)}
+.note-form textarea{width:100%;min-height:140px;resize:vertical}
+.note-list{display:grid;gap:6px}.note-list legend{display:flex;align-items:center;gap:6px}
+.note-row{display:flex;align-items:center;gap:8px}.note-row input[type=text]{flex:1;min-width:0}
+.note-row:has(input[type=checkbox]:checked) input[type=text]{text-decoration:line-through;color:var(--soft)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem}
+.swatch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.swatch::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--sw,var(--card));border:1px solid var(--line)}
+.swatch.c-yellow{--sw:#fff1b0}.swatch.c-green{--sw:#bfe8cf}.swatch.c-blue{--sw:#c4dcf8}.swatch.c-pink{--sw:#f8c6da}.swatch.c-purple{--sw:#dccbf5}
+.swatch:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.swatch:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+.linked-notes{display:grid;gap:10px;margin:10px 0}
+.linked-notes>.button{justify-self:start}
+h2 .tag.due{margin:0 0 0 8px;font-size:.76rem}
+.swatch{flex:none;width:auto;max-width:none}.swatch span{white-space:nowrap}
+/* Tell me in the steady card: the close button sits beside the heading, so the box gets the card's full width */
+.buddy.docked .tell{padding-right:13px}.buddy.docked .tell label{padding-right:36px}
+.buddy.docked .tell .tell-row{gap:4px}.buddy.docked .tell .tell-row .icon{min-width:40px}
+@media(max-width:959px),(pointer:coarse){.buddy.docked .tell .tell-row .icon{min-width:44px}}
+.buddy.docked .tell{overflow:hidden}
+.buddy.docked .tell label{min-height:34px;margin-bottom:6px;display:flex;align-items:center;flex-wrap:wrap;column-gap:.28em}.buddy.docked .tell .close{top:0;right:0}

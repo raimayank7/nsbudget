@@ -30,7 +30,15 @@ export type PayInfo = { account: string; holder: string; bank: string; number: s
 export const isIfsc = (v: string): boolean => /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v);
 export const isUpi = (v: string): boolean => /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/.test(v);
 
-export type ExtraMap = { plan: Plan; repeat: Repeat; due: Due; goal: Goal; payee: Payee; past: Past; holding: Holding; auto: Auto; payinfo: PayInfo };
+/* A note (Optional features › Notes, 22 Dec 2026). items makes it a checklist. It may be pinned to Home, linked to one account
+   or entry, and have a reminder date. It never holds money. A link that later goes away leaves the note as it is. */
+export const NOTE_COLOURS = ['none', 'yellow', 'green', 'blue', 'pink', 'purple'] as const;
+export type NoteColour = typeof NOTE_COLOURS[number];
+export type NoteItem = { t: string; done: boolean };
+export type Note = { title: string; body: string; items: NoteItem[]; colour: NoteColour; pinned: boolean; account: string; entry: string; remind: string; made: string };
+export const NOTE_MAX = { title: 120, body: 10_000, items: 200, item: 200 };
+
+export type ExtraMap = { plan: Plan; repeat: Repeat; due: Due; goal: Goal; payee: Payee; past: Past; holding: Holding; auto: Auto; payinfo: PayInfo; note: Note };
 export type ExtraKind = keyof ExtraMap;
 export type ExtraFields = { [K in ExtraKind]: { kind: K; data: ExtraMap[K] } }[ExtraKind];
 /* key stops two of the same thing. accounts lists every account it uses. Both are worked out from the data. */
@@ -51,7 +59,12 @@ function isLinks(v: unknown): boolean {
     && (v as GoalLink[]).every((l) => l.how === 'amount' || l.n <= 10_000);
 }
 
+const isNoteItems: Check = (v) => Array.isArray(v) && v.length <= NOTE_MAX.items
+  && v.every((x) => !!x && typeof x === 'object' && Object.keys(x).sort().join() === 'done,t' && typeof x.done === 'boolean' && text(NOTE_MAX.item, 1)(x.t));
+
 const PARTS: Record<ExtraKind, Check> = {
+  note: shape({ title: text(NOTE_MAX.title), body: text(NOTE_MAX.body), items: isNoteItems, colour: one(...NOTE_COLOURS), pinned: bool,
+    account: (v) => v === '' || isId(v), entry: (v) => v === '' || isId(v), remind: dateOrNone, made: isDate }),
   plan: shape({ account: isId, from: isMonth, amount: money, carry: one('no', 'left', 'both'), warn: isWhole(0, 100) }),
   repeat: shape({ name: text(80, 1), entry: isEntryFields, every: one('none', 'day', 'week', 'month', 'year'), step: isWhole(1, 60), start: isDate, end: dateOrNone, vary: bool }),
   due: shape({ repeat: isId, date: isDate, what: one('paid', 'settled', 'skipped') }),
@@ -77,6 +90,7 @@ export function isExtraFields(v: unknown): v is ExtraFields {
   if (!x || typeof x !== 'object' || Object.keys(x).length !== 2 || typeof x.kind !== 'string' || !Object.hasOwn(PARTS, x.kind) || !PARTS[x.kind](x.data)) return false;
   if (x.kind === 'repeat') return x.data.entry.date === x.data.start && x.data.entry.due === '' && (!x.data.end || x.data.end >= x.data.start);
   if (x.kind === 'past') return x.data.cost <= x.data.paid;
+  if (x.kind === 'note') return !!(x.data.title.trim() || x.data.body.trim() || x.data.items.length);
   return true;
 }
 
@@ -89,6 +103,8 @@ export function keyOf(x: ExtraFields): string {
 }
 
 export function usesOf(x: ExtraFields): string[] {
+  /* a note never stops an account from going to Trash, so its link is not listed */
+  if (x.kind === 'note') return [];
   const list = x.kind === 'plan' ? (x.data.account === 'all' ? [] : [x.data.account])
     : x.kind === 'repeat' ? x.data.entry.lines.map((l) => l.account)
       : x.kind === 'goal' ? x.data.links.map((l) => l.account)
@@ -146,6 +162,8 @@ export function checkExtra(x: ExtraFields, find: (id: string) => Account | undef
     for (const id of [x.data.account, x.data.other ?? '', x.data.into ?? ''].filter(Boolean)) live(id);
   } else if (x.kind === 'payinfo') {
     if (!['bank', 'wallet', 'savings'].includes(live(x.data.account).type)) throw new RuleError('Payment details can be kept only on a bank, wallet or savings account.');
+  } else if (x.kind === 'note') {
+    if (x.data.account && !find(x.data.account)) throw new RuleError('The account linked to this note is not in this budget. Choose another or remove the link.');
   } else if (x.kind === 'past') {
     if (!['loan', 'borrowed', 'card', 'lent'].includes(live(x.data.account).type)) throw new RuleError('Earlier payments can be added only to money owed or lent.');
   } else if (live(x.data.account).type !== 'investment') throw new RuleError('Only an investment account can have a list of investments.');

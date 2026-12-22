@@ -6,6 +6,7 @@
    - It hops when something is saved. It shows only on Home, speaks up by itself at most once each time NSBudget opens and
      three times a day, never says the same thing twice in a day, and can be turned off in Settings › Show Gullu.
    Everything is worked out on the device; speech goes through the phone's own speech recognition. */
+import { noteDue, titleOf } from './Notes';
 import { keepEarned, keepSeason, keptEarned, keptOld, placeOf, placeUrl } from './wardrobe';
 import { Flame, Mic, Send, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -146,6 +147,9 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         const n = newProblems().length;
         notices.unshift({ key: 'problem:' + day, mood: 'worry', text: `Something went wrong in NSBudget${n > 1 ? ` ${n} times` : ''} on this device. Would you like to send the details to the developer on WhatsApp or by email, so it can be fixed? No entries or amounts are sent.`, go: ['#/report-problem', 'Send the details'] });
       }
+      /* a note whose reminder day has come (Optional features › Notes, 22 Dec 2026) */
+      const due = noteDue(view);
+      if (due) notices.push({ key: 'notedue:' + due.id + day, mood: 'think', text: `Reminder from your notes: "${titleOf(due.data)}". Want to look at it?`, go: ['#/note/' + due.id, 'Open the note'] });
       const un = unusual(recent, day, isExp, addDays);
       if (un) notices.push({ key: 'unusual:' + un.account + day, mood: 'worry', text: `${view.byId.get(un.account)?.name ?? 'One category'} is about ${Math.round(un.now / un.usual * 10) / 10} times your usual week (${showMoney(un.now, currency)}, usually about ${showMoney(un.usual, currency)}). Just so you know!`, go: ['#/reports', 'See reports'] });
       list.current = suggestions({
@@ -593,7 +597,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
     <div className="buddy docked" data-buddy ref={box}>
       {tell !== null ? (
         <form className="bubble tell" data-tell onSubmit={(e) => { e.preventDefault(); submit(tell); }}>
-          <label htmlFor="tell-box"><strong>Tell me</strong> an entry to add, or ask a question</label>
+          <label htmlFor="tell-box"><strong>Tell me</strong> an entry or a question</label>
           <div className="tell-row">
             <input id="tell-box" ref={input} name="tell" value={tell} onChange={(e) => setTell(e.target.value)} placeholder='"200 on tea, cash"' autoComplete="off" enterKeyHint="send" />
             {SR() ? <button type="button" className="icon" aria-pressed={listening} onClick={listen}><Mic size={20} aria-hidden="true" /><span className="sr">{listening ? 'Listening' : 'Say it'}</span></button> : null}
@@ -605,10 +609,11 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
       ) : say ? (
         <div className="bubble" role="status" data-bubble={say.key}>
           <p><span aria-hidden="true">{say.text.slice(0, typed)}</span><span aria-hidden="true" className="to-type">{say.text.slice(typed)}</span><span className="sr">{say.text}</span></p>
-          {say.go || say.ask ? <div className="row tight">{(say.ask ?? [say.go!]).map(([to, text]) => to
-            ? <a key={text} className="button main" href={to} onClick={close}>{text}</a>
-            : <button key={text} type="button" onClick={close}>{text}</button>)}</div> : null}
-          <div className="row tight bubble-more">
+          {/* one row of actions, so the card keeps one size whatever it says (owner 22 Dec 2026) */}
+          <div className="bubble-acts">
+            {(say.ask ?? (say.go ? [say.go] : [])).map(([to, text]) => to
+              ? <a key={text} className="button main" href={to} onClick={close}>{text}</a>
+              : <button key={text} type="button" onClick={close}>{text}</button>)}
             {say.key === 'tip' ? <button type="button" className="plain-button" onClick={() => { setSay({ key: 'tip', mood: 'happy', text: TIPS[tip % TIPS.length]! }); setTip(tip + 1); }}>Another tip</button> : null}
             <button type="button" className="plain-button" data-tell-open onClick={() => { setSay(null); setTell(''); }}>Tell me…</button>
           </div>
