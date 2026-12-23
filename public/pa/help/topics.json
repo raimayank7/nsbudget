@@ -169,8 +169,8 @@
  {
   "id": "tools",
   "kind": "topic",
-  "title": "ਆਪਸ਼ਨਲ ਫ਼ੀਚਰਜ਼",
-  "line": "ਨੋਟਸ, ਰਜਿਸਟਰ, ਹਾਊਸ ਹੈਲਪ, ਰੈਂਟ, ਵਹੀਕਲ ਅਤੇ ਹੋਰ",
+  "title": "ਆਪਸ਼ਨਲ ਫੀਚਰਜ਼",
+  "line": "ਨੋਟਸ, ਰਜਿਸਟਰ, ਹਾਊਸ ਹੈਲਪ, ਰੈਂਟ, ਗੈਸ, ਮੈਡੀਸਨਜ਼ ਅਤੇ ਹੋਰ",
   "icon": "Blocks",
   "parts": [
    "optional",
@@ -184,7 +184,13 @@
    "staff",
    "rent",
    "vehicle",
-   "pocket"
+   "pocket",
+   "committee",
+   "gas",
+   "meter",
+   "lent",
+   "event",
+   "medicine"
   ]
  },
  {

@@ -6,9 +6,10 @@ import os, sys
 sys.argv = sys.argv[:3] + ['']   # companion_test's helpers take a third argument (a big backup) that this test does not use
 exec(open(os.path.join(os.path.dirname(__file__), 'companion_test.py'), encoding='utf-8').read().split('\nprint(\'Acting as the phone')[0])
 
-TOOLS = ['notes', 'register', 'cash', 'insurance', 'wishlist', 'shagun', 'warranty', 'staff', 'rent', 'vehicle', 'pocket']
+TOOLS = ['notes', 'register', 'cash', 'insurance', 'wishlist', 'shagun', 'warranty', 'staff', 'rent', 'vehicle', 'pocket', 'committee', 'gas', 'meter', 'lent', 'event', 'medicine']
 PAGES = [('/notes', 'main h1'), ('/register', 'main h1'), ('/cash-count', 'main h1'), ('/insurance', 'main h1'), ('/wishlist', 'main h1'), ('/shagun', '[data-shagun-form]'),
-         ('/warranty', 'main h1'), ('/staff', 'main h1'), ('/rent', 'main h1'), ('/vehicle', 'main h1'), ('/pocket', 'main h1')]
+         ('/warranty', 'main h1'), ('/staff', 'main h1'), ('/rent', 'main h1'), ('/vehicle', 'main h1'), ('/pocket', 'main h1'),
+         ('/committee', 'main h1'), ('/gas', 'main h1'), ('/meter', 'main h1'), ('/lent', 'main h1'), ('/event', 'main h1'), ('/medicine', 'main h1')]
 
 
 def live(phone, word):
@@ -72,6 +73,12 @@ with sync_playwright() as p:
         pc.pg.locator('[name=vlogspend]').uncheck(force=True)
         pc.pg.click('[data-vehicle-form] .main')
         ok('a vehicle log made on the computer reaches the phone', bool(wait_until(lambda: live(phone, '12000') == 1, 30)))
+        # a medicine added on the computer reaches the phone
+        visit(pc.pg, '/medicine/new', '[name=medname]')
+        pc.pg.fill('[name=medname]', 'Thyronorm')
+        pc.pg.fill('[name=medleft]', '30')
+        pc.pg.click('.save .main')
+        ok('a medicine added on the computer reaches the phone', bool(wait_until(lambda: live(phone, 'Thyronorm') == 1, 30)))
     except Exception as e:
         import traceback
         traceback.print_exc()

@@ -39,7 +39,7 @@ PAGES = {
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
-<li>The optional tools (notes, the daily register, the insurance, shagun and warranty registers, the wishlist, house help, the rent register, the vehicle log and pocket money) are kept with your budget on your device and go into your backups, and to your own Companion when you connect it. Names and details you type there, such as policy numbers, nominees, your house help's or tenants' names and children's names, stay on your device like everything else. Nothing is sent to us. The cash count stays on this device only and is not in backups.</li>
+<li>The optional tools (notes, the daily register, the insurance, shagun and warranty registers, the wishlist, house help, the rent register, the vehicle log, pocket money, committees, gas cylinder, meter readings, lent things, the function planner and medicine refills) are kept with your budget on your device and go into your backups, and to your own Companion when you connect it. Names and details you type there, such as policy numbers, nominees, your house help's or tenants' names, children's names and the medicines you or your family take, stay on your device like everything else. Nothing is sent to us. The cash count stays on this device only and is not in backups.</li>
 <li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list, the cash count and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>On a phone or tablet, the budget is kept only in NSBudget's own storage on the device, and nothing else is saved in the background. Keep a backup with one of the two choices on the Backup page: <strong>Save a copy</strong> on the device, or <strong>Start online backup</strong> in your own Google Drive (section 2). If nothing was backed up for a week, Home reminds you.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
@@ -642,8 +642,8 @@ PAGES = {
 <p>Extra tools that only some people need. They stay out of the way until you turn them on.</p>
 <ol>
 <li>Open <strong>Settings › Optional features</strong>.</li>
-<li>Turn on the tools you want: <strong>Notes</strong>, <strong>Daily register</strong>, <strong>Cash counter</strong>, <strong>Insurance register</strong>, <strong>Wishlist</strong>, <strong>Shagun register</strong>, <strong>Warranty register</strong>, <strong>House help</strong>, <strong>Rent register</strong>, <strong>Vehicle log</strong> or <strong>Pocket money</strong>.</li>
-<li>They then show under <strong>More › My tools</strong>. Home shows one <strong>My tools</strong> card only when something needs doing, such as a bill ready to pay, a salary or rent due, or a warranty ending.</li>
+<li>Turn on the tools you want: <strong>Notes</strong>, <strong>Daily register</strong>, <strong>Cash counter</strong>, <strong>Insurance register</strong>, <strong>Wishlist</strong>, <strong>Shagun register</strong>, <strong>Warranty register</strong>, <strong>House help</strong>, <strong>Rent register</strong>, <strong>Vehicle log</strong>, <strong>Pocket money</strong>, <strong>Committee</strong>, <strong>Gas cylinder</strong>, <strong>Meter readings</strong>, <strong>Lent things</strong>, <strong>Function planner</strong> or <strong>Medicine refills</strong>.</li>
+<li>They then show under <strong>More › My tools</strong>. Home shows one <strong>My tools</strong> card only when something needs doing, such as a bill ready to pay, a salary or rent due, a warranty ending, gas to book or a medicine running out.</li>
 </ol>
 <p>Turning a tool off only hides it. What you saved in it stays and comes back when you turn it on again. A tool never adds an entry by itself: its buttons only open a new entry already filled in, for you to check and save.</p>
 
@@ -735,6 +735,55 @@ PAGES = {
 <li>When they spend some, choose <strong>Spent</strong>, type the amount and what it was on, and tap <strong>Save</strong>.</li>
 </ol>
 <p>Pocket money is a little account kept only inside this tool. It never changes your own accounts.</p>
+
+<h2 id="committee">Committee</h2>
+<ol>
+<li>Open <strong>More › Committee</strong> and tap <strong>Add</strong>.</li>
+<li>Type a name, the number of members, the share each month and the first month. It runs for one month a member. If your turn is already fixed, choose it under <strong>Your turn</strong>. Tap <strong>Save</strong>.</li>
+<li>Each month, tap <strong>Pay: add as spending</strong> beside the month, or <strong>Already paid</strong> if you added it yourself.</li>
+<li>Under <strong>Who took the pot</strong>, write down who got it each month.</li>
+<li>In your month, tap <strong>Got the pot: add as income</strong>, or <strong>Already added</strong>.</li>
+</ol>
+<p>Home shows this month's share until it is marked paid, and tells you when it is your turn for the pot.</p>
+
+<h2 id="gas">Gas cylinder</h2>
+<ol>
+<li>Open <strong>More › Gas cylinder</strong> and tap <strong>Add</strong>. Type the price of a cylinder and the days a delivery usually takes. Tap <strong>Save</strong>.</li>
+<li>Each time a cylinder comes, choose the date under <strong>Cylinder delivered</strong> and tap <strong>Save</strong>.</li>
+<li>When you book the next one, tap <strong>Booked today</strong>.</li>
+</ol>
+<p>After two deliveries it knows how long one lasts. Home then tells you to book a few days before it is expected to run out.</p>
+
+<h2 id="meter">Meter readings</h2>
+<ol>
+<li>Open <strong>More › Meter readings</strong> and tap <strong>Add</strong>. Tap <strong>Electricity</strong>, <strong>Water</strong> or <strong>Piped gas</strong>, and choose the day of the month you will read it. Tap <strong>Save</strong>.</li>
+<li>On that day, type the number on the meter and tap <strong>Save</strong>.</li>
+</ol>
+<p>From two readings you see the units used and the units a day. If the last month used a lot more than the months before, it says so, so a leak or a faulty appliance can be found before the bill comes.</p>
+
+<h2 id="lent">Lent things</h2>
+<ol>
+<li>Open <strong>More › Lent things</strong> and tap <strong>Add</strong>.</li>
+<li>Choose <strong>I lent it</strong> or <strong>I borrowed it</strong>, type what it is and the person, and if you like a date it should come back by. Tap <strong>Save</strong>.</li>
+<li>When it comes back, tap <strong>Came back</strong> (or <strong>Returned</strong>).</li>
+</ol>
+<p>Home shows it when it is due back. Money you lend or borrow goes in <strong>Loans and lending</strong>, not here.</p>
+
+<h2 id="event">Function planner</h2>
+<ol>
+<li>Open <strong>More › Function planner</strong> and tap <strong>Add</strong>. Type the name, the date, your budget and the guests. Tap <strong>Save</strong>.</li>
+<li>Under <strong>Add a vendor</strong>, type each vendor with the total cost, the advance paid and when the rest is due, and tap <strong>Add</strong>.</li>
+<li>When you pay the rest, tap <strong>Pay the rest</strong>, or <strong>Already paid</strong> if you added it yourself.</li>
+</ol>
+<p>It shows the total cost against your budget, what is still to pay and the cost a guest. Home shows payments due within a week.</p>
+
+<h2 id="medicine">Medicine refills</h2>
+<ol>
+<li>Open <strong>More › Medicine refills</strong> and tap <strong>Add</strong>.</li>
+<li>Type the medicine, who it is for, the tablets left now and how many are taken a day. Tap <strong>Save</strong>.</li>
+<li>When you buy more, type the tablets bought under <strong>Bought more</strong> and tap <strong>Save</strong>.</li>
+</ol>
+<p>Home tells you a few days before it runs out. It is only a reminder to buy: follow your doctor for how to take a medicine.</p>
 
 <h2 id="reminders">Bill reminders</h2>
 <p>Bill reminders tell you on the day a bill, EMI or SIP is due, even when NSBudget is closed.</p>
@@ -964,6 +1013,12 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.25, 23 December 2026</h2>
+<ul>
+<li><strong>Six more optional tools:</strong> Committee (BC or kitty), Gas cylinder, Meter readings, Lent things, Function planner and Medicine refills. Each one stays off until you turn it on in <strong>Settings › Optional features</strong>.</li>
+<li><strong>Update both apps:</strong> NSBudget Companion needs this version too to show the new tools. Open each app once while you are online.</li>
+</ul>
 
 <h2>Version 1.24, 23 December 2026</h2>
 <ul>

@@ -169,8 +169,8 @@
  {
   "id": "tools",
   "kind": "topic",
-  "title": "ऑप्शनल फ़ीचर्स",
-  "line": "नोट्स, रजिस्टर्स, हाउस हेल्प, रेंट, व्हीकल और बहुत कुछ",
+  "title": "ऑप्शनल फीचर्स",
+  "line": "नोट्स, रजिस्टर्स, हाउस हेल्प, रेंट, गैस, दवाइयां और बहुत कुछ",
   "icon": "Blocks",
   "parts": [
    "optional",
@@ -184,7 +184,13 @@
    "staff",
    "rent",
    "vehicle",
-   "pocket"
+   "pocket",
+   "committee",
+   "gas",
+   "meter",
+   "lent",
+   "event",
+   "medicine"
   ]
  },
  {
