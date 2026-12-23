@@ -699,7 +699,7 @@ PAGES = {
 <ol>
 <li>Open <strong>More › Warranty register</strong> and tap <strong>Add</strong>.</li>
 <li>Type what it is and the date you bought it. Tap the warranty length, such as <strong>1 year</strong>, or type the end date.</li>
-<li>If you like, add the shop, price, serial number and service number. Tap <strong>Save</strong>.</li>
+<li>If you like, add the shop, price, serial number and service number, and choose the <strong>Purchase entry</strong> so its bill photo is one tap away. Tap <strong>Save</strong>.</li>
 </ol>
 <p>A month before a warranty ends, Home shows it, so a fault can be fixed while it is free.</p>
 
