@@ -169,8 +169,8 @@
  {
   "id": "tools",
   "kind": "topic",
-  "title": "Optional features",
-  "line": "Notes, daily register, cash counter, insurance and wishlist",
+  "title": "ਵਿਕਲਪਿਕ ਫੀਚਰ",
+  "line": "ਨੋਟ, ਰੋਜ਼ਾਨਾ ਰਜਿਸਟਰ, ਕੈਸ਼ ਕਾਊਂਟਰ, ਬੀਮਾ ਅਤੇ ਵਿਸ਼ਲਿਸਟ",
   "icon": "Blocks",
   "parts": [
    "optional",

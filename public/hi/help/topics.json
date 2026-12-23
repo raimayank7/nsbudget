@@ -169,8 +169,8 @@
  {
   "id": "tools",
   "kind": "topic",
-  "title": "Optional features",
-  "line": "Notes, daily register, cash counter, insurance and wishlist",
+  "title": "ऑप्शनल फ़ीचर्स",
+  "line": "नोट्स, डेली रजिस्टर, कैश काउंटर, इंश्योरेंस और विशलिस्ट",
   "icon": "Blocks",
   "parts": [
    "optional",
