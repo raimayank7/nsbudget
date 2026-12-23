@@ -611,7 +611,7 @@ export function Buddy({ view, news = null }: { view: Overview; news?: News | nul
         /* A calm message card (owner 22 Dec 2026): only the words. A message with one place to go is the card itself, with a ›;
            a question keeps its answers as small links at its foot. Tell me is the round button at the card's corner. */
         !say.ask && say.go ? (
-          <a className="bubble card-link" role="status" data-bubble={say.key} href={say.go[0]} onClick={close}>
+          <a className="bubble card-link" aria-live="polite" data-bubble={say.key} href={say.go[0]} onClick={close}>
             <p><span aria-hidden="true">{say.text}</span><span className="sr">{say.text}</span></p><span className="card-go">{say.go[1]}<ChevronRight size={16} aria-hidden="true" /></span>
           </a>
         ) : (
