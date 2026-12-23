@@ -167,6 +167,21 @@
   "shot": "topic-ahead"
  },
  {
+  "id": "tools",
+  "kind": "topic",
+  "title": "Optional features",
+  "line": "Notes, daily register, cash counter, insurance and wishlist",
+  "icon": "Blocks",
+  "parts": [
+   "optional",
+   "notes",
+   "register",
+   "cash",
+   "insurance",
+   "wishlist"
+  ]
+ },
+ {
   "id": "loans",
   "kind": "topic",
   "title": "लोन और उधार",

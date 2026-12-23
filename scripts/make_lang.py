@@ -149,7 +149,7 @@ for code in LANGS:
     # the help topics in this language, for help.niveshsahayak.in (ns-docs scripts/pull_external.py reads <site>/<code>/help/topics.json)
     names = dict(re.findall(r'<p data-id="([^"]+)"><b>(.*?)</b> <i>(.*?)</i></p>', d['help-topics']) and [(i, (t, l)) for i, t, l in re.findall(r'<p data-id="([^"]+)"><b>(.*?)</b> <i>(.*?)</i></p>', d['help-topics'])])
     en_topics = json.load(open(os.path.join(ROOT, 'src', 'data', 'helptopics.json'), encoding='utf-8'))
-    tr_topics = [dict(t, title=H.unescape(names[t['id']][0]), line=H.unescape(names[t['id']][1])) for t in en_topics]
+    tr_topics = [dict(t, title=H.unescape(names[t['id']][0]), line=H.unescape(names[t['id']][1])) if t['id'] in names else t for t in en_topics]   # a topic not translated yet stays in English
     json.dump(tr_topics, open(os.path.join(OUT, code, 'help', 'topics.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 
 # The English pages get the same language line and hreflang links.

@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'public')
 PC_OUT = os.path.join(HERE, '..', '..', 'nsbudget-companion-work', 'public')
-DATE = '19 December 2026'
+DATE = '23 December 2026'
 SITE = 'https://budget.niveshsahayak.in'
 CONTACT = 'https://www.niveshsahayak.in/p/contact.html'
 # Grievance contact, court city and how long messages are kept (legal review 6 Dec 2026; confirmed by the owner the same day).
@@ -39,7 +39,8 @@ PAGES = {
 <li>Look ahead (money ahead, charges worth a second look, the emergency fund and what if), search in plain words, the tax year summary and settle up are worked out on your device from your own entries; nothing is sent anywhere. <strong>Ask on WhatsApp</strong> in Settle up only opens WhatsApp with a message for you to send yourself.</li>
 <li>When you type a full IFSC in payment details, NSBudget downloads the bank's branch list from our open IFSC site (ifsc.shareyourgroup.com) to fill in the bank and branch. Only the list for the bank's first four letters is downloaded, not your exact code, and nothing from your budget is sent. Like any website, that site can see your internet address.</li>
 <li><strong>Bill reminders</strong> (off until you turn them on, Android app only): while NSBudget is open, it keeps a short list of the next two weeks' payments (names and amounts) in the app's own storage on your phone. The phone shows the reminder from that list; nothing is sent to us or anyone else. With a PIN or hidden amounts, the reminder does not show names or amounts. Turning reminders off deletes the list.</li>
-<li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
+<li>The optional tools (notes, the daily register, the insurance register and the wishlist) are kept with your budget on your device and go into your backups, and to your own Companion when you connect it. Policy numbers and nominee names you type there stay on your device like everything else. Nothing is sent to us. The cash count stays on this device only and is not in backups.</li>
+<li>A few choices for one device only, such as dark mode, hidden amounts, the chat with your helper, the shopping list, the cash count and the figures you type to compare with Form 16, are kept in that browser's storage and are not in backups.</li>
 <li>On a phone or tablet, the budget is kept only in NSBudget's own storage on the device, and nothing else is saved in the background. Keep a backup with one of the two choices on the Backup page: <strong>Save a copy</strong> on the device, or <strong>Start online backup</strong> in your own Google Drive (section 2). If nothing was backed up for a week, Home reminds you.</li>
 <li>Files you attach to an entry, such as bill photos or PDF receipts, are kept on your device with the budget, the same way, and go into your backups. Photos are made smaller first. They are never sent to us.</li>
 <li>A logo or photo you choose for an account or category is made small on your device and kept with your budget. It goes into your backups, and to your own Companion when you connect it. It is never sent to us.</li>
@@ -637,6 +638,55 @@ PAGES = {
 </ol>
 <p>It is information, not tax advice.</p>
 
+<h2 id="optional">Optional features</h2>
+<p>Extra tools that only some people need. They stay out of the way until you turn them on.</p>
+<ol>
+<li>Open <strong>Settings › Optional features</strong>.</li>
+<li>Turn on the tools you want: <strong>Notes</strong>, <strong>Daily register</strong>, <strong>Cash counter</strong>, <strong>Insurance register</strong> or <strong>Wishlist</strong>.</li>
+<li>They then show under <strong>More › My tools</strong>, and a short card on Home when something needs you.</li>
+</ol>
+<p>Turning a tool off only hides it. What you saved in it stays and comes back when you turn it on again.</p>
+
+<h2 id="notes">Notes</h2>
+<ol>
+<li>Open <strong>More › Notes</strong> and tap <strong>New note</strong>.</li>
+<li>Type a title and the note, or add a checklist (press Enter for the next item).</li>
+<li>If you like, choose a colour, pin it to the top, set a reminder date, or link it to an account or an entry.</li>
+<li>Tap <strong>Save</strong>. Tick checklist items straight from the list.</li>
+</ol>
+<p>A note linked to an account or entry also shows on that account or entry. On the reminder date, the note shows on Home and your helper mentions it while NSBudget is open. Notes are kept with your budget and go into your backups.</p>
+
+<h2 id="register">Daily register</h2>
+<p>For things that come every day or on set days, such as milk, the newspaper, a tiffin or a water can.</p>
+<ol>
+<li>Open <strong>More › Daily register</strong> and add one: name, unit, usual quantity, price of one, and the days it comes.</li>
+<li>On the calendar, tap a day to change how much came, or mark <strong>Did not come</strong>.</li>
+<li>At the end of the month, the bill is worked out for you. Tap <strong>Add as spending and mark paid</strong>, or <strong>Already paid</strong> if you added it yourself.</li>
+</ol>
+
+<h2 id="cash">Cash counter</h2>
+<ol>
+<li>Open <strong>More › Cash counter</strong>.</li>
+<li>Type how many of each note and coin you have. The total adds up as you type.</li>
+<li>Under <strong>Check against NSBudget</strong>, see whether your cash account matches, has more or has less than the cash in hand.</li>
+</ol>
+<p>The count is kept on this device only and is not in backups. Tap <strong>Clear</strong> to start again.</p>
+
+<h2 id="insurance">Insurance register</h2>
+<ol>
+<li>Open <strong>More › Insurance</strong> and tap <strong>Add a policy</strong>.</li>
+<li>Type what you know: name, insurer, policy number, type, cover, premium, how often it is paid, next due date, end date and nominee.</li>
+<li>When a premium is paid, open the policy and tap <strong>Paid it: add as spending</strong>. The next due date moves on by itself.</li>
+</ol>
+<p>Due premiums show on Home. This is only a list for your own records: NSBudget does not check, compare or suggest any policy.</p>
+
+<h2 id="wishlist">Wishlist</h2>
+<ol>
+<li>Open <strong>More › Wishlist</strong>, type what you want and its price, and choose how long to think it over.</li>
+<li>When the wait is over, it shows on Home. Tap <strong>Yes, buy it</strong> to add the spending, or <strong>Don't need it</strong>.</li>
+</ol>
+<p>The wishlist shows how much you kept by not buying the things you dropped.</p>
+
 <h2 id="reminders">Bill reminders</h2>
 <p>Bill reminders tell you on the day a bill, EMI or SIP is due, even when NSBudget is closed.</p>
 <ol>
@@ -865,6 +915,18 @@ PAGES = {
 '''),
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
+
+<h2>Version 1.23, 23 December 2026</h2>
+<ul>
+<li><strong>Optional features:</strong> turn on extra tools in <strong>Settings › Optional features</strong>. They show under <strong>More › My tools</strong> and stay hidden until you want them.</li>
+<li><strong>Notes:</strong> notes and checklists beside your money, with colours, pins, reminder dates and links to an account or an entry.</li>
+<li><strong>Daily register:</strong> milk, newspaper, tiffin and water can by the day, with the month's bill worked out for you.</li>
+<li><strong>Cash counter:</strong> count your notes and coins and check them against your cash account.</li>
+<li><strong>Insurance register:</strong> your policies, premiums and due dates in one place.</li>
+<li><strong>Wishlist:</strong> wait a few days before buying, and see how much you kept by not buying.</li>
+<li><strong>A calmer helper on Home:</strong> your helper's card keeps one size and no longer types word by word, so Home stays still while it talks. <strong>Tell me</strong> opens from the button in the card's corner.</li>
+<li><strong>Update both apps:</strong> NSBudget Companion needs this version too to show these tools. Open each app once while you are online.</li>
+</ul>
 
 <h2>Version 1.22, 22 December 2026</h2>
 <ul>
