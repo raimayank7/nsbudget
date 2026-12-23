@@ -26,7 +26,7 @@ with sync_playwright() as p:
     t = pg.inner_text('[data-bubble]')
     ok('the helper tells about the problem first', 'Something went wrong' in t and 'WhatsApp or by email' in t, t[:200])
     if SHOTS: pg.locator('[data-buddy]').screenshot(path=SHOTS + '/problem-bubble.png')
-    pg.click('[data-bubble] a[href="#/report-problem"]')
+    pg.click('a[data-bubble][href="#/report-problem"]')
     pg.wait_for_selector('[data-report-page]')
     shown = pg.inner_text('[data-report-text]')
     ok('the page shows exactly what will be sent', "reading 'lines'" in shown and '#/reports' in shown, shown[:200])

@@ -7,7 +7,7 @@ SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q);window.__gullus=[]"
 errors = []
 site = Site(APP)
-TODAY = datetime.date.today()
+TODAY = datetime.datetime.now(__import__('zoneinfo').ZoneInfo('America/New_York')).date()   # the browser below runs in New York time
 
 
 def shot(pg, name):
