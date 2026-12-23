@@ -170,7 +170,7 @@
   "id": "tools",
   "kind": "topic",
   "title": "ऑप्शनल फ़ीचर्स",
-  "line": "नोट्स, डेली रजिस्टर, कैश काउंटर, इंश्योरेंस और विशलिस्ट",
+  "line": "नोट्स, रजिस्टर्स, हाउस हेल्प, रेंट, व्हीकल और बहुत कुछ",
   "icon": "Blocks",
   "parts": [
    "optional",
@@ -178,7 +178,13 @@
    "register",
    "cash",
    "insurance",
-   "wishlist"
+   "wishlist",
+   "shagun",
+   "warranty",
+   "staff",
+   "rent",
+   "vehicle",
+   "pocket"
   ]
  },
  {
