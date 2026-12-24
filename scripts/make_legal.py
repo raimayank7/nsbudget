@@ -1014,6 +1014,11 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.25.1, 24 December 2026</h2>
+<ul>
+<li><strong>Tidier meter readings:</strong> the Units used table now lines up its dates and numbers, with a little space before the list of readings.</li>
+</ul>
+
 <h2>Version 1.25, 23 December 2026</h2>
 <ul>
 <li><strong>Six more optional tools:</strong> Committee (BC or kitty), Gas cylinder, Meter readings, Lent things, Function planner and Medicine refills. Each one stays off until you turn it on in <strong>Settings › Optional features</strong>.</li>
