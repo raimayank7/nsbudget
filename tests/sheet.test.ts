@@ -36,7 +36,7 @@ describe('import from your own sheet', () => {
     const f = Sheet.findColumns(rows);
     expect(f.cols.date).toBe(0);
     expect(f.cols.type).toBe(6);
-    const lines = Sheet.readLines(rows, f.head, { ...f.cols, to: undefined });
+    const lines = Sheet.readLines(rows, f.head, f.cols);
     expect(lines.map((l) => [l.dir, l.amount, l.account, l.other, l.tags])).toEqual([
       ['out', 25000, 'Cash', 'Food', ['Lunch']], ['in', 6000000, 'HDFC Bank', 'Salary', []], ['move', 300000, 'HDFC Bank', 'Cash', []]]);
   });

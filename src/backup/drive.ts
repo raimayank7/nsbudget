@@ -33,7 +33,7 @@ const RETURNED = 'nsbudget-drive-returned';
 export const driveOn = (): boolean => CLIENT_ID !== '';
 
 /* Kept on this device only. */
-type Saved = { refresh: string; folder?: string; last?: string; seq?: number; again?: boolean };
+type Saved = { refresh: string; folder?: string; last?: string; seq?: number; again?: boolean; at?: string };
 export type DriveState = { state: 'off' | 'on' | 'again'; last: string | null };
 export type DriveCopy = { id: string; name: string; at: string; size: number };
 
@@ -101,7 +101,7 @@ export async function finishDrive(): Promise<'' | 'on' | string> {
   if (!k.ok || !k.access || !k.refresh) return 'Google sign-in did not finish. Try again.';
   key = { token: k.access, until: Date.now() + ((k.expires ?? 3600) - 120) * 1000 };
   const old = await read();
-  await write({ refresh: k.refresh, folder: old?.folder });
+  await write({ refresh: k.refresh, folder: old?.folder, last: old?.last, seq: old?.seq, at: old?.at });
   return 'on';
 }
 
@@ -166,16 +166,16 @@ async function folder(): Promise<string> {
   return id;
 }
 
-async function put(dir: string, name: string, bytes: Bytes, existing: string | undefined): Promise<string> {
+async function put(dir: string, name: string, bytes: Bytes, existing: string | undefined): Promise<{ id: string; at?: string }> {
   const meta = existing ? {} : { name, parents: [dir], mimeType: 'application/octet-stream' };
   const cut = 'nsbudget' + random(12);
   const head = `--${cut}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${cut}\r\ncontent-type: application/octet-stream\r\n\r\n`;
   const body = new Blob([head, bytes, `\r\n--${cut}--`]);
-  const url = existing ? `${UPLOAD}/files/${encodeURIComponent(existing)}?uploadType=multipart&fields=id,size` : `${UPLOAD}/files?uploadType=multipart&fields=id,size`;
+  const url = existing ? `${UPLOAD}/files/${encodeURIComponent(existing)}?uploadType=multipart&fields=id,size,modifiedTime` : `${UPLOAD}/files?uploadType=multipart&fields=id,size,modifiedTime`;
   const r = await drive(url, { method: existing ? 'PATCH' : 'POST', headers: { 'content-type': `multipart/related; boundary=${cut}` }, body });
-  const saved = (await r.json()) as { id: string; size?: string };
+  const saved = (await r.json()) as { id: string; size?: string; modifiedTime?: string };
   if (Number(saved.size) !== bytes.length) throw new BackupError('The copy in Google Drive did not pass its check. NSBudget will try again later.');
-  return saved.id;
+  return { id: saved.id, at: saved.modifiedTime };
 }
 
 /* The copy in Drive, or null when there is none yet. */
@@ -203,17 +203,25 @@ export function saveToDrive(force = false, now = new Date()): Promise<boolean> {
     const b = await makeBackup();
     const dir = await folder();
     const there = await find(`'${esc(dir)}' in parents and trashed = false and name = '${esc(FILE)}'`);
-    const id = await put(dir, FILE, b.file, there[0]?.id);
+    /* never replace a copy this device did not write or bring back (a device that backed up before `at` was kept is trusted once) */
+    if (there[0] && (s.at ? there[0].modifiedTime !== s.at : !s.last)) throw new BackupError('Google Drive already holds a backup that this device did not make. Press Bring back from Drive first.');
+    const { id, at } = await put(dir, FILE, b.file, there[0]?.id);
     /* read it back and compare */
     if (!sameBytes(await sha256(await readDrive(id)), await sha256(b.file))) throw new BackupError('The copy in Google Drive did not pass its check. NSBudget will try again later.');
     const latest = (await read()) ?? s;
-    await write({ ...latest, last: now.toISOString(), seq: b.seq });
+    await write({ ...latest, last: now.toISOString(), seq: b.seq, at });
     await noteBackup('lastDrive', b.seq);
     return true;
   })().finally(() => {
     busy = null;
   });
   return busy;
+}
+
+/* The person has restored the Drive copy made at `at`: from now on this device may replace it. */
+export async function adoptDrive(at: string): Promise<void> {
+  const s = await read();
+  if (s) await write({ ...s, at });
 }
 
 /* Stop Drive backup: Google forgets NSBudget's access. The copies already in Drive stay there. */

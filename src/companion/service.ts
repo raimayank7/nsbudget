@@ -155,7 +155,8 @@ function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | 
       if (host === h) set({ stage: { at: 'on', trust: 'yes' }, devices: state.devices + 1 });
     },
     end: (e) => {
-      if (host !== h) return;
+      /* a connection that never opened is reported by start().catch below */
+      if (host !== h || (e.why === 'lost' && !h.session.opened)) return;
       host = null;
       /* lost = the computer stopped hearing from this page, usually because the screen was off: reconnect by itself when open */
       if (e.why === 'lost' && trust) {

@@ -4,7 +4,7 @@ import { Laptop, Monitor, MonitorSmartphone, ShieldCheck } from 'lucide-react';
 import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Access } from '../../shared/protocol';
 import { Camera, CopyText, PasteCode, QrCode } from '../../shared/qr';
-import { showDate } from '../core/money';
+import { showDate, today } from '../core/money';
 import { PlainError } from '../core/model';
 import { getPin, tryPin } from '../core/pin';
 import { Ask, Busy, Info, Problem, say, Text, useData, useJob } from '../ui/kit';
@@ -13,7 +13,7 @@ import * as service from './service';
 
 const ACCESS: [Access, string, string][] = [['edit', 'View and edit', 'It can also add and change things.'], ['view', 'View only', 'It cannot change anything.']];
 const accessText = (a: Access): string => (a === 'edit' ? 'can view and edit' : 'can only view');
-const day = (n: number): string => showDate(new Date(n).toISOString().slice(0, 10));
+const day = (n: number): string => showDate(today(new Date(n)));
 
 function Choice({ name, value, set }: { name: string; value: Access; set: (a: Access) => void }) {
   return (
