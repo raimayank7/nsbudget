@@ -24,9 +24,9 @@ def back(months, day):
 
 rows = ['Date,Narration,Chq./Ref.No.,Withdrawal Amt.,Deposit Amt.']
 for i, mo in enumerate([5, 4, 3, 2, 1]):
-    rows.append('%s,UPI-NETFLIX-netflix@icici-Monthly,%d,%s,' % (back(mo, 5).strftime('%d/%m/%Y'), 500000 + i, '249.00' if mo == 1 else '199.00'))
+    rows.append('%s,UPI-NETFLIX-netflix@icici-Monthly,%d,%s,' % (back(mo - 1, min(now.day, 28)).strftime('%d/%m/%Y'), 500000 + i, '249.00' if mo == 1 else '199.00'))
 for i, mo in enumerate([3, 2, 1]):
-    rows.append('%s,UPI-JIO PREPAID-jio@paytm-Recharge,%d,349.00,' % (back(mo, 12).strftime('%d/%m/%Y'), 600000 + i))
+    rows.append('%s,UPI-JIO PREPAID-jio@paytm-Recharge,%d,349.00,' % (back(mo - 1, min(now.day, 28)).strftime('%d/%m/%Y'), 600000 + i))
 for i, (mo, dd, amt) in enumerate([(2, 3, 180), (2, 9, 420), (1, 4, 260), (1, 17, 610), (1, 20, 150)]):
     rows.append('%s,UPI-SWIGGY-swiggy@icici-Food order,%d,%d.00,' % (back(mo, dd).strftime('%d/%m/%Y'), 700000 + i, amt))
 rows.sort(key=lambda r: r[6:10] + r[3:5] + r[0:2] if r[0].isdigit() else '')
