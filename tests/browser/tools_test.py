@@ -137,10 +137,9 @@ with sync_playwright() as p:
         ok(f'{tag}: skipping counts the money kept', True)
         shot(pg, f'{tag}-wishlist')
 
-        # ---- Home (23 Dec 2026): the register shows only when a month's bill is ready, so not on an ordinary day of its first month
+        # ---- Home (23 Dec 2026): the register shows only when a bill is waiting, and this month's was paid above (also on its last day)
         visit(pg, '/', '[data-buddy]')
-        last_day = (TODAY.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
-        ok(f'{tag}: Home has no daily register line until the bill is ready', pg.locator('[data-home-register]').count() == (1 if TODAY == last_day else 0))
+        ok(f'{tag}: Home has no daily register line once the month is paid', pg.locator('[data-home-register]').count() == 0)
         shot(pg, f'{tag}-home')
         c.close()
     b.close()
