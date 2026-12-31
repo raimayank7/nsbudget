@@ -9,7 +9,7 @@ import { BackupError, isLocked, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock 
 import { getPin } from '../core/pin';
 import { onPhone } from '../core/place';
 import { noteSentOut } from '../backup/inside';
-import { driveCopy, driveOn, driveState, readDrive, saveToDrive, startDrive, stopDrive } from '../backup/drive';
+import { adoptDrive, driveCopy, driveOn, driveState, readDrive, saveToDrive, startDrive, stopDrive } from '../backup/drive';
 import {
   allowFolder, canUseFolder, chooseFolder, dropKeys, folderState, forgetFolder, getKeys, getStatus, makeBackup, noteAllWaiting, noteBackup, noteRestore, reminderFor,
   saveKeys, saveToFolder, waitingChanges,
@@ -330,6 +330,7 @@ const kb = (n: number): string => (n < 1_000_000 ? `${Math.max(1, Math.round(n /
 function DriveBackup({ trouble: why }: { trouble: string }) {
   const st = useData(driveState, []);
   const [back, setBack] = useState<File | null>(null);
+  const [backAt, setBackAt] = useState('');
   const job = useJob();
   if (!st) return null;
   return (
@@ -355,6 +356,7 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
             const c = await driveCopy();
             if (!c) throw new BackupError('There is no backup in Google Drive yet.');
             setBack(new File([await readDrive(c.id)], c.name, { type: 'application/octet-stream' }));
+            setBackAt(c.at ?? '');
             setTimeout(() => document.querySelector('[data-drive-restore]')?.scrollIntoView({ block: 'nearest' }), 50);
           })}><ArchiveRestore size={18} aria-hidden="true" /> Bring back from Drive</button> : null}
         </div>
@@ -372,6 +374,8 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
             <p>Found your backup in Google Drive ({kb(back.size)}). Press Open and check: NSBudget checks it first, and nothing changes until you choose to use it.</p>
             <Restore key={back.name + back.size} start={back} close={() => setBack(null)} done={() => {
               setBack(null);
+              /* this budget now comes from that copy, so it may replace it at the next backup */
+              if (backAt) void adoptDrive(backAt).catch(() => undefined);
               say('The backup was restored.');
               refresh();
             }} />

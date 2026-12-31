@@ -89,6 +89,10 @@ describe('NSBudget ID', () => {
     expect(validCode(a)).toBe(true);
     const wrong = a.slice(0, -1) + (a.endsWith('2') ? '3' : '2');
     expect(validCode(wrong)).toBe(false);
+    /* every single wrong letter is noticed, not only most */
+    for (let i = 5; i < a.length; i++) for (const c of '23456789ABCDEFGHJKLMNPQRSTUVWXYZ') {
+      if (a[i] !== '-' && a[i] !== c) expect(validCode(a.slice(0, i) + c + a.slice(i + 1))).toBe(false);
+    }
     expect(validCode(a.slice(0, 5) + a[6] + a[5] + a.slice(7))).toBe(a[5] === a[6]);
   });
 });

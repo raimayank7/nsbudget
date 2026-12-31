@@ -91,6 +91,25 @@ with sync_playwright() as p:
     shot(pg, 'drive-bring-back.png')
     pg.click('[data-drive-restore] button:text-is("Close without restoring")')
 
+    # --- a copy this device did not write is never replaced; after bringing it back it can be again
+    one = next(i for i, f in g.files.items() if f['name'] == 'NSBudget backup.nsbudget')
+    theirs = g.files[one]['bytes']
+    g.files[one]['modified'] = '2030-01-01T00:00:00.000Z'
+    visit(pg, '/backup', '[data-drive-now]')
+    pg.click('[data-drive-now]')
+    js(pg, "document.body.innerText.includes('did not make')", timeout=30000)
+    ok('another copy in Drive is not overwritten', g.files[one]['bytes'] == theirs and g.files[one]['modified'].startswith('2030'))
+    pg.click('[data-drive-back]')
+    pg.wait_for_selector('[data-drive-restore] button:text-is("Open and check")', timeout=20000)
+    pg.click('[data-drive-restore] button:text-is("Open and check")')
+    pg.wait_for_selector('[data-drive-restore] [data-found]', timeout=60000)
+    pg.click('[data-drive-restore] button:text-is("Replace this budget")')
+    js(pg, "document.body.innerText.includes('The backup was restored')", timeout=60000)
+    visit(pg, '/backup', '[data-drive-now]')
+    pg.click('[data-drive-now]')
+    js(pg, "document.body.innerText.includes('Your budget is backed up in Google Drive')", timeout=30000)
+    ok('after bringing it back, Back up now works again', not g.files[one]['modified'].startswith('2030'))
+
     # --- Google withdrew the access: the person is asked to sign in again
     g.again = True
     pg.goto(site.url('/app/'))

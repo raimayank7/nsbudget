@@ -115,7 +115,7 @@ class Standin:
             else:
                 i = um[1]
                 self.files[i].update(bytes=data, modified=now)
-            return route.fulfill(status=200, body=json.dumps({'id': i, 'size': str(len(data))}), headers=jh)
+            return route.fulfill(status=200, body=json.dumps({'id': i, 'size': str(len(data)), 'modifiedTime': now}), headers=jh)
         return route.fulfill(status=400, body='{}', headers=jh)
 
     def _meta(self, i):

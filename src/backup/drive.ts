@@ -204,7 +204,7 @@ export function saveToDrive(force = false, now = new Date()): Promise<boolean> {
     const dir = await folder();
     const there = await find(`'${esc(dir)}' in parents and trashed = false and name = '${esc(FILE)}'`);
     /* never replace a copy this device did not write or bring back (a device that backed up before `at` was kept is trusted once) */
-    if (there[0] && (s.at ? there[0].modifiedTime !== s.at : !s.last)) throw new BackupError('Google Drive already holds a backup that this device did not make. Press Bring back from Drive first.');
+    if (there[0] && (s.at ? there[0].modifiedTime !== s.at : !s.last)) throw new BackupError('Google Drive already holds a backup that this device did not make. Press Bring back from Drive first. To keep this budget instead, delete NSBudget backup.nsbudget from the NSBudget backups folder in your Drive.');
     const { id, at } = await put(dir, FILE, b.file, there[0]?.id);
     /* read it back and compare */
     if (!sameBytes(await sha256(await readDrive(id)), await sha256(b.file))) throw new BackupError('The copy in Google Drive did not pass its check. NSBudget will try again later.');
