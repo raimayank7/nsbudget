@@ -2,6 +2,7 @@
    Both browsers are on one PC, so this does not test real phones, separate devices or Wi-Fi.
    Build both projects first, from the versions that are live. Use: python -X utf8 live_test.py"""
 import os, hashlib, json, re, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import qr_read
 from pair_test_codes import no_addresses
 from flow import *
@@ -25,7 +26,8 @@ def get(u):
 def same(name, base, folder):
     sw = get(base + '/sw.js')[2]
     files = json.loads(re.search(r'const FILES = (\[.*\]);', sw.decode()).group(1))
-    bad = [f for f, h in files if hashlib.sha256(get(base + '/' + ('' if f == 'index.html' else f))[2]).hexdigest() != h]
+    with ThreadPoolExecutor(8) as ex:
+        bad = [f for f in ex.map(lambda x: x[0] if hashlib.sha256(get(base + '/' + ('' if x[0] == 'index.html' else x[0]))[2]).hexdigest() != x[1] else '', files) if f]
     ok(name + ': every live file has the right hash, and the build is the same as the one tested here', not bad and sw == open(folder + '/sw.js', 'rb').read(), (len(files), bad))
 
 
