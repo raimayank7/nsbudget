@@ -269,7 +269,7 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
             })}>{LOCK_AFTER.map((m) => <option key={m} value={m}>{afterText(m)}</option>)}</select>)}
           </Field>
           <BioTick on={!!d.pin.bio} changed={changed} />
-          <Tick name="pinauto" label="Open as soon as the PIN is typed" help="No need to press Open. Turn this off to press Open yourself after typing the PIN."
+          <Tick sw name="pinauto" label="Open as soon as the PIN is typed" help="No need to press Open. Turn this off to press Open yourself after typing the PIN."
             on={auto ?? !d.pin.manual} set={(v) => { setAuto(v); void job.run('', async () => { await setPinManual(!v); changed(); }); }} />
           <Problem text={job.problem} />
           <div className="row"><button type="button" onClick={() => setMode('new')}>Change PIN</button><button type="button" onClick={() => setMode('rec')}>New recovery code</button><button type="button" onClick={() => setMode('remove')}>Remove PIN</button></div>
@@ -321,7 +321,7 @@ function BioTick({ on, changed }: { on: boolean; changed: () => void }) {
   if (!can) return null;
   return (
     <>
-      <Tick name="pinbio" label="Unlock with fingerprint or face" help="Uses this device's own fingerprint, face or screen lock. The PIN still works too." on={now ?? on}
+      <Tick sw name="pinbio" label="Unlock with fingerprint or face" help="Uses this device's own fingerprint, face or screen lock. The PIN still works too." on={now ?? on}
         set={(v) => { setNow(v); void job.run(v ? 'Waiting for your fingerprint or face…' : '', async () => {
           try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); const w = v ? bioWords(e) : null; throw w ? new PlainError(w) : new Error(v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.'); }
           changed();

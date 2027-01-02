@@ -60,15 +60,16 @@ function StartDays({ view }: { view: Overview }) {
    (#/settings/look). On a wide computer screen the list stays on the left and the group shows beside it.
    Every section stays in one place in the code; a group shows only its own sections (matched by their heading id,
    rules in app.css "Settings groups": keep them in step with PARTS). */
+const COLOUR: Record<string, string> = { budget: 'c5', everyday: 'c1', look: 'c4', helper: 'c7', tools: 'c3', movement: 'c6', lock: 'c2', reminders: 'c7', about: 'c1' };
 const PARTS: [string, string, string, LucideIcon, string[]][] = [
-  ['budget', 'Your budget', 'Name, NSBudget ID, first day of the month', WalletCards, ['s1', 's10', 's8']],
-  ['everyday', 'Everyday use', 'Opening page, account for new entries, Home', LayoutList, ['s9']],
-  ['look', 'Look', 'Colours, font, text size, light or dark', Palette, ['s6']],
-  ['helper', 'Your helper', 'Gullu or Nidhi, name, voice, sounds, streak', Smile, ['helper-h']],
-  ['tools', 'Optional features', 'Notes and other extra tools', Blocks, ['tools-h']],
-  ['movement', 'Movement and touch', 'Animations, vibration, number pad, swipes, offers', Hand, ['s7']],
+  ['budget', 'Your budget', 'Name, ID, first day of the month', WalletCards, ['s1', 's10', 's8']],
+  ['everyday', 'Everyday use', 'Opening page, account, Home', LayoutList, ['s9']],
+  ['look', 'Look', 'Colours, font, light or dark', Palette, ['s6']],
+  ['helper', 'Your helper', 'Gullu or Nidhi, voice, streak', Smile, ['helper-h']],
+  ['tools', 'Optional features', `Notes and ${OPTIONAL.length - 1} other extra tools`, Blocks, ['tools-h']],
+  ['movement', 'Movement and touch', 'Animations, swipes, offers', Hand, ['s7']],
   ['lock', 'Screen lock (PIN)', 'Lock NSBudget with a PIN', Lock, ['s2']],
-  ['reminders', 'Bill reminders', 'Notifications when a bill is due', BellRing, ['s12']],
+  ['reminders', 'Bill reminders', 'A notification when one is due', BellRing, ['s12']],
   ['data', 'Data on this device', 'Storage, checking totals, problems', HardDrive, ['s3', 's4', 's11']],
   ['keys', 'Keyboard shortcuts', 'Keys on a computer', Keyboard, ['keys']],
   ['about', 'About NSBudget', 'Version, privacy, terms, help', Info, ['s5']],
@@ -87,7 +88,7 @@ export function SettingsPage({ view }: { view: Overview }) {
   const list = (
     <nav aria-label="Settings groups"><ul className="rows menu set-list">{parts.map(([id, name, hint, Icon]) => (
       <li key={id}><a className="item" href={'#/settings/' + id} aria-current={id === show ? 'page' : undefined} data-set-part={id}>
-        <span className="badge c8"><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong><small>{hint}</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}</ul></nav>
+        <span className={'badge ' + (COLOUR[id] ?? 'c8')}><Icon size={20} aria-hidden="true" /></span><span className="text"><strong>{name}</strong><small>{hint}</small></span><ChevronRight size={18} aria-hidden="true" className="go" /></a></li>))}</ul></nav>
   );
   if (!part) return <div className="settings"><h1 tabIndex={-1}>Settings</h1>{list}</div>;
   return (
@@ -195,8 +196,8 @@ function OptionalFeatures({ view }: { view: Overview }) {
         return (
           <li key={t.id} className={'opt-tool' + (on ? ' on' : '')} data-tool={t.id}>
             <span className={'badge ' + t.colour}><t.Icon size={24} aria-hidden="true" /></span>
-            <div className="text"><strong>{t.name}</strong><small>{t.line}</small><ul className="opt-about">{t.about.map((x) => <li key={x}>{x}</li>)}</ul>
-              {on ? <a href={'#' + t.to}>Open {t.name}</a> : null}</div>
+            <div className="text"><strong>{t.name}</strong><small>{t.line}</small>
+              <div className="opt-more">{on ? <a href={'#' + t.to}>Open {t.name}</a> : null}<details><summary>What it does<span className="sr">: {t.name}</span></summary><ul className="opt-about">{t.about.map((x) => <li key={x}>{x}</li>)}</ul></details></div></div>
             <label className="switch"><input type="checkbox" role="switch" name={'tool-' + t.id} checked={on} disabled={!!job.busy} onChange={(e) => flip(t.id, t.name, e.target.checked)} /><span className="sr">{t.name}</span></label>
           </li>
         );
@@ -240,7 +241,7 @@ function ProblemLog() {
         <p className="soft">These were noted before NSBudget was updated, so the update may have fixed them. They are not sent with a report and go by themselves 30 days after the update. If one happens again, it is noted as new.</p>
         <pre className="problem-log">{problemText(old)}</pre>
         <button type="button" className="plain-button" data-problem-old-clear onClick={() => { clearOlderProblems(); setOld([]); }}>Clear these</button></details> : null}
-      <Tick name="askproblems" label="Let my helper tell me when something goes wrong" help="At most once a day, and only for new problems. You choose whether to send the details." on={ask} set={(on) => { setAskAboutProblems(on); setAsk(on); }} />
+      <Tick sw name="askproblems" label="Let my helper tell me when something goes wrong" help="At most once a day, and only for new problems. You choose whether to send the details." on={ask} set={(on) => { setAskAboutProblems(on); setAsk(on); }} />
     </section>
   );
 }
