@@ -42,6 +42,7 @@ def words(s):
     """The list is written in the owner's own voice; in the app the same facts are said plainly."""
     s = re.sub(r'I use \w+ for all my payments\. ', '', str(s or ''))
     s = re.sub(r'\bmy (referral )?link\b', 'this link', s)
+    s = s.replace('check the offer page', 'check the details')   # the details are on the same screen here
     return s.replace('you’re', 'you are').replace('’', "'").replace(' & ', ' and ').strip()
 
 
