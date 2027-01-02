@@ -1,7 +1,7 @@
 import './polyfills';
 import './start';
 import { Download } from 'lucide-react';
-import { Component, lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './ui/app.css';
 import { offlineState, onOffline, startOffline } from '../shared/offline';
@@ -9,6 +9,7 @@ import { Logo } from './Logo';
 import { startTheme } from './theme';
 import { canInstall, install, isInstalled, onInstall, tabOnly, runInTab, watchInstall, whichPlace } from './install';
 import { framedByOtherSite, showBlocked } from '../shared/frame';
+import { note } from './core/problems';
 
 /* Loaded only in the installed app, so a normal browser tab never opens or makes a budget database. */
 const App = lazy(() => import('./ui/App'));
@@ -70,6 +71,10 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  /* React keeps an error caught here from the window's own 'error' event, so it is noted for the problem log here */
+  override componentDidCatch(error: unknown) {
+    note(error instanceof Error ? error.message : String(error));
+  }
   override render() {
     return this.state.failed ? (
       <main className="lock"><h1>Something went wrong</h1><p>Everything you had saved is still here. Text you had not saved may be lost. Open the app again.</p><button className="main" onClick={() => location.reload()}>Open again</button></main>
@@ -89,6 +94,20 @@ function TabNote() {
   );
 }
 
+/* The install page, or the app. A browser can move this same tab into the installed app's window without loading the page
+   again, so the install page watches for that. The app, once shown, stays. */
+function Root() {
+  const [app, setApp] = useState(() => isInstalled() || tabOnly());
+  useEffect(() => {
+    if (app) return;
+    const modes = ['standalone', 'window-controls-overlay', 'minimal-ui'].map((m) => matchMedia(`(display-mode: ${m})`));
+    const look = (): void => { if (isInstalled()) setApp(true); };
+    modes.forEach((m) => m.addEventListener?.('change', look));
+    return () => modes.forEach((m) => m.removeEventListener?.('change', look));
+  }, [app]);
+  return app ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}>{tabOnly() && !isInstalled() ? <TabNote /> : null}<App /></Suspense> : <Gate />;
+}
+
 startTheme();
 /* never inside another website's page (clickjacking): nothing of the budget opens there */
 if (framedByOtherSite()) showBlocked('NSBudget');
@@ -96,6 +115,6 @@ else {
   watchInstall();
   void startOffline();
   createRoot(document.getElementById('app')!).render(
-    <Catch>{isInstalled() || tabOnly() ? <Suspense fallback={<div className="opening"><span className="sr">Opening NSBudget…</span><i /><i /><i /><i /></div>}>{tabOnly() && !isInstalled() ? <TabNote /> : null}<App /></Suspense> : <Gate />}</Catch>,
+    <Catch><Root /></Catch>,
   );
 }

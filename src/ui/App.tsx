@@ -8,6 +8,7 @@ import { dropOrphans } from '../core/files';
 import { hidden, setHidden } from '../core/money';
 import { getPin } from '../core/pin';
 import { holdLock } from '../lock';
+import { isDemo } from '../demoFlag';
 import { Logo } from '../Logo';
 import { CompanionFrame, isPcMode } from './PcMode';
 import { AutoPage, useAutoRunner, useVersionNote } from './Auto';
@@ -95,7 +96,8 @@ function BudgetApp() {
 
   useEffect(() => {
     void (async () => {
-      if (!(await holdLock(() => setStage('lost')))) return setStage('other');
+      /* the demo keeps nothing, so it must not hold the one-window lock of the real budget */
+      if (!isDemo() && !(await holdLock(() => setStage('lost')))) return setStage('other');
       try {
         const pin = await getPin();
         setHidden((await getDevice<boolean>('hide-amounts')) === true);

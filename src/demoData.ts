@@ -51,8 +51,7 @@ export async function makeDemo(): Promise<void> {
   spendIt(12, 'Cash', 'Health', 650, 'Chemist');
   spendIt(40, 'Bank account', 'Education', 3500, 'Tuition', 'Monthly fees');
   spendIt(10, 'Bank account', 'Education', 3500, 'Tuition', 'Monthly fees');
-  entry(move({ date: day(45) }, id('Bank account'), id('Mobile wallet'), rs(2000)));
-  entry(move({ date: day(15) }, id('Bank account'), id('Mobile wallet'), rs(2000)));
+  for (const back of [58, 44, 30, 16]) entry(move({ date: day(back) }, id('Bank account'), id('Mobile wallet'), rs(2500)));
   entry(move({ date: day(25) }, id('Bank account'), id('Cash'), rs(3000)));
   /* budgets for this month and last month */
   for (const [cat, amount] of [['Groceries', 6000], ['Eating out', 1500], ['Travel', 1200], ['Shopping', 3000]] as const) {

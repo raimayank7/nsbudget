@@ -2,6 +2,7 @@
 import { Delete, Fingerprint } from 'lucide-react';
 import { bioAvailable, bioCheck, bioOff, bioSetUp, bioWords } from '../core/bio';
 import { PlainError } from '../core/model';
+import { note } from '../core/problems';
 import { Logo } from '../Logo';
 import { useEffect, useRef, useState } from 'react';
 import { BackupError, fitsKeys, type Unlock } from '../backup/file';
@@ -115,6 +116,12 @@ function Forgot({ open, back }: { open: (note: string) => void; back: () => void
   const [secret, setSecret] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const job = useJob();
+  /* the wait after wrong recovery codes counts down and clears */
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait((w) => Math.max(0, w - 1000)), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
   if (!d) return null;
   const hasCode = !!d.pin?.rec, how = hasCode && (use === 'code' || !d.keys) ? 'code' : d.keys ? 'keys' : '';
   return (
@@ -129,7 +136,8 @@ function Forgot({ open, back }: { open: (note: string) => void; back: () => void
           void job.run('Checking…', async () => {
             if (!code.trim()) throw new BackupError('Type the recovery code.');
             const r = await tryRecovery(code);
-            if (r.ok) return open('The PIN was removed. You can make a new one in Settings.');
+            /* the lock's timer must hear that there is no PIN now, or it locks the app again */
+            if (r.ok) { changed(); return open('The PIN was removed. You can make a new one in Settings.'); }
             setWait(r.wait);
             if (!r.wait) throw new BackupError('That recovery code is not right.');
           });
@@ -147,6 +155,7 @@ function Forgot({ open, back }: { open: (note: string) => void; back: () => void
             if (!keys) throw new BackupError('Backups have no password on this device, so this cannot be used.');
             if (!(await fitsKeys(keys, await toUnlock(by, secret, file)))) throw new BackupError('That does not match the current backup keys on this device.');
             await removePin();
+            changed();
             open('The PIN was removed. You can make a new one in Settings.');
           });
         }}>
@@ -270,7 +279,7 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
           </Field>
           <BioTick on={!!d.pin.bio} changed={changed} />
           <Tick sw name="pinauto" label="Open as soon as the PIN is typed" help="No need to press Open. Turn this off to press Open yourself after typing the PIN."
-            on={auto ?? !d.pin.manual} set={(v) => { setAuto(v); void job.run('', async () => { await setPinManual(!v); changed(); }); }} />
+            on={auto ?? !d.pin.manual} set={(v) => { setAuto(v); void job.run('', async () => { try { await setPinManual(!v); } catch (e) { setAuto(null); throw e; } changed(); }); }} />
           <Problem text={job.problem} />
           <div className="row"><button type="button" onClick={() => setMode('new')}>Change PIN</button><button type="button" onClick={() => setMode('rec')}>New recovery code</button><button type="button" onClick={() => setMode('remove')}>Remove PIN</button></div>
           {!d.pin.rec ? <p className="note">This PIN has no recovery code yet. Press New recovery code and write it down.</p> : null}
@@ -292,6 +301,7 @@ export function PinSettings({ done, cancel }: { done?: () => void; cancel?: () =
         else if (mode === 'rec') await newRecovery(code);
         else await removePin();
         say(mode === 'new' ? 'The PIN is set.' : mode === 'rec' ? 'A new recovery code is made.' : 'The PIN was removed.');
+        setAuto(null);   /* the tick shows the stored choice again */
         changed();
         setOld(''); set(''); setAgain('');
         if (code) { setMode(''); setShown(code); return; }
@@ -323,7 +333,7 @@ function BioTick({ on, changed }: { on: boolean; changed: () => void }) {
     <>
       <Tick sw name="pinbio" label="Unlock with fingerprint or face" help="Uses this device's own fingerprint, face or screen lock. The PIN still works too." on={now ?? on}
         set={(v) => { setNow(v); void job.run(v ? 'Waiting for your fingerprint or face…' : '', async () => {
-          try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); const w = v ? bioWords(e) : null; throw w ? new PlainError(w) : new Error(v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.'); }
+          try { if (v) await bioSetUp(); else await bioOff(); } catch (e) { setNow(!v); const w = v ? bioWords(e) : null; if (!w) note(String((e as Error).message ?? e)); throw new PlainError(w || (v ? 'Fingerprint or face could not be set up: ' + ((e as Error).message || 'it was cancelled') : 'Could not turn it off.')); }
           changed();
         }); }} />
       <Busy text={job.busy} /><Problem text={job.problem} />

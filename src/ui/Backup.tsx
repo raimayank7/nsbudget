@@ -3,7 +3,7 @@ import { ArchiveRestore, CloudUpload, FolderSync, KeyRound, Save, Undo2 } from '
 import { SponsorCard } from './Offers';
 import { hooks } from '../core/hooks';
 import type { News } from './Home';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { openBackup, type BackupData } from '../backup/data';
 import { BackupError, isLocked, makeKeys, MAX_FILE, MIN_PASSPHRASE, type Unlock } from '../backup/file';
 import { getPin } from '../core/pin';
@@ -118,6 +118,15 @@ export function Restore({ done, start, close }: { done: () => void; start?: File
   const [replaces, setReplaces] = useState(false);
   const [locked, setLocked] = useState(false);
   const job = useJob();
+  /* a backup file opened from the device while this form is already on the screen */
+  useEffect(() => {
+    const f = hooks.openBackup;
+    if (start || !f) return;
+    hooks.openBackup = undefined;
+    setFile(f);
+    setFound(null);
+    setLocked(false);
+  });
   if (found) {
     const live = found.entries.filter((e) => e.state === 'live');
     const last = live.reduce((d, e) => (e.date > d ? e.date : d), '');
@@ -133,6 +142,10 @@ export function Restore({ done, start, close }: { done: () => void; start?: File
             await replaceAll(found);
             clearDrafts();
             await noteRestore();
+            /* leave the confirm screen: pressing it again would put the restored budget over the safety copy */
+            setFound(null);
+            setLocked(false);
+            if (!start) setFile(null);
             done();
           })}>{replaces ? 'Replace this budget' : 'Use this budget'}</button>
           <button type="button" disabled={!!job.busy} onClick={() => setFound(null)}>{replaces ? 'Close without restoring' : 'Back'}</button>
@@ -304,9 +317,9 @@ export default function Backup() {
           <p>New backups are locked with your password. Backups saved earlier keep the password they were saved with.</p>
           <div className="row">
             <button type="button" onClick={() => setPassword(true)}>Change the password</button>
-            <Ask button="Remove the password" question={d.pin ? 'Your PIN needs the backup password if you forget the PIN. Remove the PIN in Settings first.' : 'Save new backups without a password? Anyone who gets those files can open them. Backups saved earlier keep their password.'}
-              yes={d.pin ? 'OK' : 'Remove the password'} act={() => void job.run('', async () => {
-                if (d.pin) return;
+            <Ask button="Remove the password" question={d.pin && !d.pin.rec ? 'Your PIN has no recovery code, so it needs the backup password if you forget the PIN. Make a recovery code or remove the PIN in Settings first.' : 'Save new backups without a password? Anyone who gets those files can open them. Backups saved earlier keep their password.'}
+              yes={d.pin && !d.pin.rec ? 'OK' : 'Remove the password'} act={() => void job.run('', async () => {
+                if (d.pin && !d.pin.rec) return;
                 await dropKeys();
                 say('New backups will be saved without a password.');
                 refresh();
@@ -348,7 +361,12 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
           {st.state === 'again'
             ? <button type="button" className="main" data-drive-start disabled={!!job.busy} onClick={() => void job.run('Opening Google…', () => startDrive())}><CloudUpload size={18} aria-hidden="true" /> Sign in again</button>
             : <button type="button" className="main" data-drive-now disabled={!!job.busy} onClick={() => void job.run('Backing up to Google Drive…', async () => {
-              await saveToDrive(true);
+              if (!(await saveToDrive(true))) {
+                const now = await driveState();
+                refresh();
+                throw new BackupError(now.state === 'again' ? 'Google asks you to sign in again. Tap Sign in again.' : 'The copy was not saved in Google Drive. Try again.');
+              }
+              if (/Google/.test(trouble)) trouble = '';
               say('Your budget is backed up in Google Drive.');
               refresh();
             })}>Back up now</button>}
@@ -364,6 +382,7 @@ function DriveBackup({ trouble: why }: { trouble: string }) {
         <div className="row drive-off">
           <Ask link button="Stop online backup" question="Stop backing up to Google Drive? The backup already there stays in your Drive." yes="Stop online backup" act={() => void job.run('', async () => {
             await stopDrive();
+            if (/Google/.test(trouble)) trouble = '';
             setBack(null);
             say('Online backup is off.');
             refresh();

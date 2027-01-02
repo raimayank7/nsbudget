@@ -120,7 +120,8 @@ async function lookBack(): Promise<void> {
       let box: string;
       try { box = await fetchBack(keys.room); } catch (e) { if (e instanceof HelperError && e.why === 'gone') continue; return; }
       const code = await openBackBox(keys, box);
-      if (state.stage.at !== 'start' || lost !== l) return;
+      /* checked again after the waiting: the app may have locked meanwhile, and connecting here skips the PIN */
+      if (state.stage.at !== 'start' || lost !== l || document.querySelector('[data-locked]')) return;
       set({ stage: { at: 'ask', device: d, code }, peer: d.name });
       await allow();
       return;
@@ -141,6 +142,8 @@ function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | 
     code: (code) => host === h && set({ stage: { at: 'check', code, confirmed: false }, peer: h.session.peerName || 'Companion' }),
     ready: () => {
       if (host !== h) return;
+      lost = null;
+      clearTimeout(backTimer);
       set({ stage: { at: 'on', trust: trust ? 'yes' : 'no' }, peer: state.peer || h.session.peerName || 'Companion', access: h.access, pairId: trust?.pairId ?? '', quiet: false });
       if (trust) void changeDevice(trust.pairId, { used: Date.now() }).then(changedDevices, () => undefined);
     },
@@ -158,9 +161,11 @@ function run(link: Link, access: Access, trust: Trust | null, once: CryptoKey | 
       /* a connection that never opened is reported by start().catch below */
       if (host !== h || (e.why === 'lost' && !h.session.opened)) return;
       host = null;
+      /* a computer trusted during this very session is known only from the state */
+      const pairId = trust?.pairId ?? state.pairId;
       /* lost = the computer stopped hearing from this page, usually because the screen was off: reconnect by itself when open */
-      if (e.why === 'lost' && trust) {
-        lost = { pairId: trust.pairId, until: Date.now() + BACK_FOR_MS };
+      if (e.why === 'lost' && pairId) {
+        lost = { pairId, until: Date.now() + BACK_FOR_MS };
         start('The connection paused, probably because the screen turned off. It comes back by itself while NSBudget stays open.');
         watchBack();
       } else start(e.text);

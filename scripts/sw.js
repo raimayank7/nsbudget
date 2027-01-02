@@ -3,6 +3,7 @@ const NAME = '__NAME__';
 const VERSION = '__VERSION__';
 const FILES = /*FILES*/[];
 const CACHE = NAME + '-' + VERSION;
+const OCR = '__OCR__';
 const HOME = 'index.html';
 const url = (f) => new URL(f, self.registration.scope).href;
 
@@ -48,6 +49,10 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     for (const key of await caches.keys()) if (key.startsWith(NAME + '-') && key !== CACHE) await caches.delete(key);
     for (const key of await caches.keys()) if (key.startsWith('wardrobe-') && key !== 'wardrobe-' + CACHE) await caches.delete(key);
+    if (await caches.has('ocr-' + NAME)) {
+      const ocr = await caches.open('ocr-' + NAME);
+      for (const q of await ocr.keys()) if (!q.url.endsWith('?v=' + OCR)) await ocr.delete(q);
+    }
     await self.clients.claim();
   })());
 });
@@ -68,6 +73,8 @@ self.addEventListener('fetch', (e) => {
       const text = [form.get('title'), form.get('text'), form.get('url')].filter((x) => typeof x === 'string' && x).join(' ').slice(0, 2000);
       const got = form.get('photo');
       const photo = got && typeof got !== 'string' && /^(image\/|application\/pdf$)/.test(got.type) && got.size <= 15 * 1024 * 1024 ? got : null;
+      /* an earlier share that was never opened must not be mixed into this one */
+      if (photo || text) { await keep.delete(url('shared-photo')); await keep.delete(url('shared-text')); }
       if (photo) await keep.put(url('shared-photo'), new Response(photo, { headers: { 'Content-Type': photo.type || 'image/jpeg', 'X-Name': encodeURIComponent(photo.name || 'photo.jpg') } }));
       else if (text) await keep.put(url('shared-text'), new Response(text));
       return Response.redirect(url('./#/new?tab=spend&shared=1'), 303);
@@ -77,13 +84,15 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET' || !r.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
     const asked = r.url.split(/[?#]/)[0];
-    /* bill photo reading (ocr/, about 7 MB): not part of the app download; kept the first time it is used, across app updates */
+    /* bill photo reading (ocr/, about 7 MB): not part of the app download; kept the first time it is used, across app updates
+       until the reader's files themselves change. A full storage never fails a download that worked. */
     if (asked.startsWith(url('ocr/'))) {
       const keep = await caches.open('ocr-' + NAME);
-      const hit = await keep.match(asked);
+      const key = asked + '?v=' + OCR;
+      const hit = await keep.match(key);
       if (hit) return hit;
       const got = await fetch(r);
-      if (got.ok) await keep.put(asked, got.clone());
+      if (got.ok) await keep.put(key, got.clone()).catch(() => undefined);
       return got;
     }
     /* outfit and place pictures: not part of the app download (scripts/offline.ts WARDROBE); kept the first time one is shown */
@@ -92,7 +101,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await keep.match(asked);
       if (hit) return hit;
       const got = await fetch(r);
-      if (got.ok) await keep.put(asked, got.clone());
+      if (got.ok) await keep.put(asked, got.clone()).catch(() => undefined);
       return got;
     }
     /* the helpers' videos (helpers/video/: WebM, and on iPhone and Safari the stacked MP4): not part of the app download; kept the
@@ -105,7 +114,7 @@ self.addEventListener('fetch', (e) => {
       if (!hit) {
         const got = await fetch(r.url);
         if (!got.ok || got.status !== 200) return got;
-        await keep.put(r.url, got.clone());
+        await keep.put(r.url, got.clone()).catch(() => undefined);
         hit = got;
       }
       return part(hit, r.headers.get('range'));
@@ -122,7 +131,8 @@ async function part(res, range) {
   const m = /^bytes=(\d*)-(\d*)$/.exec(range || '');
   if (!m) return res;
   const blob = await res.blob();
-  const end = Math.min(m[2] ? +m[2] : blob.size - 1, blob.size - 1);
+  /* 'bytes=-N' is the last N bytes: then N is a length, not where to stop */
+  const end = Math.min(m[1] && m[2] ? +m[2] : blob.size - 1, blob.size - 1);
   const start = m[1] ? +m[1] : Math.max(0, blob.size - +m[2]);
   if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${blob.size}` } });
   return new Response(blob.slice(start, end + 1), { status: 206, headers: {

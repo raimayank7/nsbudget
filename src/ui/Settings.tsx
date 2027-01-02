@@ -1,5 +1,5 @@
 import { askAboutProblems, clearOlderProblems, clearProblems, currentProblems, emailLink, olderProblems, problemText, reportText, setAskAboutProblems, whatsappLink } from '../core/problems';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { VERSION } from '../version';
 import { LegalLinks } from './Legal';
 import { offlineState, onOffline } from '../../shared/offline';
@@ -35,6 +35,8 @@ function StartDays({ view }: { view: Overview }) {
   const s = view.settings;
   const [day, setDay] = useState(s.monthStart ?? 1);
   const job = useJob();
+  /* follows a change made elsewhere, without throwing away a pick when only the week day is saved */
+  useEffect(() => setDay(s.monthStart ?? 1), [s.monthStart]);
   const month = periodOf(today(), day);
   const [from, to] = periodRange(month, day);
   const save = (p: { monthStart?: number; weekStart?: number }, text: string): void => void job.run('Saving…', async () => {
@@ -101,6 +103,8 @@ export function SettingsPage({ view }: { view: Overview }) {
 
 function SettingsParts({ view }: { view: Overview }) {
   const [name, setName] = useState(view.settings.name);
+  /* a name changed elsewhere (Companion, restore, undo) replaces the old one in the box */
+  useEffect(() => setName(view.settings.name), [view.settings.name]);
   const place = useData(storage, []);
   const offline = useSyncExternalStore(onOffline, offlineState);
   const job = useJob();
@@ -128,7 +132,7 @@ function SettingsParts({ view }: { view: Overview }) {
       <section aria-labelledby="s10" id="budget-id"><h2 id="s10"><Fingerprint className="hi" aria-hidden="true" />Your NSBudget ID</h2><BudgetId budgetId={view.settings.budgetId} /></section>
 
       <section aria-labelledby="s8"><h2 id="s8"><CalendarDays className="hi" aria-hidden="true" />Months and weeks</h2>
-        <StartDays key={view.settings.rev} view={view} />
+        <StartDays view={view} />
       </section>
 
       <DeviceChoices view={view} />
@@ -228,7 +232,7 @@ function ProblemLog() {
   return (
     <section aria-labelledby="s11"><h2 id="s11"><Bug className="hi" aria-hidden="true" />Problems on this device</h2>
       {list.length ? <>
-        <p>{count(list.length, 'problem')} noted, newest {showDate(list.at(-1)!.at.slice(0, 10))}. The log holds only what went wrong and where, never your entries or amounts.</p>
+        <p>{count(list.length, 'problem')} noted, newest {showDate(today(new Date(list.at(-1)!.at)))}. The log holds only what went wrong and where, never your entries or amounts.</p>
         <details><summary>Show the log</summary><pre className="problem-log" data-problem-log>{problemText(list)}</pre></details>
         <div className="row">
           <a className="button main" href={whatsappLink(reportText(list))} target="_blank" rel="noopener noreferrer"><WhatsAppMark /> Send on WhatsApp</a>
@@ -250,7 +254,7 @@ function ProblemLog() {
 function RemindSetting() {
   const [on, setOn] = useState(remindOn);
   const [note, setNote] = useState('');
-  const flip = (want: boolean): void => void turnRemind(want).then((t) => { setOn(remindOn()); setNote(t); });
+  const flip = (want: boolean): void => void turnRemind(want).then((t) => { setOn(remindOn()); setNote(t); refresh(); /* writes the reminder list now */ });
   return (
     <section aria-labelledby="s12" data-remind-setting><h2 id="s12"><BellRing className="hi" aria-hidden="true" />Bill reminders</h2>
       <p>Get a notification on the day a bill, EMI or SIP is due, even when NSBudget is closed. {canRemind() ? '' : 'This needs NSBudget installed with Chrome on an Android phone.'}</p>

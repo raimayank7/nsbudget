@@ -17,6 +17,11 @@ hooks.sendOut = {
   due: async () => {
     const [{ onPhone }, inside, service] = await Promise.all([import('./core/place'), import('./backup/inside'), import('./backup/service')]);
     const st = await service.getStatus();
+    /* online backup that is on and holds every change is a healthy backup, however long ago it was saved */
+    if (st.lastDrive && !(await service.waitingChanges())) {
+      const d = await import('./backup/drive');
+      if (d.driveOn() && (await d.driveState()).state === 'on') return false;
+    }
     return onPhone() && inside.sendDue([st.lastFile, st.lastDrive].filter(Boolean).sort().pop() ?? null);
   },
   send: async () => {

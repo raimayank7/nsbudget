@@ -15,7 +15,12 @@ function allowed(origin: string, env: Env): boolean {
 /* One home or office usually shares the first half of an IPv6 address. */
 function addressOf(req: Request): string {
   const ip = req.headers.get('CF-Connecting-IP') ?? 'none';
-  return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+  if (!ip.includes(':')) return ip;
+  /* '::' stands for a run of zero groups: put them back, or the first four would take in groups of the device's own half */
+  const [head = '', tail] = ip.split('::');
+  const a = head ? head.split(':') : [];
+  const b = tail ? tail.split(':') : [];
+  return [...a, ...Array<string>(tail === undefined ? 0 : Math.max(0, 8 - a.length - b.length)).fill('0'), ...b].slice(0, 4).join(':');
 }
 
 export class LobbyRoom extends DurableObject<Env> {
@@ -73,7 +78,11 @@ export class LobbyRoom extends DurableObject<Env> {
         return shut(1008, 'bad');
       }
       const r = this.lobby.open(ip, Object(m) as Record<string, unknown>, (x) => server.send(JSON.stringify(x)), () => shut(1000, 'done'));
-      if (r.ok) stop = r.stop;
+      if (r.ok) {
+        stop = r.stop;
+        /* the timer may have stopped between the request and this message, while nothing was kept */
+        this.watch();
+      }
       else shut(1008, r.why);
     });
     const gone = (): void => {

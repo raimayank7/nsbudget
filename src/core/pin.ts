@@ -74,7 +74,10 @@ export const waitAfter = (wrong: number): number => (wrong < 5 ? 0 : Math.min(30
 /* A changed clock can never make the wait longer than 15 minutes. */
 export async function waitLeft(now = Date.now()): Promise<number> {
   const t = await getDevice<Tries>('pin-tries');
-  return t ? Math.min(900_000, Math.max(0, t.until - now)) : 0;
+  if (!t) return 0;
+  /* more left than any wait can be: the clock was ahead and has been put right. The longest wait starts again from now, so it ends. */
+  if (t.until - now > 900_000) await setDevice('pin-tries', { wrong: t.wrong, until: now + 900_000 });
+  return Math.min(900_000, Math.max(0, t.until - now));
 }
 
 let line: Promise<unknown> = Promise.resolve();

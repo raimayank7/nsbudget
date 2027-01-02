@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
 /* Every library packed into the app. Their licences must be given to people with the app. */
-const LIBRARIES = ['react', 'react-dom', 'scheduler', 'dexie', 'lucide-react', 'qr', 'hucre', 'pdfjs-dist', 'tesseract.js', 'tesseract.js-core', '@fontsource-variable/plus-jakarta-sans', '@fontsource-variable/fraunces', '@fontsource-variable/inter', '@fontsource-variable/figtree', '@fontsource-variable/manrope'];
+const LIBRARIES = ['react', 'react-dom', 'scheduler', 'dexie', 'lucide-react', 'qr', 'fake-indexeddb', 'hucre', 'pdfjs-dist', 'tesseract.js', 'tesseract.js-core', '@fontsource-variable/plus-jakarta-sans', '@fontsource-variable/fraunces', '@fontsource-variable/inter', '@fontsource-variable/figtree', '@fontsource-variable/manrope'];
 
 /* what each part does in the app, in plain words, for the licences page (owner 13 Dec 2026: "should be written properly") */
 const USE: Record<string, [string, string]> = {
@@ -92,17 +92,29 @@ export function offline(folder: string, name: string): Plugin {
          like the videos (sw.js). The everyday poses and the free Kerala place stay in. */
       const WARDROBE = /(^|\/)helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)\.webp$/;
       const files: [string, string][] = [];
+      /* not downloaded with the app, but a redrawn one must still make a new version */
+      const later: string[] = [];
       const walk = (dir: string): void => {
         for (const f of readdirSync(dir).sort()) {
           const path = join(dir, f);
           if (statSync(path).isDirectory()) { const r = relative(out, path).split('\\').join('/'); if (r !== 'ocr' && r !== 'share' && !r.endsWith('helpers/video')) walk(path);   /* share/: the 30-second videos, fetched only when shared */ }
-          else if (f !== 'sw.js' && !WARDROBE.test(relative(out, path).split('\\').join('/'))) files.push([relative(out, path).replace(/\\/g, '/'), createHash('sha256').update(readFileSync(path)).digest('hex')]);
+          else if (f !== 'sw.js') {
+            const r = relative(out, path).split('\\').join('/');
+            const sum = createHash('sha256').update(readFileSync(path)).digest('hex');
+            if (WARDROBE.test(r)) later.push(r + ' ' + sum);
+            else files.push([r, sum]);
+          }
         }
       };
       walk(out);
-      const version = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
-      const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
-        .replace('__NAME__', () => name).replace('__VERSION__', () => version).replace('/*FILES*/[]', () => JSON.stringify(files));
+      const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+      /* the worker itself counts too: a new one must never install into the running one's cache */
+      const version = createHash('sha256').update(JSON.stringify([files, later, source])).digest('hex').slice(0, 12);
+      /* the photo reader's own files: a newer reader must not run with the old ones kept on the device */
+      const ocr = createHash('sha256');
+      if (existsSync(join(out, 'ocr'))) for (const f of readdirSync(join(out, 'ocr')).sort()) ocr.update(f).update(readFileSync(join(out, 'ocr', f)));
+      const sw = source
+        .replace('__NAME__', () => name).replace('__VERSION__', () => version).replace('__OCR__', () => ocr.digest('hex').slice(0, 12)).replace('/*FILES*/[]', () => JSON.stringify(files));
       writeFileSync(join(out, 'sw.js'), sw);
     },
   };

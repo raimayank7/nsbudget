@@ -32,7 +32,7 @@ const POINTS: [LucideIcon, string, string, string][] = [
 ];
 
 type Step = 'start' | 'restore' | 'name' | 'accounts' | 'categories' | 'backup' | 'pin';
-const COUNTED: Step[] = ['name', 'accounts', 'categories', 'backup', 'pin'];
+const COUNTED: Step[] = ['name', 'accounts', 'categories', 'backup'];
 
 export default function Setup({ done }: { done: () => void }) {
   const [step, setStep] = useState<Step>('start');
@@ -76,15 +76,18 @@ export default function Setup({ done }: { done: () => void }) {
   const create = (quick: boolean) => (e: { preventDefault(): void }): void => {
     e.preventDefault();
     void job.run('Making your budget…', async () => {
-      checkRows(categories);
+      /* Start now is always the usual setup, whatever was typed in a custom one that was backed out of */
+      const use = quick ? { name: 'Home budget', currency: 'INR', date: today(), rows: [...FIRST_MONEY, ...FIRST_CATEGORIES].map((c) => row(c)) }
+        : { name, currency, date, rows: [...accounts, ...categories] };
+      checkRows(use.rows);
       const commands: Command[] = [];
-      for (const r of [...accounts, ...categories].filter((x) => x.on)) {
+      for (const r of use.rows.filter((x) => x.on)) {
         const id = newId();
-        commands.push({ do: 'account.add', id, fields: toAccount(r, currency) });
+        commands.push({ do: 'account.add', id, fields: toAccount(r, use.currency) });
         const n = balance(r);
-        if (n) commands.push({ do: 'entry.add', id: newId(), fields: openingBalance(date, id, groupOf(r.type) === 'owe' ? -n : n) });
+        if (n) commands.push({ do: 'entry.add', id: newId(), fields: openingBalance(use.date, id, groupOf(r.type) === 'owe' ? -n : n) });
       }
-      saved(await createBudget({ name, currency }, commands));
+      saved(await createBudget({ name: use.name, currency: use.currency }, commands));
       await noteFreshBudget();
       void protectStorage();
       if (quick) done();

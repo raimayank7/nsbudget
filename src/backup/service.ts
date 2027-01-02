@@ -13,6 +13,8 @@ export type BackupStatus = {
   lastDrive?: string | null;
   /* The newest history number in the last backup. Later changes are not in it. */
   seq: number;
+  /* The newest history number in the last folder copy: a file saved or a Drive copy does not bring the folder up to date. */
+  folderSeq?: number;
 };
 
 const DAY = 864e5;
@@ -27,14 +29,28 @@ export async function waitingChanges(): Promise<number> {
   return db.history.where('seq').above((await getStatus()).seq).count();
 }
 
+export async function folderBehind(): Promise<boolean> {
+  return (await db.history.where('seq').above((await getStatus()).folderSeq ?? 0).count()) > 0;
+}
+
+/* The copy in Google Drive is made again after the password changes (drive.ts). */
+async function driveStale(): Promise<void> {
+  const d = await getDevice<object>('drive');
+  if (d) await setDevice('drive', { ...d, stale: Date.now() });
+}
+
 /* Stops locking new backups. Backups made earlier keep their password. */
-export const dropKeys = (): Promise<void> => setDevice('backup-keys', null);
+export const dropKeys = (): Promise<void> => db.transaction('rw', db.device, async () => {
+  await setDevice('backup-keys', null);
+  await driveStale();
+});
 
 /* After new keys are made, every change needs a new backup. */
 export async function saveKeys(keys: BackupKeys): Promise<void> {
   await db.transaction('rw', db.device, async () => {
     await setDevice('backup-keys', keys);
     await setDevice('backup-status', null);
+    await driveStale();
   });
 }
 
@@ -42,19 +58,24 @@ export async function makeBackup(): Promise<{ file: Bytes; seq: number; entries:
   const keys = await getKeys();
   const data = await readAll();
   const seq = data.history.reduce((n, h) => Math.max(n, h.seq), 0);
-  return { file: await makeFile(toBytes(data), keys), seq, entries: data.entries.length };
+  try {
+    return { file: await makeFile(toBytes(data), keys), seq, entries: data.entries.length };
+  } catch (e) {
+    if (data.files?.length && e instanceof BackupError && e.message.includes('too large')) throw new BackupError('The photos and PDFs attached to your entries make the backup larger than 200 MB. Remove some large attachments (also from Trash), then try again.');
+    throw e;
+  }
 }
 
 export async function noteBackup(how: 'lastFile' | 'lastFolder' | 'lastDrive', seq: number): Promise<void> {
   await db.transaction('rw', db.device, async () => {
     const s = await getStatus();
-    await setDevice('backup-status', { ...s, [how]: new Date().toISOString(), seq: Math.max(s.seq, seq) });
+    await setDevice('backup-status', { ...s, [how]: new Date().toISOString(), seq: Math.max(s.seq, seq), ...(how === 'lastFolder' && { folderSeq: seq }) });
   });
 }
 
 /* After a restore, the history numbers may be different. Everything in the restored file is already in that backup. */
 export async function noteRestore(): Promise<void> {
-  await setDevice('backup-status', { ...(await getStatus()), seq: await newestSeq() });
+  await setDevice('backup-status', { ...(await getStatus()), seq: await newestSeq(), folderSeq: 0 });
 }
 
 /* A new budget's starting accounts and categories are not counted as changes waiting for a backup (Office PC test,
@@ -65,7 +86,7 @@ export async function noteFreshBudget(): Promise<void> {
 
 /* After undoing a restore, it is not known what is in a backup, so everything counts as waiting. */
 export async function noteAllWaiting(): Promise<void> {
-  await setDevice('backup-status', { ...(await getStatus()), seq: 0 });
+  await setDevice('backup-status', { ...(await getStatus()), seq: 0, folderSeq: 0 });
 }
 
 export type Reminder = { text: string; urgent: boolean } | null;
@@ -141,10 +162,19 @@ async function writeFile(folder: Folder, name: string, bytes: Bytes): Promise<vo
 }
 
 let busy: Promise<void> | null = null;
+let queued: Promise<void> | null = null;
 
 /* Keeps one copy for each day of the week, and one for each month. */
 export function saveToFolder(now = new Date()): Promise<void> {
-  busy ??= (async () => {
+  /* asked while a copy is being written: one more follows it, so changes made since it read the budget are in the folder too */
+  if (busy) {
+    queued ??= busy.catch(() => undefined).then(() => {
+      queued = null;
+      return busy ?? saveToFolder(now);
+    });
+    return queued;
+  }
+  busy = (async () => {
     let folder = await getDevice<Folder>('backup-folder');
     if (!folder) throw new BackupError('Choose a folder first.');
     if ((await folderState()).state !== 'ready') throw new BackupError('Allow NSBudget to use the folder again.');
@@ -206,17 +236,22 @@ export function startAutoCopies(problem: (text: string) => void, wait = 60_000, 
     const drive = await import('./drive');
     if (!stopped && drive.driveOn()) await drive.saveToDrive();
   };
+  /* a folder problem that is still there is not cleared by the hourly Drive look */
+  let folderFailed = false;
   const go = async (): Promise<void> => {
     first = 0;
     if (stopped) return;
-    if (!phone && (await folderState()).state === 'ready' && (await waitingChanges())) {
-      await saveToFolder();
+    let failed: unknown = null;
+    if (!phone && (await folderState()).state === 'ready' && (await folderBehind())) {
+      await saveToFolder().catch((e) => { failed = e; });
     }
-    await toDrive();
+    folderFailed = failed !== null;
+    await toDrive();   /* a folder that cannot be written does not hold back the Drive copy */
+    if (failed) throw failed;
     problem('');
   };
   /* a change made just before the six hours were up still reaches Drive, even if nothing else changes */
-  const hourly = setInterval(() => void toDrive().then(() => problem('')).catch((e) => problem(e instanceof BackupError ? e.message : 'Google Drive did not save the copy.')), 3600e3);
+  const hourly = setInterval(() => void toDrive().then(() => { if (!folderFailed) problem(''); }).catch((e) => problem(e instanceof BackupError ? e.message : 'Google Drive did not save the copy.')), 3600e3);
   const soon = (): void => {
     clearTimeout(timer);
     first ||= Date.now();

@@ -33,7 +33,8 @@ const RETURNED = 'nsbudget-drive-returned';
 export const driveOn = (): boolean => CLIENT_ID !== '';
 
 /* Kept on this device only. */
-type Saved = { refresh: string; folder?: string; last?: string; seq?: number; again?: boolean; at?: string };
+/* stale: set when the backup password is set or removed (service.ts), so the copy in Drive is made again */
+type Saved = { refresh: string; folder?: string; last?: string; seq?: number; again?: boolean; at?: string; stale?: number };
 export type DriveState = { state: 'off' | 'on' | 'again'; last: string | null };
 export type DriveCopy = { id: string; name: string; at: string; size: number };
 
@@ -101,7 +102,7 @@ export async function finishDrive(): Promise<'' | 'on' | string> {
   if (!k.ok || !k.access || !k.refresh) return 'Google sign-in did not finish. Try again.';
   key = { token: k.access, until: Date.now() + ((k.expires ?? 3600) - 120) * 1000 };
   const old = await read();
-  await write({ refresh: k.refresh, folder: old?.folder, last: old?.last, seq: old?.seq, at: old?.at });
+  await write({ refresh: k.refresh, folder: old?.folder, last: old?.last, seq: old?.seq, at: old?.at, stale: old?.stale });
   return 'on';
 }
 
@@ -113,7 +114,8 @@ async function token(): Promise<string> {
   const k = await helper<{ access?: string; expires?: number }>('/refresh', { refresh: s.refresh });
   if (!k.ok || !k.access) {
     if (k.why === 'again') {
-      await write({ ...s, again: true });
+      const now = await read();   /* not written back if online backup was stopped meanwhile */
+      if (now) await write({ ...now, again: true });
       throw new BackupError('Google asks you to sign in again. Tap Sign in again on the Backup screen.');
     }
     throw new BackupError('Google Drive could not be reached. NSBudget will try again later.');
@@ -190,16 +192,20 @@ export async function readDrive(id: string): Promise<Bytes> {
 }
 
 let busy: Promise<boolean> | null = null;
+let busyForced = false;
 
 /* Replaces the copy in Drive with the latest backup. Without force: only when something changed and six hours have passed.
    Returns true when a copy was saved. */
 export function saveToDrive(force = false, now = new Date()): Promise<boolean> {
-  busy ??= (async () => {
+  if (busy && (!force || busyForced)) return busy;
+  /* 'Back up now' during a quiet run: wait for that one, then really save */
+  const earlier = busy?.catch(() => false);
+  const run = async (): Promise<boolean> => {
     const s = await read();
     if (!s || s.again) return false;
     /* checked before making the file, which takes a moment with a big budget */
     const seq = (await db.history.orderBy('seq').last())?.seq ?? 0;
-    if (!force && s.last && (seq <= (s.seq ?? 0) || now.getTime() - Date.parse(s.last) < EVERY)) return false;
+    if (!force && s.last && !s.stale && (seq <= (s.seq ?? 0) || now.getTime() - Date.parse(s.last) < EVERY)) return false;
     const b = await makeBackup();
     const dir = await folder();
     const there = await find(`'${esc(dir)}' in parents and trashed = false and name = '${esc(FILE)}'`);
@@ -208,14 +214,18 @@ export function saveToDrive(force = false, now = new Date()): Promise<boolean> {
     const { id, at } = await put(dir, FILE, b.file, there[0]?.id);
     /* read it back and compare */
     if (!sameBytes(await sha256(await readDrive(id)), await sha256(b.file))) throw new BackupError('The copy in Google Drive did not pass its check. NSBudget will try again later.');
-    const latest = (await read()) ?? s;
-    await write({ ...latest, last: now.toISOString(), seq: b.seq, at });
+    const latest = await read();
+    if (!latest) return false;   /* online backup was stopped while this ran: it stays off */
+    await write({ ...latest, last: now.toISOString(), seq: b.seq, at, stale: latest.stale === s.stale ? undefined : latest.stale });
     await noteBackup('lastDrive', b.seq);
     return true;
-  })().finally(() => {
-    busy = null;
+  };
+  const mine: Promise<boolean> = (earlier ? earlier.then(run) : run()).finally(() => {
+    if (busy === mine) busy = null;
   });
-  return busy;
+  busy = mine;
+  busyForced = force;
+  return mine;
 }
 
 /* The person has restored the Drive copy made at `at`: from now on this device may replace it. */

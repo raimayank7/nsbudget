@@ -3,11 +3,18 @@ import type { Link } from '../../shared/link';
 import { MAX_MESSAGE, type Access, type Message } from '../../shared/protocol';
 import { Session, type SessionEvents, type Trust } from '../../shared/session';
 import type { Changed } from '../core/db';
+import { OPENING, SORT } from '../core/model';
 import type { Actions } from './actions';
 
 /* Text can take up to three bytes a letter, so pages stay well below the connection's limit. */
 const PAGE_LETTERS = 60_000;
 const MAX_WAITING = 200;
+/* The data channel's own limit is in bytes (shared/link.ts max-message-size). */
+const MAX_BYTES = 262_144;
+const fits = (m: Message): boolean => {
+  const s = JSON.stringify(m);
+  return s.length <= MAX_MESSAGE && new TextEncoder().encode(s).length <= MAX_BYTES;
+};
 
 export class Host {
   readonly session: Session;
@@ -62,14 +69,16 @@ export class Host {
   private async changed(c: Changed): Promise<void> {
     /* The answer to the Companion's own save already has its items. */
     if (!this.open || (c !== 'all' && c.save.saveId === this.saving)) return;
-    const items = c === 'all' ? null : await this.actions.read(c.items);
+    /* a new main currency also rewrites these two accounts, which the save does not list */
+    const also: Extract<Changed, object>['items'] = c !== 'all' && c.items.some(([kind]) => kind === 'settings') ? [['account', OPENING], ['account', SORT]] : [];
+    const items = c === 'all' ? null : await this.actions.read([...c.items, ...also]);
     if (c === 'all' || c.items.some(([kind]) => kind === 'settings')) await this.sendOpen();
     this.send(items ? { t: 'changed', items } : { t: 'reload' });
   }
 
   /* If the items do not fit in one message, the Companion loads everything again. */
   private send(m: Message): void {
-    if (JSON.stringify(m).length <= MAX_MESSAGE) this.session.send(m);
+    if (fits(m)) this.session.send(m);
     else this.session.send(m.t === 'saved' || m.t === 'refused' ? { ...m, items: null } : { t: 'reload' });
   }
 
@@ -93,7 +102,8 @@ export class Host {
     if (this.trust && !(await this.actions.stillTrusted(this.trust.pairId))) return this.disconnect('removed');
     if (!this.open) return;
     if (m.t === 'page') {
-      this.session.send({ t: 'items', req: m.req, table: m.table, ...await this.actions.page(m.table, m.after, PAGE_LETTERS) });
+      /* one item too large for any message: close with that known, not left waiting for an answer that cannot arrive */
+      if (!this.session.send({ t: 'items', req: m.req, table: m.table, ...await this.actions.page(m.table, m.after, PAGE_LETTERS) })) this.disconnect('closed');
       return;
     }
     const { saveId } = m.save;
