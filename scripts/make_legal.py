@@ -1033,6 +1033,12 @@ PAGES = {
     'whats-new': ("What's new", 'The latest changes to NSBudget and NSBudget Companion, newest first: new features, fixes and what each version changed for your budget.', '''
 <p class="lead">The latest changes to NSBudget and NSBudget Companion, newest first. The app updates itself when it is online. If an update is ready, the app tells you, so you can save what you are typing first.</p>
 
+<h2>Version 1.25.6, 2 January 2027</h2>
+<ul>
+<li><strong>A tidier More screen:</strong> every screen is now an icon in a named group, such as Plan, Bills and money, and Backup and devices. Settings is at the top.</li>
+<li><strong>Made for tablets and computers too:</strong> the groups sit two or three side by side, so more fits on one screen.</li>
+</ul>
+
 <h2>Version 1.25.5, 2 January 2027</h2>
 <ul>
 <li><strong>Money and dates:</strong> many sums and dates are now right in unusual cases, such as your own month start, short months, paused or stopped automatic entries, and money coming in through a recurring bill.</li>
