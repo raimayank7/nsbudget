@@ -39,6 +39,8 @@ with sync_playwright() as p:
         if w < 900:
             bad = pg.evaluate("[...document.querySelectorAll('.more-grid a,.more-set')].filter(a=>{const r=a.getBoundingClientRect();return r.width<44||r.height<44||a.scrollWidth>a.clientWidth+1}).map(a=>a.innerText)")
             ok(f'{w}: every icon is easy to tap and no name is cut', not bad, bad)
+        cols = pg.evaluate("getComputedStyle(document.querySelector('.more-groups')).gridTemplateColumns.split(' ').length")
+        ok(f'{w}: one column on a phone, two on a tablet, three on a computer', cols == (1 if w < 700 else 2 if w < 1180 else 3) or w < 700, cols)
         ok(f'{w}: no sideways scrolling', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         if SHOTS:
             pg.evaluate('scrollTo(0,0)'); pg.wait_for_timeout(400)

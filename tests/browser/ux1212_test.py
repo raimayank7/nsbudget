@@ -27,12 +27,10 @@ with sync_playwright() as p:
 
     # --- More: planning screens under Plan
     visit(pg, '/more', 'h1')
-    plan = pg.eval_on_selector_all('ul.tools a strong', 'l=>l.map(x=>x.textContent)')
-    manage = pg.eval_on_selector_all('ul.rows.menu a strong', 'l=>l.map(x=>x.textContent)')
-    want = ['Look ahead', 'Recurring entries', 'Planning', 'Shopping list', 'Month summary']
-    ok('Look ahead, Recurring entries, Planning, Shopping list and Month summary are under Plan', all(w in plan for w in want), plan)
-    ok('and no longer under Manage', not any(w in manage for w in want), manage)
-    ok('Manage still has Categories, Backup and Settings', all(w in manage for w in ['Categories', 'Backup', 'Settings']), manage)
+    more = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.more-group')].map(g=>[g.querySelector('h2').textContent,[...g.querySelectorAll('a')].map(a=>a.textContent)]))")
+    want = {'Plan': ['Planning', 'Shopping list'], 'Bills and money': ['Recurring entries'], 'Calendar and summary': ['Look ahead', 'Month summary'], 'Set up': ['Categories'], 'Backup and devices': ['Backup']}
+    ok('More: each screen is in its own group (2 Jan 2027)', all(w in more.get(k, []) for k, L in want.items() for w in L), more)
+    ok('Settings is at the top of More', pg.locator('[data-more-settings]').count() == 1)
     shot(pg, 'more.png')
 
     # --- Transfer: Swap From and To

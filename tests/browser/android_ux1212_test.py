@@ -50,8 +50,8 @@ with sync_playwright() as p:
     shot('android-home.png')
     visit(pg, '/more', 'h1')
     pg.wait_for_timeout(800)
-    plan = pg.eval_on_selector_all('ul.tools a strong', 'l=>l.map(x=>x.textContent)')
-    ok('More: the planning screens are under Plan', all(w in plan for w in ['Look ahead', 'Recurring entries', 'Planning', 'Shopping list', 'Month summary']), plan)
+    more = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.more-group')].map(g=>[g.querySelector('h2').textContent,[...g.querySelectorAll('a')].map(a=>a.textContent)]))")
+    ok('More: the planning screens are in their groups', 'Planning' in more.get('Plan', []) and 'Recurring entries' in more.get('Bills and money', []) and 'Look ahead' in more.get('Calendar and summary', []), more)
     shot('android-more.png')
 
     visit(pg, '/new', '[name=tab]')

@@ -247,7 +247,7 @@ with sync_playwright() as p:
     ok("the phone's own Back swipe at the edge does not change the month", month(pg) == start)
 
     # --- Smooth and safe changes
-    visit(pg, '/more', '.tools')
+    visit(pg, '/more', '.more-grid')
     pg.wait_for_timeout(700)
     pg.evaluate(EMPTY)
     for to in ('/entries', '/reports', '/accounts', '/more', '/budgets', '/', '/calendar', '/bills', '/goals', '/debts', '/names', '/history', '/trash', '/settings/all', '/backup', '/'):
@@ -271,7 +271,7 @@ with sync_playwright() as p:
         if x[0] != '#' + x[1] or (gap > 30 and x[1] != '/budgets'):
             wrong.append((gap, x))
     ok('going back and opening another page always shows the page in the address, whatever the gap', not wrong, wrong)
-    visit(pg, '/more', '.tools')
+    visit(pg, '/more', '.more-grid')
     pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('.bottom a[href=\"#/reports\"]').click()")
     pg.wait_for_timeout(40)
@@ -304,7 +304,7 @@ with sync_playwright() as p:
 
     # --- A device that asks for less movement
     c, pg = new_page(b, site, reduced_motion='reduce')
-    visit(pg, '/more', '.tools')
+    visit(pg, '/more', '.more-grid')
     pg.evaluate("location.hash = '/budgets'")
     most = 0
     for _ in range(12):
@@ -366,7 +366,7 @@ with sync_playwright() as p:
     c, pg = new_page(b, site, script="Object.defineProperty(window, 'launchQueue', { value: { setConsumer: (f) => { window.__launch = f; } } });")
     good = []
     for s, sel in zip(m['shortcuts'], ('[name=tab][value=spend]', '[name=pastetext]', '[name=tab][value=income]', 'h1:has-text("Receive money")')):
-        visit(pg, '/more', '.tools')
+        visit(pg, '/more', '.more-grid')
         pg.evaluate("u => window.__launch({ targetURL: new URL(u, location.href).href })", s['url'])
         pg.wait_for_selector(sel)
         good.append(pg.is_checked(sel) if 'tab' in sel else True)
