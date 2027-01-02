@@ -96,7 +96,7 @@ self.addEventListener('fetch', (e) => {
       return got;
     }
     /* outfit and place pictures: not part of the app download (scripts/offline.ts WARDROBE); kept the first time one is shown */
-    if (/\/helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)\.webp$/.test(asked)) {
+    if (/\/(helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)|help-shots\/opt-[a-z]+)\.webp$/.test(asked)) {
       const keep = await caches.open('wardrobe-' + CACHE);   /* per version: a redrawn picture is fetched again after an update */
       const hit = await keep.match(asked);
       if (hit) return hit;

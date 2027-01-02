@@ -90,7 +90,7 @@ export function offline(folder: string, name: string): Plugin {
       /* outfit and place pictures (helpers/<who>-<outfit>-<pose>.webp, helpers/place-<id>.webp) are not part of the app download
          (12 Dec 2026: 111 new pictures made a new phone's first download 15.7 MB); each is kept the first time it is shown,
          like the videos (sw.js). The everyday poses and the free Kerala place stay in. */
-      const WARDROBE = /(^|\/)helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)\.webp$/;
+      const WARDROBE = /(^|\/)(helpers\/((gullu|nidhi)-[a-z]+-[a-z]+|place-(?!kerala\.)[a-z]+)|help-shots\/opt-[a-z]+)\.webp$/;   /* help-shots/opt-: Help's pictures of the optional features */
       const files: [string, string][] = [];
       /* not downloaded with the app, but a redrawn one must still make a new version */
       const later: string[] = [];
