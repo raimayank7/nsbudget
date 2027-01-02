@@ -95,7 +95,7 @@ with sync_playwright() as p:
         pg.click(f'[data-pay-share="{LAST}"]')
         pg.wait_for_url('**/#/new**')
         pg.wait_for_timeout(600)
-        ok(f'{tag}: paying a share opens a spending entry to check', pg.locator('[name=tab][value=spend]').is_checked() and 'committee' in pg.evaluate('decodeURIComponent(location.hash)'))
+        ok(f'{tag}: paying a share opens a spending entry to check', pg.locator('[name=tab][value=spend]').is_checked() and pg.input_value('[name=amount]') == '1000.00', pg.input_value('[name=amount]'))
         ok(f'{tag}: Home shows it is my turn for the pot', home(pg, '[data-home-committee-turn]') == 1)
         pg.click('[data-home-committee-turn]')
         pg.wait_for_selector('[data-committee-turn]')
