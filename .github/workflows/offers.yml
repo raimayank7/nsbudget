@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add src/data/offers.json public/app/offers
+          git add src/data/offers.json src/data/offerinfo.json public/app/offers
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "Nivesh Sahayak"
           git config user.email "188666799+raimayank7@users.noreply.github.com"

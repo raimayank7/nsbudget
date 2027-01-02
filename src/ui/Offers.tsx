@@ -10,9 +10,11 @@
    - Only offers that fit a money app: no loans, lending, credit cards or betting (LenDenClub and the credit card are left out).
    - Settings › Show offers turns 2 and 4 off (on unless turned off); 1 and 3 are our own and stay.
    The sponsors come from the list all our sites use (share.groupchaton.com/promos.json), brought in by scripts/sync_offers.py
-   (owner 2 Jan 2027). Each link opens our own page about the offer, which shows its fees and conditions. */
-import { BadgeCheck, ExternalLink, Gift, Heart, Megaphone, X } from 'lucide-react';
-import { useState } from 'react';
+   (owner 2 Jan 2027). An offer opens on its own screen inside NSBudget (OfferPage: benefits, fees, conditions, steps); only the last
+   button there opens the company's website or app. */
+import { BadgeCheck, CheckCircle2, ChevronRight, CircleAlert, ExternalLink, Gift, Heart, Megaphone, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRoute } from './kit';
 import LIST from '../data/offers.json';
 import { feel, setFeel } from './motion';
 
@@ -92,7 +94,7 @@ export function SponsorCard({ spot }: { spot: number }) {
       <img src={PIC(o)} alt="" loading="lazy" width={o.w} height={o.h} />
       <p><strong>{o.title}</strong></p>
       <p>{o.line}</p>
-      <a className="button" href={o.href} target="_blank" rel={REL}>{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+      <a className="button" href={'#/offers/' + o.id} data-offer-more={o.id}>See the offer <ChevronRight size={16} aria-hidden="true" /><span className="sr">: {o.title}</span></a>
       <p className="offer-small">{o.small ? o.small + ' · ' : ''}NSBudget may earn from this link. Nothing about you or your budget is shared.</p>
     </aside>
   );
@@ -112,7 +114,7 @@ export function PartnerTip({ kind }: { kind: Kind }) {
         <span className="offer-label">Partner tip</span>
         <button type="button" className="plain-button offer-hide" data-hide-offers aria-expanded={asking} onClick={() => setAsking(true)}>Hide offers</button>
       </div>
-      <p className="pt-text">{o.title}. <a href={o.href} target="_blank" rel={REL}>{o.cta}<ExternalLink size={14} aria-hidden="true" /><span className="sr"> (opens another website)</span></a></p>
+      <p className="pt-text">{o.title}. <a href={'#/offers/' + o.id} data-offer-more={o.id}>See the offer<ChevronRight size={14} aria-hidden="true" /></a></p>
       <p className="offer-small">NSBudget may earn from this link. Nothing about you or your budget is shared.</p>
       {asking ? <HideAsk hide={hide} keep={() => setAsking(false)} /> : null}
     </div>
@@ -140,7 +142,54 @@ export function FromUs() {
    partner offer and our own products on one page under More › Offers. The person opens it on purpose, so it shows the offers even
    when Settings › Show offers is off (it only says so). Same rules as everywhere: pictures inside the app, links that tell the other
    site nothing, chosen for nobody. */
+type Details = { what: string[]; who: string[]; get: string[]; fees: string[]; apply: string[]; steps: string[]; check: string[]; faq: string[][]; by: string; code: string; risk: string; checked: string };
+
+/* One offer, with everything worth knowing before signing up (owner 2 Jan 2027: "Build it inside"). Its words come from our own page
+   about it and are part of the app, so reading it asks no website for anything. */
+function OfferPage({ o }: { o: Offer }) {
+  const [all, setAll] = useState<Record<string, Details> | null>(null);
+  useEffect(() => { void import('../data/offerinfo.json').then((m) => setAll(m.default as Record<string, Details>)); }, []);
+  const d = all?.[o.id];
+  const company = d?.by.split(' · ')[0] ?? '';
+  const List = ({ title, items, kind }: { title: string; items: string[]; kind?: 'get' | 'check' | 'steps' }) => {
+    if (!items.length) return null;
+    const rows = items.map((x) => <li key={x}>{kind === 'get' ? <CheckCircle2 size={18} aria-hidden="true" /> : kind === 'check' ? <CircleAlert size={18} aria-hidden="true" /> : null}<span>{x}</span></li>);
+    return <section><h2>{title}</h2>{kind === 'steps' ? <ol className="of-list steps">{rows}</ol> : <ul className={'of-list ' + (kind ?? 'dots')}>{rows}</ul>}</section>;
+  };
+  const go = <a className="button main" href={o.href} target="_blank" rel={REL} data-offer-go>{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>;
+  return (
+    <div className="offer-page" data-offer-page={o.id}>
+      <p className="crumb"><a href="#/offers">Offers</a></p>
+      <section className="of-top">
+        <img src={PIC(o)} alt="" width={o.w} height={o.h} />
+        <div><span className="offer-label">Sponsored</span>
+          <h1 tabIndex={-1}>{o.title}</h1>
+          {d ? <p className="soft">{d.by}</p> : null}
+          <p>{o.line}</p>
+          {d?.code ? <p>Referral code: <code>{d.code}</code></p> : null}
+          {d?.risk ? <p className="notice">{d.risk}</p> : null}
+          {go}
+          <p className="offer-small">{o.small ? o.small + ' · ' : ''}NSBudget may earn if you sign up, at no cost to you. This is not financial advice.</p></div>
+      </section>
+      {d ? <>
+        <section><h2>What it is</h2>{d.what.map((x) => <p key={x}>{x}</p>)}{d.who.length ? <p><strong>Who it suits:</strong> {d.who.join(' ')}</p> : null}</section>
+        <List title="What you get" items={d.get} kind="get" />
+        <List title="Fees and charges" items={d.fees} />
+        <List title="Points to check before you sign up" items={d.check} kind="check" />
+        <List title="Who can apply" items={d.apply} />
+        <List title="How to apply" items={d.steps} kind="steps" />
+        {d.faq.length ? <section><h2>Questions</h2>{d.faq.map(([q, a]) => <details key={q} className="of-faq"><summary>{q}</summary><p>{a}</p></details>)}</section> : null}
+        <section><h2>Ready?</h2><p>The next button leaves NSBudget and opens the website or app where you sign up with {company}{o.href.includes('banksathi.com') ? ', through our partner BankSathi, which may ask for your mobile number' : ''}. Nothing about you or your budget is sent with it.</p>{go}
+          <p className="offer-small">These facts were checked on {d.checked}. Offers, rates and charges change often: what the company shows on the day you apply is what counts.</p></section>
+      </> : all ? null : <p className="soft" role="status">Opening…</p>}
+    </div>
+  );
+}
+
 export function OfferWall() {
+  const asked = useRoute().id;
+  const one = SPONSORS.find((o) => o.id === asked);
+  if (one) return <OfferPage key={one.id} o={one} />;
   const off = !feel('offers');
   return (
     <div className="offer-wall">
@@ -155,7 +204,7 @@ export function OfferWall() {
           <img src={PIC(o)} alt="" loading="lazy" width={o.w} height={o.h} />
           <p><strong>{o.title}</strong></p>
           <p>{o.line}</p>
-          <a className="button" href={o.href} target="_blank" rel={REL}>{o.cta} <ExternalLink size={16} aria-hidden="true" /><span className="sr"> (opens another website)</span></a>
+          <a className="button" href={'#/offers/' + o.id} data-offer-more={o.id}>See the offer <ChevronRight size={16} aria-hidden="true" /><span className="sr">: {o.title}</span></a>
           <p className="offer-small">{o.small ? o.small + ' · ' : ''}NSBudget may earn from this link.</p>
         </li>))}</ul></div>)}
       <h2 id="ow-u"><BadgeCheck className="hi" aria-hidden="true" />From Nivesh Sahayak</h2>

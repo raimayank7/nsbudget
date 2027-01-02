@@ -10,6 +10,7 @@ from flow import *
 
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
 OFFERS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'offers.json'), encoding='utf-8'))
+INFO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'offerinfo.json'), encoding='utf-8'))
 KIND = {k: {o['id'] for o in OFFERS if o['kind'] == k} for k in ('upi', 'bank', 'airtel')}
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 errors = []
@@ -41,17 +42,26 @@ with sync_playwright() as p:
     ok('Support NSBudget goes to the UPI support page', pg.get_attribute('[data-support]', 'href') == 'https://sponsor.niveshsahayak.in/')
     card = pg.locator('.offer')
     ok('one sponsor card, clearly labelled Sponsored', card.count() == 1 and 'sponsored' in card.inner_text().lower(), card.count())
-    rel = pg.get_attribute('.offer a.button', 'rel') or ''
-    ok('the offer link opens separately and tells the other site nothing', pg.get_attribute('.offer a.button', 'target') == '_blank' and all(w in rel for w in ['sponsored', 'noopener', 'noreferrer']), rel)
-    ok('only offers that fit a money app (UPI apps, savings accounts, Airtel), each opening our page about it', pg.get_attribute('.offer a.button', 'href').startswith('https://promo.niveshsahayak.in/offers/') and not any(w in json.dumps(OFFERS).lower() for w in ('loan', 'credit card', 'lend', 'betting')))
+    ok('the card leads to the offer inside NSBudget, not to another website', pg.get_attribute('.offer a.button', 'href') == '#/offers/' + pg.get_attribute('.offer', 'data-offer'))
+    ok('only offers that fit a money app (UPI apps, savings accounts, Airtel)', not any(w in json.dumps(OFFERS).lower() for w in ('loan', 'credit card', 'lend', 'betting')))
     ok('the card says the link may earn, and that nothing about the person is shared', 'Nothing about you or your budget is shared' in card.inner_text())
     if SHOTS: pg.screenshot(path=SHOTS + '/offers-more.png', full_page=True)
 
     visit(pg, '/offers', 'main h1')
     wall = pg.eval_on_selector_all('[data-wall]', 'a => a.map(x => x.dataset.wall)')
     ok('More › Offers lists every partner offer and our own products in one place', len(wall) == len(OFFERS) + 3 and {o['id'] for o in OFFERS} | {'nsbiz', 'designs', 'deskorg'} == set(wall), wall)
-    rels = pg.eval_on_selector_all('[data-wall] a.button', 'a => a.map(x => x.rel)')
-    ok('every offer link there tells the other site nothing', all('noopener' in r and 'noreferrer' in r for r in rels), rels)
+    for o in OFFERS:
+        visit(pg, '/offers', '[data-wall]')
+        pg.click(f'[data-wall="{o["id"]}"] a.button')
+        pg.wait_for_selector(f'[data-offer-page="{o["id"]}"] .of-list')
+        text = pg.inner_text('.offer-page')
+        rel = pg.get_attribute('[data-offer-go]', 'rel') or ''
+        ok(f'{o["id"]}: opens inside NSBudget with fees, points to check and the date checked', all(w in text for w in ('Fees and charges', 'Points to check', 'These facts were checked on')) and INFO[o['id']]['fees'][0] in text)
+        ok(f'{o["id"]}: only the last buttons leave the app, and they tell the other site nothing', pg.eval_on_selector_all('.offer-page a[href^=http]', 'a => a.map(x => x.href)') == [pg.evaluate('u => new URL(u).href', o['href'])] * 2 and pg.get_attribute('[data-offer-go]', 'target') == '_blank' and all(w in rel for w in ('sponsored', 'noopener', 'noreferrer')), rel)
+        ok(f'{o["id"]}: no sideways scroll', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
+    pg.click('.offer-page .crumb a')
+    pg.wait_for_selector('[data-wall]')
+    ok('Offers at the top leads back to all offers', pg.evaluate('location.hash') == '#/offers')
     ok('businesses are told where to advertise (promo.niveshsahayak.in)', pg.get_attribute('[data-promo] a', 'href') == 'https://promo.niveshsahayak.in/')
     pg.evaluate('document.querySelectorAll("[data-wall] img").forEach(i => i.loading = "eager")'); pg.wait_for_timeout(800)
     ok('every offer picture loads', pg.evaluate('[...document.querySelectorAll("[data-wall] img")].every(i => i.complete && i.naturalWidth > 0)'))

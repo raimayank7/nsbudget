@@ -92,7 +92,7 @@ PAGES = {
 <ul>
 <li><strong>From Nivesh Sahayak:</strong> the More screen lists our own products (NSBiz, website designs, DeskOrg) and a Support NSBudget link to our UPI page.</li>
 <li><strong>One sponsor card</strong>, labelled Sponsored, on the More screen and after you save a backup, a <strong>partner tip</strong> on Receive money and Bills, and the <strong>Offers</strong> page (More › Offers) that lists them all in one place. These are referral links: if you sign up through one, the company may pay us. We only show offers that fit a money app; no loans, lending, credit cards or betting.</li>
-<li><strong>Nothing about you is used or shared.</strong> The offer pictures and words are part of the app, so showing an offer asks no other website for anything. Which offer you see is chosen by chance each time NSBudget opens, never from your budget or what you do. When you open an offer, it opens our own page about it on promo.niveshsahayak.in, with its fees and conditions and a link to the company. It is told nothing about you or your budget; like our other website pages, it counts visits (section 9). On the company's website, their own privacy policy applies.</li>
+<li><strong>Nothing about you is used or shared.</strong> The offer pictures and words are part of the app, so showing an offer asks no other website for anything. Which offer you see is chosen by chance each time NSBudget opens, never from your budget or what you do. When you open an offer, NSBudget shows its details, fees and conditions on a screen inside the app. Only the last button leaves NSBudget. It opens the website or app of the company, or of a partner that handles its sign-ups, which is told nothing about you or your budget; from then on their own privacy policy applies.</li>
 <li><strong>You can turn them off:</strong> Hide offers on the card (it asks once, in case you pressed it by mistake), or Settings › Movement and touch › Show offers. Our own products and the Support link stay on the More screen.</li>
 </ul>
 
@@ -484,6 +484,7 @@ PAGES = {
 <li>Open <strong>More</strong> and scroll to the bottom to see our other free products (NSBiz, website designs, DeskOrg) and <strong>Support NSBudget</strong>.</li>
 <li>To say thanks, tap <strong>Support NSBudget</strong>. It opens our UPI page, where you pay any amount you like.</li>
 <li>To see every offer in one place, open <strong>More › Offers</strong>. It shows them even when offers are turned off, because you opened it.</li>
+<li>Tap <strong>See the offer</strong> to read what you get, the fees and the points to check. Only the last button there leaves NSBudget.</li>
 <li>To stop seeing offers, tap <strong>Hide offers</strong> on an offer card, then <strong>Hide offers</strong> again in the question that opens.</li>
 <li>Or open <strong>Settings › Movement and touch</strong> and turn off <strong>Show offers</strong>.</li>
 </ol>
@@ -1018,7 +1019,7 @@ PAGES = {
 <ul>
 <li><strong>Clearer settings:</strong> on/off choices are now switches, every group has its own colour, and More is easier to scan.</li>
 <li><strong>Optional features in one short list:</strong> tap What it does to read about a tool, and use its switch to turn it on.</li>
-<li><strong>More offers, kept up to date:</strong> More › Offers now has UPI apps, savings accounts, and mobile and Wi-Fi offers. Each opens a page with its fees and conditions. Still no loans or credit cards, and nothing about you is used.</li>
+<li><strong>More offers, kept up to date:</strong> More › Offers now has UPI apps, savings accounts, and mobile and Wi-Fi offers. Each one opens inside NSBudget with its fees and conditions. Still no loans or credit cards, and nothing about you is used.</li>
 <li><strong>Try before you install:</strong> the NSBudget website now has a button that opens a trial with made-up entries.</li>
 </ul>
 
