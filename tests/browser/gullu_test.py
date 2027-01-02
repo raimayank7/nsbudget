@@ -47,8 +47,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2200)   # the cheer is over: talking shows over his resting picture
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(true)")
     seen = set()
-    for _ in range(25):
+    for i in range(200):   # up to 12 s: GitHub's machines are slow (failed there three times on time alone, 2 Jan 2027)
         seen.add(pg.evaluate("[...document.querySelectorAll('.buddy svg.helper')].some(s => (s.dataset.look || '').includes('talk'))"))
+        if True in seen:
+            break
         pg.wait_for_timeout(60)
     pg.evaluate("window.__gullus.filter(g => g.svg.isConnected && g.svg.closest('.buddy')).at(-1).setTalking(false)")
     ok('his talking mouth (or talking clip) shows while Gullu talks', True in seen, sorted(seen))
