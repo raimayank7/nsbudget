@@ -390,9 +390,8 @@ section,.rows,.bill,.period,.tools a,.table-box,.side-panel{border-color:var(--t
 .gate .notice{border-left:4px solid var(--gold)}
 @media(max-width:639px){.home-logo .nslogo img{height:30px;width:auto}.home-logo{margin-bottom:2px}}
 main.gate{max-width:860px}.gate>h1{font-size:clamp(1.8rem,5vw,2.4rem)}
-.gate-steps{display:grid;gap:18px;align-items:start;margin:18px 0}.gate-steps section{margin:0}
 .gate-shot{display:none;width:100%;max-width:230px;height:auto;justify-self:center;border-radius:24px;border:6px solid #021c19;box-shadow:0 12px 30px #05302b40}
-@media(min-width:700px){.gate-steps{grid-template-columns:1fr 230px}.gate-shot{display:block}}
+@media(min-width:700px){.gate-shot{display:block}}
 ul.legal{margin:10px 0}
 /* Buttons with depth: a soft raised card for normal buttons, a polished gold bar for the main action. */
 button,.button{border-radius:12px;border-color:var(--thin);font-weight:650;letter-spacing:.005em;box-shadow:inset 0 1px 0 #ffffffb3,0 1px 2px #3a2c0a14;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s var(--ease),filter .15s}
@@ -1489,8 +1488,12 @@ dialog.plus-menu[style*='--px'] .pm-list{right:calc(var(--px) - 29px);bottom:cal
 
 /* the demo with made-up entries (demo.tsx, 17 Dec 2026) */
 .demo-bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:#fff4d6;color:#5a3b00;border-bottom:1px solid #e7c56d;font-size:.95rem;line-height:1.4}
-.demo-bar span{flex:1 1 240px}.demo-bar .button{min-height:40px;padding:8px 14px;white-space:nowrap}.demo-bar button{min-width:44px;min-height:44px;color:#5a3b00}
-.gate-try{margin:14px 0 0}.gate-try a{font-weight:650}
+.demo-bar span{flex:1 1 240px}.demo-bar .button{min-height:40px;padding:8px 14px;white-space:nowrap}.demo-bar button.plain-button{min-width:44px;min-height:44px;color:#5a3b00!important;background:none;border-color:#c9a24f}
+/* the install page: words and buttons beside the phone picture (owner 2 Jan 2027) */
+.gate-top{display:grid;gap:28px;align-items:start;margin:10px 0 18px}main.gate .gate-main>h1{margin:0 0 8px;font-size:clamp(25px,5vw,30px)!important;line-height:1.2}main.gate .gate-lead{margin:0 0 18px;font-size:1.05rem;line-height:1.55}
+.gate-acts{display:flex;flex-wrap:wrap;gap:10px}.gate-acts>*{min-height:48px;padding:10px 24px;font-size:1rem;font-weight:700}.gate-acts a.gate-try{border:1.5px solid var(--ac);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.gate-note{margin:10px 0 22px}.gate-how{margin:0 0 12px}.gate-how ol{margin:8px 0 0;padding-left:1.4em}.gate-how li{margin:0 0 6px}
+@media(max-width:520px){.gate-acts>*{flex:1 1 100%}}@media(min-width:700px){.gate-top{grid-template-columns:minmax(0,1fr) 230px;gap:36px}.gate-top .gate-shot{max-height:none}}
 .help-langs{margin:-4px 0 14px;color:var(--soft)}.help-langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650}
 
 /* "Add from the list" laid out like a phone app's picker (owner 18 Dec 2026, design A): tabs with an underline that slide

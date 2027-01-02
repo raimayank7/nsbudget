@@ -43,6 +43,9 @@ a{color:var(--ac)}h1,h2,h3{font-family:"Fraunces Variable",Georgia,"Noto Serif",
 .hero p{color:#d3ebe5;font-size:1.1rem;max-width:34em}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:14px;font-weight:700;text-decoration:none;background:linear-gradient(#efd182,#d6a94a 55%,#c4952f);border:1px solid #a97f24;color:#1f1605!important;text-shadow:0 1px 0 #ffffff59;box-shadow:inset 0 1px 0 #fff7d6,inset 0 -2px 0 #a97f2459,0 10px 24px -8px #0008}
 .go:hover{filter:brightness(1.05)}.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}.try{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff!important;border:1.5px solid #ffffff8c;background:#ffffff14}
+.try:hover{background:#ffffff26;border-color:#fff}.try:focus-visible{outline:3px solid #e7c56d;outline-offset:3px}.hero .try-note,.cta .try-note{margin:10px 0 0;font-size:.95rem;color:#b9d9d2}.cta .acts{justify-content:center}.cta .try-note{margin:10px auto 22px}
+@media(max-width:520px){.acts a{flex:1 1 100%}}
 .early{display:inline-block;margin:14px 0 0;padding:8px 12px;border-radius:10px;background:#ffffff18;border-left:4px solid #e7c56d;font-size:.95rem}
 .count{margin:10px 0 0;font-size:.95rem;opacity:.92}.count::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e7c56d;margin-right:8px;vertical-align:middle}
 .phones{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin-bottom:-6px}
@@ -70,7 +73,8 @@ section{padding:56px 0}section h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bott
 .qa{background:var(--card);border:1px solid var(--thin);border-radius:14px;margin:0 0 10px;max-width:46em}.qa summary{cursor:pointer;min-height:44px;padding:12px 18px;font-weight:650;list-style-position:inside}.qa p{margin:0;padding:0 18px 14px;color:var(--soft)}.host{color:var(--soft);font-size:.95rem;max-width:46em;margin:18px 0 0}
 footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6px 0}
 @media(min-width:860px){.hero{grid-template-columns:1.05fr 1fr}.hero .text{padding-bottom:56px}.split{grid-template-columns:1.2fr 1fr}}
-.langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:18px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:#fff;text-decoration:none}
+.langs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:18px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:#fff;text-decoration:none}
+@media(min-width:860px){.top>.wrap{position:relative}.top .langs{position:absolute;right:20px;top:22px;margin:0}}
 .langs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:18px 0 0;font-size:.95rem}.langs a{min-height:44px;display:inline-flex;align-items:center}.langs a[aria-current]{font-weight:700;color:#fff;text-decoration:none}
 </style>
 </head>
@@ -83,7 +87,8 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 <div class="text">
 <h1>ਜਾਣੋ ਤੁਹਾਡਾ ਪੈਸਾ ਕਿੱਥੇ ਜਾਂਦਾ ਹੈ। <em>ਇਸਨੂੰ ਪ੍ਰਾਈਵੇਟ ਰੱਖੋ।</em></h1>
 <p>NSBudget ਤੁਹਾਡੇ ਫ਼ੋਨ ਲਈ ਇੱਕ ਘਰੇਲੂ ਬਜਟ ਐਪ ਹੈ। ਜੋ ਤੁਸੀਂ ਖਰਚਦੇ ਅਤੇ ਕਮਾਉਂਦੇ ਹੋ ਉਸਨੂੰ ਨੋਟ ਕਰੋ, ਬਜਟ ਅਤੇ ਬਿੱਲਾਂ ਦੀ ਪਲੈਨਿੰਗ ਕਰੋ, ਅਤੇ ਸਾਫ਼-ਸੁਥਰੀਆਂ ਰਿਪੋਰਟਾਂ ਦੇਖੋ। ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਦੇ ਕੰਮ ਕਰਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੀਆਂ ਐਂਟਰੀਆਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।</p>
-<p><a class="go" href="../app/">NSBudget ਮੁਫ਼ਤ ਇੰਸਟਾਲ ਕਰੋ</a></p>
+<p class="acts"><a class="go" href="../app/">NSBudget ਮੁਫ਼ਤ ਇੰਸਟਾਲ ਕਰੋ</a> <a class="try" href="../app/demo.html">ਹੁਣੇ ਅਜ਼ਮਾਓ, ਬਿਨਾਂ ਇੰਸਟਾਲ ਕੀਤੇ</a></p>
+<p class="try-note">ਇਹ ਟ੍ਰਾਇਲ ਇਸੇ ਟੈਬ ਵਿੱਚ ਨਕਲੀ ਐਂਟਰੀਆਂ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਉੱਥੇ ਤੁਸੀਂ ਜੋ ਵੀ ਕਰਦੇ ਹੋ, ਉਹ ਸੇਵ ਨਹੀਂ ਹੁੰਦਾ ਹੈ।</p>
 <p class="early"><strong>ਵਰਤਣ ਲਈ ਬਿਲਕੁਲ ਮੁਫ਼ਤ।</strong> ਕੋਈ ਅਕਾਊਂਟ ਨਹੀਂ, ਐਪ ਵਿੱਚ ਕੋਈ ਟਰੈਕਰ ਨਹੀਂ, ਅਤੇ ਤੁਹਾਡਾ ਬਜਟ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ।</p>
 <p class="count" data-count hidden></p>
 </div>
@@ -146,7 +151,8 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:.95rem}footer p{margin:6p
 <div class="wrap">
 <h2>NSBudget ਇੰਸਟਾਲ ਕਰੋ</h2>
 <p>ਇਹ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਕੁਝ ਹੀ ਸਕਿੰਟਾਂ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਜਾਂਦਾ ਹੈ, ਬਿਲਕੁਲ ਸਟੋਰ ਤੋਂ ਕਿਸੇ ਐਪ ਵਾਂਗ। ਹੇਠਾਂ ਦਿੱਤੀ ਵੀਡੀਓ ਤੁਹਾਡੇ ਵੱਲੋਂ ਵਰਤੇ ਜਾ ਰਹੇ ਬ੍ਰਾਊਜ਼ਰ ਲਈ ਸਟੈੱਪ ਦਿਖਾਉਂਦੀ ਹੈ।</p>
-<p><a class="go" href="../app/">NSBudget ਮੁਫ਼ਤ ਇੰਸਟਾਲ ਕਰੋ</a></p>
+<p class="acts"><a class="go" href="../app/">NSBudget ਮੁਫ਼ਤ ਇੰਸਟਾਲ ਕਰੋ</a> <a class="try" href="../app/demo.html">ਹੁਣੇ ਅਜ਼ਮਾਓ, ਬਿਨਾਂ ਇੰਸਟਾਲ ਕੀਤੇ</a></p>
+<p class="try-note">ਇਹ ਟ੍ਰਾਇਲ ਇਸੇ ਟੈਬ ਵਿੱਚ ਨਕਲੀ ਐਂਟਰੀਆਂ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਉੱਥੇ ਤੁਸੀਂ ਜੋ ਵੀ ਕਰਦੇ ਹੋ, ਉਹ ਸੇਵ ਨਹੀਂ ਹੁੰਦਾ ਹੈ।</p>
 <div class="install-video" data-install-video data-base="../" hidden></div>
 </div>
 </section>

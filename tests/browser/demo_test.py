@@ -6,6 +6,15 @@ site = Site(APP)
 errors = []
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
+    # the website's home page offers the trial too, in every language (owner 2 Jan 2027)
+    pg = b.new_page()
+    for path in ('/', '/hi/', '/pa/'):
+        pg.goto(site.url(path))
+        ok(f'home {path}: two trial buttons beside the install buttons', pg.locator('.acts a.try').count() == 2 and pg.locator('.acts a.go').count() == 2)
+        pg.click('.hero a.try')
+        pg.wait_for_selector('[data-demo]', timeout=30000)
+        ok(f'home {path}: the trial button opens the demo', pg.url.split('#')[0].endswith('/app/demo.html'), pg.url)
+    pg.close()
     for name, vp, mob in (('phone', (360, 780), True), ('computer', (1366, 800), False)):
         c = b.new_context(viewport={'width': vp[0], 'height': vp[1]}, is_mobile=mob, has_touch=mob)
         pg = c.new_page()

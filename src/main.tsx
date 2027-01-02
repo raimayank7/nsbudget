@@ -20,6 +20,12 @@ const STEPS = {
   inside: ['This page is open inside another app, which may not let you install it.', 'Open it in Safari on iPhone, or in Chrome, Edge or Brave on Android, then follow the steps there.'],
 };
 
+/* When the browser offers its own install window, the Install button is all a person needs (owner 2 Jan 2027) */
+const QUICK = {
+  phone: ['Tap Install above.', 'Tap Install again in the window your browser shows.', 'Open NSBudget from your apps.'],
+  desktop: ['Click Install above.', 'Click Install again in the window your browser shows.', 'Open NSBudget from your apps or the Start menu.'],
+};
+
 function Gate() {
   const ready = useSyncExternalStore(onInstall, canInstall);
   const offline = useSyncExternalStore(onOffline, offlineState);
@@ -27,27 +33,32 @@ function Gate() {
   return (
     <main className="gate">
       <Logo height={72} animate />
-      <h1>Install NSBudget</h1>
-      <p>The budget opens only after you install it. Your entries stay on your device.</p>
-      {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
-      <p className="gate-try"><a href="./demo.html">Try it first with made-up entries</a> <span className="soft">Nothing is saved in the demo.</span></p>
-      {done ? <p role="status">Now open NSBudget from your apps.</p> : null}
-      <div className="gate-steps">
-        <section><h2><Download className="hi" aria-hidden="true" />How to install</h2><ol>{STEPS[whichPlace()].map((s) => <li key={s}>{s}</li>)}</ol></section>
+      <div className="gate-top">
+        <div className="gate-main">
+          <h1>Install NSBudget</h1>
+          <p className="gate-lead">Free, with no account. Your entries stay on your device, and NSBudget works without the internet.</p>
+          <div className="gate-acts">
+            {ready ? <button className="main" onClick={() => void install().then(setDone)}>Install</button> : null}
+            <a className="button gate-try" href="./demo.html">Try it first</a>
+          </div>
+          <p className="soft gate-note">The trial opens in this tab with made-up entries. Nothing you do there is saved.</p>
+          {done ? <p role="status">Now open NSBudget from your apps.</p> : null}
+          <section className="gate-how"><h2><Download className="hi" aria-hidden="true" />How to install</h2><ol>{(ready ? QUICK[whichPlace() === 'desktop' ? 'desktop' : 'phone'] : STEPS[whichPlace()]).map((s) => <li key={s}>{s}</li>)}</ol></section>
+          {!ready && whichPlace() !== 'ios' ? <details className="gate-tab" data-intab>
+            <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>Cannot install in this browser?</summary>
+            <p>Some browsers, such as DuckDuckGo, cannot install apps. NSBudget can run in this browser tab instead. But then clearing this browser's data (in DuckDuckGo, the Fire button) deletes your budget too, so save a backup often.</p>
+            <button type="button" onClick={runInTab}>Use NSBudget in this tab</button>
+          </details> : null}
+          <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
+          <details className="gate-tab gate-privacy">
+            <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>How privacy works</summary>
+            <p>Your entries are kept only on your device. NSBudget never sends them anywhere, and there is no account.</p>
+            <p>The app's files come from GitHub, which hosts this website. Like any website host, it sees your device's internet address when the files load. It never receives your entries.</p>
+            <p><a href="./licences.txt">Open-source licences</a></p>
+          </details>
+        </div>
         <img className="gate-shot" src="./shots/phone-home.webp" alt="" width="390" height="844" />
       </div>
-      {!ready && whichPlace() !== 'ios' ? <details className="gate-tab" data-intab>
-        <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>Cannot install in this browser?</summary>
-        <p>Some browsers, such as DuckDuckGo, cannot install apps. NSBudget can run in this browser tab instead. But then clearing this browser's data (in DuckDuckGo, the Fire button) deletes your budget too, so save a backup often.</p>
-        <button type="button" onClick={runInTab}>Use NSBudget in this tab</button>
-      </details> : null}
-      <p className="soft" role="status">{offline.problem || (offline.ready ? 'App files are ready for offline use.' : 'Saving the app files…')}</p>
-      <details className="gate-tab gate-privacy">
-        <summary style={{ minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', cursor: 'pointer' }}>How privacy works</summary>
-        <p>Your entries are kept only on your device. NSBudget never sends them anywhere, and there is no account.</p>
-        <p>The app's files come from GitHub, which hosts this website. Like any website host, it sees your device's internet address when the files load. It never receives your entries.</p>
-        <p><a href="./licences.txt">Open-source licences</a></p>
-      </details>
       <p className="soft legal"><a href="../privacy-policy/">Privacy policy</a> · <a href="../terms-of-use/">Terms of use</a> · <a href="../disclaimer/">Disclaimer</a></p>
       <p className="soft">Designed &amp; Developed by: <a href="https://www.niveshsahayak.in/" target="_blank" rel="noreferrer">Nivesh Sahayak</a></p>
     </main>
