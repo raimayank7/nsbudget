@@ -135,6 +135,8 @@ with sync_playwright() as p:
         bars = pg.locator('.chart').first.locator('[data-bar]')
         bars.nth(bars.count() - 2).click()
         cap = pg.locator('.chart').first.locator('figcaption').inner_text().replace('\n', ' ')
+        dots = pg.evaluate("[...document.querySelectorAll('.chart figcaption .swatch')].map(e=>{const r=e.getBoundingClientRect(),b=getComputedStyle(e,'::before').content;return [r.width,r.height,b]})")
+        ok('the chart key shows two small colour squares, not the note colour buttons', len(dots) >= 2 and all(w <= 14 and h <= 14 and b == 'none' for w, h, b in dots), dots)
         pg.locator('.chart').first.locator('summary').click()
         js(pg, "document.querySelector('.chart table').innerText.includes('2,333.33')")
         table = pg.locator('.chart').first.locator('table').inner_text()
