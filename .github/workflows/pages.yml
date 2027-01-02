@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      message:
+        description: 'Add [new pictures] to accept changed screen pictures'
+        default: ''
 
 permissions:
   contents: read
@@ -84,7 +88,7 @@ jobs:
       - name: Picture test
         working-directory: tests/browser
         env:
-          MESSAGE: ${{ github.event.head_commit.message }}
+          MESSAGE: ${{ github.event.head_commit.message || inputs.message }}
         run: |
           set -o pipefail
           extra=""; case "$MESSAGE" in *"[new pictures]"*) extra="--update";; esac

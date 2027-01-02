@@ -1,0 +1,110 @@
+"""Brings NSBudget's offers up to date with the one sponsor list all our sites use (share.groupchaton.com/promos.json).
+Owner 2 Jan 2027: "look for more sponsor cards and make sure it gets updated with the latest changes". Runs by itself once a day
+(.github/workflows/offers.yml); by hand: python -X utf8 scripts/sync_offers.py [--check]   (--check changes nothing, exit 1 = out of date)
+
+Writes src/data/offers.json and public/app/offers/<id>.webp, so offers stay part of the app: showing one asks no other website for
+anything. Only offers that fit a money app pass (fits() below): UPI apps, bank accounts and Airtel; never loans, lending, credit
+cards, pay later or betting, as the privacy page and the Offers page promise. Every link opens our own page about the offer
+(promo.niveshsahayak.in/offers/...), which lists its fees and conditions and links to the company.
+If the list cannot be read or looks wrong, nothing is changed."""
+import io, json, os, re, sys, urllib.request
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+DATA = os.path.join(ROOT, 'src', 'data', 'offers.json')
+PICS = os.path.join(ROOT, 'public', 'app', 'offers')
+LIST = 'https://share.groupchaton.com/promos.json'
+PAGE = 'https://promo.niveshsahayak.in/offers/'
+HOSTS = ('https://share.groupchaton.com/', 'https://blogger.googleusercontent.com/')
+OWN = {'nsbiz', 'designs', 'deskorg'}   # our own products' pictures, kept in the same folder
+
+NEVER = re.compile(r'\bloans?\b|\blend|credit card|\bborrow|pay in (3|three)|pay later|three parts|\bbet(ting)?\b|casino|satta|lottery|kreditbee|banksathi|crypto|trading', re.I)
+KINDS = [   # the first that matches; an offer that matches none is left out
+    ('airtel', re.compile(r'^airtel-(?!payments-bank)')),
+    ('bank', re.compile(r'savings account|payments bank|zero balance account|bank account', re.I)),
+    ('upi', re.compile(r'\bUPI\b|google pay|digital payments', re.I)),
+]
+
+
+def get(url, most):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (offer list update)'})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        b = r.read(most + 1)
+    if len(b) > most:
+        raise ValueError('too big: ' + url)
+    return b
+
+
+def words(s):
+    """The list is written in the owner's own voice; in the app the same facts are said plainly."""
+    s = re.sub(r'I use \w+ for all my payments\. ', '', str(s or ''))
+    s = re.sub(r'\bmy (referral )?link\b', 'this link', s)
+    return s.replace('you’re', 'you are').replace('’', "'").replace(' & ', ' and ').strip()
+
+
+def fits(c):
+    """The kind of an offer that may be shown in a money app, or '' when it must stay out."""
+    href = c.get('href', '')
+    if c.get('own') or not href.startswith(PAGE) or not c.get('imgs'):
+        return ''
+    oid = href[len(PAGE):].strip('/')
+    if not re.fullmatch(r'[a-z0-9-]{2,40}', oid):
+        return ''
+    text = ' '.join([oid, c.get('title', ''), c.get('line', ''), c.get('small', '')])
+    if NEVER.search(text):
+        return ''
+    return next((k for k, r in KINDS if r.search(oid if k == 'airtel' else text)), '')
+
+
+def choose(cards):
+    out = []
+    for c in cards:
+        kind = fits(c)
+        src = next((u for u in c.get('imgs', []) if u.startswith(HOSTS)), '')
+        if not kind or not src:
+            continue
+        o = {'id': c['href'][len(PAGE):].strip('/'), 'kind': kind, 'href': c['href'], 'title': words(c.get('title'))[:80], 'line': words(c.get('line'))[:320],
+             'cta': words(c.get('cta'))[:40], 'small': words(c.get('small'))[:140], 'src': src}
+        if o['title'] and o['line'] and o['cta'] and o['id'] not in [x['id'] for x in out]:
+            out.append(o)
+    return out
+
+
+def main():
+    cards = json.loads(get(LIST, 2_000_000))['promos']
+    new = choose(cards)
+    if len(new) < 3:
+        sys.exit(f'Only {len(new)} offers fit; the list looks wrong, so nothing was changed.')
+    old = {o['id']: o for o in json.load(open(DATA, encoding='utf-8'))} if os.path.exists(DATA) else {}
+    made = {}
+    for o in new:
+        was = old.get(o['id'])
+        if was and was.get('src') == o['src'] and os.path.exists(os.path.join(PICS, o['id'] + '.webp')):
+            o['w'], o['h'] = was['w'], was['h']
+            continue
+        im = Image.open(io.BytesIO(get(o['src'], 6_000_000)))
+        if 'A' in im.getbands() or 'transparency' in im.info:   # see-through pictures turned black once (Airtel Postpaid)
+            im = im.convert('RGBA'); back = Image.new('RGBA', im.size, '#fff'); back.alpha_composite(im); im = back
+        im = im.convert('RGB')
+        im.thumbnail((720, 720))
+        b = io.BytesIO(); im.save(b, 'WEBP', quality=80, method=6)
+        o['w'], o['h'] = im.size
+        made[o['id']] = b.getvalue()
+    text = json.dumps(new, ensure_ascii=False, indent=1) + '\n'
+    now = open(DATA, encoding='utf-8').read() if os.path.exists(DATA) else ''
+    gone = [f for f in os.listdir(PICS) if f.endswith('.webp') and f[:-5] not in OWN | {o['id'] for o in new}]
+    if text == now and not made and not gone:
+        print(f'Offers are up to date ({len(new)}).'); return
+    print('Offers:', ', '.join(f"{o['id']} ({o['kind']})" for o in new))
+    print('Added:', sorted(set(o['id'] for o in new) - set(old)) or 'none', ' Removed:', sorted(set(old) - set(o['id'] for o in new)) or 'none', ' New pictures:', sorted(made) or 'none')
+    if '--check' in sys.argv:
+        sys.exit(1)
+    for i, b in made.items():
+        open(os.path.join(PICS, i + '.webp'), 'wb').write(b)
+    for f in gone:
+        os.remove(os.path.join(PICS, f))
+    open(DATA, 'w', encoding='utf-8', newline='\n').write(text)
+
+
+if __name__ == '__main__':
+    main()

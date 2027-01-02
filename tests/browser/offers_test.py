@@ -5,10 +5,12 @@
    - partner tips only on Receive money (UPI apps) and Bills (Airtel); one after a saved backup
    - Hide offers turns the card and the tips off; our own products and Support stay
    Made-up data only. Use: python -X utf8 offers_test.py [folder for pictures]"""
-import sys
+import json, os, sys
 from flow import *
 
 F = "const m=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true}:m(q)"
+OFFERS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'offers.json'), encoding='utf-8'))
+KIND = {k: {o['id'] for o in OFFERS if o['kind'] == k} for k in ('upi', 'bank', 'airtel')}
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ''
 errors = []
 site = Site(APP)
@@ -41,21 +43,24 @@ with sync_playwright() as p:
     ok('one sponsor card, clearly labelled Sponsored', card.count() == 1 and 'sponsored' in card.inner_text().lower(), card.count())
     rel = pg.get_attribute('.offer a.button', 'rel') or ''
     ok('the offer link opens separately and tells the other site nothing', pg.get_attribute('.offer a.button', 'target') == '_blank' and all(w in rel for w in ['sponsored', 'noopener', 'noreferrer']), rel)
-    ok('only offers that fit a money app (UPI apps, Airtel)', any(k in pg.get_attribute('.offer a.button', 'href') for k in ['phon.pe', 'gpay', 'airtel']))
+    ok('only offers that fit a money app (UPI apps, savings accounts, Airtel), each opening our page about it', pg.get_attribute('.offer a.button', 'href').startswith('https://promo.niveshsahayak.in/offers/') and not any(w in json.dumps(OFFERS).lower() for w in ('loan', 'credit card', 'lend', 'betting')))
     ok('the card says the link may earn, and that nothing about the person is shared', 'Nothing about you or your budget is shared' in card.inner_text())
     if SHOTS: pg.screenshot(path=SHOTS + '/offers-more.png', full_page=True)
 
     visit(pg, '/offers', 'main h1')
     wall = pg.eval_on_selector_all('[data-wall]', 'a => a.map(x => x.dataset.wall)')
-    ok('More › Offers lists every partner offer and our own products in one place', len(wall) == 8 and {'phonepe', 'gpay', 'nsbiz', 'deskorg'} <= set(wall), wall)
+    ok('More › Offers lists every partner offer and our own products in one place', len(wall) == len(OFFERS) + 3 and {o['id'] for o in OFFERS} | {'nsbiz', 'designs', 'deskorg'} == set(wall), wall)
     rels = pg.eval_on_selector_all('[data-wall] a.button', 'a => a.map(x => x.rel)')
     ok('every offer link there tells the other site nothing', all('noopener' in r and 'noreferrer' in r for r in rels), rels)
     ok('businesses are told where to advertise (promo.niveshsahayak.in)', pg.get_attribute('[data-promo] a', 'href') == 'https://promo.niveshsahayak.in/')
+    pg.evaluate('document.querySelectorAll("[data-wall] img").forEach(i => i.loading = "eager")'); pg.wait_for_timeout(800)
+    ok('every offer picture loads', pg.evaluate('[...document.querySelectorAll("[data-wall] img")].every(i => i.complete && i.naturalWidth > 0)'))
+    if SHOTS: pg.screenshot(path=SHOTS + '/offers-wall.png', full_page=True)
     ok('no sideways scroll on Offers', not pg.evaluate('document.documentElement.scrollWidth > innerWidth'))
     visit(pg, '/receive', 'main h1')
-    ok('Receive money: a partner tip for a UPI app', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip') in ('phonepe', 'gpay'))
+    ok('Receive money: a partner tip for a UPI app', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip') in KIND['upi'])
     visit(pg, '/bills', 'main h1')
-    ok('Bills: a partner tip for Airtel', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip').startswith('airtel'))
+    ok('Bills: a partner tip for Airtel', pg.locator('[data-partner-tip]').count() == 1 and pg.get_attribute('[data-partner-tip]', 'data-partner-tip') in KIND['airtel'])
     visit(pg, '/', '[data-net]')
     ok('Home has no offers', pg.locator('.offer, [data-partner-tip]').count() == 0)
 

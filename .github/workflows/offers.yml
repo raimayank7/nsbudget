@@ -1,0 +1,40 @@
+name: Update offers
+
+# Once a day (owner 2 Jan 2027): looks at the sponsor list all our sites share and, only when something in it changed, brings the
+# change into NSBudget (scripts/sync_offers.py) and starts "Check and publish", which runs every test before anything goes live.
+on:
+  schedule:
+    - cron: '40 20 * * *'   # 2:10 at night in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: offers
+  cancel-in-progress: false
+
+jobs:
+  offers:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: pip install pillow==13.0.0
+      - run: python -X utf8 scripts/sync_offers.py
+      - name: Save and publish a change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/offers.json public/app/offers
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "Nivesh Sahayak"
+          git config user.email "188666799+raimayank7@users.noreply.github.com"
+          git commit -m "Offers updated from the shared sponsor list [new pictures]"
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main -f message="Offers updated [new pictures]"
