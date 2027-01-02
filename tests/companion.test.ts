@@ -10,7 +10,7 @@ import { spend } from '../src/core/rules';
 /* What a connected Companion can ask for, and what it can never do. */
 
 const account = (name: string, type: AccountType): AccountFields => ({ name, type, currency: 'INR', from: '', locked: false, hidden: false, note: '' });
-const pay = (amount: number, note = ''): EntryFields => spend({ date: '2026-12-01', note }, 'cash', [{ account: 'food', amount }]);
+const pay = (amount: number, note = ''): EntryFields => spend({ date: new Date().toLocaleDateString('en-CA'), note }, 'cash', [{ account: 'food', amount }]);
 const ask = (commands: unknown[], saveId = newId()) => actions.save({ saveId, commands: commands as Thing[] });
 
 beforeEach(async () => {
